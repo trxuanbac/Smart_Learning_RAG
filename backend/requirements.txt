@@ -1,0 +1,33 @@
+# Runtime foundation (Python 3.12)
+fastapi>=0.115,<1.0
+uvicorn>=0.34,<1.0
+pydantic>=2.10,<3.0
+pydantic-settings>=2.7,<3.0
+
+# RAG and language generation
+PyMuPDF>=1.25,<2.0
+sentence-transformers>=3.4,<6.0
+chromadb>=1.0,<2.0
+openai>=1.68,<3.0
+# Parse generated citations as CommonMark, consistently with the frontend.
+markdown-it-py>=4,<5
+
+# Business database tooling
+SQLAlchemy>=2.0,<3.0
+alembic>=1.14,<2.0
+
+# Tests
+pytest>=8.3,<10.0
+httpx>=0.28,<1.0
+
+# Business API, PostgreSQL and secure authentication
+psycopg[binary]>=3.2,<4.0
+pwdlib[argon2]>=0.3,<1.0
+PyJWT[crypto]>=2.10,<3.0
+python-multipart>=0.0.20,<1.0
+email-validator>=2.2,<3.0
+PyYAML>=6.0,<7.0
+# Export research charts from measured experiment results only.
+matplotlib>=3.9,<4
+# Cross-process ownership of persisted research jobs (also used by model tooling).
+filelock>=3.16,<5

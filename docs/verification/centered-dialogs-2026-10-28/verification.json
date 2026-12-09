@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-28T15:03:26.957562+00:00",
+  "client_date": "2026-10-28",
+  "scope": "Center all six actual modal implementations with common16px viewport gutters, bounded height/overflow, shared corners/backdrop; admin detail becomes centered while public names, native PDF controls and contextual menus remain compatible.",
+  "frontend": {
+    "passed": 415,
+    "test_files": 56,
+    "build_typecheck": "passed",
+    "prettier": "passed",
+    "main_javascript_chunk_kB": 543.71,
+    "build_warning": "Main chunk exceeds Vite default500kB warning; build succeeded.",
+    "production_changes": "CSS only in3files; no TS component behavior changes."
+  },
+  "browser": {
+    "passed": 155,
+    "skipped": 2,
+    "skip_reason": "Optional real backend harness not configured.",
+    "new_centering_cases": 8,
+    "final_workers": 1,
+    "final_output_directory": "/private/tmp/smart-learning-rag-centered-dialog-browser-verified",
+    "scope": "All API fixtures intercepted; real synthetic PDF rendering, geometry, focus/cancel and overflow checks.",
+    "sizes_px": [
+      1440,
+      900,
+      390
+    ],
+    "short_sizes_px": [
+      [
+        844,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        500
+      ]
+    ],
+    "proof_pngs": 27,
+    "visual_review": "Representative final desktop metadata, nested delete, mobile originalPDF/settings and expanded short landscape inspected.",
+    "physical_device_tested": false
+  },
+  "modals": {
+    "ConfirmDialog": "460px centered with bounded scroll; includes logout/delete confirmations.",
+    "ConversationActions": "460px centered rename window.",
+    "GoogleLinkDialog": "460px centered password/link confirmation.",
+    "AccountSettingsDialog": "880px centered with inner settings scroll and short mobile min-height0.",
+    "SourcePreview": "1100px centered PDF/Word source with bounded outer scroll.",
+    "DocumentDetailDrawer": "620px centered metadata;1100px original and available-viewport expanded view; public name retained."
+  },
+  "behaviors_verified": {
+    "center_both_axes_tolerance_px": 2,
+    "viewport_gutter_px": 16,
+    "long_name_email_error_wrapping_and_body_scroll": true,
+    "nested_delete_layers90_91_preserved": true,
+    "cancel_and_Escape_restore_focus": true,
+    "no_cancel_API_mutation": true,
+    "actual_PDF_fit_and_expansion_retained": true,
+    "short_landscape_reader_controls_accessible": true,
+    "short_settings_inner_scroll": true,
+    "anchored_menus_and_inline_validation_preserved": true
+  },
+  "backend": {
+    "source_and_test_files_unchanged": 354,
+    "suite_rerun": false,
+    "full_suite_baseline": {
+      "path": "docs/verification/admin-documents-2026-10-27/verification.json",
+      "passed": 1662,
+      "skipped": 1,
+      "warnings": 792,
+      "scope": "Historical full backend proof, not a new run for this CSS-only task."
+    }
+  },
+  "contract": {
+    "correct": 63,
+    "total": 63
+  },
+  "frozen_inputs": {
+    "baseline": "docs/submission/manifest-before-centered-dialogs-2026-10-28.json",
+    "protected_research_files_unchanged": 40,
+    "backend_source_and_test_files_unchanged": 354,
+    "dependency_manifests_and_locks_unchanged": 10,
+    "academic_manifest_entries_unchanged_and_matching": 14,
+    "database_migration_or_reindex_performed": false,
+    "original_user_files_rewritten": false,
+    "public_component_names_and_RAG_interfaces_changed": false,
+    "historical_screenshot_proofs_restored": 40
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "private_owners_unauthenticated": 401,
+    "checked_at_utc": "2026-10-28T14:53:59.692782+00:00",
+    "scope": "Read-only health/login/OpenAPI and denied unauthenticated admin metadata only.",
+    "external_llm_calls": 0
+  },
+  "review": {
+    "independent_css_review": "No material finding in centering/cascade/overflow/focus preservation; final common16px refinement validated by full browser suite.",
+    "independent_existing_behavior_cases": 47,
+    "independent_academic_approval": false
+  },
+  "validation_history": [
+    {
+      "finding": "Baseline admin detail was right-docked,440px horizontal center error at1440px; new geometry test RED then centered implementation GREEN."
+    },
+    {
+      "finding": "Additional short-fit check assumed20 solid black pixels; real10% fit rendered antialiased gray.",
+      "evidence": "Screenshot sample62x81:1pixel below180red,87inkpixels below245red,4935whitepixels. Test now checks real ink/paper proportional to raster area; no product change for this finding."
+    },
+    {
+      "run": "First full browser before final common gutter",
+      "passed": 151,
+      "failed": 4,
+      "skipped": 2,
+      "cause": "Legacy mobile logout tests require16px margin; initial12px mobile override removed, common16px adopted."
+    },
+    {
+      "run": "Second full browser,2workers",
+      "passed": 154,
+      "failed": 1,
+      "skipped": 2,
+      "finding": "Existing desktop Word disclosure disappeared between screenshot and segment fill; test timeout. Word component/source aside selectors unchanged. Root cause not attributed."
+    },
+    {
+      "run": "All4Word cases isolated, unchanged source/timeouts",
+      "passed": 4
+    },
+    {
+      "run": "Final full browser sequentially, unchanged source/timeouts",
+      "passed": 155,
+      "failed": 0,
+      "skipped": 2
+    }
+  ],
+  "boundaries": {
+    "database_schema_migration_reindex": false,
+    "RAG_API_domain_or_public_component_names_changed": false,
+    "original_user_files_rewritten": false,
+    "external_LLM_calls": 0,
+    "new_research_scores_labels_or_participants": false,
+    "SMTP_email_sent": false,
+    "public_deployment": false,
+    "latest_container_suite_rerun": false,
+    "Word_physical_pagination_verified_in_browser": false,
+    "Word_to_PDF_conversion": false,
+    "production_load_benchmark_performed": false,
+    "intermittent_parallel_Word_disclosure_test_observed": true
+  },
+  "source_distribution": {
+    "final_hash_record": "docs/submission/delivery_acceptance.json",
+    "before_task_checkpoint": "docs/submission/source-before-centered-dialogs-2026-10-28.zip",
+    "Git_repository_initialized": false
+  },
+  "raw_logs": {
+    "frontend": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-frontend-final.log",
+      "sha256": "603e30a8d0374ec66f1500ee1a384b7273e380eabbe75e357fa6587e18b7481b",
+      "size_bytes": 301
+    },
+    "build_typecheck": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-build-final.log",
+      "sha256": "c3119ace78b238b2135d1e72b745a85f8ddd672aa58e9b5b50bfbe2e4da050e1",
+      "size_bytes": 1520
+    },
+    "prettier": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-format-latest.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "size_bytes": 66
+    },
+    "contract": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-contract.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+      "size_bytes": 1680
+    },
+    "focused_browser": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-focused-final.log",
+      "sha256": "e2a0a0923a5a227f361b656325eeeb8073d9718e5e163af15d39af67e90c1eda",
+      "size_bytes": 1164
+    },
+    "first_full_browser": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-browser-full.log",
+      "sha256": "b601d2f24b775fcb2ece5069b7263eb2fe39cda5b3e74780de4bff64fabd6255",
+      "size_bytes": 30288
+    },
+    "second_full_browser": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-browser-final.log",
+      "sha256": "6fd02ac8c50c990ea4168deba6de998231c0749acdbbeeace38c985c0dd641de",
+      "size_bytes": 22315
+    },
+    "isolated_Word": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-word-isolated.log",
+      "sha256": "bc8c9de4211122e12258937c0cbb33c74198e9fe79e9fb03b11fb078c28adcee",
+      "size_bytes": 692
+    },
+    "final_full_browser": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-browser-verified.log",
+      "sha256": "e8ad21eae25c3dd3227c9be70a916be14869ab069c3b37a1840936f1b64be597",
+      "size_bytes": 19338
+    },
+    "small_raster_probe": {
+      "local_path": "/tmp/smart-learning-rag-centered-dialog-pixel-probe.log",
+      "sha256": "ef159b3575afeae128c31dea13e90814d8bb4011a80cdee402ef8a5882412f28",
+      "size_bytes": 3017
+    }
+  }
+}

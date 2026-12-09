@@ -1,0 +1,3 @@
+{"real_compose_backup": "passed", "restored_business_tables": 8, "payload_files": 4, "writers_resumed": 3, "elapsed_seconds": 93.21, "external_llm_calls": 0}
+.
+1 passed in 107.18s (0:01:47)

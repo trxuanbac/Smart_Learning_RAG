@@ -1,0 +1,49 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/layouts/WorkspaceLayout.test.tsx
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/layouts/WorkspaceLayout.test.tsx (6 tests | 1 failed) 290ms
+   ✓ logout icon opens confirmation and keeps session until confirmed 92ms
+   × logout confirmation is a small nonmodal account popover without a dark overlay 31ms
+     → expected <div data-state="open" …(4)></div> to be null
+   ✓ cancel logout preserves the session and restores focus to the trigger 46ms
+   ✓ Escape dismisses logout confirmation without ending the session 32ms
+   ✓ explicit logout confirmation clears the application session and returns to login 32ms
+   ✓ Google automatic selection is disabled only after explicit confirmation 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/layouts/WorkspaceLayout.test.tsx > logout confirmation is a small nonmodal account popover without a dark overlay
+AssertionError: expected <div data-state="open" …(4)></div> to be null
+
+- Expected: 
+null
+
++ Received: 
+<div
+  aria-hidden="true"
+  class="dialog-overlay"
+  data-aria-hidden="true"
+  data-state="open"
+  style="pointer-events: auto;"
+/>
+
+ ❯ src/layouts/WorkspaceLayout.test.tsx:70:53
+     68|   const panel = await screen.findByRole("dialog", { name: "Đăng xuất t…
+     69|   expect(panel).not.toHaveAttribute("aria-modal", "true");
+     70|   expect(document.querySelector(".dialog-overlay")).toBeNull();
+       |                                                     ^
+     71|   expect(within(panel).getByText(user.full_name)).toBeInTheDocument();
+     72|   expect(within(panel).getByText("Sinh viên")).toBeInTheDocument();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  15:47:55
+   Duration  1.09s (transform 69ms, setup 109ms, collect 183ms, tests 290ms, environment 301ms, prepare 46ms)
+

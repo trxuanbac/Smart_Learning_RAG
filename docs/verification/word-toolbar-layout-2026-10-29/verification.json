@@ -1,0 +1,85 @@
+{
+  "verified_at_utc": "2026-10-29T14:09:55.248479+00:00",
+  "scope": "Compact Word toolbar in the upper-right document heading, with preview limits available in an information popover. No API, parser or document-lifecycle changes.",
+  "checks": {
+    "frontend": {
+      "passed": 424,
+      "files": 59,
+      "command": "npm test"
+    },
+    "browser": {
+      "passed": 45,
+      "new_layout_cases": 4,
+      "workers": 1,
+      "command": "npx playwright test e2e/word-toolbar-layout.spec.ts e2e/admin-word-preview.spec.ts e2e/admin-original-preview.spec.ts e2e/admin-pdf-reading.spec.ts e2e/centered-dialogs.spec.ts --workers=1"
+    },
+    "build_and_typecheck": {
+      "status": "passed",
+      "existing_warning": "Main JavaScript bundle remains above the 500 kB warning threshold."
+    },
+    "prettier": "passed",
+    "red_green": "The supplied-header-host test failed before implementation and passes after controls move into the host.",
+    "independent_read_only_review": "No material findings in the five production files."
+  },
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      900,
+      900
+    ],
+    [
+      390,
+      900
+    ],
+    [
+      844,
+      390
+    ]
+  ],
+  "verified_behavior": [
+    "Controls align to the upper right beside the filename and wrap within narrow modal bounds.",
+    "No permanent toolbar or long-note row remains inside the administrative Word reader.",
+    "Information popover has full DOCX/DOC preview limits, an accessible label and close action; Escape returns focus without collapsing the document.",
+    "The existing iframe remains mounted; native scrolling and actual100% expansion/reset behavior are preserved.",
+    "Only one authenticated source request per viewer session; all browser API records and DOCX bytes are synthetic.",
+    "Existing PDF/original preview, metadata/confirmation windows, Word rendering, download integrity and stale-response cases pass."
+  ],
+  "changed_files_sha256": {
+    "frontend/src/components/WordDocumentViewer.tsx": "b9c46efa257357cfd71c4ae71894cedee0b7d692f6e1ac8baeda73408cece494",
+    "frontend/src/components/word-document-viewer.css": "aabea833f4b8e5c928e9735f3d2c6f942a278cd0fef75e5af0e8706f9bd1362f",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx": "550135959602130eec90927ad0f633514a9f54ca242416500f604bd8f4dc9d47",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.tsx": "8582bd88fc5adf69d1da65ffcf1c4bec590270e052647d452e418fb5769ae767",
+    "frontend/src/components/admin-documents/admin-documents.css": "9c00734ddd6ba15b14ef135cd4445515e6689d183d7e75039c8ca735bf5e3f7d",
+    "frontend/src/components/WordDocumentViewer.test.tsx": "f6613b798e80ab62a850438a7ee42e7d5de5e6f0d7367c78d325e94e6c3ad956",
+    "frontend/e2e/admin-word-preview.spec.ts": "b951bdc97620b0a0d31d727362305933097391423ca45769da4d7f0fc3143271",
+    "frontend/e2e/word-toolbar-layout.spec.ts": "b865cfc4f2e95efd53732a631185d58f2e731eb6ce1a9eacd7194efc73a6a56b",
+    "docs/ADMIN_ORIGINAL_PREVIEW.md": "8c1930d769ab1d3a32dd8685b1031955d2dd7471ed7e6d1c5af6ffe08f76274d"
+  },
+  "screenshots": [
+    "word-toolbar-expanded-1440.png",
+    "word-toolbar-expanded-390x900.png",
+    "word-toolbar-expanded-844x390.png",
+    "word-toolbar-expanded-900.png",
+    "word-toolbar-normal-1440.png",
+    "word-toolbar-normal-390x900.png",
+    "word-toolbar-normal-844x390.png",
+    "word-toolbar-normal-900.png"
+  ],
+  "historical_screenshots_preserved": 184,
+  "limits": [
+    "Existing Word visual/pagination limitations remain unchanged.",
+    "No backend suite was rerun for this UI-only change.",
+    "The source archive and previous acceptance checkpoints remain historical."
+  ],
+  "logs": {
+    "frontend": "/private/tmp/smart-learning-rag-word-toolbar-frontend.log",
+    "build": "/private/tmp/smart-learning-rag-word-toolbar-build.log",
+    "browser": "/private/tmp/smart-learning-rag-word-toolbar-browser-regression.log",
+    "format": "/private/tmp/smart-learning-rag-word-toolbar-format.log",
+    "new_cases": "/private/tmp/smart-learning-rag-word-toolbar-layout.log",
+    "red_before_change": "/private/tmp/smart-learning-rag-word-toolbar-unit-red.log"
+  }
+}

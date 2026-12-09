@@ -1,0 +1,41 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/utils/renderWordPreview.test.ts
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/utils/renderWordPreview.test.ts (6 tests | 3 failed) 158ms
+   × nextPageSections retains its section boundary and each sheet's native geometry 11ms
+   × defaultSections retains its section boundary and each sheet's native geometry 13ms
+   × landscapeSections retains its section boundary and each sheet's native geometry 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > nextPageSections retains its section boundary and each sheet's native geometry
+ FAIL  src/utils/renderWordPreview.test.ts > defaultSections retains its section boundary and each sheet's native geometry
+ FAIL  src/utils/renderWordPreview.test.ts > landscapeSections retains its section boundary and each sheet's native geometry
+AssertionError: expected [ <section …(2)>…(4)</section> ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/utils/renderWordPreview.test.ts:82:20
+     80|     const doc = new DOMParser().parseFromString(await renderWordPrevie…
+     81|     const sheets = [...doc.querySelectorAll<HTMLElement>("section.word…
+     82|     expect(sheets).toHaveLength(2);
+       |                    ^
+     83|     expect(sheets[0].textContent).toContain("Trang đầu — First sheet");
+     84|     expect(sheets[0].textContent).not.toContain("Section hai — Second …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  21:37:11
+   Duration  828ms (transform 48ms, setup 170ms, import 33ms, tests 158ms, environment 362ms)
+

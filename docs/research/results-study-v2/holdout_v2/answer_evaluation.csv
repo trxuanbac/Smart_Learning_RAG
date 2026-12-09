@@ -1,0 +1,146 @@
+question_id,question_type,reference_answer,system_answer,correctness_score,faithfulness_score,citation_score,notes
+TEST001,FACTUAL,"Các tác vụ là kiểm tra phần cứng, cấu hình boot, theo dõi nhiệt độ và điều chỉnh hiệu năng.","Trong mục BIOS/UEFI của máy chủ, tài liệu nêu các tác vụ liên quan đến kiểm tra phần cứng, khởi động, nhiệt độ và hiệu năng bao gồm:
+
+* **Kiểm tra phần cứng** [a90fd2c5-fd1d-5260-8bda-5773af8a2652](source:a90fd2c5-fd1d-5260-8bda-5773af8a2652)
+* **Cấu hình boot** (khởi động) [a90fd2c5-fd1d-5260-8bda-5773af8a2652](source:a90fd2c5-fd1d-5260-8bda-5773af8a2652)
+* **Theo dõi nhiệt độ** [a90fd2c5-fd1d-5260-8bda-5773af8a2652](source:a90fd2c5-fd1d-5260-8bda-5773af8a2652)
+* **Điều chỉnh hiệu năng** [a90fd2c5-fd1d-5260-8bda-5773af8a2652](source:a90fd2c5-fd1d-5260-8bda-5773af8a2652)",,,,
+TEST002,FACTUAL,Hai ví dụ được nêu là Task Manager và top.,"Khi đọc cấu hình server, tài liệu đưa ra hai công cụ làm ví dụ để kiểm tra hệ thống là:
+
+* **Task Manager** [f3a94745-3789-5aa3-8b97-2bf347503c80](source:f3a94745-3789-5aa3-8b97-2bf347503c80)
+* **top** [f3a94745-3789-5aa3-8b97-2bf347503c80](source:f3a94745-3789-5aa3-8b97-2bf347503c80)",,,,
+TEST003,FACTUAL,"Ba phần mềm là Apache, Nginx và IIS. Web Server xử lý HTTP request.","Dựa trên tài liệu được cung cấp, thông tin về các phần mềm Web Server và loại request mà Web Server xử lý như sau:
+
+* **Ba phần mềm Web Server:** Apache, Nginx, IIS [1471ecab-a95f-57be-8c8c-35c80c44d239].
+* **Loại request xử lý:** Web Server xử lý **HTTP request** [1471ecab-a95f-57be-8c8c-35c80c44d239].",,,,
+TEST004,FACTUAL,Một cell ATM có kích thước cố định 53 byte; tài liệu nêu ATM phù hợp cho thoại và video.,"Theo phần công nghệ WAN truyền thống, một cell ATM (Asynchronous Transfer Mode) có các đặc điểm sau:
+
+* **Kích thước cố định:** 53 byte [04f87e31-b48e-5a60-9b41-a1daa6a686b6].
+* **Loại lưu lượng phù hợp:** Phù hợp cho thoại và video [04f87e31-b48e-5a60-9b41-a1daa6a686b6].",,,,
+TEST005,FACTUAL,"Các dạng được nêu lần lượt là conf t, sh run và sh ip int br.","Trong tài liệu, các lệnh được viết tắt như sau:
+
+* `configure terminal` được viết tắt thành **conf t** [7ae0154a-d56b-50fc-ad98-a54098846553].
+* `show running-config` được viết tắt thành **sh run** [7ae0154a-d56b-50fc-ad98-a54098846553].
+* `show ip interface brief` được viết tắt thành **sh ip int br** [7ae0154a-d56b-50fc-ad98-a54098846553].",,,,
+TEST006,FACTUAL,Mặc định bộ đệm giữ 10 lệnh. Dùng mũi tên lên hoặc Ctrl+P để gọi lại lệnh trước; dùng mũi tên xuống hoặc Ctrl+N để chuyển tới lệnh tiếp theo trong lịch sử.,"Dựa trên tài liệu được cung cấp, bộ đệm lịch sử lệnh của Router và các phím sử dụng được quy định như sau:
+
+* **Số lượng lệnh mặc định:** Bộ đệm lịch sử lưu trữ mặc định **10 lệnh** đã thực thi [9c98d105-0b89-5645-a57f-23e146ebebc1].
+* **Thao tác phím để gọi lệnh:**
+  * **Đi về lệnh trước (lệnh vừa gõ):** Sử dụng phím **mũi tên lên** hoặc tổ hợp phím **Ctrl+P** [9c98d105-0b89-5645-a57f-23e146ebebc1].
+  * **Chuyển tới lệnh tiếp theo:** Sử dụng phím **mũi tên xuống** hoặc tổ hợp phím **Ctrl+N** [9c98d105-0b89-5645-a57f-23e146ebebc1].",,,,
+TEST007,DEFINITION,"Phần mềm server cung cấp dịch vụ, chạy trên hệ điều hành và phục vụ người dùng.","Theo mục Tổng quan phần mềm server, phần mềm server có các đặc điểm sau:
+
+* **Chức năng:** Là phần mềm cung cấp dịch vụ và bao gồm nhiều loại server khác nhau [52714739-ce0b-542a-8ee1-9ab067a5dfde](source:52714739-ce0b-542a-8ee1-9ab067a5dfde).
+* **Nền tảng chạy:** Chạy trên hệ điều hành [52714739-ce0b-542a-8ee1-9ab067a5dfde](source:52714739-ce0b-542a-8ee1-9ab067a5dfde).
+* **Đối tượng phục vụ:** Phục vụ người dùng [52714739-ce0b-542a-8ee1-9ab067a5dfde](source:52714739-ce0b-542a-8ee1-9ab067a5dfde).",,,,
+TEST008,DEFINITION,Database Server lưu trữ và truy vấn dữ liệu để phục vụ ứng dụng. Các ví dụ được nêu là MySQL và SQL Server.,"Dựa trên tài liệu được cung cấp, **Database Server** (Máy chủ cơ sở dữ liệu) có các nhiệm vụ đối với dữ liệu và ứng dụng như sau:
+
+* Lưu trữ dữ liệu [417267cf-d765-5299-adfd-f9aa2ef398d7, 23b83248-4e2a-53d0-a4d3-2a223a3ca900]
+* Truy vấn dữ liệu [417267cf-d765-5299-adfd-f9aa2ef398d7]
+* Phục vụ ứng dụng [417267cf-d765-5299-adfd-f9aa2ef398d7]
+* Đóng vai trò quan trọng đối với các hệ thống ERP [417267cf-d765-5299-adfd-f9aa2ef398d7]
+
+**Các hệ quản trị được lấy làm ví dụ:**
+* MySQL [417267cf-d765-5299-adfd-f9aa2ef398d7]
+* SQL Server [417267cf-d765-5299-adfd-f9aa2ef398d7]",,,,
+TEST009,DEFINITION,"VPN Server cung cấp kết nối từ xa an toàn, có mã hóa dữ liệu, giúp nhân viên làm việc từ xa truy cập mạng nội bộ.","Dựa trên tài liệu cung cấp, VPN Server cung cấp loại kết nối và hỗ trợ cho nhân viên làm việc từ xa như sau:
+
+* **Loại kết nối:** Kết nối từ xa an toàn [c729ab68-c370-5788-8626-1f77f4a9e111] với dữ liệu được mã hóa [c729ab68-c370-5788-8626-1f77f4a9e111].
+* **Hỗ trợ nhân viên làm việc từ xa truy cập:** Truy cập vào mạng nội bộ [c729ab68-c370-5788-8626-1f77f4a9e111].",,,,
+TEST010,DEFINITION,"Local Loop, hay đường dây nội hạt, là cáp vật lý đồng hoặc quang nối từ CPE tại cơ sở khách hàng đến tổng đài Central Office của nhà cung cấp.",Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.,,,,
+TEST011,DEFINITION,"Router là thiết bị định tuyến mạng chuyên dụng hoạt động ở Layer 3, tức Network Layer. Chức năng cốt lõi là nhận và chuyển tiếp gói tin giữa các mạng IP khác nhau.","Dựa trên tài liệu được cung cấp, Router được định nghĩa và có chức năng cốt lõi như sau:
+
+* **Tầng hoạt động:** Router là thiết bị định tuyến mạng chuyên dụng hoạt động ở **Layer 3 (Network Layer)** của mô hình OSI [4032a8ed-311a-5a41-ad15-ede71dd604d9].
+* **Chức năng cốt lõi:** Router đảm nhiệm việc nhận các gói tin (packet) và chuyển tiếp chúng giữa các mạng IP khác nhau [4032a8ed-311a-5a41-ad15-ede71dd604d9].",,,,
+TEST012,DEFINITION,"Cisco IOS là Internetwork Operating System, hệ điều hành lõi trên Router và Switch của Cisco. Nó quản lý các chức năng hoạt động và hỗ trợ cấu hình mạng.","Theo tài liệu, Cisco IOS (Internetwork Operating System) được định nghĩa và mô tả như sau:
+
+* **Khái niệm:** Cisco IOS là hệ điều hành lõi đi kèm trên các thiết bị mạng [90ef4602-7b40-583c-bbb0-5e274a9ea90a].
+* **Thiết bị xuất hiện:** Hệ điều hành này được trang bị trên các thiết bị **Router** và **Switch** của Cisco [90ef4602-7b40-583c-bbb0-5e274a9ea90a].
+* **Việc đảm nhiệm:** Cisco IOS đảm nhận việc quản lý toàn bộ các chức năng hoạt động và hỗ trợ cấu hình mạng [90ef4602-7b40-583c-bbb0-5e274a9ea90a].",,,,
+TEST013,COMPARISON,Dedicated Server là máy vật lý riêng; VPS là máy ảo trên một server vật lý; Cloud Server là máy chủ triển khai trên đám mây.,"Dựa trên tài liệu, nếu xét theo hình thức triển khai, Dedicated Server, VPS và Cloud Server khác nhau như sau:
+
+* **Dedicated Server:** Là máy vật lý riêng [2cae9bc6-d247-5c59-9a04-9404e3a56d40].
+* **VPS (Virtual Private Server):** Là máy ảo được chạy trên server vật lý [2cae9bc6-d247-5c59-9a04-9404e3a56d40].
+* **Cloud Server:** Là máy chủ được triển khai trên đám mây [2cae9bc6-d247-5c59-9a04-9404e3a56d40, 45e3b548-1075-5d5f-9cf1-a3e94666289e].",,,,
+TEST014,COMPARISON,Point-to-Point dùng kết nối mạch chuyên dụng giữa hai điểm. Hub-and-Spoke có Router trung tâm nối nhiều Router nhánh và các nhánh giao tiếp qua Hub. Mesh kết nối các Router với nhau theo dạng lưới.,"Theo tài liệu, ba mô hình kết nối WAN này khác nhau về cách kết nối các điểm và đường giao tiếp như sau:
+
+*   **Point-to-Point (Điểm - Điểm):** Sử dụng kết nối mạch chuyên dụng giữa 2 điểm (ví dụ: Leased Line) [7324c9a3-f610-5be1-b37a-5750de95874e].
+*   **Hub-and-Spoke (Hình sao):** Có một Router trung tâm (Hub) kết nối với nhiều Router nhánh (Spokes). Khi các nhánh muốn giao tiếp với nhau, bắt buộc phải đi qua Router trung tâm (Hub) [7324c9a3-f610-5be1-b37a-5750de95874e].
+*   **Mesh (Lưới):** Mọi Router đều được kết nối trực tiếp với nhau, mang lại độ sẵn sàng tuyệt đối nhưng có chi phí cao [7324c9a3-f610-5be1-b37a-5750de95874e].",,,,
+TEST015,COMPARISON,"DSL tận dụng đường dây điện thoại có sẵn; mỗi người dùng có kết nối riêng tới DSLAM của nhà cung cấp. Cable dùng hạ tầng truyền hình cáp theo chuẩn DOCSIS, chia sẻ băng thông cục bộ nên có thể chậm vào giờ cao điểm.","Sự khác nhau giữa DSL và Cable về hạ tầng sử dụng và cách chia sẻ kết nối trong truy cập WAN băng thông rộng có dây như sau:
+
+* **DSL (Digital Subscriber Line):**
+  * **Hạ tầng sử dụng:** Tận dụng đường dây điện thoại có sẵn [6c7b3818-7778-59bd-8f80-c8585c2795ba].
+  * **Cách chia sẻ kết nối:** Mỗi người dùng có kết nối riêng đến thiết bị DSLAM của nhà cung cấp và không chia sẻ phương tiện [6c7b3818-7778-59bd-8f80-c8585c2795ba].
+
+* **Cable (Cáp đồng trục):**
+  * **Hạ tầng sử dụng:** Sử dụng hạ tầng truyền hình cáp (chuẩn DOCSIS) [6c7b3818-7778-59bd-8f80-c8585c2795ba].
+  * **Cách chia sẻ kết nối:** Chia sẻ băng thông cục bộ nên có thể bị chậm vào giờ cao điểm [6c7b3818-7778-59bd-8f80-c8585c2795ba].",,,,
+TEST016,COMPARISON,"Dual-homed dùng hai đường truyền tới cùng một ISP; tài liệu nêu nếu ISP đó lỗi thì vẫn mất mạng. Multihomed nối tới hai ISP khác nhau, mỗi ISP một đường truyền.","Dựa trên tài liệu được cung cấp, sự khác biệt về số lượng ISP giữa Dual-homed và Multihomed (khi cùng dùng tổng cộng hai đường truyền) và rủi ro của Dual-homed được thể hiện như sau:
+
+* **Sự khác biệt về số lượng ISP:**
+  * **Dual-homed:** Sử dụng 2 đường truyền nhưng đi vào **cùng 1 ISP** [5ad3d451-fb98-5aa6-b9e4-f343506ac1a0](source:5ad3d451-fb98-5aa6-b9e4-f343506ac1a0).
+  * **Multihomed:** Kết nối với **2 ISP khác nhau** và dùng 1 đường truyền cho mỗi bên (tổng cộng là 2 đường truyền) [5ad3d451-fb98-5aa6-b9e4-f343506ac1a0](source:5ad3d451-fb98-5aa6-b9e4-f343506ac1a0).
+
+* **Rủi ro của mô hình Dual-homed:**
+  * Mặc dù mô hình này có hỗ trợ cân bằng tải, tài liệu cảnh báo rằng **nếu nhà cung cấp mạng (ISP) gặp lỗi thì hệ thống vẫn sẽ bị mất mạng** [5ad3d451-fb98-5aa6-b9e4-f343506ac1a0](source:5ad3d451-fb98-5aa6-b9e4-f343506ac1a0).",,,,
+TEST017,COMPARISON,Console dùng cáp trực tiếp vào thiết bị và không phụ thuộc kết nối mạng. SSH/Telnet cho phép điều khiển từ xa qua WAN/LAN bằng VTY; nên ưu tiên SSH vì có mã hóa dữ liệu an toàn. Web Interface cho phép quản trị qua giao diện đồ họa trên trình duyệt bằng HTTP/HTTPS.,"Dựa vào tài liệu cung cấp, cách thức truy cập giữa **Console**, **SSH/Telnet qua VTY**, và **Web Interface** có sự khác nhau như sau:
+
+*   **Console:** Kết nối cáp trực tiếp vào cổng Console của thiết bị để cấu hình lần đầu, không cần phụ thuộc vào kết nối mạng [3b6a310f-2749-5587-9d34-534458a4a43c](source:3b6a310f-2749-5587-9d34-534458a4a43c).
+*   **SSH & Telnet (qua đường truyền ảo VTY):** Điều khiển Router từ xa qua mạng WAN/LAN [3b6a310f-2749-5587-9d34-534458a4a43c](source:3b6a310f-2749-5587-9d34-534458a4a43c).
+*   **Web Interface (HTTP/HTTPS):** Quản trị thiết bị thông qua giao diện đồ họa trên trình duyệt web [3b6a310f-2749-5587-9d34-534458a4a43c](source:3b6a310f-2749-5587-9d34-534458a4a43c).
+
+**Giữa SSH và Telnet:**
+*   **Nên ưu tiên:** Sử dụng **SSH** hơn Telnet [3b6a310f-2749-5587-9d34-534458a4a43c](source:3b6a310f-2749-5587-9d34-534458a4a43c).
+*   **Lý do:** SSH được khuyến nghị ưu tiên vì hỗ trợ mã hóa dữ liệu an toàn [3b6a310f-2749-5587-9d34-534458a4a43c](source:3b6a310f-2749-5587-9d34-534458a4a43c).",,,,
+TEST018,COMPARISON,"Mạng di động kết nối qua sóng vô tuyến và trạm thu phát, phù hợp người làm việc di động hoặc nơi không có cáp. Internet vệ tinh dùng cho vùng sâu vùng xa nhưng có chi phí cao, độ trễ lớn và nhạy cảm với thời tiết.","Dựa trên tài liệu được cung cấp, hoàn cảnh sử dụng và các hạn chế của mạng di động và internet vệ tinh được nêu như sau:
+
+* **Mạng di động (Cellular 4G/5G/LTE):** 
+  * Hoàn cảnh sử dụng: Lý tưởng cho người làm việc di động hoặc sử dụng ở những nơi không có cáp [e793d766-9f57-521f-97e5-a28b2c816207].
+* **Internet vệ tinh (Satellite):**
+  * Hoàn cảnh sử dụng: Dùng cho vùng sâu vùng xa [e793d766-9f57-521f-97e5-a28b2c816207].
+  * Các hạn chế: Chi phí cao, độ trễ lớn và nhạy cảm với thời tiết [e793d766-9f57-521f-97e5-a28b2c816207].",,,,
+TEST019,SYNTHESIS,"Trong hệ thống Client–Server, Server cung cấp dịch vụ, Network kết nối các thành phần, còn Client sử dụng dịch vụ. Ba thành phần phối hợp tạo thành hệ thống được tài liệu mô tả.","Dựa vào mô hình tổng quan trong tài liệu, các thành phần được ghép với nhiệm vụ tương ứng để mô tả hệ thống hoàn chỉnh như sau:
+
+* **Server**: Cung cấp dịch vụ [6e40ac20-e697-5670-96dd-65492b2a6327].
+* **Network**: Kết nối các thành phần [6e40ac20-e697-5670-96dd-65492b2a6327].
+* **Client**: Sử dụng dịch vụ [6e40ac20-e697-5670-96dd-65492b2a6327].",,,,
+TEST020,SYNTHESIS,"Các biện pháp gồm phân chia VLAN theo phòng ban, tách mạng nội bộ và mạng khách, triển khai server riêng, kiểm soát truy cập và bảo đảm an toàn thông tin.","Dựa vào mục **Liên hệ doanh nghiệp** trong tài liệu, các biện pháp mạng và máy chủ được đề xuất cho tình huống chia mạng theo phòng ban, tách khách khỏi nội bộ và quản lý truy cập dịch vụ riêng bao gồm:
+
+* **Phân chia VLAN theo phòng ban:** Giúp tổ chức mạng theo từng nhóm bộ phận [e324f11d-b0dc-5275-9f8a-0c002804a997].
+* **Tách mạng nội bộ và khách:** Đảm bảo phân tách rõ ràng giữa các đối tượng truy cập [e324f11d-b0dc-5275-9f8a-0c002804a997].
+* **Triển khai server riêng:** Cung cấp hệ thống máy chủ độc lập cho các nhu cầu sử dụng [e324f11d-b0dc-5275-9f8a-0c002804a997].
+* **Kiểm soát truy cập:** Quản lý việc ai được phép sử dụng các dịch vụ hệ thống [e324f11d-b0dc-5275-9f8a-0c002804a997].
+* **Đảm bảo an toàn thông tin:** Duy trì tính bảo mật cho toàn bộ hệ thống [e324f11d-b0dc-5275-9f8a-0c002804a997].",,,,
+TEST021,SYNTHESIS,"Cần quan tâm dung lượng RAM vì nó quyết định khả năng đa nhiệm và phải đủ cho hệ thống server. Theo tài liệu, ECC RAM chống lỗi dữ liệu; RAM ảnh hưởng hiệu năng ứng dụng và đặc biệt quan trọng với Database.","Dựa vào các thông tin trong tài liệu, khi chọn RAM cho một Database Server cần chạy nhiều tác vụ và hạn chế lỗi dữ liệu, bạn cần quan tâm đến các điểm sau:
+
+* **Dung lượng RAM:** Dung lượng RAM quyết định khả năng đa nhiệm của hệ thống và rất quan trọng đối với Database Server [d17b85e6-5502-51ea-8be9-634b4be119c1]. Do đó, cần đảm bảo trang bị RAM lớn và có dung lượng đủ cho hệ thống server [d17b85e6-5502-51ea-8be9-634b4be119c1, bd6905a1-de88-5cad-bfb1-07211b4230da].
+* **Tính năng ECC:** Máy chủ cần hỗ trợ RAM có tính năng ECC để giúp chống lỗi dữ liệu [d17b85e6-5502-51ea-8be9-634b4be119c1, bd6905a1-de88-5cad-bfb1-07211b4230da].
+* **Hiệu năng:** RAM sử dụng sẽ ảnh hưởng trực tiếp đến hiệu năng ứng dụng của hệ thống [d17b85e6-5502-51ea-8be9-634b4be119c1].",,,,
+TEST022,SYNTHESIS,"Dùng Site-to-Site VPN để nối hai văn phòng qua Router/Firewall; dùng Remote-Access VPN cho nhân viên dùng phần mềm kết nối từ nhà vào công ty. Cơ chế chung là tạo kết nối mã hóa, hay đường hầm ảo, đi qua mạng công cộng Internet để bảo vệ dữ liệu.","Dựa vào tài liệu cung cấp, các loại VPN phù hợp cho từng nhu cầu của doanh nghiệp và cơ chế bảo vệ dữ liệu được xác định như sau:
+
+### 1. Lựa chọn loại VPN cho từng nhu cầu
+* **Nối hai văn phòng:** Sử dụng **Site-to-Site VPN** (kết nối qua Router/Firewall) [df2509ea-a630-51cc-b1ca-feba558ecbee].
+* **Cho nhân viên ở nhà truy cập vào mạng công ty:** Sử dụng **Remote-Access VPN** (nhân viên dùng phần mềm kết nối từ nhà vào công ty) [df2509ea-a630-51cc-b1ca-feba558ecbee].
+
+### 2. Cơ chế chung bảo vệ dữ liệu
+* Thiết lập kết nối mã hóa (đường hầm ảo) đi qua mạng công cộng (Internet) để đảm bảo dữ liệu an toàn giống như trên mạng dùng riêng [df2509ea-a630-51cc-b1ca-feba558ecbee].
+* Bảo mật cao bằng cách sử dụng **IPsec** hoặc **SSL** [df2509ea-a630-51cc-b1ca-feba558ecbee].",,,,
+TEST023,SYNTHESIS,"Router nội bộ là DTE và kết nối với Modem DCE của nhà cung cấp. Cổng WAN có thể dùng IP tĩnh hoặc nhận IP động bằng ip address dhcp tùy ISP. Sau khi cắm cáp, bật cổng bằng no shutdown, kiểm tra đèn tín hiệu và trạng thái Status/Protocol; cần thấy Up/Up để xác nhận cả vật lý lẫn giao thức liên kết dữ liệu hoạt động.","Khi triển khai một kết nối WAN mới, bạn cần thực hiện ba bước kết hợp từ tài liệu như sau:
+
+* **Xác định vai trò Router và Modem (Kết nối vật lý):** Trong mạng WAN, Router nội bộ đóng vai trò là thiết bị DTE (Data Terminal Equipment) và sẽ kết nối với Modem - thiết bị DCE (Data Communications Equipment) của nhà cung cấp dịch vụ [9fa42dad-3f24-5323-99b2-c9cef09d5e2b].
+* **Chọn cách nhận IP WAN theo ISP (Cấu hình IP WAN):** Tùy thuộc vào nhà cung cấp dịch vụ ISP, cổng giao tiếp WAN trên Router có thể được cấu hình IP tĩnh hoặc nhận IP động thông qua lệnh `ip address dhcp` [9fa42dad-3f24-5323-99b2-c9cef09d5e2b].
+* **Bật và kiểm tra cổng (Kiểm tra trạng thái):** Sau khi cắm cáp và bật cổng bằng lệnh `no shutdown`, cần kiểm tra đèn tín hiệu trên thiết bị để đảm bảo kết nối vật lý và giao thức đã sẵn sàng [9fa42dad-3f24-5323-99b2-c9cef09d5e2b].",,,,
+TEST024,SYNTHESIS,"Lỗi có thể do sai lệnh, sai tham số hoặc lệnh không được hỗ trợ ở chế độ hiện tại. IOS đánh dấu vị trí bị lỗi. Cần kiểm tra đang ở đúng chế độ cấu hình, sau đó dùng dấu ? tại vị trí báo lỗi để xem trợ giúp, kiểm tra cú pháp và tìm tham số đúng.","Dựa trên tài liệu được cung cấp, các thông tin liên quan đến lỗi `Invalid Input Detected` trên Router được tổng hợp như sau:
+
+* **Nguyên nhân gây lỗi:** 
+  * Nhập sai lệnh [c9e68401-b25f-5551-936b-46fb9a66a084].
+  * Nhập sai tham số [c9e68401-b25f-5551-936b-46fb9a66a084].
+  * Nhập lệnh không được hỗ trợ trong chế độ cấu hình hiện tại [c9e68401-b25f-5551-936b-46fb9a66a084].
+
+* **Dấu hiệu của hệ điều hành IOS:** 
+  * Hệ thống IOS sẽ tự động đánh dấu vị trí bị lỗi trong câu lệnh để người dùng dễ dàng nhận diện [c9e68401-b25f-5551-936b-46fb9a66a084].
+
+* **Các bước xử lý bằng chế độ cấu hình và dấu `?`:**
+  * Kiểm tra lại xem có đang đứng ở đúng chế độ cấu hình hay không [c9e68401-b25f-5551-936b-46fb9a66a084].
+  * Tại vị trí báo lỗi, gõ dấu `?` để hệ thống hiển thị trợ giúp, từ đó kiểm tra cú pháp và nhận gợi ý phần tham số chính xác [c9e68401-b25f-5551-936b-46fb9a66a084].",,,,

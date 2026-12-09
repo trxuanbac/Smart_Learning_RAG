@@ -1,0 +1,48 @@
+/* The jump action stays inside the reading pane, above the composer. */
+.message-scroll-region {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.message-scroll-region > .message-list {
+  width: 100%;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  /* Instant local updates avoid a moving animation target during streaming. */
+  scroll-behavior: auto;
+}
+
+.message-list-content {
+  display: flow-root;
+}
+
+.message-scroll-region > .message-list:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.message-scroll-region > .message-jump-latest {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  min-height: 44px;
+  max-width: calc(100% - 24px);
+  padding: 9px 14px;
+  gap: 7px;
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  box-shadow: 0 2px 8px rgb(21 43 35 / 10%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.message-scroll-region > .message-jump-latest:hover {
+  background: var(--color-muted);
+}

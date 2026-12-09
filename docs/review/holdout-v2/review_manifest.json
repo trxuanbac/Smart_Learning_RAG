@@ -1,0 +1,32 @@
+{
+  "created_at_utc": "2026-10-20T02:09:56.968118+00:00",
+  "question_count": 30,
+  "dataset_sha256": "f1643bf4dadf360ac391630a6b4549e187c5d1238fc68f8820cfd4a2a96af7c4",
+  "source_review_sha256": "df24953fcb0ff29b64926bcd1f9c7dee2ff07306e7e6580d1d0cd5404de65166",
+  "document_sha256": {
+    "04b7b541-d259-4863-acb7-0cfeedf5547d": "a01b219e89807b116de7fff06a22b9a02daabb18cf64f0c08401f48f271a2c7e",
+    "bd0a1788-3676-4d60-b60b-33f8abff84ae": "5dcc496f1d3014e2b426dfb11428bda0b34ca3f3fb2e09c5cf42dd338d0e4e04"
+  },
+  "corpus_hash_origin": "Recorded source-review metadata; not a fresh PDF content verification",
+  "protocol_corpus_match": true,
+  "independent_human_review": "NOT_RECORDED",
+  "review_columns": [
+    "question_id",
+    "dataset_sha256",
+    "question_type",
+    "question",
+    "reference_answer",
+    "expected_document_id",
+    "expected_document_name",
+    "expected_page_number",
+    "review_status",
+    "reviewer_name",
+    "reviewed_at",
+    "review_notes"
+  ],
+  "artifact_sha256": {
+    "question_review.html": "c8279344301d5893283813d9178084ada930867156df106fcf24643803035061",
+    "question_review.csv": "36cdd2715b3c92acb9bf0ad63190e36a392bd2b4d7c0a91c9baeccc3b7dcafa6"
+  },
+  "policy": "No human review, signatures, scores or study inputs are generated/modified."
+}

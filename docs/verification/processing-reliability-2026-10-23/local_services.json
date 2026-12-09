@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-10-23T07:22:49.644806+00:00",
+  "backend_health": 200,
+  "frontend_login": 200,
+  "versioned_openapi": 200,
+  "retry_route_documented": true,
+  "local_authentication": 200,
+  "original_documents_ready_legacy_progress_unchanged": 2,
+  "all_eight_table_counts_unchanged": true,
+  "frozen_input_hashes_match": true,
+  "background_processing_enabled": true,
+  "ocr_enabled": true,
+  "external_llm_calls": 0
+}

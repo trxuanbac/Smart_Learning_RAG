@@ -1,0 +1,36 @@
+{
+  "provenance": "First three distinct PNG pages from test_native_renderer_paginates_automatic_overflow_into_distinct_images: 100 synthetic Vietnamese/English paragraphs, no explicit page breaks, local LibreOffice PNG rendering at 96 DPI; no uploaded or private content, no PDF.",
+  "source_page_twips": {
+    "width": 11906,
+    "height": 16838
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "width": 793.7333333333333,
+      "height": 1122.5333333333333,
+      "pixel_width": 795,
+      "pixel_height": 1124,
+      "file": "native-word-page-1.png",
+      "sha256": "fd80d8806d4fb65bdf51e2e7dfa23c04e348167856fa895d726ddc21a33e6d2a"
+    },
+    {
+      "page_number": 2,
+      "width": 793.7333333333333,
+      "height": 1122.5333333333333,
+      "pixel_width": 795,
+      "pixel_height": 1124,
+      "file": "native-word-page-2.png",
+      "sha256": "287ffe91e57f31c565cedbccfd2be1bfeb03bfdae740a822016449070c455fa7"
+    },
+    {
+      "page_number": 3,
+      "width": 793.7333333333333,
+      "height": 1122.5333333333333,
+      "pixel_width": 795,
+      "pixel_height": 1124,
+      "file": "native-word-page-3.png",
+      "sha256": "c73ba6d2d1c5f0849b669639e349f4d3ec09a71fc4e0ceab401358f8d2b42554"
+    }
+  ]
+}

@@ -1,0 +1,1750 @@
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/components/WordDocumentViewer.native.test.tsx (13 tests | 13 failed) 13135ms
+   × native Word uses 96dpi geometry unchanged and loads only neighboring authenticated pages in StrictMode 1030ms
+   × native zoom and header portal retain current page while expansion restores 100% 1013ms
+   × a native failure requires explicit opt-in before approximate Word (Máy chủ chưa tạo được bản xem.) 1009ms
+   × a native failure requires explicit opt-in before approximate Word (Bạn không có quyền xem tài liệu.) 1008ms
+   × corrupt native metadata cannot create a successful reader ({"pages":[]}) 1008ms
+   × corrupt native metadata cannot create a successful reader ({"document_id":"other"}) 1007ms
+   × corrupt native metadata cannot create a successful reader ({"preview_id":"invalid"}) 1009ms
+   × corrupt native metadata cannot create a successful reader ({"original_layout_verified":true}) 1009ms
+   × corrupt native metadata cannot create a successful reader ({"pages":[{"page_number":1,"width":-1,"height":100,"pixel_width":2,"pixel_height":2}],"page_count":1}) 1009ms
+   × native retry recovers metadata without silently invoking the HTML renderer 1007ms
+   × switching documents aborts stale native metadata and never displays the old document 1008ms
+   × late native image responses after close never create object URLs 1009ms
+   × an invalid page image has an explicit retry and never becomes a blank success 1006ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > native Word uses 96dpi geometry unchanged and loads only neighboring authenticated pages in StrictMode
+TestingLibraryElementError: Unable to find role="spinbutton" and name "Trang Word"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ready src/components/WordDocumentViewer.native.test.tsx:26:28
+     24| afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+     25|
+     26| const ready = () => screen.findByRole("spinbutton", { name: "Trang Wor…
+       |                            ^
+     27|
+     28| test("native Word uses 96dpi geometry unchanged and loads only neighbo…
+ ❯ src/components/WordDocumentViewer.native.test.tsx:30:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > native zoom and header portal retain current page while expansion restores 100%
+TestingLibraryElementError: Unable to find role="spinbutton" and name "Trang Word"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Điều khiển Word"[39m
+      [33mclass[39m=[32m"word-document-toolbar word-document-toolbar-detached"[39m
+      [33mrole[39m=[32m"toolbar"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33mclass[39m=[32m"lucide lucide-minus"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"15"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"15"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<output[39m
+        [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+      [36m>[39m
+        [0m100[0m
+        [0m%[0m
+      [36m</output>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Phóng to Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33mclass[39m=[32m"lucide lucide-plus"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"15"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"15"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 5v14"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+        [33maria-pressed[39m=[32m"true"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m100%[0m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mVừa ngang[0m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"dialog"[39m
+        [33maria-label[39m=[32m"Thông tin bản xem Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mdata-state[39m=[32m"closed"[39m
+        [33mtitle[39m=[32m"Thông tin bản xem Word"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-info"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"16"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"16"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"12"[39m
+            [33mr[39m=[32m"10"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 16v-4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 8h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Điều khiển Word"[39m
+      [33mclass[39m=[32m"word-document-toolbar word-document-toolbar-detached"[39m
+      [33mrole[39m=[32m"toolbar"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33mclass[39m=[32m"lucide lucide-minus"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"15"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"15"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<output[39m
+        [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+      [36m>[39m
+        [0m100[0m
+        [0m%[0m
+      [36m</output>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Phóng to Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33mclass[39m=[32m"lucide lucide-plus"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"15"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"15"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 5v14"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+        [33maria-pressed[39m=[32m"true"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m100%[0m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mVừa ngang[0m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"dialog"[39m
+        [33maria-label[39m=[32m"Thông tin bản xem Word"[39m
+        [33mclass[39m=[32m"button button-ghost"[39m
+        [33mdata-state[39m=[32m"closed"[39m
+        [33mtitle[39m=[32m"Thông tin bản xem Word"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-info"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"16"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"16"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"12"[39m
+            [33mr[39m=[32m"10"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 16v-4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 8h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ready src/components/WordDocumentViewer.native.test.tsx:26:28
+     24| afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+     25|
+     26| const ready = () => screen.findByRole("spinbutton", { name: "Trang Wor…
+       |                            ^
+     27|
+     28| test("native Word uses 96dpi geometry unchanged and loads only neighbo…
+ ❯ src/components/WordDocumentViewer.native.test.tsx:55:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > a native failure requires explicit opt-in before approximate Word (Máy chủ chưa tạo được bản xem.)
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > a native failure requires explicit opt-in before approximate Word (Bạn không có quyền xem tài liệu.)
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/WordDocumentViewer.native.test.tsx:77:18
+     75|     vi.mocked(documentApi.preview).mockRejectedValue(failure);
+     76|     render(<WordDocumentViewer documentId="a" documentName="a.docx" />…
+     77|     await screen.findByRole("alert");
+       |                  ^
+     78|     expect(useWordDocumentPreview).not.toHaveBeenCalled();
+     79|     expect(document.querySelector("iframe")).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > corrupt native metadata cannot create a successful reader ({"pages":[]})
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > corrupt native metadata cannot create a successful reader ({"document_id":"other"})
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > corrupt native metadata cannot create a successful reader ({"preview_id":"invalid"})
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > corrupt native metadata cannot create a successful reader ({"original_layout_verified":true})
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > corrupt native metadata cannot create a successful reader ({"pages":[{"page_number":1,"width":-1,"height":100,"pixel_width":2,"pixel_height":2}],"page_count":1})
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/WordDocumentViewer.native.test.tsx:90:25
+     88|     vi.mocked(documentApi.preview).mockResolvedValue({ ...native(), ..…
+     89|     render(<WordDocumentViewer documentId="a" documentName="a.docx" />…
+     90|     expect(await screen.findByRole("alert")).toHaveTextContent(/bản xe…
+       |                         ^
+     91|     expect(documentApi.previewPage).not.toHaveBeenCalled();
+     92|     expect(useWordDocumentPreview).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > native retry recovers metadata without silently invoking the HTML renderer
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/WordDocumentViewer.native.test.tsx:99:16
+     97|   vi.mocked(documentApi.preview).mockRejectedValueOnce(new Error("Chưa…
+     98|   render(<WordDocumentViewer documentId="a" documentName="a.docx" />);
+     99|   await screen.findByRole("alert");
+       |                ^
+    100|   await userEvent.click(screen.getByRole("button", { name: "Thử xem lạ…
+    101|   await ready();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > switching documents aborts stale native metadata and never displays the old document
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-busy[39m=[32m"false"[39m
+        [33mclass[39m=[32m"word-document-viewer"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-label[39m=[32m"Điều khiển Word"[39m
+          [33mclass[39m=[32m"word-document-toolbar"[39m
+          [33mrole[39m=[32m"toolbar"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"word-document-label"[39m
+          [36m>[39m
+            [0mBản xem Word[0m
+          [36m</span>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+            [33mclass[39m=[32m"button button-ghost"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33mclass[39m=[32m"lucide lucide-minus"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M5 12h14"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<output[39m
+            [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+          [36m>[39m
+            [0m100[0m
+            [0m%[0m
+          [36m</output>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Phóng to Word"[39m
+            [33mclass[39m=[32m"button button-ghost"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33mclass[39m=[32m"lucide lucide-plus"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"15"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"15"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M5 12h14"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v14"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+            [33maria-pressed[39m=[32m"true"[39m
+            [33mclass[39m=[32m"button button-ghost"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0m100%[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"button button-ghost"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mVừa ngang[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"word-document-note"[39m
+        [36m>[39m
+          [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+        [36m</p>[39m
+        [36m<iframe[39m
+          [33mclass[39m=[32m"word-document-frame"[39m
+          [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+          [33msandbox[39m=[32m"allow-same-origin"[39m
+          [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+          [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/components/WordDocumentViewer.native.test.tsx:111:51
+    109|   vi.mocked(documentApi.preview).mockImplementation((id) => id === "a"…
+    110|   const { rerender, unmount } = render(<WordDocumentViewer documentId=…
+    111|   await waitFor(() => expect(documentApi.preview).toHaveBeenCalledTime…
+       |                                                   ^
+    112|   const oldSignal = vi.mocked(documentApi.preview).mock.calls[0][1]!;
+    113|   rerender(<WordDocumentViewer documentId="b" documentName="b.doc" />);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > late native image responses after close never create object URLs
+TestingLibraryElementError: Unable to find role="spinbutton" and name "Trang Word"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ready src/components/WordDocumentViewer.native.test.tsx:26:28
+     24| afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+     25|
+     26| const ready = () => screen.findByRole("spinbutton", { name: "Trang Wor…
+       |                            ^
+     27|
+     28| test("native Word uses 96dpi geometry unchanged and loads only neighbo…
+ ❯ src/components/WordDocumentViewer.native.test.tsx:126:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/components/WordDocumentViewer.native.test.tsx > an invalid page image has an explicit retry and never becomes a blank success
+TestingLibraryElementError: Unable to find role="spinbutton" and name "Trang Word"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33mclass[39m=[32m"word-document-viewer"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Điều khiển Word"[39m
+        [33mclass[39m=[32m"word-document-toolbar"[39m
+        [33mrole[39m=[32m"toolbar"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"word-document-label"[39m
+        [36m>[39m
+          [0mBản xem Word[0m
+        [36m</span>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Thu nhỏ Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-minus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<output[39m
+          [33maria-label[39m=[32m"Tỷ lệ Word"[39m
+        [36m>[39m
+          [0m100[0m
+          [0m%[0m
+        [36m</output>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Phóng to Word"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33mclass[39m=[32m"lucide lucide-plus"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"15"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"15"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M5 12h14"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M12 5v14"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Kích thước gốc Word"[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m100%[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Vừa chiều ngang Word"[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-ghost"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mVừa ngang[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"word-document-note"[39m
+      [36m>[39m
+        [0mBố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.[0m
+      [36m</p>[39m
+      [36m<iframe[39m
+        [33mclass[39m=[32m"word-document-frame"[39m
+        [33mreferrerpolicy[39m=[32m"no-referrer"[39m
+        [33msandbox[39m=[32m"allow-same-origin"[39m
+        [33msrcdoc[39m=[32m"<html><body>Approximate Word</body></html>"[39m
+        [33mtitle[39m=[32m"Bản xem Word — a.docx"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ready src/components/WordDocumentViewer.native.test.tsx:26:28
+     24| afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+     25|
+     26| const ready = () => screen.findByRole("spinbutton", { name: "Trang Wor…
+       |                            ^
+     27|
+     28| test("native Word uses 96dpi geometry unchanged and loads only neighbo…
+ ❯ src/components/WordDocumentViewer.native.test.tsx:137:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed (13)
+   Start at  20:27:03
+   Duration  13.88s (transform 74ms, setup 126ms, import 181ms, tests 13.13s, environment 348ms)
+

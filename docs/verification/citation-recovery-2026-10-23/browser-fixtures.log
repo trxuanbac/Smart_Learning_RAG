@@ -1,0 +1,54 @@
+
+> smart-learning-rag-frontend@0.1.0 test:e2e
+> playwright test
+
+
+Running 36 tests using 4 workers
+
+  -   1 e2e/backend.spec.ts:43:3 › real backend integration › admin catalog and promotion → lecturer upload → student SUBJECT chat with persisted sources
+  -   2 e2e/backend.spec.ts:164:3 › real backend integration › PRIVATE_DOCUMENT chat works for the uploader and is inaccessible to another user
+(node:45821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45822) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 e2e/chat-streaming.spec.ts:130:3 › stream completes one persisted exchange with accurate evidence labels on mobile (2.0s)
+  ✓   4 e2e/chat-polish.spec.ts:112:3 › chat keeps long content contained and supports keyboard drafts at 1440px (2.2s)
+  ✓   7 e2e/chat-streaming.spec.ts:130:3 › json completes one persisted exchange with accurate evidence labels on mobile (1.1s)
+  ✓   8 e2e/chat-polish.spec.ts:112:3 › chat keeps long content contained and supports keyboard drafts at 390px (1.7s)
+  ✓   5 e2e/answer-quality.spec.ts:4:3 › safe answers, stable citations and scoped summary at 1440px (4.0s)
+  ✓   9 e2e/chat-streaming.spec.ts:159:1 › stream errors discard unvalidated output and preserve the retry draft (883ms)
+  ✓  10 e2e/chat-polish.spec.ts:174:1 › mobile conversation history exposes retry and recovers without losing a draft (911ms)
+  ✓  13 e2e/chat-polish.spec.ts:194:1 › a conversation with no saved sources makes no evidence claim (815ms)
+  ✓  12 e2e/chat-streaming.spec.ts:178:3 › missing-citation displays a safe Vietnamese error and preserves draft on mobile (1.8s)
+  ✓  14 e2e/google-auth.spec.ts:15:3 › Google UI fixture navigates to student workspace at 1440px (1.2s)
+  ✓  16 e2e/google-auth.spec.ts:80:3 › disabled Google leaves registration usable at 1440px (475ms)
+  ✓  15 e2e/chat-streaming.spec.ts:178:3 › private-error displays a safe Vietnamese error and preserves draft on mobile (1.4s)
+  ✓  17 e2e/google-auth.spec.ts:15:3 › Google UI fixture navigates to student workspace at 390px (606ms)
+  ✓  11 e2e/answer-quality.spec.ts:4:3 › safe answers, stable citations and scoped summary at 390px (4.0s)
+  ✓  19 e2e/google-auth.spec.ts:80:3 › disabled Google leaves registration usable at 390px (471ms)
+  ✓  18 e2e/chat-streaming.spec.ts:216:1 › stop before headers returns the question to the composer without another POST (1.0s)
+  ✓   3 e2e/documents-processing.spec.ts:109:1 › queued upload shows actual OCR progress and becomes available to ask on mobile (8.8s)
+  ✓  20 e2e/layout.spec.ts:6:3 › student workspace is usable at 1440px (857ms)
+  ✓  21 e2e/lecturer.spec.ts:2:1 › lecturer can select SUBJECT and must choose a subject (766ms)
+  ✓  23 e2e/documents-processing.spec.ts:164:1 › a failed PDF displays safe guidance and can be queued again (856ms)
+  ✓  24 e2e/layout.spec.ts:6:3 › student workspace is usable at 390px (809ms)
+  ✓  25 e2e/route-loading.spec.ts:52:1 › login and registration render without requesting chat or research modules (847ms)
+  ✓  27 e2e/student.spec.ts:3:1 › student PDF upload uses PRIVATE and reports FAILED truthfully (1.2s)
+  ✓  28 e2e/route-loading.spec.ts:65:3 › STUDENT home preserves its guard without loading deferred modules (1.1s)
+  ✓  22 e2e/research.spec.ts:145:3 › research URL restores measured results and contains overflow at 1440px (2.8s)
+  ✓  29 e2e/route-loading.spec.ts:65:3 › LECTURER home preserves its guard without loading deferred modules (646ms)
+  ✓  31 e2e/route-loading.spec.ts:65:3 › ADMIN home preserves its guard without loading deferred modules (380ms)
+  ✓  26 e2e/documents-processing.spec.ts:188:1 › metadata failures preserve a filtered row until it reaches READY (3.2s)
+  ✓  32 e2e/route-loading.spec.ts:85:1 › a deferred research module keeps the workspace usable while loading (736ms)
+  ✓  30 e2e/research.spec.ts:145:3 › research URL restores measured results and contains overflow at 390px (2.1s)
+  ✓  34 e2e/research.spec.ts:208:3 › STUDENT cannot navigate to research or see its admin menu (361ms)
+  ✓  35 e2e/research.spec.ts:208:3 › LECTURER cannot navigate to research or see its admin menu (367ms)
+  ✓  33 e2e/route-loading.spec.ts:112:1 › a failed deferred module exposes recovery and reloads the current route (1.6s)
+  ✓  36 e2e/research.spec.ts:219:1 › manual scoring keeps generated answers immutable and submits nullable rubric cells at 390px (1.5s)
+
+  2 skipped
+  34 passed (17.0s)

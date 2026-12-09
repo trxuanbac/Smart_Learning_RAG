@@ -1,0 +1,61 @@
+{
+  "generator": "backend/scripts/render_thesis_figures.py",
+  "figures": [
+    {
+      "figure": "2.1",
+      "caption": "Luồng RAG ở mức khái niệm; bước xác thực nghiệp vụ được mô tả tại Chương 3.",
+      "chapter": "docs/thesis/chapters/02_background.md",
+      "mermaid_fence": 1,
+      "png": "hinh-2-1-rag-concept.png",
+      "svg": "hinh-2-1-rag-concept.svg",
+      "width_inches": 6.5,
+      "height_inches": 5.0,
+      "png_width_pixels": 2340,
+      "png_height_pixels": 1800,
+      "dpi": 360,
+      "minimum_font_points": 8.3
+    },
+    {
+      "figure": "3.1",
+      "caption": "Kiến trúc thành phần và trách nhiệm lưu trữ.",
+      "chapter": "docs/thesis/chapters/03_design.md",
+      "mermaid_fence": 1,
+      "png": "hinh-3-1-system-architecture.png",
+      "svg": "hinh-3-1-system-architecture.svg",
+      "width_inches": 6.5,
+      "height_inches": 8.0,
+      "png_width_pixels": 2340,
+      "png_height_pixels": 2880,
+      "dpi": 360,
+      "minimum_font_points": 8.0
+    },
+    {
+      "figure": "3.2",
+      "caption": "Quan hệ giữa tám bảng nghiệp vụ; không biểu diễn vector như một cột SQL.",
+      "chapter": "docs/thesis/chapters/03_design.md",
+      "mermaid_fence": 2,
+      "png": "hinh-3-2-database-erd.png",
+      "svg": "hinh-3-2-database-erd.svg",
+      "width_inches": 6.5,
+      "height_inches": 8.0,
+      "png_width_pixels": 2340,
+      "png_height_pixels": 2880,
+      "dpi": 360,
+      "minimum_font_points": 8.0
+    },
+    {
+      "figure": "3.3",
+      "caption": "Trình tự hỏi đáp; lỗi provider hoặc nguồn không hợp lệ làm lượt lưu bị hủy.",
+      "chapter": "docs/thesis/chapters/03_design.md",
+      "mermaid_fence": 3,
+      "png": "hinh-3-3-question-answer-sequence.png",
+      "svg": "hinh-3-3-question-answer-sequence.svg",
+      "width_inches": 6.5,
+      "height_inches": 8.0,
+      "png_width_pixels": 2340,
+      "png_height_pixels": 2880,
+      "dpi": 360,
+      "minimum_font_points": 8.0
+    }
+  ]
+}

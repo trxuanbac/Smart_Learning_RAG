@@ -1,0 +1,13 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+
+ Test Files  43 passed (43)
+      Tests  292 passed (292)
+   Start at  18:20:12
+   Duration  19.42s (transform 1.02s, setup 3.30s, import 4.65s, tests 15.92s, environment 10.59s)
+

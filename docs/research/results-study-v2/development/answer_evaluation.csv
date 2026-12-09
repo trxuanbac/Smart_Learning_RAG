@@ -1,0 +1,80 @@
+question_id,question_type,reference_answer,system_answer,correctness_score,faithfulness_score,citation_score,notes
+Q001,DEFINITION,"Máy chủ là hệ thống cung cấp dịch vụ và xử lý yêu cầu từ các máy khách. Theo tài liệu, máy chủ hoạt động liên tục 24/7, có cấu hình mạnh và ổn định, đồng thời giữ vai trò trung tâm của hệ thống công nghệ thông tin.","Theo tài liệu, **máy chủ (Server)** và các đặc điểm hoạt động của nó được định nghĩa như sau:
+
+### 1. Khái niệm máy chủ (Server)
+* Là hệ thống cung cấp dịch vụ [6c98195e-4a26-565c-abf1-ef0299f18a41](source:6c98195e-4a26-565c-abf1-ef0299f18a41).
+* Có chức năng xử lý yêu cầu từ các máy khách (Client) [6c98195e-4a26-565c-abf1-ef0299f18a41](source:6c98195e-4a26-565c-abf1-ef0299f18a41).
+* Đóng vai trò là trung tâm của hệ thống công nghệ thông tin (CNTT) [6c98195e-4a26-565c-abf1-ef0299f18a41](source:6c98195e-4a26-565c-abf1-ef0299f18a41).
+
+### 2. Các đặc điểm chính
+* **Hoạt động liên tục:** Máy chủ hoạt động liên tục 24/7 [6c98195e-4a26-565c-abf1-ef0299f18a41](source:6c98195e-4a26-565c-abf1-ef0299f18a41), đảm bảo tính ổn định cao [6c98195e-4a26-565c-abf1-ef0299f18a41](source:6c98195e-4a26-565c-abf1-ef0299f18a41) và khả năng vận hành không gián đoạn [bd6905a1-de88-5cad-bfb1-07211b4230da](source:bd6905a1-de88-5cad-bfb1-07211b4230da).
+* **Cấu hình mạnh mẽ:** 
+  * Sở hữu CPU đa nhân với hiệu năng cao [bd6905a1-de88-5cad-bfb1-07211b4230da](source:bd6905a1-de88-5cad-bfb1-07211b4230da).
+  * Dung lượng RAM lớn và có hỗ trợ ECC [bd6905a1-de88-5cad-bfb1-07211b4230da](source:bd6905a1-de88-5cad-bfb1-07211b4230da).
+  * Sử dụng ổ cứng RAID giúp đảm bảo an toàn cho dữ liệu [bd6905a1-de88-5cad-bfb1-07211b4230da](source:bd6905a1-de88-5cad-bfb1-07211b4230da).
+  * Được trang bị card mạng tốc độ cao [bd6905a1-de88-5cad-bfb1-07211b4230da](source:bd6905a1-de88-5cad-bfb1-07211b4230da).",,,,
+Q002,DEFINITION,"OS Server là hệ điều hành dành cho máy chủ. Nó quản lý tài nguyên phần cứng, cung cấp môi trường chạy dịch vụ, bảo đảm bảo mật và sự ổn định, làm nền tảng cho hệ thống.","**OS Server (Hệ điều hành máy chủ)** là hệ thống dùng làm nền tảng cho hệ thống [e83284ee-8d77-59bf-8899-9754723efcb5](source:e83284ee-8d77-59bf-8899-9754723efcb5). 
+
+Trong hệ thống máy chủ, OS Server đảm nhận các vai trò sau:
+* Quản lý tài nguyên phần cứng [e83284ee-8d77-59bf-8899-9754723efcb5](source:e83284ee-8d77-59bf-8899-9754723efcb5).
+* Cung cấp môi trường chạy dịch vụ [e83284ee-8d77-59bf-8899-9754723efcb5](source:e83284ee-8d77-59bf-8899-9754723efcb5).
+* Đảm bảo bảo mật và ổn định [e83284ee-8d77-59bf-8899-9754723efcb5](source:e83284ee-8d77-59bf-8899-9754723efcb5).",,,,
+Q003,FACTUAL,"Ba giao thức được nêu là SMTP, POP3 và IMAP.","Ba giao thức được nêu trong phần Mail Server của tài liệu là:
+
+* **SMTP** [49fcf810-0a3a-57d1-aeae-fabcd3622228](source:49fcf810-0a3a-57d1-aeae-fabcd3622228)
+* **POP3** [49fcf810-0a3a-57d1-aeae-fabcd3622228](source:49fcf810-0a3a-57d1-aeae-fabcd3622228)
+* **IMAP** [49fcf810-0a3a-57d1-aeae-fabcd3622228](source:49fcf810-0a3a-57d1-aeae-fabcd3622228)",,,,
+Q004,FACTUAL,"Các công việc gồm đặt hostname, cấu hình địa chỉ IP, tạo người dùng quản trị, cấu hình firewall và cập nhật hệ thống.",Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.,,,,
+Q005,COMPARISON,"Trong slide, HDD được nhấn mạnh ở dung lượng lớn, còn SSD được nhấn mạnh ở tốc độ cao.","Theo slide Ổ cứng, HDD và SSD được nhấn mạnh ở những đặc điểm khác nhau sau:
+
+* **HDD:** Dung lượng lớn [60210c81-ff74-5fd3-a315-26f37a09f09e](source:60210c81-ff74-5fd3-a315-26f37a09f09e).
+* **SSD:** Tốc độ cao [60210c81-ff74-5fd3-a315-26f37a09f09e](source:60210c81-ff74-5fd3-a315-26f37a09f09e).",,,,
+Q006,SYNTHESIS,"Theo sơ đồ, cần cài Web Server, kết nối Database, tải mã nguồn ứng dụng lên máy chủ, kiểm thử hệ thống rồi đưa vào vận hành. Kế hoạch phải giữ đúng trình tự này và đặt việc kiểm thử trước bước vận hành.","Dựa vào sơ đồ Triển khai ứng dụng, kế hoạch các công việc được thực hiện theo thứ tự tuần tự như sau:
+
+1. **Cài Web Server** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622)
+2. **Kết nối Database** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622)
+3. **Upload source code** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622)
+4. **Kiểm thử hệ thống** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622)
+5. **Đưa vào vận hành** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622)
+
+**Xác định bước thực hiện trước khi đưa hệ thống vào vận hành:**
+Bước trực tiếp phải thực hiện ngay trước khi đưa hệ thống vào vận hành là **Kiểm thử hệ thống** [b88a81e6-61d1-549b-8e04-37011a955622](source:b88a81e6-61d1-549b-8e04-37011a955622).",,,,
+Q007,DEFINITION,"WAN là viết tắt của Wide Area Network, chỉ mạng diện rộng kết nối nhiều khu vực.","WAN là viết tắt của cụm từ **Wide Area Network** [87e86687-6b7d-5d3f-8b95-881dab98f5a5].
+
+WAN được mô tả là:
+* Là mạng diện rộng kết nối nhiều khu vực [87e86687-6b7d-5d3f-8b95-881dab98f5a5].
+* Có khả năng kết nối giữa các tỉnh hoặc quốc gia [87e86687-6b7d-5d3f-8b95-881dab98f5a5].
+* Thường sử dụng Router để truyền dữ liệu [87e86687-6b7d-5d3f-8b95-881dab98f5a5].
+* Internet là mạng WAN lớn nhất thế giới [87e86687-6b7d-5d3f-8b95-881dab98f5a5].",,,,
+Q008,DEFINITION,"Cổng Console cung cấp khả năng quản lý ngoài băng tần (out-of-band management), bằng kết nối trực tiếp tới thiết bị. Kết nối này không đi qua mạng dữ liệu sản xuất, nên có thể dùng để cấu hình lần đầu hoặc phục hồi khi mạng chính gặp sự cố.","Dựa trên tài liệu được cung cấp, thông tin về cổng Console được trả lời như sau:
+
+* **Kiểu quản lý:** Cổng Console cung cấp khả năng quản lý ngoài băng tần (out-of-band management), tức là kết nối trực tiếp đến thiết bị [a1b6a4b9-6c78-5a28-802e-e0bb5c700ac5].
+* **Độ phụ thuộc vào mạng dữ liệu sản xuất:** Không phụ thuộc vào mạng dữ liệu sản xuất (tách biệt hoàn toàn với lưu lượng dữ liệu và không cần phụ thuộc vào kết nối mạng) [a1b6a4b9-6c78-5a28-802e-e0bb5c700ac5, 3b6a310f-2749-5587-9d34-534458a4a43c].
+* **Tình huống sử dụng:** Được dùng để cấu hình Router lần đầu tiên hoặc phục hồi hệ thống khi mạng chính gặp sự cố [a1b6a4b9-6c78-5a28-802e-e0bb5c700ac5, 3b6a310f-2749-5587-9d34-534458a4a43c].",,,,
+Q009,FACTUAL,"Dùng lệnh enable để chuyển từ User EXEC sang Privileged EXEC. Dấu nhắc ở Privileged EXEC kết thúc bằng ký hiệu #, ví dụ Router#.","Từ chế độ User EXEC, để chuyển vào chế độ Privileged EXEC (Chế độ đặc quyền), bạn sử dụng lệnh sau:
+
+* **Lệnh truy cập:** `enable` [1846cc50-6db0-5538-9916-ff08140b7112, d3ca7c9c-0f6b-5efa-8310-8d7f093ae2bb]. (Lưu ý: Thường sẽ bị yêu cầu nhập mật khẩu nếu đã cấu hình bảo mật [1846cc50-6db0-5538-9916-ff08140b7112]).
+* **Dấu hiệu nhận biết chế độ mới:** Lời nhắc dòng lệnh kết thúc bằng ký hiệu `#` (Ví dụ: `Router#`) [1846cc50-6db0-5538-9916-ff08140b7112].",,,,
+Q010,FACTUAL,Dùng lệnh copy running-config startup-config để lưu cấu hình đang chạy trong RAM thành cấu hình khởi động trong NVRAM. Cấu hình đã lưu trong NVRAM không bị mất khi thiết bị mất điện.,"Để lưu cấu hình đang chạy từ RAM sang NVRAM nhằm giữ lại cấu hình cho lần khởi động sau của Router, bạn sử dụng lệnh sau:
+
+* `copy running-config startup-config` [5ddd57b8-7087-5c0d-af5b-166430985ac5, d3ca7c9c-0f6b-5efa-8310-8d7f093ae2bb]",,,,
+Q011,COMPARISON,"Chuyển mạch kênh thiết lập đường truyền cố định và dành riêng băng thông trong suốt phiên liên lạc, nên kém hiệu quả nếu dữ liệu không được truyền liên tục. Chuyển mạch gói chia dữ liệu thành các gói tin, định tuyến qua mạng dùng chung và không cần thiết lập đường truyền trước.","Theo tài liệu, chuyển mạch kênh và chuyển mạch gói có sự khác biệt rõ rệt về cách thiết lập đường truyền, sử dụng tài nguyên mạng và xử lý dữ liệu như sau:
+
+*   **Cách thiết lập đường truyền:**
+    *   **Chuyển mạch kênh:** Thiết lập một đường truyền cố định trước khi truyền và kéo dài trong suốt phiên liên lạc [5648e7d0-3810-557d-bec9-8ac4e953d331].
+    *   **Chuyển mạch gói:** Không cần thiết lập đường truyền trước [5648e7d0-3810-557d-bec9-8ac4e953d331].
+*   **Sử dụng tài nguyên mạng:**
+    *   **Chuyển mạch kênh:** Dành riêng băng thông trong suốt phiên liên lạc, dẫn đến kém hiệu quả nếu không truyền dữ liệu liên tục [5648e7d0-3810-557d-bec9-8ac4e953d331].
+    *   **Chuyển mạch gói:** Sử dụng mạng dùng chung, linh hoạt và có chi phí rẻ hơn nhiều [5648e7d0-3810-557d-bec9-8ac4e953d331].
+*   **Xử lý dữ liệu:**
+    *   **Chuyển mạch kênh:** Truyền tải dòng dữ liệu liên tục trong kênh đã được thiết lập riêng [5648e7d0-3810-557d-bec9-8ac4e953d331].
+    *   **Chuyển mạch gói:** Dữ liệu được chia nhỏ thành các gói tin và được định tuyến qua mạng [5648e7d0-3810-557d-bec9-8ac4e953d331].",,,,
+Q012,SYNTHESIS,"Đầu tiên, POST trong ROM kiểm tra CPU, RAM và các giao diện phần cứng. Tiếp theo, Bootstrap trong ROM khởi tạo các thành phần cốt lõi và hệ thống tệp Flash. Sau đó Boot loader tìm Cisco IOS trong Flash và nạp vào RAM. Cuối cùng IOS lấy startup-config từ NVRAM, nạp vào RAM thành running-config để Router sẵn sàng hoạt động.","Dựa trên tài liệu được cung cấp, quá trình khởi động của Router từ khi bật nguồn đến khi có cấu hình đang chạy trong RAM liên quan đến các bước và vai trò của các loại bộ nhớ như sau:
+
+### Quá trình khởi động và vai trò các bộ nhớ qua các bước
+
+*   **Bước 3 - Tìm và tải IOS:** Bộ khởi động (Boot loader) tìm kiếm hệ điều hành Cisco IOS trong bộ nhớ Flash và nạp nó vào RAM [44000915-600e-5a05-8d14-f30abe9167d8].
+    *   *Vai trò bộ nhớ Flash:* Là nơi chuyên dùng để lưu trữ tệp hình ảnh hệ điều hành Cisco IOS và các tệp hệ thống khác, dữ liệu không bị mất khi tắt nguồn [59a5bd72-9c3f-5694-95b6-d9f3db573e46].
+*   **Bước 4 - Nạp file cấu hình:** Hệ điều hành IOS tìm tệp cấu hình đã lưu (`startup-config`) trong bộ nhớ NVRAM để nạp vào RAM, tạo thành cấu hình hoạt động hiện tại (`running-config`) và đưa Router vào trạng thái sẵn sàng [44000915-600e-5a05-8d14-f30abe9167d8].
+    *   *Vai trò bộ nhớ NVRAM:* Dùng để lưu trữ tệp cấu hình khởi động (`startup-config`), chứa toàn bộ các lệnh cấu hình sẽ được nạp vào RAM khi khởi động và không bị mất đi khi thiết bị mất điện [59a5bd72-9c3f-5694-95b6-d9f3db573e46].
+    *   *Vai trò bộ nhớ RAM:* Đóng vai trò là bộ nhớ làm việc chính, tiếp nhận tệp cấu hình từ NVRAM để lưu trữ tệp cấu hình đang chạy (`running-config`), giúp Router vận hành các tiến trình và lưu trữ dữ liệu hoạt động tạm thời [761e8f27-5dfa-568f-9396-d27cfc1651d9].",,,,

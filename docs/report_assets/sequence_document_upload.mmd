@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor User as Lecturer or Student
+    participant UI as Frontend
+    participant API as FastAPI
+    participant Service as DocumentService
+    participant SQL as PostgreSQL
+    participant File as PDF storage
+    participant Index as DocumentIndexingService
+    participant Loader as PDFDocumentLoader
+    participant Clean as TextCleaner
+    participant Chunker as DocumentChunker
+    participant Embed as EmbeddingProvider
+    participant Vector as ChromaVectorStore
+    User->>UI: Select PDF and allowed visibility
+    UI->>API: Multipart upload with Bearer token
+    API->>Service: Authenticated user and validated fields
+    Service->>Service: Check role subject MIME size filename
+    Service->>File: Write UUID.pdf
+    Service->>SQL: Commit document UPLOADED then PROCESSING
+    Service->>Index: index_pdf with configured chunk parameters
+    Index->>Loader: Read individual original pages
+    Loader-->>Index: DocumentPage list
+    Index->>Clean: Normalize whitespace per page
+    Index->>Chunker: Create DocumentChunk list
+    Index->>Embed: Batch encode text
+    Index->>Vector: Upsert chunks with original display name adapter
+    Vector-->>Index: Stored successfully
+    Index-->>Service: IndexingResult and captured chunks
+    alt Indexing succeeds
+        Service->>SQL: Insert chunk metadata and commit READY
+    else Indexing fails
+        Service->>Vector: Compensate partial writes
+        Service->>SQL: Remove partial SQL chunks and commit FAILED
+    end
+    Service-->>API: DocumentResponse with final status
+    API-->>UI: 201; UI reports READY or FAILED truthfully

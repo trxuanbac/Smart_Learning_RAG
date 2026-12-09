@@ -1,0 +1,30 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run --run
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ✓ src/components/MessageComposer.test.tsx (3 tests) 414ms
+ ✓ src/components/CatalogForms.test.tsx (2 tests) 484ms
+ ✓ src/pages/DocumentsPage.test.tsx (3 tests) 388ms
+ ✓ src/components/research/ResearchWorkflow.test.tsx (12 tests) 868ms
+ ✓ src/components/AnswerContent.test.tsx (13 tests) 1090ms
+ ✓ src/api/conversationApi.test.ts (17 tests) 368ms
+ ✓ src/pages/ChatPage.test.tsx (6 tests) 1229ms
+   ✓ shows incremental plain text then replaces it with only the validated persisted exchange  437ms
+ ✓ src/components/SourceCard.test.tsx (3 tests) 254ms
+ ✓ src/components/research/ResearchEvidence.test.tsx (2 tests) 238ms
+ ✓ src/contexts/AuthContext.test.tsx (4 tests) 129ms
+ ✓ src/components/MessageList.test.tsx (6 tests) 122ms
+ ✓ src/api/http.test.ts (8 tests) 10ms
+ ✓ src/api/researchApi.test.ts (5 tests) 8ms
+ ✓ src/pages/MajorsBrowserPage.test.tsx (1 test) 61ms
+ ✓ src/pages/ResearchPage.test.tsx (5 tests) 2415ms
+   ✓ polls persisted jobs to completion  2073ms
+
+ Test Files  15 passed (15)
+      Tests  90 passed (90)
+   Start at  19:22:15
+   Duration  4.20s (transform 1.09s, setup 2.36s, collect 4.65s, tests 8.08s, environment 6.56s, prepare 980ms)
+

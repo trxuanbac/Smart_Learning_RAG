@@ -1,0 +1,67 @@
+{
+  "status": "direct_word_preview_fixes_verified_with_limits",
+  "date": "2026-10-29",
+  "user_decision": "Giữ Word, không tạo PDF",
+  "scope": "DOCX preview in admin document details. Original files, RAG interfaces, locators and backend APIs unchanged.",
+  "verification": {
+    "frontend_tests": 432,
+    "frontend_test_files": 59,
+    "browser_tests": 57,
+    "typecheck_and_production_build": "PASS",
+    "prettier": "PASS",
+    "project_contract_checks": 63,
+    "document_data": "synthetic only",
+    "llm_calls": 0
+  },
+  "changes": [
+    "Respect saved and manual page breaks, including multiple breaks in one paragraph",
+    "Preserve next-page/default section boundaries, continuous sections and native portrait/landscape paper geometry",
+    "Keep the final paragraph fragment in its original section",
+    "Apply styled pageBreakBefore once without blank continuation sheets",
+    "Use an outline outside native paper width instead of a border that narrows content"
+  ],
+  "tested_docx_features": [
+    "Vietnamese/English text",
+    "Source byte equality on download",
+    "Table and embedded image",
+    "Arial12pt body, Arial18pt bold heading across continuations",
+    "Headers and footers",
+    "Native OOXML paper size and margins",
+    "Read-only authenticated preview",
+    "Iframe isolation and zero external viewer requests"
+  ],
+  "physical_word_pages_verified": false,
+  "generated_pdf_or_raster_document_previews": false,
+  "note_on_pngs": "Browser screenshots of synthetic test documents only; not raster conversions of uploaded Word files.",
+  "remaining_limits": [
+    "No realtime Microsoft Word pagination engine",
+    "Missing or stale saved page breaks cannot certify physical Word pages",
+    "Non-embedded unavailable fonts and complex objects can change layout",
+    "Odd/even section parity, column breaks, fields and complex layout not verified",
+    "Legacy DOC remains extracted text"
+  ],
+  "observed_test_instability": "One earlier full run failed in an existing ResearchReviewPanel asynchronous test. Its selected rerun and the final full 432-test run passed; no research files were changed. Root cause not established.",
+  "build_note": "Existing main-bundle warning above500kB remains; build passed.",
+  "historical_pngs_restored": 200,
+  "screenshots": [
+    "breakInsideSection-third-sheet.png",
+    "continuous-section-one-sheet.png",
+    "defaultSections-first-sheet.png",
+    "defaultSections-second-sheet.png",
+    "landscapeSections-first-sheet.png",
+    "landscapeSections-second-sheet.png",
+    "multipleSavedBreaks-third-sheet.png",
+    "nextPageSections-first-sheet.png",
+    "nextPageSections-second-sheet.png",
+    "saved-break-first-sheet.png",
+    "saved-break-second-sheet.png",
+    "styledSavedBreaks-third-sheet.png"
+  ],
+  "source_sha256": {
+    "frontend/src/utils/renderWordPreview.ts": "094143749dd78af3162a8cac0b4b1b69b9b5c22ef5b0391adc543614bed37440",
+    "frontend/src/utils/preserveWordSectionBreaks.ts": "8b92fa1e6cb9d503f9497cb091d70ff6e9d92945631c9dd78274e249e817a0e4",
+    "frontend/src/utils/renderWordPreview.test.ts": "c2babfa532c18d42a88990a7fa221afef98bef3b0484676f23f21247e778f290",
+    "frontend/src/test/fixtures/word-pagination-docx.json": "619300459471de1172e1b8cec82e6c458ed48381d4fbfafb0ac67c460ccb8f5a",
+    "frontend/e2e/admin-word-preview.spec.ts": "5dbd9b5be4359b5400854366480684b162c7bb4e0c722bb76fc199862c4ac708"
+  }
+}

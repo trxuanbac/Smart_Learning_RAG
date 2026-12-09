@@ -1,0 +1,148 @@
+.word-source-viewer {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.word-original-file {
+  padding: 1rem;
+}
+.word-original-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.word-original-heading > svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--color-primary, #0f766e);
+}
+.word-original-heading > div {
+  flex: 1;
+}
+.word-original-heading h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.word-original-name {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground, #64716f);
+}
+.word-original-format {
+  border: 1px solid var(--color-border, #e3e8e7);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+.word-original-description {
+  margin-block: 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--color-muted-foreground, #64716f);
+}
+.word-original-file .button {
+  min-height: 2.75rem;
+}
+.word-original-pagination {
+  margin-top: 0.65rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground, #64716f);
+}
+.word-original-error {
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--color-destructive, #b42318);
+}
+.word-extraction-error {
+  padding: 0 1rem 1rem;
+  font-size: 0.8rem;
+  color: var(--color-destructive, #b42318);
+}
+.word-extraction-error .button {
+  margin-top: 0.65rem;
+}
+.word-extracted-text {
+  border-top: 1px solid var(--color-border, #e3e8e7);
+}
+.word-extracted-text > summary {
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.word-extracted-text > summary:hover {
+  background: var(--color-muted, #f1f5f4);
+}
+.word-extracted-text > summary:focus-visible {
+  outline: 2px solid var(--color-primary, #0f766e);
+  outline-offset: -3px;
+}
+.word-source-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  font-size: 0.8rem;
+}
+.word-source-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.word-source-toolbar input {
+  width: 5rem;
+  min-height: 2.5rem;
+}
+.word-source-note {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground, #64716f);
+  line-height: 1.6;
+}
+.word-source-segments {
+  min-height: 0;
+  max-height: 50dvh;
+  overflow: auto;
+  padding: 0.25rem 1rem 1rem;
+  overscroll-behavior: contain;
+}
+.word-source-segment {
+  margin-bottom: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border, #e3e8e7);
+  border-radius: 0.5rem;
+  scroll-margin: 0.75rem;
+}
+.word-source-segment h3 {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground, #64716f);
+  margin-bottom: 0.5rem;
+}
+.word-source-segment p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.word-source-segment.is-cited {
+  border-color: var(--color-primary, #0f766e);
+  background: var(--color-muted, #f1f5f4);
+}
+.source-preview .word-source-viewer {
+  max-height: 65dvh;
+}
+.pdf-evidence-panel > .word-source-viewer {
+  max-height: calc(100% - 80px);
+}
+@media (max-width: 639px) {
+  .word-original-file .button {
+    width: 100%;
+    justify-content: center;
+  }
+}

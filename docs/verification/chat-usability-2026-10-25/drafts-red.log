@@ -1,0 +1,131 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/components/MessageComposer.test.tsx src/pages/ChatPage.test.tsx src/contexts/AuthContext.test.tsx --maxWorkers=2
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/components/MessageComposer.test.tsx (6 tests | 2 failed) 205ms
+   × accepts a saved draft and clears it only after a successful explicit send 7ms
+   × a failed summary does not replace a different question being drafted 4ms
+ ❯ src/contexts/AuthContext.test.tsx (7 tests | 2 failed) 132ms
+   × login loads the real API profile and logout clears the session 67ms
+   × an expired session clears the current user 5ms
+ ❯ src/pages/ChatPage.test.tsx (9 tests | 2 failed) 785ms
+   × suggestions fill and focus the draft without sending or discarding existing text 24ms
+   × separate drafts survive conversation navigation and remount in the same session 148ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contexts/AuthContext.test.tsx > login loads the real API profile and logout clears the session
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/contexts/AuthContext.test.tsx:54:33
+     52|   await userEvent.click(screen.getByText("Đăng xuất"));
+     53|   expect(screen.getByText("Khách")).toBeInTheDocument();
+     54|   expect(sessionStorage.length).toBe(0);
+       |                                 ^
+     55| });
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/contexts/AuthContext.test.tsx > an expired session clears the current user
+AssertionError: expected '{"text":"Bản nháp riêng","updatedAt":…' to be null
+
+- Expected:
+null
+
++ Received:
+"{\"text\":\"Bản nháp riêng\",\"updatedAt\":1792926960438}"
+
+ ❯ src/contexts/AuthContext.test.tsx:109:75
+    107|   });
+    108|   await waitFor(() => expect(screen.getByText("Khách")).toBeInTheDocum…
+    109|   expect(sessionStorage.getItem("smart-learning-rag.chat-draft.fixture…
+       |                                                                           ^
+    110| });
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/components/MessageComposer.test.tsx > accepts a saved draft and clears it only after a successful explicit send
+Error: expect(element).toHaveValue(Bản nháp đã lưu)
+
+Expected the element to have value:
+  Bản nháp đã lưu
+Received:
+
+ ❯ src/components/MessageComposer.test.tsx:61:39
+     59|   const change = vi.fn();
+     60|   render(<MessageComposer pending={false} onSend={send} value="Bản nhá…
+     61|   expect(screen.getByRole("textbox")).toHaveValue("Bản nháp đã lưu");
+       |                                       ^
+     62|   await userEvent.click(screen.getByRole("button", { name: "Gửi câu hỏ…
+     63|   expect(send).toHaveBeenCalledWith("Bản nháp đã lưu");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/components/MessageComposer.test.tsx > a failed summary does not replace a different question being drafted
+Error: expect(element).toHaveValue(Câu hỏi đang soạn)
+
+Expected the element to have value:
+  Câu hỏi đang soạn
+Received:
+  Tóm tắt nội dung chính của tài liệu.
+ ❯ src/components/MessageComposer.test.tsx:70:39
+     68|   const change = vi.fn();
+     69|   render(<MessageComposer pending={false} onSend={vi.fn()} value="Câu …
+     70|   expect(screen.getByRole("textbox")).toHaveValue("Câu hỏi đang soạn");
+       |                                       ^
+     71|   expect(change).not.toHaveBeenCalled();
+     72| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/pages/ChatPage.test.tsx > suggestions fill and focus the draft without sending or discarding existing text
+Error: expect(element).toHaveValue(Giải thích các khái niệm quan trọng.)
+
+Expected the element to have value:
+  Giải thích các khái niệm quan trọng.
+Received:
+
+ ❯ src/pages/ChatPage.test.tsx:243:20
+    241|   const composer = await screen.findByRole("textbox", { name: "Câu hỏi…
+    242|   await userEvent.click(screen.getByRole("button", { name: "Giải thích…
+    243|   expect(composer).toHaveValue("Giải thích các khái niệm quan trọng.");
+       |                    ^
+    244|   expect(composer).toHaveFocus();
+    245|   await userEvent.clear(composer);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/pages/ChatPage.test.tsx > separate drafts survive conversation navigation and remount in the same session
+Error: expect(element).toHaveValue(Bản nháp hội thoại một)
+
+Expected the element to have value:
+  Bản nháp hội thoại một
+Received:
+
+ ❯ src/pages/ChatPage.test.tsx:262:46
+    260|   await userEvent.type(screen.getByRole("textbox"), "Bản nháp hội thoạ…
+    261|   await userEvent.click(screen.getByRole("link", { name: "Trở lại hội …
+    262|   expect(await screen.findByRole("textbox")).toHaveValue("Bản nháp hội…
+       |                                              ^
+    263|   view.unmount();
+    264|   renderChat();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  6 failed | 16 passed (22)
+   Start at  18:15:58
+   Duration  1.88s (transform 288ms, setup 340ms, import 664ms, tests 1.12s, environment 963ms)
+

@@ -1,0 +1,15 @@
+{
+  "artifact_kind": "PREPARATION_ONLY_NOT_RESEARCH_RESULTS",
+  "origin": "ASSISTANT_DERIVED_NOT_APPROVED",
+  "reviewer_name": null,
+  "reviewed_at": null,
+  "generation_or_retrieval_executed": false,
+  "files": {
+    "backend/data/research/evaluation/questions.csv": "1609269812d5ad11ca3d80966f61b30531eb31a9c7c44c2c2caf3345b101ac0a",
+    "backend/data/research/evaluation/questions_holdout.csv": "221fe197169275cc76d5affd250d6e49d81d3f9d68a6c6b0a77952b861484012",
+    "backend/data/research/evaluation/questions_holdout_v2.csv": "f1643bf4dadf360ac391630a6b4549e187c5d1238fc68f8820cfd4a2a96af7c4",
+    "docs/research/study_protocol.json": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+    "docs/research/study_protocol_amendment_01.json": "a3e618c5ae749bb2e68ebbbfcaa8ede4ccaeec3d54cc6c88e5c69723d78e82fb",
+    "docs/review/supplemental-gold/holdout_v2_gold_sources.json": "70cc233e09ebbcf0aa43238482e9337b96ccefb02b3eea5c5572af101d9bf23a"
+  }
+}

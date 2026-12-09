@@ -1,0 +1,42 @@
+
+Running 2 tests using 1 worker
+
+(node:38769) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 1440px (1.9s)
+  ✘  2 e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 390px (1.4s)
+
+
+  1) e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 390px 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 819
+    Received:    704
+
+      141 |     } else {
+      142 |       // Removing mobile navigation should give its freed height to the chat.
+    > 143 |       expect(collapsed!.y + collapsed!.height).toBeGreaterThanOrEqual(
+          |                                                ^
+      144 |         height - 25,
+      145 |       );
+      146 |       expect(collapsed!.y + collapsed!.height).toBeLessThanOrEqual(height - 23);
+        at /Users/chuoi/DATN/smart-learning-rag/frontend/e2e/chat-polish.spec.ts:143:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/chat-polish-sidebar-toggli-fb4d8--source-inspection-at-390px/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/chat-polish-sidebar-toggli-fb4d8--source-inspection-at-390px/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/chat-polish-sidebar-toggli-fb4d8--source-inspection-at-390px/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/chat-polish-sidebar-toggli-fb4d8--source-inspection-at-390px/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 390px 
+  1 passed (4.1s)

@@ -1,0 +1,7 @@
+{
+  "protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+  "csv_sha256": "221fe197169275cc76d5affd250d6e49d81d3f9d68a6c6b0a77952b861484012",
+  "question_count": 30,
+  "annotation_origin": "AI_ASSISTANT_SOURCE_REVIEWED; no independent human approval recorded",
+  "frozen_before_test_at_utc": "2026-10-19T13:23:33.449328+00:00"
+}

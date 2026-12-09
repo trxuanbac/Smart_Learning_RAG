@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "python_version": "3.12",
+  "resolver": {
+    "name": "uv",
+    "version": "0.13.5"
+  },
+  "runtime_platforms": {
+    "linux-amd64": "x86_64-unknown-linux-gnu",
+    "linux-arm64": "aarch64-unknown-linux-gnu"
+  },
+  "package_indexes": [
+    "https://pypi.org/simple",
+    "https://download.pytorch.org/whl/cpu"
+  ],
+  "sources": {
+    "requirements.txt": "af2db3377e0d1191d9b23fb90290d6f172775dc3c908f5712606b681e34375ce",
+    "requirements-dev.txt": "7987ced869f566cfbdaa0e141d73c92f4931fdaa9b1ba3f951357ed422338c4f",
+    "requirements-tooling.in": "221fc7d0cc26089c5ba7d408b95db764d2ab8ef1c274e330011439ade0c90844"
+  },
+  "locks": {
+    "linux-amd64.lock": {
+      "sha256": "246b8d02aa7fb9cce7d449089c2e8174c9fd41a16d7cabf5f89e72596512436f",
+      "package_count": 134
+    },
+    "linux-arm64.lock": {
+      "sha256": "246b8d02aa7fb9cce7d449089c2e8174c9fd41a16d7cabf5f89e72596512436f",
+      "package_count": 134
+    },
+    "torch-cpu.lock": {
+      "sha256": "28ae6cef4db2b76e008f8028bf2deee490faf30c9df87717125c061888bb43d9",
+      "package_count": 1
+    },
+    "tooling.lock": {
+      "sha256": "d37b4ded387b483d4f9498755a03d989bb7a6aba62d65ce0163c76eaa3915dfc",
+      "package_count": 2
+    }
+  }
+}

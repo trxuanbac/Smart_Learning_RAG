@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-10-22T12:27:52.976659+00:00",
+  "manifest_sources_assets_and_outputs": "all_hashes_match",
+  "pdf_pages": 56,
+  "all_pdf_pages_a4": true,
+  "vietnamese_text_and_new_feature_section_present": true,
+  "pptx_slides": 16,
+  "pptx_speaker_notes": 15,
+  "docx_toc_field": true,
+  "artifacts_sha256": {
+    "thesis.docx": "43fedfcd0cc9a7fc0c0b01e8a3fc9683d9643bc904138ba4c5c1f7f6f7241ef2",
+    "thesis.html": "74b73366ad966a89c7ddd38d68595483de6b157ab4decd55102ceb39e55f97cd",
+    "defense.pptx": "0ed59a61ebbd8ecee742a76c0a190a9299e56cf6ac15e170889d935149377a1a",
+    "thesis.pdf": "463d18854896aa3c68477350caea6e6773de208d529613643c3e0830483ee567"
+  },
+  "visual_checks": [
+    "PDF cover and feature-section pages inspected locally.",
+    "Native PPTX previews recorded separately in docs/report_assets/defense_preview/manifest.json."
+  ]
+}

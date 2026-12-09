@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-24T10:23:06.807317+00:00",
+  "scope": "Profile-triggered account menu; remove standalone sidebar account entry; inline help and logout confirmation. Frontend-only change.",
+  "interaction": {
+    "initially_hidden": true,
+    "opens_only_after_profile_activation": true,
+    "avatar_name_role_visible": true,
+    "standalone_sidebar_account_entry_removed": true,
+    "standalone_logout_icon_removed": true,
+    "existing_account_routes_and_features_retained": true,
+    "help_inline_with_working_library_link": true,
+    "logout_requires_explicit_confirmation": true,
+    "cancel_returns_to_menu": true,
+    "escape_and_outside_click_preserve_session": true,
+    "keyboard_focus_restored": true,
+    "desktop_top_anchor_and_mobile_collision_placement": true
+  },
+  "tests": {
+    "focused_regression_red_failures": 9,
+    "focused_regression_green_passed": 9,
+    "frontend_unit_passed": 220,
+    "frontend_unit_files": 39,
+    "focused_browser_passed": 12,
+    "full_browser_passed": 55,
+    "full_browser_skipped": 2,
+    "skip_reason": "Optional real-backend harness not enabled.",
+    "typecheck_and_build": "passed",
+    "browser_roles": [
+      "ADMIN",
+      "LECTURER",
+      "STUDENT"
+    ],
+    "browser_viewport_widths": [
+      1440,
+      390
+    ]
+  },
+  "visual_review": {
+    "screenshots": "Synthetic authenticated browser fixtures; no real user session or research results.",
+    "desktop": "Compact panel immediately above bottom profile, all actions visible.",
+    "mobile": "Name and role remain visible; panel flips below when space above is insufficient; no horizontal overflow."
+  },
+  "unchanged": {
+    "backend_source": true,
+    "database_schema_and_records": true,
+    "rag_public_interfaces": true,
+    "official_evaluation_csv": true,
+    "historical_research_results": true,
+    "thesis_and_slides": true
+  },
+  "limits": {
+    "backend_suite_rerun": false,
+    "real_backend_e2e_rerun": false,
+    "real_llm_calls": 0,
+    "smtp_emails_sent": 0,
+    "public_deployment": false,
+    "fresh_docker_image_built_for_this_ui_change": false
+  },
+  "commands": {
+    "unit": "npm test",
+    "browser_focused": "npx playwright test e2e/logout-confirmation.spec.ts e2e/account-self-service.spec.ts --workers=1",
+    "browser_full": "npx playwright test --workers=1",
+    "build": "npm run build"
+  },
+  "log_sha256": {
+    "smart-learning-rag-account-menu-red.log": "7eba2482b90cb5c37b2ee847b8bceeed244eeb06f6723a0360d76595b5db956c",
+    "smart-learning-rag-account-menu-green.log": "29bb743ff4b7ea7410f6854d43bac047a72c265acc3b52ff5a3bcc2afdd478a0",
+    "smart-learning-rag-account-menu-unit-full.log": "869bccd5b89a22fe8d747d4cbfbdcdd26f5b9604355e0a3a36486ebc43a63f4b",
+    "smart-learning-rag-account-menu-browser.log": "385d5e43a6a12f8658e9335e46655f6c339f94815494459261fb6713e781c49e",
+    "smart-learning-rag-account-menu-browser-full.log": "89c1f455c1dece48503b5a6e876d765a600c476d842149fe0a88a250b8bee974",
+    "smart-learning-rag-account-menu-build.log": "83ba8f28d3590ce778e976c91c7c1ef3e137e73324f6d085710f0ca57d4053ff"
+  },
+  "files_changed": [
+    "frontend/src/components/auth/LogoutPopover.tsx",
+    "frontend/src/layouts/WorkspaceLayout.tsx",
+    "frontend/src/layouts/WorkspaceLayout.test.tsx",
+    "frontend/src/pages/AccountPage.test.tsx",
+    "frontend/src/styles.css",
+    "frontend/e2e/logout-confirmation.spec.ts",
+    "frontend/e2e/account-self-service.spec.ts",
+    "frontend/e2e/backend.spec.ts",
+    "docs/USER_GUIDE.md"
+  ]
+}

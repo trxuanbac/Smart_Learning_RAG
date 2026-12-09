@@ -1,0 +1,15 @@
+{
+  "configuration": {
+    "top_k": 5,
+    "repetitions": 3,
+    "vector_top_k": 20,
+    "keyword_top_k": 20,
+    "vector_weight": 1.0,
+    "keyword_weight": 1.0,
+    "rrf_k": 60,
+    "vector_score_threshold": null,
+    "rerank_top_n": 20,
+    "max_chunks": 5000
+  },
+  "sha256": "f1b225e1b00ca5279be13ef22152c57a7310a4e8d25e0787c3d1a4d66b48e5fb"
+}

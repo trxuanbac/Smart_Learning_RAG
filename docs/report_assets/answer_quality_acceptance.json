@@ -1,0 +1,175 @@
+{
+  "date": "2026-10-19",
+  "purpose": "Manual acceptance smoke check; not research measurements or human scoring",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "output_token_budget": 8192,
+  "thinking_level": "low",
+  "conversation_id": "9fcbfda8-0e0e-4d27-ae2e-301f979d25cf",
+  "documents": [
+    {
+      "id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+      "name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf"
+    },
+    {
+      "id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+      "name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "whole_document_summary",
+      "question": "Tóm tắt nội dung chính của tài liệu.",
+      "http_status": 201,
+      "elapsed_ms": 19663.97,
+      "answer": "*Phạm vi: phần văn bản đã lập chỉ mục của 2 tài liệu, 100 trang có văn bản; không bao gồm nội dung ảnh cần OCR hoặc phần chưa trích xuất được từ PDF.*\n\nDưới đây là tóm tắt nội dung chính từ các tài liệu được cung cấp:\n\n### Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf\n- **Khái niệm và vai trò:** Máy chủ (Server) là trung tâm hệ thống CNTT hoạt động 24/7 để cung cấp dịch vụ, quản lý tài nguyên và xử lý các yêu cầu từ máy khách (Client) qua mạng theo mô hình Client–Server [Chuong 1. Tổng quan...](source:bebc1bd1-5d48-5a1c-98dd-97d7751f00bf).\n- **Phần cứng và phân loại server:** Hệ thống máy chủ sở hữu cấu hình mạnh mẽ gồm CPU đa nhân, RAM ECC, ổ cứng RAID và card mạng tốc độ cao; được phân loại theo hình thức triển khai (Dedicated, VPS, Cloud, Hybrid) hoặc chức năng dịch vụ (Web, Database, File, Mail, DNS, Proxy) [Chuong 1. Tổng quan...](source:405d937a-ab37-5ff7-be73-68616418a7a1).\n- **Hệ điều hành và quản trị máy chủ:** Cung cấp môi trường chạy dịch vụ với các hệ điều hành phổ biến như Linux (Ubuntu, CentOS) và Windows Server, được quản lý thông qua giao diện dòng lệnh CLI, giao diện đồ họa GUI hoặc điều khiển từ xa qua SSH/RDP [Chuong 1. Tổng quan...](source:8f9afb0c-c33f-51f2-91a0-da4f7ca32d87).\n- **Quy trình triển khai dịch vụ:** Bao gồm việc chuẩn bị, cài đặt hệ điều hành, cấu hình IP/tường lửa, thiết lập các dịch vụ (Web Server, Database Server), đẩy mã nguồn, kiểm thử và đưa vào vận hành thực tế [Chuong 1. Tổng quan...](source:16e3677b-6675-5f8f-a680-63eccbd50453).\n\n### Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf\n- **Tổng quan về mạng WAN:** Mạng diện rộng (WAN) kết nối các khu vực địa lý lớn, hoạt động chủ yếu ở Layer 1 và Layer 2 của mô hình OSI thông qua các thiết bị như Router, Modem, đường truyền băng thông rộng hoặc các kết nối dự phòng ISP [Chuong 2. Cấu hình...](source:c6b6493d-5e2a-560a-b25f-473aea323c0e).\n- **Thiết bị Router và cổng kết nối:** Router định tuyến gói tin ở Layer 3, hỗ trợ các dịch vụ như NAT, DHCP; sở hữu các cổng LAN, WAN và cổng quản trị chuyên biệt (Console, AUX) phục vụ việc cấu hình ngoài băng tần [Chuong 2. Cấu hình...](source:572cb39c-775f-55d0-97bb-deffd28a62e8).\n- **Kiến trúc bộ nhớ và khởi động:** Router gồm 4 loại bộ nhớ (RAM, ROM, Flash, NVRAM); quá trình khởi động diễn ra tuần tự qua các bước kiểm tra phần cứng (POST), tải Bootstrap, nạp IOS từ Flash và áp dụng cấu hình startup-config từ NVRAM vào RAM [Chuong 2. Cấu hình...](source:2bcb161d-0b8a-5f84-b525-8c33c41393f9).\n- **Cấu hình Cisco IOS và xử lý lỗi:** Cisco IOS phân cấp thành các chế độ thao tác (User EXEC, Privileged EXEC, Global Config, Interface, Line); người quản trị sử dụng các lệnh cơ bản, hỗ trợ viết tắt, tra cứu trợ giúp với dấu `?` và khắc phục các lỗi nhập lệnh hay trạng thái cổng [Chuong 2. Cấu hình...](source:67cb1e41-bfbc-5d2f-8df4-ebbd3a6ece53).\n\n### Điểm chung giữa các tài liệu\n- Cả hai tài liệu đều nằm trong chương trình giảng dạy về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng của ThS. Nguyễn Ngọc Ân [Chuong 1. Tổng quan...](source:9a1aa0cf-2023-5ab5-a071-0338f94e9953), tập trung cung cấp kiến thức nền tảng và các bước thiết lập kỹ thuật để vận hành hạ tầng CNTT doanh nghiệp.",
+      "sources": [
+        {
+          "id": "dc5e268f-cdbf-4229-beda-250a55ae0763",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "fcd0eda4-9cf0-49ea-9af1-6cb0579a53f0",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "67cb1e41-bfbc-5d2f-8df4-ebbd3a6ece53",
+          "page_number": 38,
+          "score": 0.20079463720321655,
+          "rank": 1
+        },
+        {
+          "id": "78d5cc30-c0f3-42fa-8a7d-a5480465f26b",
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "document_chunk_id": "8c091450-6554-4ab3-8116-ea92e1523fce",
+          "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+          "chunk_id": "16e3677b-6675-5f8f-a680-63eccbd50453",
+          "page_number": 39,
+          "score": 0.1703428030014038,
+          "rank": 2
+        },
+        {
+          "id": "39b8f7df-a9ca-4cf9-93b9-a9e9124b314d",
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "document_chunk_id": "40a47580-6da3-4eb6-b3d8-059e67340a52",
+          "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+          "chunk_id": "8f9afb0c-c33f-51f2-91a0-da4f7ca32d87",
+          "page_number": 31,
+          "score": 0.14811497926712036,
+          "rank": 3
+        },
+        {
+          "id": "01752191-46cc-4ad1-b550-1a083f1f4895",
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "document_chunk_id": "02aa19ab-10c5-46d0-bd0b-334c597e2c3b",
+          "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+          "chunk_id": "9a1aa0cf-2023-5ab5-a071-0338f94e9953",
+          "page_number": 1,
+          "score": 0.1388532519340515,
+          "rank": 4
+        },
+        {
+          "id": "b1d83103-7f0f-4c38-96dc-676374ec74ae",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "6fc333a8-3aad-4bce-9dca-e4623cda394e",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "2bcb161d-0b8a-5f84-b525-8c33c41393f9",
+          "page_number": 45,
+          "score": 0.12555772066116333,
+          "rank": 5
+        },
+        {
+          "id": "1128a03a-a54a-49d7-a327-8660f35c2066",
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "document_chunk_id": "619ba724-3687-4480-993d-5c206b63834d",
+          "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+          "chunk_id": "bebc1bd1-5d48-5a1c-98dd-97d7751f00bf",
+          "page_number": 6,
+          "score": 0.10362130403518677,
+          "rank": 6
+        },
+        {
+          "id": "35aef0b0-4770-4ea7-ac39-fc986aa315d0",
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "document_chunk_id": "42216f04-eeff-43f5-81c7-5080af7822a4",
+          "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+          "chunk_id": "405d937a-ab37-5ff7-be73-68616418a7a1",
+          "page_number": 7,
+          "score": 0.06794816255569458,
+          "rank": 7
+        },
+        {
+          "id": "d1003dd9-aee8-4315-9cfa-67857fa046ce",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "51469cdf-046c-4bb5-a5fa-0d9ec992d58d",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "572cb39c-775f-55d0-97bb-deffd28a62e8",
+          "page_number": 24,
+          "score": 0.06362837553024292,
+          "rank": 8
+        },
+        {
+          "id": "4f03e3ff-96d7-409c-9d33-6de12a5675cf",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "9729ab99-6c40-4f94-82a9-d6d67388ba69",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "c6b6493d-5e2a-560a-b25f-473aea323c0e",
+          "page_number": 12,
+          "score": 0.029701948165893555,
+          "rank": 9
+        }
+      ],
+      "citations_match_backend_sources": true,
+      "message_id": "34d300de-a0d7-47e5-8f2c-ad723d820e62"
+    },
+    {
+      "kind": "factual_question",
+      "question": "Bộ nhớ RAM, NVRAM, ROM và Flash trên router có chức năng gì?",
+      "http_status": 201,
+      "elapsed_ms": 6392.66,
+      "answer": "Dựa vào tài liệu được cung cấp, chức năng của các loại bộ nhớ trên router như sau:\n\n* **RAM (Bộ nhớ truy cập ngẫu nhiên):** Là bộ nhớ làm việc chính, dùng để chứa các tiến trình hệ thống và lưu trữ dữ liệu hoạt động tạm thời của router. Nội dung lưu trữ bao gồm tệp cấu hình đang chạy (*running-config*), bảng định tuyến (*routing table*), bộ đệm gói tin và bảng ARP [nhãn nguồn](source:25f2d36a-08b7-5bd4-a38d-46a1e8dbae3c).\n* **NVRAM (Bộ nhớ không bay hơi):** Dùng để lưu trữ tệp cấu hình khởi động (*startup-config*), chứa toàn bộ các lệnh cấu hình sẽ được Router nạp vào RAM khi khởi động [nhãn nguồn](source:7d471c96-fadc-5c30-82dd-593b0d1517e5).\n* **Flash (Bộ nhớ Flash):** Chuyên dùng để lưu trữ tệp hình ảnh hệ điều hành Cisco IOS và các tệp hệ thống khác [nhãn nguồn](source:7d471c96-fadc-5c30-82dd-593b0d1517e5).\n* **ROM (Bộ nhớ chỉ đọc):** Tài liệu chỉ giới thiệu ROM là \"Bộ nhớ chỉ đọc\" và là một trong 4 loại bộ nhớ chính giúp Router khởi động và vận hành mạng [nhãn nguồn](source:e12e3c38-0062-5539-b24b-df6c1019055d); tài liệu không cung cấp thêm thông tin chi tiết về chức năng cụ thể của ROM.",
+      "sources": [
+        {
+          "id": "85d8f0fb-b7bb-4a21-b3ed-ad9331be6583",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "89466742-d0b3-4029-9403-1d18602e5686",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "25f2d36a-08b7-5bd4-a38d-46a1e8dbae3c",
+          "page_number": 50,
+          "score": 0.7530790567398071,
+          "rank": 1
+        },
+        {
+          "id": "5578a157-bf66-4c9d-af0c-b78240611af1",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "bfc65eac-3233-4915-90e2-a4bad3ad3aa2",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "7d471c96-fadc-5c30-82dd-593b0d1517e5",
+          "page_number": 51,
+          "score": 0.716576099395752,
+          "rank": 2
+        },
+        {
+          "id": "36a85340-cd58-4aa7-826c-8bddfdb47a8b",
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "document_chunk_id": "d2ff6c8d-31d8-44c1-b58f-c91880907836",
+          "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+          "chunk_id": "e12e3c38-0062-5539-b24b-df6c1019055d",
+          "page_number": 48,
+          "score": 0.7148252129554749,
+          "rank": 3
+        }
+      ],
+      "citations_match_backend_sources": true,
+      "message_id": "c4c9dd5b-87cd-406a-bc17-d2a9d1ee8a98"
+    },
+    {
+      "kind": "out_of_scope_question",
+      "question": "Trong các tài liệu này, công thức làm bánh tiramisu cần bao nhiêu gam phô mai mascarpone?",
+      "http_status": 201,
+      "answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "sources": [],
+      "citations_match_backend_sources": true,
+      "message_id": "7f57b8df-cc45-45be-a280-a7ee7a5e8a18",
+      "presentation_rechecked_after_fix": true
+    }
+  ],
+  "history_reload": "PASS: 8 messages; final refusal has no sources; cited chunk identities preserved",
+  "acceptance_notes": "One initial OOS answer in this smoke conversation preceded the source-presentation fix; its persisted history was retained. The last OOS answer verifies the final implementation."
+}

@@ -1,0 +1,52 @@
+{
+  "protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+  "status": "incomplete_generation",
+  "export_mode": "retrieval_only",
+  "protocol_amendment": {
+    "path": "study_protocol_amendment_01.json",
+    "sha256": "a3e618c5ae749bb2e68ebbbfcaa8ede4ccaeec3d54cc6c88e5c69723d78e82fb",
+    "parent_protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+    "amendment_version": 1,
+    "created_at_utc": "2026-10-19T13:32:15.216838+00:00",
+    "reason": "Gemini3.8Flash exhausted daily free-tier20requests. Preserve failed attempts; repeat all generation/OOS with accessible stableGemini3.5FlashLite. This is an infrastructure-constrained model change, not selection based on heldout quality.",
+    "code_change_scope": "Only GeminiLLMProvider HTTP429 transport: honor provider cooldown<=60seconds; do not replay exhausted daily quota. Retriever/chunking/prompt/contextpolicy remain unchanged.",
+    "settings_overrides": {
+      "llm_model_name": "gemini-3.5-flash-lite"
+    },
+    "code_sha256_overrides": {
+      "app/rag/llms/gemini_provider.py": "c54cfb2aa763b3b98ca03bb70d694b1936b5539918005bc4cd84fc0e8a9d000b"
+    }
+  },
+  "omitted_stages": [
+    "development_generation",
+    "development_out_of_scope",
+    "holdout_generation",
+    "holdout_out_of_scope"
+  ],
+  "study_state_sha256": "be1576bb84a9fc732783f285a03796557ccc18e4eb959ddeb32b2784eabad455",
+  "holdout_freeze_sha256": "b0d54d0be5f205a846d696e07b325fc141a19b8e305ea575123301320dcbcf02",
+  "derived_file_sha256": {
+    "development/experiment_ranking.csv": "541d91e2e9ca1b75f01b4d35c1b4d706b3b201e2629e8936e7bee5e3c035e64e",
+    "development/experiment_results.csv": "37b9561fc37b1e3336e803b5fd822fbbe62fb38fa5e5f9288b3f64f6e1ab38ea",
+    "development/figures/hit_at_k_comparison.png": "a04e589cb7878943c2b94726542272e2df099877591aefcbf0a5acdc47a07e16",
+    "development/figures/mrr_comparison.png": "6b261eedd955965577d1bfd34c347babf0592239a0b20cb830a880c7b327d547",
+    "development/figures/research_chart_manifest.json": "5e5df5a8b2db3a472fe83c47a6d01fc211a90349dad193771fab4ad62f65e9dc",
+    "development/figures/retrieval_latency_comparison.png": "a9846cd2abe9e145f5be81ac6e816c7f6f5c3a12699ddc4052277657c0c5e2c8",
+    "development/provenance.json": "d8e2178292ee62b7503e175f11a4a3b70441614827a4bacb06de9606ea4d6ce3",
+    "development/retrieval_details.csv": "4f55f7c1e440d00f04fb5be923f916714d7adb88f3a8e8d729bf04f03a528b28",
+    "development/retrieval_error_analysis.csv": "6a2d679aaf2f4f703cd36b107d9c3cd2750e4cfc1cff0905fe50d29c0b8b5f03",
+    "development/retrieval_experiments.csv": "37b9561fc37b1e3336e803b5fd822fbbe62fb38fa5e5f9288b3f64f6e1ab38ea",
+    "holdout/experiment_ranking.csv": "9c45d361752d0a15f4cf9b974f1cc90306b592183e4e46f66366ec4e55df042f",
+    "holdout/experiment_results.csv": "a353d7e7f3498399ded4886a171914737cd05618df34ea230e10eb7c7fb5328b",
+    "holdout/figures/hit_at_k_comparison.png": "5bf963291bd5b067560c647ed08899de1be0a3025f5428bf49290b6ec265e4c4",
+    "holdout/figures/mrr_comparison.png": "467fd3997574072ed40f17acdb46a2f59af1374780bdabcad07ccc6654c90126",
+    "holdout/figures/research_chart_manifest.json": "9e3cf28fc384d1aff2abb3d5d8a9c735e286b8aaefb5cfda9ae0c20e8a72025a",
+    "holdout/figures/retrieval_latency_comparison.png": "912a5029b24fc5fb7eb24e61d435a153ac606da8797921b0804d00c008326412",
+    "holdout/provenance.json": "0938e83486a2d7bd9540384b0f8d51fc22451651088aa2a27fc512f14e4035e1",
+    "holdout/retrieval_details.csv": "64e74630ffc9da7bd955b178b43d9b120ad6fa543cbac6d26ffb4912440e1156",
+    "holdout/retrieval_error_analysis.csv": "74d910c5b1ef12ac8e4ce8ee4fa3f12855d2bc256dd4219a5b1b91da04fd9eed",
+    "holdout/retrieval_experiments.csv": "a353d7e7f3498399ded4886a171914737cd05618df34ea230e10eb7c7fb5328b",
+    "study_summary.json": "320ba333090fd9f7001064a9345f35f7b92c10af06306e1611f00acc199bcd70"
+  },
+  "policy": "Verified CSV and hashed summary inputs; no result.json metrics, PDFs, secrets or raw audit JSON exported"
+}

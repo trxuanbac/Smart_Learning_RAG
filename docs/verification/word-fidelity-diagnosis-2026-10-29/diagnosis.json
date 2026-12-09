@@ -1,0 +1,35 @@
+{
+  "status": "direct_word_preview_fixes_verified_with_limits",
+  "implementation_changed": true,
+  "uploaded_originals_modified": false,
+  "generated_pdf_or_raster_previews": false,
+  "physical_word_pages_verified": false,
+  "findings": {
+    "renderer": "docx-preview0.4.1 HTML",
+    "realtime_word_pagination_available": false,
+    "inspected_docx_metadata": {
+      "stored_pages": 1,
+      "manual_page_breaks": 1,
+      "saved_rendered_page_breaks": 0,
+      "embedded_fonts": 0,
+      "table_count": 3
+    },
+    "microsoft_word_runtime_present": false,
+    "local_libreoffice_runtime_present": true,
+    "saved_page_breaks_ignored_before_fix": true,
+    "saved_page_breaks_ignored_after_fix": false,
+    "reader_border_narrowed_content_before_fix_px": 2,
+    "physical_word_pages_verified": false
+  },
+  "required_for_exact_acceptance": "Authoritative fixed-layout output from the original Word environment, compared page by page.",
+  "user_decision": "Giữ Word, không tạo PDF",
+  "scope": "Local HTML DOCX preview only; no PDF, conversion, reindexing or physical-page claims.",
+  "remaining_limits": [
+    "No realtime Word layout engine",
+    "Missing or stale saved page breaks",
+    "Unavailable non-embedded fonts",
+    "Odd/even section parity and complex layout not verified",
+    "Legacy DOC remains extracted text"
+  ],
+  "verification": "../word-direct-pagination-2026-10-29/verification.json"
+}

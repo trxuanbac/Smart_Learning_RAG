@@ -1,0 +1,156 @@
+import { useEffect, useRef, useState } from "react";
+import { conversationApi } from "../api/conversationApi";
+import type { ChatStage } from "../api/chatStream";
+import type { AnswerLanguage, Message } from "../types/domain";
+
+/** Owns reply cancellation, provisional output and recovery against saved history. */
+export function useChatReply(
+  conversationId: string,
+  initialMessages: Message[] | undefined,
+  onComplete: () => void,
+  answerLanguage: AnswerLanguage = "vi",
+) {
+  const [appended, setAppended] = useState<Message[]>([]);
+  const [pendingQuestion, setPendingQuestion] = useState("");
+  const [pendingText, setPendingText] = useState("");
+  const [pendingStatus, setPendingStatus] = useState<string>();
+  const [retryQuestion, setRetryQuestion] = useState("");
+  const [reconciledMessages, setReconciledMessages] = useState<Message[]>();
+  const [checkingHistory, setCheckingHistory] = useState(false);
+  const [needsHistory, setNeedsHistory] = useState(false);
+  const [error, setError] = useState("");
+  const active = useRef(true);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      request.current?.abort();
+    };
+  }, []);
+  async function reconcileHistory() {
+    setCheckingHistory(true);
+    try {
+      const saved = await conversationApi.get(conversationId);
+      if (active.current) {
+        setReconciledMessages(saved.messages);
+        setAppended([]);
+        setNeedsHistory(false);
+      }
+    } catch (failure) {
+      if (active.current) setNeedsHistory(true);
+      throw failure;
+    } finally {
+      if (active.current) setCheckingHistory(false);
+    }
+  }
+  async function retryHistory() {
+    setError("");
+    try {
+      await reconcileHistory();
+    } catch {
+      if (active.current)
+        setError(
+          "Chưa tải lại được hội thoại. Hãy thử tải lại trước khi gửi câu hỏi.",
+        );
+    }
+  }
+  async function send(question: string) {
+    if (request.current || needsHistory || checkingHistory)
+      throw new Error("Hãy chờ kiểm tra hội thoại trước khi gửi câu hỏi.");
+    const controller = new AbortController();
+    // Capture the selection for this request, including its history recovery.
+    const requestedLanguage = answerLanguage;
+    request.current = controller;
+    setPendingQuestion(question);
+    setPendingText("");
+    setPendingStatus(undefined);
+    setRetryQuestion("");
+    setError("");
+    try {
+      const response = await conversationApi.sendStream(
+        conversationId,
+        question,
+        {
+          answerLanguage: requestedLanguage,
+          signal: controller.signal,
+          onMode: (mode) => {
+            if (active.current && mode === "json")
+              setPendingStatus("Đang tạo câu trả lời…");
+          },
+          onStatus: (stage: ChatStage) => {
+            const labels: Record<ChatStage, string> = {
+              retrieving: "Đang tìm kiếm tài liệu…",
+              generating: "Đang nhận câu trả lời…",
+              validating: "Đang kiểm tra trích dẫn…",
+              saving: "Đang lưu hội thoại…",
+            };
+            if (active.current) setPendingStatus(labels[stage]);
+          },
+          onDelta: (text) => {
+            if (active.current) {
+              setPendingText((previous) => previous + text);
+              setPendingStatus("Đang nhận câu trả lời…");
+            }
+          },
+        },
+      );
+      if (!active.current || controller.signal.aborted)
+        throw new DOMException("Đã dừng trả lời.", "AbortError");
+      setAppended((previous) => [
+        ...previous,
+        response.user_message,
+        response.assistant_message,
+      ]);
+      onComplete();
+    } catch (failure) {
+      if (!active.current) throw failure;
+      setRetryQuestion(question);
+      setPendingText("");
+      setPendingStatus("Đang kiểm tra hội thoại đã lưu…");
+      let message = controller.signal.aborted
+        ? "Đã dừng trả lời. Câu hỏi được giữ lại; hãy kiểm tra hội thoại trước khi gửi lại."
+        : failure instanceof Error
+          ? failure.message
+          : "Không gửi được câu hỏi.";
+      // A connection can fail after the server commits. Reload once instead of
+      // adding provisional messages or automatically resubmitting the POST.
+      try {
+        await reconcileHistory();
+      } catch {
+        message +=
+          " Chưa tải lại được hội thoại. Hãy thử tải lại trước khi gửi câu hỏi.";
+      }
+      if (active.current) setError(message);
+      throw failure;
+    } finally {
+      if (active.current) {
+        setPendingQuestion("");
+        setPendingText("");
+      }
+      request.current = null;
+    }
+  }
+  const messages = Array.from(
+    new Map(
+      [...(reconciledMessages ?? initialMessages ?? []), ...appended].map(
+        (message) => [message.id, message],
+      ),
+    ).values(),
+  );
+  return {
+    messages,
+    pendingQuestion,
+    pendingText,
+    pendingStatus,
+    retryQuestion,
+    checkingHistory,
+    needsHistory,
+    error,
+    pending: !!pendingQuestion || checkingHistory || needsHistory,
+    canStop: !!pendingQuestion && !checkingHistory,
+    send,
+    stop: () => request.current?.abort(),
+    retryHistory,
+  };
+}

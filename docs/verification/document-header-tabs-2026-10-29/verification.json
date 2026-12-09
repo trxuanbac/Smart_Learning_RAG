@@ -1,0 +1,54 @@
+{
+  "verified_at_utc": "2026-10-29T14:17:38.260622+00:00",
+  "scope": "Move existing Information/Original tabs to the upper-right of the document-dialog title row; remove the standalone tab row.",
+  "checks": {
+    "frontend": {
+      "passed": 424,
+      "files": 59,
+      "command": "npm test"
+    },
+    "browser": {
+      "passed": 25,
+      "command": "npx playwright test e2e/word-toolbar-layout.spec.ts e2e/admin-original-preview.spec.ts e2e/admin-pdf-reading.spec.ts --workers=1"
+    },
+    "build_typecheck": "passed; existing main-bundle warning remains",
+    "prettier": "passed",
+    "red_green": "Header-row geometry assertion failed with the old standalone tabs and passes after relocation.",
+    "independent_read_only_review": "No material findings in the two production files."
+  },
+  "verified_behavior": [
+    "Visible tabs share the title/close row at1440x900,900x900,390x900 and844x390.",
+    "Compact tabs, title truncation and mobile44px targets remain inside dialog bounds.",
+    "Existing tab IDs/ref/keyboard handlers, default metadata selection and explicit source loading remain intact.",
+    "Expanded reading still hides tabs, returns focus correctly and starts at100%.",
+    "Word/PDF native scroll, fit/zoom, download integrity, retry and stale-response cases pass with synthetic API data."
+  ],
+  "changed_files_sha256": {
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.tsx": "5f774e6055f1f28d8330241804918e85168af85f9df08d6be149d78d1e08857d",
+    "frontend/src/components/admin-documents/admin-documents.css": "1329f4e4034cf7dcd1cf6a47779ae758c1029d889bf34734f442136e0c116fba",
+    "frontend/e2e/word-toolbar-layout.spec.ts": "56454499f5c08d8d70aaf996faedd9570555105fa753c3932af732685b9c9b64",
+    "docs/ADMIN_ORIGINAL_PREVIEW.md": "34084e0dc4306998e6576c4e199f8d4bb581410d4729a62197e32f2e44cef821"
+  },
+  "screenshots": [
+    "word-toolbar-expanded-1440.png",
+    "word-toolbar-expanded-390x900.png",
+    "word-toolbar-expanded-844x390.png",
+    "word-toolbar-expanded-900.png",
+    "word-toolbar-normal-1440.png",
+    "word-toolbar-normal-390x900.png",
+    "word-toolbar-normal-844x390.png",
+    "word-toolbar-normal-900.png"
+  ],
+  "historical_screenshots_preserved": 192,
+  "limits": [
+    "No backend, parser, dependency or API change.",
+    "No backend suite rerun; previous source archive/acceptance checkpoints remain historical."
+  ],
+  "logs": {
+    "frontend": "/private/tmp/smart-learning-rag-header-tabs-frontend.log",
+    "build": "/private/tmp/smart-learning-rag-header-tabs-build.log",
+    "browser": "/private/tmp/smart-learning-rag-header-tabs-browser-regression.log",
+    "format": "/private/tmp/smart-learning-rag-header-tabs-format.log",
+    "red": "/private/tmp/smart-learning-rag-header-tabs-red.log"
+  }
+}

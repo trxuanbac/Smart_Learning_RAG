@@ -1,0 +1,17 @@
+
+Running 9 tests using 1 worker
+
+(node:46962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/9] e2e/logout-confirmation.spec.ts:91:3 › STUDENT opens help and confirms centered logout at 1440px (expanded)
+[2/9] e2e/logout-confirmation.spec.ts:91:3 › STUDENT opens help and confirms centered logout at 390px (expanded)
+[3/9] e2e/logout-confirmation.spec.ts:91:3 › LECTURER opens help and confirms centered logout at 1440px (expanded)
+[4/9] e2e/logout-confirmation.spec.ts:91:3 › LECTURER opens help and confirms centered logout at 390px (expanded)
+[5/9] e2e/logout-confirmation.spec.ts:91:3 › ADMIN opens help and confirms centered logout at 1440px (expanded)
+[6/9] e2e/logout-confirmation.spec.ts:91:3 › ADMIN opens help and confirms centered logout at 390px (expanded)
+[7/9] e2e/logout-confirmation.spec.ts:91:3 › STUDENT opens help and confirms centered logout at 1440px (compact)
+[8/9] e2e/logout-confirmation.spec.ts:91:3 › STUDENT opens help and confirms centered logout at 390px (compact)
+[9/9] e2e/logout-confirmation.spec.ts:256:1 › failed logout keeps the modal and draft available for a safe retry
+  9 passed (14.2s)

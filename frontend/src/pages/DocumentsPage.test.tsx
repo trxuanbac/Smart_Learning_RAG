@@ -1,0 +1,119 @@
+/** Native multipart form behavior is covered in e2e/student.spec.ts. */
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
+import { DocumentsPage } from "./DocumentsPage";
+import { documentApi } from "../api/documentApi";
+import { subjectApi } from "../api/subjectApi";
+vi.mock("../contexts/AuthContext", () => ({
+  useAuth: () => ({
+    currentUser: { id: "s1", role: "STUDENT", full_name: "Sinh viên" },
+  }),
+}));
+vi.mock("../api/documentApi", () => {
+  const list = vi.fn();
+  return {
+    documentApi: {
+      list,
+      listPage: vi.fn(async (filters = {}) => {
+        const items = await list(filters);
+        return { items, total: items.length, offset: 0, limit: 20 };
+      }),
+      upload: vi.fn(),
+      delete: vi.fn(),
+      download: vi.fn(),
+    },
+  };
+});
+vi.mock("../api/subjectApi", () => ({ subjectApi: { list: vi.fn() } }));
+test("student upload offers PRIVATE only and failed documents cannot be queried", async () => {
+  vi.mocked(documentApi.list).mockResolvedValue([
+    {
+      id: "d1",
+      uploader_id: "s1",
+      subject_id: null,
+      file_name: "Bài học.pdf",
+      file_size: 30,
+      mime_type: "application/pdf",
+      visibility: "PRIVATE",
+      processing_status: "FAILED",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  vi.mocked(subjectApi.list).mockResolvedValue([]);
+  render(
+    <MemoryRouter>
+      <DocumentsPage />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("Bài học.pdf")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Hỏi đáp" })).toBeDisabled();
+  expect(
+    screen.getByText("Xử lý thất bại", { selector: "span.badge" }),
+  ).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: /Tải tài liệu lên/ }),
+  );
+  const select = screen.getByLabelText("Phạm vi chia sẻ");
+  expect(select).toHaveValue("PRIVATE");
+  expect(select.querySelectorAll("option")).toHaveLength(1);
+});
+
+test("a long Unicode filename creates a valid conversation title without changing the document ID", async () => {
+  const { conversationApi } = await import("../api/conversationApi");
+  const filename = "📚".repeat(220) + ".pdf";
+  vi.mocked(subjectApi.list).mockResolvedValue([]);
+  vi.mocked(documentApi.list).mockResolvedValue([
+    {
+      id: "long-doc",
+      uploader_id: "s1",
+      subject_id: null,
+      file_name: filename,
+      file_size: 10,
+      mime_type: "application/pdf",
+      visibility: "PRIVATE",
+      processing_status: "READY",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  const create = vi.spyOn(conversationApi, "create").mockResolvedValue({
+    id: "conversation1",
+    user_id: "s1",
+    title: "title",
+    scope: "PRIVATE_DOCUMENT",
+    document_id: "long-doc",
+    subject_id: null,
+    created_at: "",
+    updated_at: "",
+  });
+  render(
+    <MemoryRouter>
+      <DocumentsPage />
+    </MemoryRouter>,
+  );
+  await screen.findByText(filename);
+  await userEvent.click(screen.getByRole("button", { name: "Hỏi đáp" }));
+  const payload = create.mock.calls[0][0];
+  expect(Array.from(payload.title!)).toHaveLength(200);
+  expect(payload.title).toBe("📚".repeat(200));
+  expect(payload.document_id).toBe("long-doc");
+  create.mockRestore();
+});
+
+test("personal documents request only the current owner PRIVATE documents", async () => {
+  vi.mocked(subjectApi.list).mockResolvedValue([]);
+  vi.mocked(documentApi.list).mockResolvedValue([]);
+  render(
+    <MemoryRouter>
+      <DocumentsPage personalOnly />
+    </MemoryRouter>,
+  );
+  await screen.findByText("Chưa có tài liệu trong danh sách");
+  expect(documentApi.list).toHaveBeenLastCalledWith(
+    expect.objectContaining({ uploader_id: "s1", visibility: "PRIVATE" }),
+  );
+  expect(screen.queryByLabelText("Lọc môn học")).not.toBeInTheDocument();
+});

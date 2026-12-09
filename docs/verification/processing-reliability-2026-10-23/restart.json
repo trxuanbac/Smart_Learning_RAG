@@ -1,0 +1,15 @@
+{
+  "checked_at_utc": "2026-10-23T07:15:40.556287+00:00",
+  "scope": "Actual Docker backend restart over a deliberately prepared software fixture; not an observed production crash or research result.",
+  "initial_status": "PROCESSING",
+  "initial_attempts": 1,
+  "prepared_partial_sql_chunk": true,
+  "prepared_partial_vector": true,
+  "after_restart_status": "READY",
+  "after_restart_attempts": 2,
+  "external_llm_calls": 0,
+  "sql_vector_ids_match": true,
+  "partial_ids_removed": true,
+  "chunk_count": 1,
+  "synthetic_fixture_deleted": true
+}

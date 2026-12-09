@@ -1,0 +1,120 @@
+.native-word-viewer {
+  min-height: 0;
+}
+.native-word-toolbar {
+  gap: 2px;
+}
+.native-word-navigation,
+.native-word-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.native-word-navigation {
+  padding-right: 4px;
+  margin-right: 4px;
+  border-right: 1px solid var(--color-border);
+}
+.native-word-navigation label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.native-word-page-label,
+.native-word-page-count {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.native-word-navigation input {
+  width: 48px;
+  min-height: 32px;
+  padding: 4px;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.native-word-navigation input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.native-word-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--color-muted);
+}
+.native-word-scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.native-word-sheets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.native-word-sheet {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #fff;
+  outline: 1px solid var(--color-border);
+}
+.native-word-page-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.native-word-page-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  color: var(--color-muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+.native-word-page-error {
+  max-height: 420px;
+}
+.native-word-page-error [role="alert"] {
+  color: var(--color-destructive);
+}
+.native-word-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 639px) {
+  .native-word-toolbar {
+    justify-content: flex-end;
+  }
+  .native-word-navigation input {
+    min-height: 40px;
+  }
+  .native-word-navigation {
+    margin-right: 0;
+    padding-right: 0;
+    border: 0;
+  }
+  .native-word-page-label {
+    display: none;
+  }
+}

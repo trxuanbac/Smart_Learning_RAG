@@ -1,0 +1,81 @@
+{
+  "origin": "Native macOS QuickLook rendering of actual PPTX content. Disposable copies reorder the selected slide first and remove notes parts/relationships to avoid QuickLook hangs. All 16 slide XML files match the final frozen deck byte-for-byte; no HTML recreation is used.",
+  "verified_at_utc": "2026-10-23T07:26:35.975742+00:00",
+  "pptx_path": "docs/submission/defense.pptx",
+  "pptx_sha256": "230428ff58a502ec5df875a4f41697989323f0d9c88175557b3a20ee5a06f5ae",
+  "slide_count": 16,
+  "speaker_note_pages": 15,
+  "render_source_pptx_sha256": "230428ff58a502ec5df875a4f41697989323f0d9c88175557b3a20ee5a06f5ae",
+  "render_source_unchanged_during_render": true,
+  "preview_generation_modified_original_pptx": false,
+  "all_slide_xml_match_render_source": true,
+  "renderer": "/usr/bin/qlmanage -t -s 1600",
+  "per_render_timeout_seconds": 55,
+  "visual_inspection": "All four PNGs inspected; features.png refreshed after the date correction to 21–23/10/2026. Corrected heading and all five feature lines are legible with no clipping.",
+  "slide_xml_sha256": {
+    "ppt/slides/slide1.xml": "10d13b0be9c905c8aeeb5bb6098ff14468c4f135aee5d20c4898bb845738b216",
+    "ppt/slides/slide2.xml": "47250a2856a681571e3ef6af844599693a24887d5fe20125cc677e02ad40ab7b",
+    "ppt/slides/slide3.xml": "28de2451062ae71ee76e4f028e8dbb00f016ba20657cdbbf592c293eb995f03f",
+    "ppt/slides/slide4.xml": "8746452ecd2b713044a5be8c06ea438998c207bc07002fe77413d84242666b39",
+    "ppt/slides/slide5.xml": "9a088eac4c8de5f71e855cce3353670fb9884fe3e7be15aa827776548b07b7a5",
+    "ppt/slides/slide6.xml": "9fc09ced4a5017688eaf43a7c0f24fe55e3c06cc9fcbad39fc98caab0c79eb88",
+    "ppt/slides/slide7.xml": "1827d3fdb3527dec2a1accbbf0cb36dbacecc4a0e933a1706c81380c0252498d",
+    "ppt/slides/slide8.xml": "c632b9bb7508237dbb438d28059368cf37b0e5039e6aff62abab4f9fdb95195a",
+    "ppt/slides/slide9.xml": "4fabd392596329586be997c4ae1b093a3058873151f7d314fb329e9e16f85087",
+    "ppt/slides/slide10.xml": "725d542dbf85393be5550fe65505982bdbe64e4a4836c2cf9c9523e728d48e27",
+    "ppt/slides/slide11.xml": "496a61aaec2e3b5fc020527c768606c9dc575c778dbe5e3b6662825b1aaf0aec",
+    "ppt/slides/slide12.xml": "fa935403f7a52d09136cc4414828177c7a04a9554d5ade403d35cfcded4de0f4",
+    "ppt/slides/slide13.xml": "97c2ff3c5d0c4f3f72b1f8b6582205756b21b70d88671c1b28ecab6d6f774324",
+    "ppt/slides/slide14.xml": "3de28eaf92f277cb65b5646bd0c0abd14e7ee8d4b7a149975dcb69b903f9841c",
+    "ppt/slides/slide15.xml": "b0a6e6a71dc4762b4527a84301869c692d16efee5607b62882ece6ad8a44e2a6",
+    "ppt/slides/slide16.xml": "41770f3528a20cfcfce6f0ff494bae764605f462f6bd6c2c2148a6edc0a32266"
+  },
+  "previews": {
+    "cover": {
+      "path": "cover.png",
+      "slide_number": 1,
+      "slide_xml_sha256": "10d13b0be9c905c8aeeb5bb6098ff14468c4f135aee5d20c4898bb845738b216",
+      "png_sha256": "a2e19f4c319f929808cd831caf1624366a9dcec50849ed4816e04a5e2612ac17",
+      "width": 1600,
+      "height": 902,
+      "renderer_exit_code": 0,
+      "render_seconds": 0.999,
+      "render_source_pptx_sha256": "9e5f2e7a0c47e4360e5e34aed89a99e069d81f7b75915b4e5eb22fa88e0d09e1"
+    },
+    "architecture": {
+      "path": "architecture.png",
+      "slide_number": 4,
+      "slide_xml_sha256": "8746452ecd2b713044a5be8c06ea438998c207bc07002fe77413d84242666b39",
+      "png_sha256": "a1d2cb454fb63e70e11e11fbcc3dcb364c0d1b26008353a954fb37b8143b9bc8",
+      "width": 1600,
+      "height": 902,
+      "renderer_exit_code": 0,
+      "render_seconds": 0.189,
+      "render_source_pptx_sha256": "9e5f2e7a0c47e4360e5e34aed89a99e069d81f7b75915b4e5eb22fa88e0d09e1"
+    },
+    "comparison": {
+      "path": "comparison.png",
+      "slide_number": 11,
+      "slide_xml_sha256": "496a61aaec2e3b5fc020527c768606c9dc575c778dbe5e3b6662825b1aaf0aec",
+      "png_sha256": "71aa814adba5f21145b517d10b6fc21480251cd88ad86f5a31792befcd88e76c",
+      "width": 1600,
+      "height": 902,
+      "renderer_exit_code": 0,
+      "render_seconds": 0.262,
+      "render_source_pptx_sha256": "9e5f2e7a0c47e4360e5e34aed89a99e069d81f7b75915b4e5eb22fa88e0d09e1"
+    },
+    "features": {
+      "path": "features.png",
+      "slide_number": 7,
+      "slide_xml_sha256": "1827d3fdb3527dec2a1accbbf0cb36dbacecc4a0e933a1706c81380c0252498d",
+      "png_sha256": "b2b5278b0b705290fbded27725a23cf5ccc65f933e155d00b1d7f45dac58cb8a",
+      "width": 1600,
+      "height": 902,
+      "renderer_exit_code": 0,
+      "render_seconds": 0.758,
+      "render_source_pptx_sha256": "230428ff58a502ec5df875a4f41697989323f0d9c88175557b3a20ee5a06f5ae",
+      "heading": "Bổ sung ứng dụng — 21–23/10/2026"
+    }
+  },
+  "selected_slide_xml_matches_final_deck": true
+}

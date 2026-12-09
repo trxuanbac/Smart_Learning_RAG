@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-24T10:00:27.085764+00:00",
+  "scope": "Approved research-review/comparison, usage allowances, operational telemetry, reproducible installation, local load tooling, updated academic delivery. No real LLM/email/public actions.",
+  "backend": {
+    "full_passed": 1400,
+    "full_skipped": 1,
+    "warnings": 717,
+    "skip_reason": "Opt-in isolated Docker backup rehearsal not repeated.",
+    "later_nginx_proxy_focused_passed": 9,
+    "new_module_worker_regressions_in_focused_run": 2
+  },
+  "frontend": {
+    "unit_passed": 217,
+    "unit_files": 39,
+    "e2e_fixture_passed": 55,
+    "e2e_fixture_skipped": 2,
+    "skip_reason": "Optional real-backend browser harness not enabled.",
+    "typecheck_and_build": "passed",
+    "npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "contract": {
+    "correct": 63,
+    "total": 63,
+    "business_tables": 8,
+    "rag_public_interfaces_and_csv_unchanged": true,
+    "new_database_migration_required": false
+  },
+  "checks": {
+    "ruff": "passed_app_scripts_tests",
+    "pip_check": "passed",
+    "dependency_lock_manifest": "passed",
+    "pinned_official_github_action_commits_verified": 3,
+    "packager_focused_passed": 14
+  },
+  "data": {
+    "backup_created": true,
+    "private_backup": "backend/data/backups/before-research-operations-2026-10-24.tar.gz",
+    "all_original_fields_in_all_eight_tables_unchanged": true,
+    "counts": {
+      "users": 4,
+      "majors": 2,
+      "subjects": 4,
+      "documents": 2,
+      "document_chunks": 115,
+      "conversations": 9,
+      "messages": 22,
+      "message_sources": 38
+    },
+    "frozen_pdf_dataset_protocol_hashes_unchanged": 6
+  },
+  "features": {
+    "user_review": "explicit authenticated actor/server timestamp bound to exact CSV revision and source PDF hashes; no automatic expert approval",
+    "controlled_comparison": "same index and settings except vector/hybrid; paired outcomes/latency/OOS; imported reports always unverified",
+    "allowances": "durable private atomic file ledger; UTC reset; charge accepted failed/cancelled attempts; owned PDF count/storage; no billing estimates",
+    "cancellation_regression": "native provider worker lifetime controls lease release; SQL rollback remains prompt",
+    "telemetry": "bounded per-route-template completion/latency samples, safe request IDs including pre-header500, no payload/query/user paths",
+    "local_load": "20 read-only localhost health GETs, not RAG/production capacity"
+  },
+  "containers": {
+    "backend_hash_locked_build": "passed",
+    "frontend_build": "passed",
+    "backend_nonroot_cpu_health_smoke": "passed",
+    "actual_pdf_worker_module_smoke": {
+      "actual_built_pdf_worker": "pdf.worker.min-CjEcRF4W.mjs",
+      "javascript_content_type": true,
+      "missing_module_404": true,
+      "host_ports_published": 0
+    },
+    "native_linux_full_suite": {
+      "passed": 1369,
+      "skipped": 32,
+      "warnings": 706,
+      "python": "3.12.15",
+      "architecture": "aarch64",
+      "fresh_hash_checked_install": true,
+      "cpu_only": true,
+      "skip_reasons": "Unavailable Pandoc/Node, Docker tools, official OCR trained data and optional backup/process checks.",
+      "source_only_context_no_secrets_or_user_data": true
+    },
+    "amd64_clean_execution": "not performed; lock resolved and hashed only",
+    "all_task_containers_cleaned": true
+  },
+  "local_services": {
+    "backend_health": 200,
+    "own_usage": 200,
+    "usage_enabled": true,
+    "student_metrics_denied": 403,
+    "admin_metrics": 200,
+    "request_id_present": true,
+    "smtp_enabled": false
+  },
+  "documents": {
+    "checked_at_utc": "2026-10-24T09:55:36.338207+00:00",
+    "all_manifest_sources_assets_artifacts_match": true,
+    "manifest_entries": 14,
+    "pdf_pages": 66,
+    "all_pages_a4": true,
+    "vietnamese_updated_sections_present": true,
+    "pptx_slides": 17,
+    "speaker_notes": 16,
+    "docx_toc_field": true,
+    "previous_edition_archived": true,
+    "visual_check": "New Vietnamese section PDF page43 inspected; software UI screenshots inspected separately."
+  },
+  "limits": {
+    "real_llm_calls": 0,
+    "real_smtp_email_sent": false,
+    "independent_human_review_performed": false,
+    "real_new_retrieval_comparison_performed": false,
+    "new_research_scores_created": false,
+    "public_deployment_completed": false,
+    "github_ci_executed_remotely": false,
+    "distributed_quotas_or_exact_provider_billing": false,
+    "embedding_weight_revision_pinned_by_package_lock": false
+  },
+  "commands": {
+    "backend": ".venv/bin/python -m pytest -q",
+    "frontend": "npm test && npm run build",
+    "browser": "npx playwright test --workers=1",
+    "nginx": "pytest tests/operations/test_pdf_worker_mime.py tests/operations/test_production_compose.py -q",
+    "lock": "python scripts/check_dependency_locks.py"
+  },
+  "log_sha256": {
+    "smart-learning-rag-research-backend-final.log": "308b34c59003b2afe765c8598e33771b6e8e8563ebfdd17a7cd287c2ec673548",
+    "smart-learning-rag-research-frontend-final.log": "72adb79ad33ab69c5512a162d06c6f7a24d499823218c3e8eac788c92a655ee9",
+    "smart-learning-rag-research-browser-full.log": "d2d7ca53d26a1718ad433a85844eca1c02f03269b11f100b64d7eb91102ccd28",
+    "smart-learning-rag-pdf-mime-green.log": "3fac7b349fba9c252982c10a844af64bb53073c18419dfd67fddc8491066724b",
+    "smart-learning-rag-research-docker-build.log": "0532c110b9186896a30f56c7bf0d1dac6e802e560ec724b3c0b5ddb59799e622",
+    "smart-learning-rag-research-frontend-docker-build.log": "ed7d0e81f4934ae5fec07e63142a30417e02fa7f07e37698b76d96dcbfa44e65",
+    "smart-learning-rag-lock-native-final.log": "8e2f2d929ea0da617ece92d754a9b20822a59d974c90b59bf1bd723b91ec5b57"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-26T09:34:53.939905+00:00",
+  "client_date": "2026-10-26",
+  "scope": "Original PDF/DOC/DOCX fidelity: filename-aware upload reuse, shared size/checksum guards before download/content and indexing, original-first Word source UI with optional extracted text. Exact Word physical pagination is not implemented.",
+  "backend": {
+    "passed": 1642,
+    "skipped": 1,
+    "warnings": 792,
+    "command": "cd backend && .venv/bin/python -m pytest tests -q",
+    "skip_reason": "Opt-in isolated Docker backup rehearsal not requested"
+  },
+  "focused_backend_review": {
+    "passed": 56,
+    "worker_service_group_passed": 85,
+    "reviewer": "Automated assistant technical code review, not independent academic approval",
+    "material_findings_remaining": 0
+  },
+  "frontend": {
+    "passed": 350,
+    "test_files": 48,
+    "typecheck_and_build": "passed",
+    "formatting": "passed",
+    "build_warning": "Main JS chunk 500.37 kB exceeds Vite default 500 kB warning; build succeeds"
+  },
+  "browser": {
+    "passed": 112,
+    "skipped": 2,
+    "scope": "Synthetic intercepted API fixtures; desktop and mobile; optional real-backend harness skipped",
+    "screenshots": [
+      "original-word-1440.png",
+      "original-word-390.png",
+      "direct-word-1440.png",
+      "direct-word-390.png"
+    ],
+    "visual_review": "Assistant inspected original-first desktop/mobile screenshots"
+  },
+  "static_checks": {
+    "ruff": "passed",
+    "pip_check": "passed",
+    "project_contract_correct": 63,
+    "project_contract_total": 63,
+    "dependency_manifests_unchanged": true,
+    "dependency_files_checked": 6
+  },
+  "academic": {
+    "manifest_entries": 14,
+    "pdf_pages": 69,
+    "all_pages_a4": true,
+    "pptx_slides": 18,
+    "speaker_notes": 17,
+    "docx_toc_field": true,
+    "word_limit_note_page": 46,
+    "protected_research_files_unchanged": 72,
+    "dependency_files_unchanged": 6,
+    "visual_review": "Assistant inspected updated Word-source limitation on thesis PDF page46; original-first UI reviewed at1440/390",
+    "independent_human_review": false,
+    "word_toc_requires_editor_update": true
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "checked_at_utc": "2026-10-26T09:34:21.643129+00:00",
+    "word_fidelity_metadata_live": true,
+    "real_llm_calls": 0,
+    "scope": "Read-only HTTP health/login/OpenAPI; no user authentication, upload or question request"
+  },
+  "database": {
+    "migration_required": false,
+    "known_revision": "a92d7ef403b1",
+    "agent_migration_or_reindex_performed": false,
+    "agent_user_file_rewrites_performed": false,
+    "status_counts_read_only_before_reload": {
+      "READY": 3
+    },
+    "note": "No claim that concurrent owner uploads or activity are frozen; no business database edits by this task."
+  },
+  "integrity_behavior": {
+    "new_upload_sha256_and_size_verified": true,
+    "download_and_word_content_conflict_http_status": 409,
+    "worker_preflight_before_old_artifact_cleanup": true,
+    "worker_recheck_before_READY": true,
+    "failed_mid_index_new_artifacts_removed": true,
+    "legacy_NULL_digest_backfilled_on_read": false,
+    "legacy_NULL_upload_time_integrity_proven": false,
+    "reuse_requires_original_filename_and_bytes": true,
+    "different_filename_same_bytes_creates_document_and_counts_quota": true,
+    "originals_reformatted_or_converted": false
+  },
+  "implementation_boundaries": {
+    "PDF_physical_page_positions_preserved": true,
+    "Word_to_PDF_conversion": false,
+    "original_Word_bytes_name_MIME_preserved": true,
+    "Word_physical_pagination_verified_in_browser": false,
+    "Word_text_extract_is_full_layout_replica": false,
+    "Word_extracted_text_load": "Only on expansion; independent original download",
+    "historical_documents_automatically_reindexed": false
+  },
+  "research": {
+    "protected_historical_files_unchanged": 72,
+    "new_llm_calls": 0,
+    "new_official_scores": false,
+    "new_word_labels": false,
+    "new_human_participants": false,
+    "generation_status": "DEFERRED_BY_USER"
+  },
+  "source_distribution": {
+    "final_hash_and_member_verification_record": "docs/submission/delivery_acceptance.json",
+    "private_runtime_material_excluded": true
+  },
+  "raw_logs": {
+    "backend": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-backend-full.log",
+      "sha256": "e65bec3cc435600e12c487ff8285031d2cc23e9f5b4ad4451d4e6c28b112342f"
+    },
+    "frontend": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-frontend-full.log",
+      "sha256": "6533d4278c9eb7eb4e03da2ca483228273eeaedec847d5ec2a4918911328c365"
+    },
+    "browser": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-browser-full.log",
+      "sha256": "99e30b76a787bfd580b5003656a625335deb21a18ebaf4b6c4d89953f602a3df"
+    },
+    "build": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-build.log",
+      "sha256": "e3d96426e06c5e0e54216f76d293db794e29a5758612db3762362489f31e6fb3"
+    },
+    "ruff": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "contract": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-contract.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f"
+    },
+    "pip": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-pip.log",
+      "sha256": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e"
+    },
+    "format": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "academic": {
+      "local_path": "/tmp/smart-learning-rag-original-fidelity-academic.log",
+      "sha256": "0e7443c57efd9a7286aff04f55bdba598cb5d90bd6acb49ad5ce23db1b44542c"
+    }
+  },
+  "raw_log_policy": "Logs stay local and are excluded from source distribution."
+}

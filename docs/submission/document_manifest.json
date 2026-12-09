@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "built_at_utc": "2026-12-09T03:00:17.409623+00:00",
+  "sources": {
+    "manuscript": {
+      "sha256": "7106f363536084a77aa58795dc84a04c4bd9007847f5756d240f16333871e991",
+      "size_bytes": 181555,
+      "path": "docs/thesis/manuscript.md"
+    },
+    "slides": {
+      "sha256": "db4e0284bb5d9af6bce6eee3a711f2b754e446bf43e308f449c57cfe8f43ebcc",
+      "size_bytes": 9058,
+      "path": "docs/defense/slides.md"
+    },
+    "print_stylesheet": {
+      "sha256": "066ab940a50cd170e618da59eea494817e26a5fdda1065e7f9478b839b878baf",
+      "size_bytes": 2195,
+      "path": "docs/thesis/print.css"
+    }
+  },
+  "assets": [
+    {
+      "sha256": "c89add9fd3e403d97a699c200c9f25e801e9669e0f971948961f9c75b7b91639",
+      "size_bytes": 196303,
+      "path": "docs/report_assets/answer_quality_real_1440.png"
+    },
+    {
+      "sha256": "5bf963291bd5b067560c647ed08899de1be0a3025f5428bf49290b6ec265e4c4",
+      "size_bytes": 41865,
+      "path": "docs/research/results/holdout/figures/hit_at_k_comparison.png"
+    },
+    {
+      "sha256": "467fd3997574072ed40f17acdb46a2f59af1374780bdabcad07ccc6654c90126",
+      "size_bytes": 41188,
+      "path": "docs/research/results/holdout/figures/mrr_comparison.png"
+    },
+    {
+      "sha256": "85d1704be323594a69f65092180259baa7e74ca03cd595af75ad7f57186b5bce",
+      "size_bytes": 203741,
+      "path": "docs/thesis/figures/hinh-2-1-rag-concept.png"
+    },
+    {
+      "sha256": "93cbe8263c63cddf983fceec791a06760c51941672f231a77d9bd8c96cce5e31",
+      "size_bytes": 372420,
+      "path": "docs/thesis/figures/hinh-3-1-system-architecture.png"
+    },
+    {
+      "sha256": "63381a7329471b81a44bea8014b866988e2b4e10ea2d7f327f931e3dcb4055fe",
+      "size_bytes": 338054,
+      "path": "docs/thesis/figures/hinh-3-2-database-erd.png"
+    },
+    {
+      "sha256": "6a54435f1a27d86aabb44e83c2670070a4b63ac7f97dc7fb346ce17961036cb0",
+      "size_bytes": 422681,
+      "path": "docs/thesis/figures/hinh-3-3-question-answer-sequence.png"
+    }
+  ],
+  "toolchain": {
+    "pandoc": "pandoc 3.6.4",
+    "pdf": "Playwright Chromium"
+  },
+  "artifacts": {
+    "thesis.docx": {
+      "sha256": "3587cb1a86341609e2446992c94193c49988ef6035e0c4f0a4b9525a74206476",
+      "size_bytes": 1571357
+    },
+    "thesis.html": {
+      "sha256": "6fac369070e43a57856c3d7cfb0a2fad2a0c0a39d13a49f7aaba6a8abb92742f",
+      "size_bytes": 2400904
+    },
+    "defense.pptx": {
+      "sha256": "333ee1fd2818ee4e75e8b9c5068d4b3b69ab35094ff71572f69dce952f094c6f",
+      "size_bytes": 421724
+    },
+    "thesis.pdf": {
+      "sha256": "9bb0a3c39f5b565d5cf6489cb38c087084831f9c905f08bed0698d4df1339147",
+      "size_bytes": 3000978
+    }
+  },
+  "format_notes": [
+    "DOCX: A4, Times New Roman 13pt body, 1.5 line spacing; left 3cm, right 2cm, top/bottom 2.5cm.",
+    "DOCX contains a real TOC field. Word/LibreOffice must update fields to calculate final page numbers.",
+    "PPTX: 16:9 ink/teal theme, Vietnamese Arial, editable text/tables/architecture overview; original media and speaker notes retained.",
+    "PDF is printed from HTML; its page breaks may differ from DOCX.",
+    "Institution and personal details are taken only from authored sources."
+  ]
+}

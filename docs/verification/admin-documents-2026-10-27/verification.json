@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-28T06:21:24.253856+00:00",
+  "client_date": "2026-10-28",
+  "task_started_client_date": "2026-10-27",
+  "scope": "Admin Documents ownership, shared/private/mine views, backend private-owner aggregation/search/pagination, URL filters, responsive list/detail/actions and explicit Users links. Existing ACL, original files and RAG contracts retained.",
+  "backend": {
+    "passed": 1662,
+    "skipped": 1,
+    "warnings": 792,
+    "new_feature_cases": 20,
+    "command": "cd backend && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv/bin/python -m pytest tests -q",
+    "skip_reason": "Optional isolated Docker backup rehearsal not requested"
+  },
+  "frontend": {
+    "passed": 387,
+    "test_files": 54,
+    "build_and_typecheck": "passed",
+    "prettier": "passed",
+    "build_warning": "Main JavaScript chunk536.37kB exceeds Vite default500kB warning; build succeeded"
+  },
+  "browser": {
+    "passed": 128,
+    "skipped": 2,
+    "new_admin_cases": 16,
+    "sizes_px": [
+      1440,
+      900,
+      390
+    ],
+    "scope": "Synthetic intercepted API fixtures only; optional real backend harness skipped",
+    "unique_output_directory": "/private/tmp/smart-learning-rag-admin-browser-final-results",
+    "visual_review": "Assistant inspected final shared1440, drawer390, private-directory900 and nested long-content deletion390; includes corrected dimming and containment",
+    "proof_pngs": 19
+  },
+  "static_checks": {
+    "project_contract_correct": 63,
+    "project_contract_total": 63,
+    "ruff": "passed",
+    "pip_check": "passed",
+    "dependency_manifests_and_locks_unchanged": true,
+    "dependency_files_checked": 10
+  },
+  "frozen_inputs": {
+    "protected_research_files_unchanged": 40,
+    "dependency_files_unchanged": 10,
+    "academic_manifest_entries_unchanged_and_matching": 14,
+    "database_migration_performed": false,
+    "original_files_rewritten_or_reindexed": false
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "private_owner_unauthenticated": 401,
+    "checked_at_utc": "2026-10-28T06:21:24.253328+00:00",
+    "api_contract_live": true,
+    "scope": "Read-only health/login/OpenAPI plus denied unauthenticated admin metadata request. No actual account selection, upload, delete, reindex or question.",
+    "external_llm_calls": 0
+  },
+  "database": {
+    "migration_required": false,
+    "schema_changed": false,
+    "business_tables": 8,
+    "known_revision": "a92d7ef403b1",
+    "task_user_record_mutations": false,
+    "original_file_rewrites_or_reindex": false,
+    "read_only_status_before_reload": {
+      "READY": 3
+    },
+    "note": "Concurrent owner activity was not frozen; this task did not write application records."
+  },
+  "security_and_data": {
+    "admin_uploader_enrichment_only": true,
+    "private_owner_routes_admin_only": true,
+    "nonadmin_PRIVATE_isolation_retained": true,
+    "private_summaries_all_PRIVATE_statuses_original_file_bytes": true,
+    "shared_scope_filtered_before_pagination": true,
+    "array_X_Total_Count_contract_preserved": true,
+    "metadata_requests_no_model_or_Chroma_construction": true,
+    "original_download_checksums_and_Word_rules_retained": true,
+    "no_fake_percentage_or_Word_pages": true
+  },
+  "review": {
+    "backend": "Approved after date.min UTC-underflow input guard and minimum/maximum-day regression",
+    "frontend": "Approved after stale-confirmation and pending-search Back fixes",
+    "remaining_material_findings": 0,
+    "independent_academic_approval": false
+  },
+  "validation_history": [
+    {
+      "finding": "Minimum Vietnam date underflow could raise500",
+      "evidence": "Two actualAPI RED cases, then20featurecasesGREEN; maximum9999day retained"
+    },
+    {
+      "finding": "Pending deletion could close or contaminate a new confirmation after Back",
+      "evidence": "Two actual componentRED cases then12pagecasesGREEN"
+    },
+    {
+      "finding": "Pending search could overwrite restored owner URL after Back",
+      "evidence": "Deferred debounceRED case thenGREEN with full-query cancellation"
+    },
+    {
+      "finding": "Tablet screen-reader label escaped static table wrapper",
+      "evidence": "900px root width1178→900 probe; positioned wrapper and final browser checks"
+    },
+    {
+      "finding": "Nested confirmation backdrop lost z-index through equal-specificity CSS",
+      "evidence": "Real browser50≤51 failure, scoped two-class selector and final nested browser checks"
+    },
+    {
+      "run": "Initial full browser",
+      "outcome": "122passed/6failed/2skipped; parallel focused run collided in shared trace output, plus pre-fix backdrop assertions. Final isolated full run128passed/2skipped."
+    }
+  ],
+  "research_and_external_actions": {
+    "protected_research_files_unchanged": 40,
+    "new_real_LLM_calls": 0,
+    "new_research_scores": false,
+    "new_labels_or_participants": false,
+    "generation_OOS_remains_deferred": true,
+    "SMTP_email_sent": false,
+    "public_deployment": false
+  },
+  "boundaries": {
+    "Word_physical_pagination_verified_in_browser": false,
+    "Word_to_PDF_conversion": false,
+    "bulk_actions_trash_audit_history_added": false,
+    "OCR_or_quota_redesigned": false,
+    "Google_personal_signin_tested": false,
+    "container_suite_rerun": false
+  },
+  "source_distribution": {
+    "final_hash_record": "docs/submission/delivery_acceptance.json",
+    "private_files_keys_models_backups_excluded": true,
+    "source_file_count": 993,
+    "all_member_and_workspace_hashes_verified": true
+  },
+  "raw_logs": {
+    "backend": {
+      "local_path": "/tmp/smart-learning-rag-admin-backend-full.log",
+      "sha256": "3b8e1bc64a00ee04120f65bdba34c9c6f56ae3caaa0262b8c6ddaabc6ca5badd"
+    },
+    "frontend": {
+      "local_path": "/tmp/smart-learning-rag-admin-frontend-final.log",
+      "sha256": "9ea57bd48283a04a15fe62162d6a3db1513b67e1953faa0b7bcf9327accac5dd"
+    },
+    "browser": {
+      "local_path": "/tmp/smart-learning-rag-admin-browser-final.log",
+      "sha256": "47ddfe1d126c848fedfc78cbf9261c65c30c4c00849db027e2d993b5b80a1e04"
+    },
+    "build": {
+      "local_path": "/tmp/smart-learning-rag-admin-build-final.log",
+      "sha256": "c8c741b1f801c5b3118225d2520e76b483a3b346c3166bca590fde2327e6bcc2"
+    },
+    "format": {
+      "local_path": "/tmp/smart-learning-rag-admin-format-final.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "ruff": {
+      "local_path": "/tmp/smart-learning-rag-admin-ruff-final.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "contract": {
+      "local_path": "/tmp/smart-learning-rag-admin-contract-final.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f"
+    },
+    "pip": {
+      "local_path": "/tmp/smart-learning-rag-admin-pip-final.log",
+      "sha256": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e"
+    }
+  },
+  "raw_log_policy": "Logs stay local and are excluded from source distribution."
+}

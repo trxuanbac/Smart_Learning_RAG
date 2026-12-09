@@ -1,0 +1,50 @@
+/* Adaptable thesis layout; institutional rules may require a new template. */
+@page {
+  size: A4;
+  margin: 25mm 20mm 25mm 30mm;
+}
+
+:root { color-scheme: light; }
+html { background: #fff; color: #111; }
+body {
+  max-width: 160mm;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: "Times New Roman", "Liberation Serif", "Noto Serif", serif;
+  font-size: 13pt;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+header { text-align: center; margin: 2cm 0; }
+header .title { font-size: 20pt; line-height: 1.3; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; page-break-after: avoid; }
+h1 { font-size: 16pt; margin: 1.5em 0 .8em; }
+h2 { font-size: 14pt; margin: 1.3em 0 .7em; }
+h3, h4 { font-size: 13pt; margin: 1em 0 .5em; }
+p { text-align: justify; margin: .6em 0; orphans: 3; widows: 3; }
+a { color: #173c69; text-decoration: none; }
+nav#TOC { margin: 2em 0; }
+nav#TOC a { color: inherit; }
+nav#TOC ul { list-style: none; padding-left: 1.2em; }
+nav#TOC > ul { padding-left: 0; }
+figure { margin: 1em 0; text-align: center; break-inside: avoid; }
+img, svg { max-width: 100%; height: auto; object-fit: contain; }
+figcaption, .caption { font-size: 11pt; text-align: center; margin: .5em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 10.5pt; line-height: 1.3; margin: 1em 0; }
+caption { font-size: 11pt; text-align: center; margin-bottom: .5em; }
+th, td { border: .5pt solid #777; padding: 4pt 5pt; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f2f2f2; font-weight: bold; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+pre, code { font-family: "Courier New", monospace; font-size: 10pt; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .6em; border: .5pt solid #bbb; line-height: 1.3; }
+blockquote { margin: 1em 0 1em 1.5em; }
+.math.display { display: block; text-align: center; margin: 1em 0; }
+@media print {
+  body { max-width: none; margin: 0; padding: 0; }
+  header { break-after: page; page-break-after: always; }
+  nav#TOC { break-after: page; page-break-after: always; }
+  section.level1 { break-before: page; page-break-before: always; }
+  a { color: inherit; }
+  figure img { max-height: 205mm; }
+}

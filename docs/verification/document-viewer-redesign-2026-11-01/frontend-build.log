@@ -1,0 +1,32 @@
+
+> smart-learning-rag-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 2054 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.69 kB │ gzip:   0.43 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs        1,264.34 kB
+dist/assets/OperationsPage-lCTDlZBO.css            1.06 kB │ gzip:   0.46 kB
+dist/assets/ResearchPage-DS99LHMm.css              2.42 kB │ gzip:   0.73 kB
+dist/assets/SourceList-CpB1Bj-Y.css                2.74 kB │ gzip:   0.85 kB
+dist/assets/WordDocumentViewer-BqnORnqI.css        4.72 kB │ gzip:   1.23 kB
+dist/assets/ChatPage-BbPaj9PK.css                 14.40 kB │ gzip:   3.11 kB
+dist/assets/index-DoL4AQ9y.css                    95.28 kB │ gzip:  18.48 kB
+dist/assets/OperationsPage-C7Bufg9O.js             2.85 kB │ gzip:   1.29 kB
+dist/assets/DocumentViewerToolbar-DuQOfjSp.js      4.44 kB │ gzip:   1.55 kB
+dist/assets/ChatPage-BYeLEGOh.js                  24.17 kB │ gzip:   8.26 kB
+dist/assets/WordDocumentViewer-BXogfUtt.js        48.12 kB │ gzip:  17.94 kB
+dist/assets/ResearchPage-BNfdr2Nr.js              53.62 kB │ gzip:  15.30 kB
+dist/assets/SourceList-0GEdRJ-2.js               168.70 kB │ gzip:  51.79 kB
+dist/assets/docx-preview-7xiDmlxW.js             173.18 kB │ gzip:  50.92 kB
+dist/assets/PdfDocumentViewer-CtYmG_Tk.js        444.55 kB │ gzip: 134.58 kB
+dist/assets/index-DE4nA4nu.js                    546.22 kB │ gzip: 169.48 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.00s

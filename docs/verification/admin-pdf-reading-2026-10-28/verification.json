@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-28T07:19:03.160831+00:00",
+  "client_date": "2026-10-28",
+  "scope": "PDF fit-page/fit-width, real zoom percentage, expanded admin reading and native continuous wheel/touch scrolling. Original bytes, authorization, RAG and default citation behavior retained.",
+  "frontend": {
+    "passed": 415,
+    "test_files": 56,
+    "new_cases": 11,
+    "viewer_cases": 9,
+    "admin_preview_cases": 19,
+    "typecheck_and_build": "passed",
+    "prettier": "passed",
+    "main_javascript_chunk_kB": 543.71,
+    "build_warning": "Main chunk exceeds Vite default500kB warning; build succeeded."
+  },
+  "browser": {
+    "passed": 147,
+    "skipped": 2,
+    "skip_reason": "Optional real backend harness not configured.",
+    "new_reading_cases": 8,
+    "synthetic_PDF_pages": 73,
+    "mixed_landscape_portrait": true,
+    "sizes_px": [
+      1440,
+      900,
+      390
+    ],
+    "proof_pngs": 12,
+    "actual_canvas_worker_used": true,
+    "workers": 2,
+    "output_directory": "/private/tmp/smart-learning-rag-pdf-reading-browser-final",
+    "visual_review": "Root inspected expanded desktop/mobile, normal portrait fit and mobile first landscape page; all fit assertions check four native canvas bounds inside scroll viewport."
+  },
+  "backend": {
+    "source_and_test_files_unchanged": 354,
+    "full_suite_rerun": false,
+    "related_suite_rerun": false,
+    "full_suite_baseline": {
+      "path": "docs/verification/admin-documents-2026-10-27/verification.json",
+      "passed": 1662,
+      "skipped": 1,
+      "warnings": 792,
+      "scope": "Historical full backend run, not rerun for this frontend-only task."
+    }
+  },
+  "project_contract": {
+    "correct": 63,
+    "total": 63
+  },
+  "frozen_inputs": {
+    "baseline": "docs/submission/manifest-before-admin-pdf-reading-2026-10-28.json",
+    "protected_research_files_unchanged": 40,
+    "backend_source_and_test_files_unchanged": 354,
+    "dependency_manifests_and_locks_unchanged": 10,
+    "academic_manifest_entries_unchanged_and_matching": 14,
+    "database_migration_or_reindex_performed": false,
+    "original_user_files_rewritten": false,
+    "historical_screenshot_proofs_restored": 23
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "private_owners_unauthenticated": 401,
+    "checked_at_utc": "2026-10-28T07:16:53.132371+00:00",
+    "scope": "Read-only health/login/OpenAPI and denied unauthenticated admin metadata only; no actual account/file/conversation action.",
+    "external_llm_calls": 0
+  },
+  "behaviors_verified": {
+    "whole_current_page_fit_both_dimensions": true,
+    "fit_width_and_percentage": true,
+    "far_jump_57_58_and_zoom_resize_retention": true,
+    "explicit_first_short_landscape_page_stable_on_mobile": true,
+    "fit_current_page_after_partial_zoomed_reading": true,
+    "expanded_reader_and_Escape_focus": true,
+    "max_neighbor_canvases": 3,
+    "max_pixels_per_canvas": 12000000,
+    "cancel_and_release_old_canvas_backing": true,
+    "original_file_not_refetched_on_scroll_fit_zoom_expand": true,
+    "original_bytes_filename_download_preserved": true,
+    "source_URL_cleanup_and_late_source_guard": true,
+    "default_single_page_evidence_matching_preserved": true,
+    "ambiguous_evidence_not_highlighted": true,
+    "native_wheel_scroll_and_current_page_input": true,
+    "touch_scroll_CSS_enabled": true
+  },
+  "review": {
+    "remaining_critical_or_important_findings": 0,
+    "fixed_findings": [
+      "Native wheel could snap when dominant-page changes triggered anchor restoration; signed offsets and near-top reading line retain position.",
+      "Fit-page from a partially scrolled zoomed page must reset the current page anchor and reveal its whole canvas."
+    ],
+    "independent_targeted_cases": 26,
+    "independent_academic_approval": false
+  },
+  "validation_history": [
+    {
+      "run": "Initial full browser with4workers concurrent with full Vitest/typecheck",
+      "passed": 145,
+      "failed": 2,
+      "skipped": 2,
+      "failures": "Mobile reading and old answer-quality desktop expected page input before PDF ready.",
+      "trace_evidence": "Mobile worker request4.622s plus Vite client dependency extending beyond5s assertion. Old answer-quality viewer2.42s and worker/dependency bootstrap extended beyond assertion. Successful file/blob reads and no page errors; both assertions failed before PDF document ready.",
+      "inference": "Resource contention corroborated by Vitest116.86s vs16.94s and isolated unchanged tests; trace alone does not attribute CPU precisely."
+    },
+    {
+      "run": "Isolated affected cases, unchanged source and timeouts",
+      "passed": 3
+    },
+    {
+      "run": "Final full browser alone,2workers",
+      "passed": 147,
+      "failed": 0,
+      "skipped": 2
+    }
+  ],
+  "boundaries": {
+    "backend_APIs_RAG_interfaces_database_or_dependencies_changed": false,
+    "original_user_files_rewritten_or_reindexed": false,
+    "external_LLM_calls": 0,
+    "new_research_scores_labels_or_participants": false,
+    "SMTP_email_sent": false,
+    "public_deployment": false,
+    "Word_physical_pagination_verified_in_browser": false,
+    "Word_to_PDF_conversion": false,
+    "latest_container_suite_rerun": false,
+    "production_load_benchmark_performed": false,
+    "physical_touch_device_tested": false
+  },
+  "source_distribution": {
+    "final_hash_record": "docs/submission/delivery_acceptance.json",
+    "before_task_checkpoint": "docs/submission/source-before-admin-pdf-reading-2026-10-28.zip",
+    "Git_repository_initialized": false
+  },
+  "raw_logs": {
+    "frontend_full": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-frontend-final.log",
+      "sha256": "8f4146d065110c09e8ce0c7ccb913f7c95e72fb4fc05af48abae0088c7fbf658",
+      "size_bytes": 306
+    },
+    "typecheck": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-typecheck-final.log",
+      "sha256": "e9e0dedf9a877f2b634aa06c4a4f5441eea5d2fe0c84ee9aa055a14f5c5aeb09",
+      "size_bytes": 72
+    },
+    "build": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-build.log",
+      "sha256": "18a60fd3322ca9a279905f027a3104010c8d0dc276e9ad998b5f5d0ac4c3af40",
+      "size_bytes": 1520
+    },
+    "prettier": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-format-final.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "size_bytes": 66
+    },
+    "contract": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-contract.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+      "size_bytes": 1680
+    },
+    "browser_final": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-browser-final.log",
+      "sha256": "1f1fb352577ea9b34ca37a03718ca40a9f7f2b8111ffb702f3b68d805567ef52",
+      "size_bytes": 18527
+    },
+    "browser_initial": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-browser-full.log",
+      "sha256": "25e4a4499e66187cb365b5e67268ac26ed706c8242c6589d60ee0757487579cf",
+      "size_bytes": 25177
+    },
+    "browser_isolated": {
+      "local_path": "/tmp/smart-learning-rag-pdf-reading-isolated-failures.log",
+      "sha256": "5b7d21b1486a0a76ef7dbfdf59ae23206cc0e482f25f949ba3be31a6253d902d",
+      "size_bytes": 553
+    }
+  }
+}

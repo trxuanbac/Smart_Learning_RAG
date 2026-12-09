@@ -1,0 +1,249 @@
+# CHƯƠNG 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+
+## 3.1. Phân tích người dùng và yêu cầu
+
+Hệ thống được thiết kế cho ba nhóm người dùng đã đăng nhập. Sinh viên tìm học liệu, tải tài liệu riêng, tạo hội thoại và hỏi đáp. Giảng viên dùng các chức năng hỏi đáp và có thể chia sẻ tài liệu theo môn học. Quản trị viên quản lý tài khoản, danh mục, tài liệu và không gian nghiên cứu. Mỗi nhóm có workspace riêng trên giao diện; quyền thực tế luôn được kiểm tra lại tại backend để các thao tác gọi API trực tiếp vẫn tuân thủ cùng chính sách.
+
+Một tình huống sử dụng tiêu biểu bắt đầu khi người học chọn PDF đã xử lý xong và tạo hội thoại. Người học đặt câu hỏi, đọc câu trả lời, chọn trích dẫn rồi mở PDF ở trang liên quan. Khi cần khái quát, người học dùng thao tác tóm tắt trong cùng phạm vi. Nếu đang hỏi theo môn học, phạm vi là tập học liệu sẵn sàng và được chia sẻ của môn đó; nếu đang hỏi tài liệu riêng, phạm vi là đúng tài liệu cá nhân đã chọn. Phạm vi được xác định từ hội thoại phía server, không lấy từ chỉ dẫn tùy ý trong câu hỏi.
+
+Các yêu cầu chức năng chính được tổng hợp trong Bảng 3.1. Mã yêu cầu giúp liên hệ giữa thiết kế, cài đặt và kiểm chứng, không phải tên endpoint mới.
+
+*Bảng 3.1. Các yêu cầu chức năng chính.*
+
+| Mã | Yêu cầu | Điều kiện quan sát được |
+| --- | --- | --- |
+| CN01 | Đăng ký, đăng nhập, đọc thông tin tài khoản | Không trả mật khẩu hoặc password hash; tài khoản bị khóa không tiếp tục dùng token |
+| CN02 | Quản lý ngành và môn học | Kiểm tra quyền quản trị, mã trùng và ràng buộc khóa ngoại |
+| CN03 | Tiếp nhận, xử lý và xóa PDF | Kiểm tra file; hiển thị trạng thái; xóa thông qua service |
+| CN04 | Phân tách học liệu theo mức hiển thị | Tài liệu riêng không lọt vào truy xuất trái quyền |
+| CN05 | Tạo và quản lý hội thoại theo phạm vi | Chỉ chủ sở hữu đọc, gửi câu hỏi hoặc xóa hội thoại |
+| CN06 | Hỏi đáp có nguồn | Truy xuất trong phạm vi; nguồn trả về có định danh backend |
+| CN07 | Tóm tắt phần văn bản toàn phạm vi có giới hạn | Có mục cho từng PDF, công bố phạm vi và kiểm tra giới hạn |
+| CN08 | Xem bằng chứng | Trích dẫn mở PDF qua API có xác thực tại đúng trang |
+| CN09 | Lưu lịch sử hỏi đáp | Nội dung và nguồn được lưu nhất quán; không lưu lượt sinh lỗi |
+| CN10 | Chạy và đọc thực nghiệm | Lưu snapshot, cấu hình, revision và kết quả thật của từng lượt |
+| CN11 | Phân quyền theo đăng ký lớp học phần và phân công giảng viên | Khi môn bật kiểm soát lớp (`restricted=true`), chỉ GV phụ trách được tải tài liệu `SUBJECT` và chỉ SV đã đăng ký lớp mới được đọc/hỏi đáp/ôn tập |
+| CN12 | Tạo trắc nghiệm và Flashcards ôn tập chủ động gắn nguồn | Mọi câu hỏi trắc nghiệm 4 lựa chọn và thẻ lật 3D đều trích dẫn đúng `chunk_id` thuộc tài liệu được phép trong hội thoại |
+
+Để làm rõ mô hình phân tích nghiệp vụ theo chuẩn ngành **Hệ thống thông tin**, Bảng 3.1b đặc tả ma trận phân quyền tác nhân (*Actor–Permission RBAC Matrix*) trên các tài nguyên cốt lõi, và Bảng 3.1c tổng hợp đặc tả bốn ca sử dụng (*Use Cases*) trọng tâm của hệ thống.
+
+*Bảng 3.1b. Ma trận phân quyền tác nhân theo vai trò và trạng thái lớp học phần.*
+
+| Tác vụ nghiệp vụ / Tài nguyên | `STUDENT` (Chưa ĐK lớp) | `STUDENT` (Đã ĐK lớp) | `LECTURER` (Chưa phân công) | `LECTURER` (GV phụ trách) | `ADMIN` |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Tự đăng ký / hủy đăng ký lớp học phần (`allow_self_enroll=true`) | Có | Có | Không | Không | Không (quản lý trực tiếp) |
+| Tải lên và hỏi đáp tài liệu cá nhân (`PRIVATE`) | Có (chủ sở hữu) | Có (chủ sở hữu) | Có (chủ sở hữu) | Có (chủ sở hữu) | Có (quản trị metadata) |
+| Đọc, hỏi đáp, tóm tắt, tạo Quiz trên học liệu `PUBLIC` | Có | Có | Có | Có | Có |
+| Đọc, hỏi đáp, tạo Quiz trên học liệu `SUBJECT` (môn mở) | Có | Có | Có | Có | Có |
+| Đọc, hỏi đáp, tạo Quiz trên học liệu `SUBJECT` (môn kiểm soát lớp) | **Từ chối (403)** | **Có** | **Từ chối (403)** | **Có** | **Có** |
+| Tải lên học liệu `SUBJECT` vào môn kiểm soát lớp | Từ chối (403) | Từ chối (403) | **Từ chối (403)** | **Có** | **Có** |
+| Khóa / mở chế độ tự đăng ký sinh viên của lớp học phần | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** | **Có** |
+| Phân công giảng viên, bật kiểm soát môn, chạy thực nghiệm RAG | Từ chối (403) | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** |
+
+*Bảng 3.1c. Đặc tả tóm tắt các ca sử dụng (Use Cases) trọng tâm.*
+
+| Mã UC | Tên ca sử dụng & Tác nhân | Tiền điều kiện (Pre-conditions) | Luồng sự kiện chính & Hậu điều kiện (Post-conditions) |
+| --- | --- | --- | --- |
+| **UC01** | Tiếp nhận & lập chỉ mục học liệu nền (`STUDENT`, `LECTURER`, `ADMIN`) | Đã xác thực JWT; tệp PDF/DOC/DOCX hợp lệ, dung lượng trong hạn mức. | Kiểm tra quyền tải theo `visibility` và phân công môn → băm SHA-256 chống trùng → ghi bản ghi `UPLOADED/QUEUED` → worker nền trích xuất, OCR (nếu bật), gắn `[Đề mục: Chương > Mục]`, chia đoạn, sinh vector 384 chiều → lưu Chroma và `document_chunks` → chuyển `READY`. |
+| **UC02** | Quản lý lớp học phần & đăng ký môn (`ADMIN`, `LECTURER`, `STUDENT`) | Môn học tồn tại trong bảng `subjects`. | `ADMIN` phân công `lecturer_ids` và bật `restricted=true`; `STUDENT` gửi yêu cầu `POST /subjects/{id}/enroll` (khi mở tự đăng ký); quyền đọc `SUBJECT` và hội thoại môn được cập nhật tức thời mà không phát sinh bảng SQL thứ chín. |
+| **UC03** | Hỏi đáp lai hai giai đoạn kèm kiểm chứng nguồn (`STUDENT`, `LECTURER`, `ADMIN`) | Chủ sở hữu hội thoại; tài liệu trong phạm vi ở trạng thái `READY` và còn quyền đọc. | Kiểm tra lại quyền phạm vi → mở rộng câu tiếp nối (nếu có) → `Retriever` hợp nhất `Vector + BM25` bằng RRF → `Reranker` xếp hạng lại ứng viên → chọn context không trùng trang → gọi `LLMProvider` (streaming hoặc JSON) → parser CommonMark xác thực `source:chunk_id` (tự phục hồi tối đa 1 lần nếu thiếu) → commit nguyên tử cặp `messages` và `message_sources`. |
+| **UC04** | Sinh trắc nghiệm & Flashcards ôn tập chủ động (`STUDENT`, `LECTURER`, `ADMIN`) | Chủ sở hữu hội thoại; có ít nhất một tài liệu `READY` được phép truy cập. | Lấy mẫu hoặc truy xuất đoạn theo chủ đề yêu cầu → gửi ngữ cảnh có gắn `chunk_id` tới `generate_grounded_quiz` → kiểm tra nghiêm ngặt cấu trúc 4 phương án, chỉ số đáp án đúng và whitelist `chunk_id` có thật → trả bộ câu hỏi trắc nghiệm và thẻ lật 3D mở thẳng đến trang PDF/đoạn Word. |
+
+Yêu cầu phi chức năng gồm khả năng kiểm thử từng thành phần, tránh lộ dữ liệu nhạy cảm, phản hồi lỗi có kiểm soát và truy nguyên kết quả. Đề tài ưu tiên cấu trúc mô đun có thể thay provider. Nó chưa đặt ra hoặc chứng minh cam kết thông lượng, số người dùng đồng thời hay độ sẵn sàng của một dịch vụ vận hành quy mô lớn. Các giới hạn tài nguyên được biểu diễn thành cấu hình và lỗi rõ ràng để ứng dụng không báo thành công khi chưa hoàn tất công việc.
+
+## 3.2. Kiến trúc tổng thể
+
+Hệ thống gồm giao diện web, backend nghiệp vụ, lõi RAG và các kho dữ liệu. Backend tổ chức theo router, service và repository. Router nhận request và serialize response; service thực hiện quy tắc nghiệp vụ, điều phối và transaction; repository thực hiện truy vấn, ghi dữ liệu. Lõi RAG nhận các dependency qua constructor, không biết người dùng, role hoặc kết nối PostgreSQL. Business service tính danh sách `document_ids` hợp lệ rồi mới gọi lõi.
+
+Thiết kế hiện tại có phần bổ sung ngày 21/10/2026 cho OCR tùy chọn, chủ đề follow-up có giới hạn, minh bạch nguồn, streaming và hybrid retrieval. Các phần bổ sung giữ nguyên tám bảng, public interface và ranh giới quyền. Các study V1 trình bày ở chương 5 thuộc phiên bản trước nâng cấp, dùng corpus chưa OCR; giao thức, dataset và kết quả gốc không được hồi tố theo thiết kế mới.
+
+Phần bổ sung xử lý tài liệu nền ngày 22–23/10/2026 dùng trạng thái SQL làm hàng đợi bền vững, tách thời điểm lưu PDF khỏi thời điểm hoàn tất lập chỉ mục. Worker cục bộ gọi lại các thành phần lõi hiện có; cơ chế này không tạo thêm bảng nghiệp vụ hoặc chuyển các lượt nghiên cứu cũ sang một pipeline mới. Chi tiết triển khai và bằng chứng kiểm chứng phần mềm được ghi ở mục 4.8.
+
+```mermaid
+flowchart TB
+    U[Trình duyệt React và TypeScript] --> H[FastAPI: router và xác thực]
+    H --> B[Business services: quyền, phạm vi, transaction]
+    B --> DB[(PostgreSQL: 8 bảng nghiệp vụ)]
+    B --> F[(PDF và Word gốc trên disk hoặc volume)]
+    B --> R[RAGService và DocumentIndexingService]
+    R --> E[EmbeddingProvider]
+    R --> V[VectorStore: Chroma]
+    V --> C[(Vector, text, metadata)]
+    R --> P[RAGPromptBuilder]
+    R --> L[LLMProvider]
+    L --> API[API của nhà cung cấp LLM]
+    H --> RS[Research service]
+    RS --> SN[(Snapshot và artifacts nghiên cứu riêng)]
+```
+
+*Hình 3.1. Kiến trúc thành phần và trách nhiệm lưu trữ.*
+
+Thiết kế này tạo hai ranh giới đáng chú ý. Thứ nhất, nhà cung cấp embedding và LLM được thay qua adapter, không làm router phụ thuộc trực tiếp một SDK cụ thể. Thứ hai, chỉ mục nghiên cứu tách khỏi Chroma của ứng dụng. Thử nhiều cấu hình không ghi đè chỉ mục đang phục vụ người dùng; kết quả nghiên cứu có thể gắn với đúng bản chụp dữ liệu thay vì phụ thuộc các PDF còn đang được quản lý trên giao diện.
+
+Lõi điều phối trực tiếp bằng các class theo hợp đồng, không dùng LangChain.
+
+## 3.3. Mô hình dữ liệu nghiệp vụ
+
+PostgreSQL có đúng tám bảng nghiệp vụ. Mỗi bản ghi dùng khóa chính UUID và thời điểm tạo theo UTC; những thực thể cần cập nhật có thêm `updated_at`. Các enum giữ nguyên giá trị đã thống nhất trong hợp đồng dự án. Bảng quản lý phiên bản migration của Alembic không được tính là một bảng nghiệp vụ bổ sung.
+
+*Bảng 3.2. Vai trò các bảng nghiệp vụ.*
+
+| Bảng | Vai trò và ràng buộc thiết kế |
+| --- | --- |
+| `users` | Tài khoản, email duy nhất, password hash, role và trạng thái hoạt động |
+| `majors` | Ngành học, mã ngành duy nhất |
+| `subjects` | Môn thuộc một ngành; cặp mã môn và ngành duy nhất |
+| `documents` | Người tải, môn tùy chọn, tệp gốc, dung lượng, visibility, trạng thái; SHA256 chống trùng và snapshot đoạn Word tại lúc lập chỉ mục |
+| `document_chunks` | Text theo chunk, vị trí trang PDF hoặc đoạn Word, chunk index, chunk ID duy nhất và liên hệ vector |
+| `conversations` | Chủ sở hữu, tiêu đề, scope và tài liệu hoặc môn phù hợp với scope |
+| `messages` | Nội dung/vai trò `USER` hoặc `ASSISTANT`; phản hồi hữu ích/chưa hữu ích tùy chọn của chủ hội thoại |
+| `message_sources` | Liên hệ message với tài liệu, chunk tùy chọn, trang và score |
+
+```mermaid
+erDiagram
+    users ||--o{ documents : uploads
+    users ||--o{ conversations : owns
+    majors ||--o{ subjects : contains
+    subjects ||--o{ documents : groups
+    subjects ||--o{ conversations : scopes
+    documents ||--o{ document_chunks : contains
+    documents ||--o{ conversations : scopes
+    conversations ||--o{ messages : contains
+    messages ||--o{ message_sources : cites
+    documents ||--o{ message_sources : identifies
+    document_chunks o|--o{ message_sources : links
+```
+
+*Hình 3.2. Quan hệ giữa tám bảng nghiệp vụ; không biểu diễn vector như một cột SQL.*
+
+`documents` giữ tên file gốc để hiển thị nhưng tên file vật lý được tạo riêng. Đường dẫn lưu trữ không xuất hiện trong response công khai. `document_chunks` liên hệ với tài liệu bằng khóa ngoại và duy trì cặp `(document_id, chunk_index)` duy nhất. `message_sources` giữ trang và score để tái hiện nguồn trong lịch sử; nếu chunk bị xóa riêng, khóa ngoại chunk có thể thành null. Giao diện vì vậy phải xử lý trường hợp nguồn không còn văn bản thay vì thay bằng một chunk khác cùng thứ hạng.
+
+Ràng buộc của `conversations` thể hiện sự khác nhau của scope. `SUBJECT` cần `subject_id` và không có `document_id`. `DOCUMENT` hoặc `PRIVATE_DOCUMENT` cần `document_id`. Trường bắt buộc được kiểm tra cả ở schema và tầng dữ liệu phù hợp. Một hội thoại không thể mang nhãn “theo môn” nhưng lại bí mật sử dụng tài liệu của môn khác.
+
+Xóa tài liệu phải đi qua `DocumentService` để điều phối SQL, file và vector. Khóa ngoại cascade xử lý các bản ghi con trong SQL, nhưng không thể tự xóa Chroma hoặc file. Hội thoại gắn trực tiếp với tài liệu bị xóa theo tài liệu; hội thoại theo môn vẫn tồn tại, trong khi nguồn thuộc tài liệu đã xóa không còn. Hành vi này cần được giải thích trong lịch sử để người dùng hiểu vì sao một nguồn cũ không mở lại được.
+
+## 3.4. Hợp đồng đối tượng và các interface lõi
+
+`DocumentPage` biểu diễn một trang có `document_id`, `document_name`, `page_number`, `text`. `DocumentChunk` bổ sung `chunk_id`, `chunk_index`; `RetrievedChunk` bổ sung `score`, `rank`. Các model này dùng chung trong pipeline để không phải chuyển qua nhiều kiểu nguồn không thống nhất. Số trang bắt đầu từ 1, chunk index từ 0, rank từ 1; text không được rỗng hoặc chỉ có khoảng trắng. Validation không âm thầm sửa nội dung văn bản hợp lệ.
+
+`EmbeddingProvider` có ba thao tác: mã hóa danh sách tài liệu, mã hóa câu hỏi và đọc số chiều. `VectorStore` nhận chunk cùng embedding, tìm kiếm theo vector và danh sách tài liệu, xóa theo tài liệu hoặc làm rỗng collection. `Retriever.retrieve` nhận câu hỏi, Top K, tập ID và ngưỡng tùy chọn; nó không gọi LLM. `LLMProvider.generate` nhận system prompt, user prompt và trả văn bản. `RAGService.ask` điều phối hỏi đáp và giữ interface độc lập HTTP.
+
+Các khả năng mới được ghép thêm quanh interface cũ: processor OCR sau loader, lexical search để hợp nhất thứ hạng và capability streaming native của provider. `RetrievedChunk.score` luôn là cosine thật; `rank` có thể mang thứ tự hợp nhất khi bật hybrid. Không dùng điểm BM25 hoặc RRF thay cosine trong cùng trường score.
+
+Tên model Pydantic `DocumentChunk` tại `app.rag.schemas` và entity ORM tại `app.models.document_chunk` được giữ theo hợp đồng. Chúng đảm nhiệm hai vai trò khác nhau: trao đổi dữ liệu trong pipeline và ánh xạ dữ liệu SQL. Luận văn phân biệt bằng module và ngữ cảnh sử dụng; không tự đổi tên public interface để mô tả một kiến trúc khác mã thực tế.
+
+## 3.5. Thiết kế tiếp nhận và lập chỉ mục
+
+Tài liệu tiếp tục dùng đúng bốn trạng thái `UPLOADED`, `PROCESSING`, `READY`, `FAILED`. Khi bật worker nền, `POST /api/v1/documents` trả HTTP 201 sau khi lưu PDF và metadata với giai đoạn `QUEUED`; phản hồi này xác nhận tiếp nhận, còn máy chủ tiếp tục lập chỉ mục. Chỉ tài liệu `READY` mới được dùng làm ngữ cảnh khi gửi câu hỏi. Client đọc `processing_status` và metadata tiến độ thay vì coi HTTP 201 là xử lý đã hoàn tất. Những lỗi như không trích xuất được text hợp lệ, provider embedding lỗi hoặc kho vector không ghi được phải được phản ánh bằng trạng thái tương ứng.
+
+Migration `67ad48c12ef0` bổ sung ba cột vào `documents`: `processing_stage`, `processing_error` và `processing_attempts`. Giai đoạn và lỗi có thể null; số lần xử lý không âm, mặc định 0. Không thêm enum trạng thái, bảng job hoặc bảng nghiệp vụ thứ chín. Các giai đoạn như dọn dữ liệu dở, đọc PDF, OCR khi bật, chuẩn hóa, chia đoạn, embedding và lưu được báo khi bước thật bắt đầu; giao diện hiển thị nhãn ngắn, số lần xử lý và thông báo lỗi an toàn, không ước lượng phần trăm. Tài liệu `READY` cũ giữ nguyên, không bị reindex hoặc gán tiến độ giả.
+
+Worker xử lý tuần tự bằng session SQL độc lập với request và chỉ tải model khi có việc. Khi khởi động lại, nó đọc các bản ghi `UPLOADED` hoặc `PROCESSING`, dọn vector/chunk chưa hoàn chỉnh rồi xây lại từ PDF gốc; không tự xử lý lại `FAILED`. Người tải hoặc `ADMIN` có thể yêu cầu `POST /api/v1/documents/{document_id}/retry` cho tài liệu `FAILED`; phản hồi HTTP 200 đưa tài liệu trở về hàng đợi. Khóa trên filesystem phối hợp worker, retry và xóa; thao tác xung đột trả lỗi có kiểm soát. Đây là mô hình một coordinator cục bộ dùng chung SQL và storage, chưa phải hàng đợi phân tán cho nhiều máy.
+
+Giao diện theo dõi các ID đang xử lý ngay cả khi người dùng đổi bộ lọc trạng thái, cập nhật từng tài liệu và giữ dòng hiện có khi lỗi mạng tạm thời. Polling giới hạn số request đồng thời, bỏ phản hồi cũ, dừng với tài liệu đã kết thúc hoặc không còn quyền truy cập, khi ẩn tab và khi rời trang. Nút hỏi đáp chỉ được mở ở `READY`; điều kiện này vẫn được backend kiểm tra lại.
+
+Loader kiểm tra đường dẫn và định dạng thật, đọc từng trang bằng PyMuPDF rồi bỏ trang không có text. Cleaner chuẩn hóa khoảng trắng mà giữ dấu tiếng Việt, số, dấu câu và nội dung học thuật. Chunker ưu tiên ranh giới đoạn, sau đó ranh giới câu, cuối cùng mới cắt theo chiều dài. Chunk không đi qua hai trang; overlap chỉ nằm trong cùng trang. Chunk ID dùng UUID5 từ metadata và text để cùng đầu vào, thứ tự và tham số tạo cùng định danh.
+
+`PDFOCRProcessor` tùy chọn nằm giữa loader và cleaner, không thay đổi hành vi `PDFDocumentLoader`. Nó đọc lại trang scan hoặc ảnh để bổ sung chữ nhận dạng, giữ text gốc và số trang vật lý. Tài nguyên cục bộ `vie+eng` được chuẩn bị bằng `backend/scripts/setup_ocr.py` theo [hướng dẫn OCR](docs/OCR_SETUP.md). `OCR_ENABLED=false` là mặc định mã nguồn; bật lên chỉ áp dụng upload mới, không reindex tài liệu cũ hoặc sửa corpus nghiên cứu. OCR không xác nhận các ký tự nhận dạng là đúng và không hiểu quan hệ trong hình ảnh.
+
+`DocumentIndexingService` gọi loader, processor OCR nếu có, cleaner, chunker, embedding rồi vector store. Tầng nghiệp vụ dùng `IndexingVectorStore` quan sát các chunk thực đã ghi để lưu metadata SQL và duy trì tên tài liệu gốc. Số lượng, số chiều và tính hữu hạn của vector được kiểm tra trước khi ghi. Cơ chế upsert tránh nhân bản cùng chunk ID, nhưng đổi nội dung hoặc cấu hình có thể sinh ID mới; lập lại chỉ mục cần xóa dữ liệu cũ có kiểm soát thay vì giả định upsert tự dọn mọi phiên bản.
+
+SQL, file và Chroma không có distributed transaction. Thiết kế dùng compensation, trạng thái lỗi và phục hồi hàng đợi từ PDF gốc để xử lý thất bại qua nhiều kho. Điều này giảm khả năng để lại tài liệu trông như sẵn sàng khi chưa hoàn chỉnh, nhưng không tương đương cam kết nguyên tử khi process bị dừng ở bất kỳ thời điểm nào. Nhật ký, kiểm tra trạng thái và sao lưu offline khi mọi writer đã dừng vẫn cần khi vận hành; khóa cục bộ không thay thế quy trình phục hồi được kiểm chứng.
+
+## 3.6. Thiết kế hỏi đáp và kiểm soát ngữ cảnh
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant W as Giao diện
+    participant B as ChatService
+    participant R as RAGService
+    participant V as Retriever và Chroma
+    participant L as LLMProvider
+    participant D as PostgreSQL
+    U->>W: Gửi câu hỏi trong hội thoại
+    W->>B: POST message kèm Bearer token
+    B->>D: Kiểm tra chủ sở hữu và phạm vi
+    B->>R: ask với document_ids hợp lệ
+    R->>V: Truy xuất ứng viên trong phạm vi
+    V-->>R: Chunks và cosine score
+    alt Không có context phù hợp
+        R-->>B: Thông báo thiếu thông tin, nguồn rỗng
+    else Có context
+        R->>L: Prompt chỉ chứa câu hỏi và bằng chứng
+        L-->>R: Văn bản trả lời
+        R->>R: Kiểm tra định danh trích dẫn
+        R-->>B: Câu trả lời và nguồn thật
+    end
+    B->>D: Lưu cặp message và nguồn trong transaction
+    B-->>W: ChatResponse
+    W-->>U: Hiển thị và mở PDF khi chọn nguồn
+```
+
+*Hình 3.3. Trình tự hỏi đáp; lỗi provider hoặc nguồn không hợp lệ làm lượt lưu bị hủy.*
+
+Hình 3.3 thể hiện đường đi lõi của phản hồi JSON. Trước truy xuất, sau kiểm tra ownership, `ChatService` nhận diện một số câu tiếp nối bằng quy tắc xác định và bổ sung chủ đề từ USER cùng hội thoại, mặc định tối đa ba câu/2.000 ký tự lịch sử. Không gọi LLM viết lại hoặc dùng ASSISTANT làm evidence; message lưu nội dung câu hỏi gốc. Cơ chế bật mặc định bằng `RAG_FOLLOWUP_ENABLED`, chưa phải giải quyết đồng tham chiếu ngữ nghĩa đầy đủ.
+
+Đối với câu hỏi cụ thể, service lấy thêm ứng viên với số lượng mặc định gấp ba Top K và tối đa 60. Bước chọn ngữ cảnh giảm đoạn chỉ có tiêu đề hoặc lời cảm ơn, giảm trùng lặp và ưu tiên phân bố trên những trang có nội dung. Đây là heuristic được cài đặt để cải thiện đầu vào sinh, không phải mô hình reranker đã huấn luyện. Điểm xếp nội bộ không ghi đè cosine score của nguồn.
+
+`RAG_HYBRID_ENABLED=false` giữ vector-only làm mặc định để tái lập điều kiện cũ. Nếu bật, BM25 cục bộ trong phạm vi tài liệu được phép kết hợp thứ hạng vector bằng RRF; giới hạn lexical mặc định 5.000 chunks và trả lỗi khi vượt thay vì tìm trên corpus thiếu. QA giữ thứ tự ứng viên hợp nhất khi chọn context, đồng thời giảm trùng và ưu tiên trang. Đây là tùy chọn triển khai chưa có số đo chứng minh cải thiện trên bộ nghiên cứu đã công bố.
+
+Context QA mặc định tối đa 20.000 ký tự; nếu chạm giới hạn, đoạn cuối có thể bị cắt. Prompt dùng JSON giữ Unicode, tách chỉ dẫn với text được coi là dữ liệu không đáng tin cậy. LLM nhận câu hỏi (có thể bổ sung chủ đề USER theo quy tắc) và bằng chứng tài liệu; lịch sử không được coi là bằng chứng. Nếu không có bằng chứng sau lọc, hệ thống trả câu từ chối chuẩn và không gọi LLM. Khi LLM trả đúng câu đó, nguồn cũng rỗng để tránh gợi ý rằng có bằng chứng hỗ trợ một nội dung chưa được trả lời.
+
+Backend chỉ nhận liên kết nguồn có chunk ID thuộc context đã gửi. Với câu QA chưa có citation theo hành vi tương thích, context được dùng làm danh sách nguồn dự phòng; do đó không được diễn giải mọi source card là một trích dẫn được mô hình gắn rõ trong câu. Với yêu cầu tóm tắt, citation bắt buộc, phải bao phủ từng tài liệu và không vượt hạn mức. Nguồn ngoài phạm vi hoặc bị bịa làm phát sinh lỗi trước khi lưu lịch sử.
+
+`RAG_REQUIRE_CITATIONS=false` giữ hành vi QA tương thích trên; bật lên sẽ từ chối câu trả lời QA có nội dung mà thiếu citation rõ. Response tính `evidence_status` mà không thêm bảng DB: `CITED` chỉ khi mọi nguồn trả về đều được dẫn rõ hợp lệ; `RETRIEVED_ONLY` khi có nguồn nhưng không đạt; `NO_SOURCES` khi không nguồn. Đây là ràng buộc cấu trúc, chưa đánh giá nguồn có hỗ trợ từng khẳng định hay không.
+
+Streaming dùng delta Gemini native qua capability bổ sung, giữ `LLMProvider.generate`. Cùng `POST /api/v1/conversations/{conversation_id}/messages` nhận `Accept: text/event-stream`; provider không hỗ trợ hoặc tắt `RAG_STREAMING_ENABLED` trả JSON. Streaming bật mặc định mã nguồn. Quyền tài liệu được kiểm tra lại trước delta; text chỉ là bản tạm tới khi kiểm tra nguồn và lưu hoàn chỉnh. Lỗi/hủy trước commit rollback cặp message. Sau dừng hoặc mất kết nối, frontend đối chiếu lịch sử vì server có thể đã commit, giữ câu hỏi và không tự gửi lại POST.
+
+## 3.7. Thiết kế tóm tắt và trình bày nguồn
+
+Nhận diện yêu cầu tổng quan toàn tài liệu là bước deterministic. Câu “tóm tắt nội dung chính của tài liệu” đi theo luồng tổng quan; câu hỏi tóm tắt một khái niệm cụ thể vẫn đi theo QA. Luồng tổng quan lấy thêm một ứng viên vượt giới hạn để phát hiện corpus quá lớn, không dùng ngưỡng cosine loại các trang ít giống câu hỏi chung. Sau khi bỏ nội dung chỉ gồm số hoặc lời kết rõ ràng, service sắp theo tài liệu, trang và chunk.
+
+Triển khai mới mặc định giới hạn 1.000 chunks, 200.000 ký tự text toàn phạm vi và 30 nguồn khác nhau. Đầu vào tối đa 40.000 ký tự tiếp tục dùng một lượt sinh; phần dài hơn được chia theo nhóm trang, mặc định 12.000 ký tự mỗi nhóm, tối đa 20 nhóm, rồi tổng hợp. Có thể chọn khoảng trang PDF bao gồm cả trang đầu và trang cuối. Nếu corpus vượt ngân sách hoặc số tài liệu không thể vừa ngân sách nguồn, hệ thống báo giới hạn thay vì âm thầm bỏ phần còn lại. Đầu ra được kiểm tra định danh nguồn ở từng bước; bản tổng hợp phải giữ nguồn thuộc context gốc, mục riêng cho mỗi PDF và công bố phạm vi văn bản đã dùng. Các bước nhóm được giữ nội bộ khi streaming để không ghép bản nháp trung gian vào câu trả lời cuối.
+
+Ngân sách mới được ghi bằng policy `scoped-summary-and-context-v4` khi bật khả năng phân cấp. Snapshot lịch sử không có các trường mới khôi phục giới hạn cũ, trong đó ngưỡng 40.000 ký tự cũng là tổng ngân sách; không tự chuyển các lượt V1 đã cố định sang pipeline mới. Cụm “toàn tài liệu” trên giao diện tiếp tục chỉ phần text đã lập chỉ mục, gồm OCR nếu upload đã được xử lý; hình ảnh hoặc phần chưa nhận dạng có thể còn thiếu. Đây là giới hạn theo ký tự của ứng dụng, không phải một phép đo số token hay cam kết độ đầy đủ ngữ nghĩa của bản tóm tắt.
+
+Giao diện render Markdown có tiêu đề, danh sách, bảng và code; HTML tùy ý và ảnh từ xa bị loại. Chunk ID là khóa liên hệ bền vững giữa liên kết và danh sách nguồn, không dùng hạng 1, 2, 3 làm danh tính. Nhãn trang lấy từ metadata backend. Khi mở nguồn, giao diện gọi API PDF có Bearer token, tạo blob URL để hiển thị và thu hồi URL khi hết sử dụng. Cách này giữ kiểm tra quyền tại server trong khi vẫn cho phép đối chiếu ngay trong luồng đọc câu trả lời.
+
+Delta streaming chỉ hiển thị text tạm, chưa render Markdown hoặc liên kết; kết quả hoàn tất mới dùng thành phần trình bày trên. Thẻ nguồn và lịch sử sắp theo cosine để đối chiếu, kể cả khi truy xuất bật hybrid; thứ tự này không đại diện cho thứ hạng retrieval thô.
+
+## 3.8. Xác thực, phân quyền và nghiên cứu tái lập
+
+Mật khẩu được lưu bằng Argon2id; JWT mang danh tính và thông tin thời hạn, issuer, audience. Role và `is_active` được đọc từ database mỗi request. Vì vậy, khóa tài khoản hoặc đổi role có tác dụng theo trạng thái hiện tại, thay vì chờ token chứa quyền cũ hết hạn. Đăng ký không cho tự chọn role; các thao tác nhạy cảm thuộc quản trị viên.
+
+`PRIVATE` được đọc bởi người tải hoặc quản trị viên, nhưng quyền quản trị tài liệu không mở rộng thành quyền đọc hội thoại của người khác. Trong scope môn học, chỉ tài liệu `SUBJECT` hoặc `PUBLIC` thuộc đúng môn và đã `READY` được chọn; tài liệu riêng của chính người hỏi cũng không tự nhập vào phạm vi này. Trong `PRIVATE_DOCUMENT`, tài liệu phải là tài liệu riêng do người hỏi sở hữu. Các quy tắc cụ thể giúp tránh việc ghép nhầm quyền đọc file với quyền sử dụng một loại hội thoại.
+
+Không gian nghiên cứu lưu dataset có revision và các lượt `RETRIEVAL`, `GENERATION`, `OUT_OF_SCOPE`. Một lượt sinh phải tham chiếu lượt truy xuất hoàn tất, cùng phiên bản dataset và cấu hình đã chọn. Snapshot giữ PDF, nhãn, hash và cấu hình; model, policy và giới hạn xử lý được ghi vào manifest. Trạng thái `PENDING`, `RUNNING`, `COMPLETED`, `FAILED` phân biệt việc đã xếp hàng với việc đo xong. Đây là cơ sở kỹ thuật cho thiết kế thực nghiệm ở chương sau, chưa phải bảo đảm rằng nhãn hoặc điểm thủ công đã được xác nhận độc lập.
+
+## 3.9. Bổ sung thiết kế không gian học tập và kiểm chứng ngày 23–24/10/2026
+
+**Tài khoản và phiên truy cập.** Trang tài khoản cho phép đổi họ tên và mật khẩu với các điều kiện kiểm tra riêng; người dùng không tự đổi role. Đăng nhập Google xác minh token phía server, còn liên kết vào tài khoản email đã có yêu cầu bằng chứng sở hữu phù hợp. `token_version` trên `users` giúp thu hồi các JWT cũ sau đổi hoặc đặt lại mật khẩu mà không thêm bảng phiên. Khôi phục mật khẩu dùng token ngẫu nhiên, chỉ lưu hash, có thời hạn và chỉ sử dụng một lần. Khả năng gửi thư phụ thuộc SMTP; khi chưa cấu hình, giao diện và API thông báo chưa khả dụng thay vì báo thư đã gửi.
+
+**Tìm kiếm và đối chiếu bằng chứng.** Tài liệu và lịch sử có tìm kiếm, bộ lọc và phân trang phía server; tổng số dòng chỉ tính dữ liệu người dùng được phép đọc. Hội thoại có thể đổi tiêu đề và xuất Markdown/JSON qua kiểm tra ownership. Trong chat, PDF mở cạnh câu trả lời ở màn hình lớn hoặc trong hộp xem trên mobile. Trình đọc nhận blob qua API có xác thực, giữ số trang vật lý, hủy tải cũ khi đổi nguồn và thu hồi URL khi đóng. Chỉ tô sáng khi văn bản tham chiếu khớp thực với text của PDF; trường hợp không khớp, nhiều vị trí khớp hoặc trang scan được giải thích thay vì đoán vùng nguồn. Tô sáng là hỗ trợ định vị, không xác nhận nội dung câu trả lời đúng.
+
+**Duyệt nhãn độc lập với dữ liệu câu hỏi.** ADMIN ghi nhận quyết định cho từng câu bằng một sidecar riêng, không thêm cột vào CSV tám trường. Bản ghi ràng buộc revision, SHA256 của bytes CSV xuất ra, SHA256 PDF và số trang nguồn; danh tính và thời điểm lấy từ phiên đăng nhập và server. Mỗi lần lưu kiểm tra revision để tránh ghi đè quyết định mới hơn. Chỉ khi mọi câu của cùng phiên bản hợp lệ đã được xác nhận, trạng thái mới là `APPROVED`; thay nhãn hoặc nguồn không kế thừa phê duyệt cũ. Trạng thái này thể hiện tài khoản đã chủ động xác nhận, không tự chứng minh người duyệt là chuyên gia hoặc độc lập với người soạn.
+
+**So sánh hai chế độ truy xuất.** Công cụ đối chứng giữ cùng dataset, PDF, embedding, chỉ mục và cấu hình, chỉ thay chế độ vector hoặc hybrid. Mỗi câu được chạy theo cặp với thứ tự luân phiên; thời gian đo bao quanh `Retriever.retrieve`, không bao gồm xây chỉ mục và không có bước warm-up riêng. Báo cáo phân biệt Hit/MRR của câu trong phạm vi với ứng viên trả về cho câu ngoài phạm vi. Web chỉ kiểm tra cấu trúc, hash nội bộ và tính lại chỉ số từ bundle được nhập; nhãn `IMPORTED_UNVERIFIED` không chứng nhận lượt chạy đó thực sự đã xảy ra. Không dùng báo cáo nhập như một kết quả nghiên cứu đã được duyệt.
+
+**Giới hạn sử dụng và quan sát vận hành.** Hạn mức lượt hỏi, lượt tóm tắt, số PDF và dung lượng thuộc tài khoản được kiểm tra ở service. Bộ đếm nằm trong ledger file riêng, dùng file lock, đọc có validation và thay file nguyên tử; dữ liệu lỗi chặn tác vụ thay vì tự cấp lại hạn mức. Khóa tác vụ chat chỉ được nhả khi cả phản hồi và worker sinh native đã kết thúc; dừng nhận trên trình duyệt không được mở thêm lượt song song trong khi provider cũ còn xử lý. Session SQL được rollback và giải phóng sớm khi dừng. Cơ chế dùng chung storage cục bộ và một backend/coordinator, không phải điều phối quota phân tán hoặc hệ thống tính cước provider.
+
+Telemetry ghi route template, trạng thái HTTP, thời gian và request ID; không ghi câu hỏi, đáp án, token hoặc đường dẫn chứa định danh người dùng vào bộ chỉ số. p50/p95 chỉ tính trên cửa sổ mẫu có giới hạn và số liệu reset khi process khởi động lại. Theo dõi đến body cuối phân biệt phản hồi hoàn tất với stream bị gián đoạn; lỗi trước headers được trả an toàn và vẫn có request ID. Những số liệu này hỗ trợ chẩn đoán, chưa phải phép đo tải cực đại, chất lượng RAG hoặc ngân sách sử dụng thực tế của nhà cung cấp.
+
+## 3.10. Nguồn Word, chống tải trùng và phản hồi người học
+
+Tệp DOCX được đọc trực tiếp từ XML theo thứ tự đoạn và hàng bảng; ảnh raster nhúng được OCR khi cấu hình bật. DOC nhị phân xuất văn bản UTF-8 tạm qua LibreOffice. Cả hai luồng giữ nguyên tệp gốc và không chuyển Word thành PDF. Field `page_number` trong các domain object giữ nguyên interface nhưng mang số đoạn logic đối với Word; mọi nơi trình bày phải ghi Đoạn/Segment. PDF tiếp tục mang nghĩa trang vật lý.
+
+Snapshot đoạn Word được lưu cùng transaction hoàn tất lập chỉ mục trong `documents.word_source_segments`. Khi mở nguồn, server trả đúng đoạn đã dùng, kiểm tra quyền và tính toàn vẹn tệp, không chạy lại OCR theo cấu hình mới. Tài liệu cũ chưa có snapshot dùng cách đọc native-only cũ để tránh dịch số đoạn. Snapshot chỉ lưu văn bản trong cơ sở dữ liệu nghiệp vụ đã có, không tạo thêm bảng hoặc sửa bản gốc.
+
+Chống trùng sử dụng SHA256 nội dung cùng tên gốc trong phạm vi cùng người tải, visibility và môn. Khóa tải theo tài khoản ngăn hai request đồng thời tạo bản sao; tệp gốc được kiểm tra lại trước khi tái sử dụng. Upload mới trả HTTP 201; dùng lại tài liệu trả 200 và `reused=true`, không đổi trạng thái, tính lại quota hoặc tự xử lý lại tài liệu lỗi. Tệp cùng nội dung nhưng khác tên được lưu riêng để giữ đúng tên mới, có tính quota. Hash nội bộ không trả về cho trình duyệt và không dò trùng giữa các tài khoản. Đây là chống trùng nội dung trong một phạm vi, không phải giao dịch phân tán nhiều máy.
+
+Phản hồi được lưu bằng các cột nullable trên `messages`. Chỉ chủ hội thoại còn quyền đọc phạm vi được đánh dấu câu ASSISTANT; có thể sửa/gỡ. Ý kiến hữu ích/chưa hữu ích và lý do tùy chọn không sửa câu trả lời, nguồn hoặc nhãn chuẩn. Chúng là tín hiệu sử dụng, không phải phép đo correctness hoặc đánh giá chuyên gia.
+
+## 3.11. Thiết kế phân quyền lớp học phần, xếp hạng lại giai đoạn hai và phòng ôn tập chủ động
+
+**Phân quyền đăng ký môn học và phân công giảng viên (`SubjectMembershipService`).** Để đáp ứng nghiệp vụ quản lý đào tạo của chuyên ngành Hệ thống thông tin mà vẫn bảo toàn bất biến đúng tám bảng SQL trong hợp đồng kiến trúc, chính sách lớp học phần được lưu bền vững ở sidecar JSON `.subject_memberships.json` đồng bộ bằng khóa tệp độc quyền `flock` và phép thế tệp nguyên tử `os.replace`. Mỗi môn có cờ `restricted` (mặc định `false` để tương thích hoàn toàn với học phần mở), cờ `allow_self_enroll`, danh sách `lecturer_ids` và danh sách `student_ids`. Tầng `DocumentRepository._accessible_query` loại trừ trực tiếp tập `blocked_subject_ids` ngay trong biểu thức SQL `WHERE`, đảm bảo phân trang và `X-Total-Count` luôn chính xác tuyệt đối. Quyền được tái kiểm tra ở mọi lượt mở tài liệu, gửi tin nhắn và tạo đề ôn tập; sinh viên không bao giờ nhìn thấy danh sách UUID của sinh viên khác trong phản hồi API.
+
+**Chia đoạn giữ ngữ cảnh đề mục và xếp hạng lại hai giai đoạn (`Heading-aware Chunking` & `Reranker`).** Module `heading_context.py` nhận diện phân cấp chương/mục của giáo trình tiếng Việt và tiếng Anh (hoặc cây XML `heading_path` từ `WordStructureSidecar`), gắn tiền tố `[Đề mục: Chương > Mục]` vào các trang/đoạn kế thừa trong lúc lập chỉ mục mà giữ nguyên `word_source_pages` đóng băng để không làm lệch vị trí trích dẫn. Sau bước truy xuất ứng viên (`Vector + BM25 + RRF`), tầng `Reranker` (`HybridAcademicReranker` cục bộ không cần mạng hoặc `CrossEncoderReranker` thần kinh tải lười) chấm điểm cặp câu hỏi – đoạn văn theo độ phủ IDF của thuật ngữ chuyên môn, cụm từ liền kề, mã lệnh kỹ thuật và sự khớp đề mục, cập nhật lại thứ tự `rank` trước khi chọn ngữ cảnh mà vẫn bảo toàn giá trị tương đồng cosine gốc trong `RetrievedChunk.score`.
+
+**Phòng ôn tập chủ động có kiểm chứng nguồn (`StudyQuizService` & `ChatEvidenceWorkspace`).** Luồng `POST /api/v1/conversations/{conversation_id}/quiz` tái sử dụng chính cơ chế kiểm tra quyền phạm vi của hội thoại, trích chọn các đoạn văn giàu thông tin (loại bỏ mục lục/lời cảm ơn), yêu cầu LLM sinh cấu trúc JSON gồm câu hỏi, 4 lựa chọn, đáp án đúng, lời giải thích và `source_chunk_id`. Bộ kiểm chứng hậu kỳ đối chiếu từng `source_chunk_id` với tập ngữ cảnh thực đã cấp (cho phép tối đa một lượt sửa định dạng nếu thiếu nguồn) trước khi trả về giao diện. Trên trình duyệt, khung đối chiếu bằng chứng song song cho phép kéo thanh chia tỷ lệ màn hình (`32%–62%`), chuyển nhanh giữa các nguồn trích dẫn và chuyển đổi mượt giữa chế độ làm bài trắc nghiệm chấm điểm tức thời với chế độ thẻ ghi nhớ 3D (*3D Flip Flashcards*).

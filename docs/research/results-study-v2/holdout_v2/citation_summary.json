@@ -1,0 +1,8 @@
+{
+  "total_questions": 24,
+  "generation_results_sha256": "40a06b8c874b019f2cefd50b90355d1bf948b00d2ee7b19db14fc6fde45b0af9",
+  "document_citation_accuracy": 0.9583333333333334,
+  "page_citation_accuracy": 0.9583333333333334,
+  "policy": "any returned source matches expected ID; page accuracy requires ID+page; empty sources incorrect; not semantic support accuracy",
+  "citation_results_sha256": "6e3ed66a178b547e04dd1a36a32bd0aae3bf77d5695034300ae89ed9b947bcb4"
+}

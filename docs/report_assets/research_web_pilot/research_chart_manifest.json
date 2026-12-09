@@ -1,0 +1,11 @@
+{
+  "input_sha256": {
+    "retrieval_experiments.csv": "37b9561fc37b1e3336e803b5fd822fbbe62fb38fa5e5f9288b3f64f6e1ab38ea"
+  },
+  "figures": [
+    "hit_at_k_comparison.png",
+    "mrr_comparison.png",
+    "retrieval_latency_comparison.png"
+  ],
+  "policy": "Missing/unmeasured/unscored values are not zero; charts reflect supplied measured CSV only"
+}

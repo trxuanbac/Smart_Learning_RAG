@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-25T10:56:53.927460+00:00",
+  "scope": "Header sidebar toggle beside Smart Learning RAG; compact sidebar retains interactive module icons and account avatar.",
+  "features": {
+    "toggle_inside_sidebar_header": true,
+    "compact_navigation_accessible_and_active_route_preserved": true,
+    "compact_account_settings_help_logout_available": true,
+    "desktop_tablet_rail_px": 72,
+    "mobile_rail_px": 56,
+    "module_titles_on_hover": true,
+    "draft_and_open_source_excerpt_preserved": true,
+    "keyboard_focus_and_session_preserved": true,
+    "mobile_chat_uses_remaining_height": true
+  },
+  "tests": {
+    "updated_behavior_red_failed": 2,
+    "layout_focused_passed": 12,
+    "frontend_full_passed": 254,
+    "frontend_test_files": 40,
+    "focused_browser_passed": 16,
+    "browser_roles": [
+      "STUDENT",
+      "LECTURER",
+      "ADMIN"
+    ],
+    "browser_widths": [
+      1440,
+      900,
+      390,
+      320
+    ],
+    "typecheck_and_build": "passed",
+    "prettier_changed_frontend_files": "passed",
+    "commands": [
+      "npm test",
+      "npx playwright test e2e/sidebar-toggle.spec.ts e2e/chat-polish.spec.ts --workers=1",
+      "npm run build"
+    ],
+    "initial_full_run_note": "First parallel full unit run had one ResearchReviewPanel asynchronous test failure. That unchanged suite and layout then passed together (19 tests); final full unit run passed all 254. No research production code or tests were changed."
+  },
+  "review": "Read-only reviewer found no actionable issues; parent inspected expanded/compact desktop and compact mobile/document/chat screenshots.",
+  "screenshots": {
+    "kind": "Synthetic browser fixtures; not real user data or research results.",
+    "files": [
+      "icon-sidebar-expanded-1440.png",
+      "icon-sidebar-expanded-390.png",
+      "icon-sidebar-compact-1440.png",
+      "icon-sidebar-compact-390.png",
+      "icon-sidebar-chat-compact-1440.png",
+      "icon-sidebar-chat-compact-390.png"
+    ]
+  },
+  "limits": {
+    "full_browser_suite_rerun": false,
+    "backend_suite_rerun": false,
+    "real_llm_calls": 0,
+    "real_email_sent": false,
+    "public_deployment": false,
+    "source_submission_archive_rebuilt": false
+  },
+  "artifact_sha256": {
+    "icon-sidebar-chat-compact-390.png": "5f396e20c8fd55fdfcd7d5d921f24757180bf070552fd0a480cd4b2285c7220e",
+    "icon-sidebar-compact-1440.png": "80602b6935a33ecabf92abebcfdc31b81c22ddda17c16a108693d691aa7f03b1",
+    "icon-sidebar-expanded-1440.png": "5e82e1da72470e8a408bfc1e85449cdbb79f44d56d4e9ef1db29085283b62af5",
+    "icon-sidebar-compact-390.png": "f8d63f640ba44e50f9770a548b5aee7a19203eb658fb76aaa5ffdb287cfde525",
+    "frontend-unit.log": "8a42d028f6063eb543c7e58a511a8239c4c2d1023c91e05872f63e93ec8ce0eb",
+    "focused-unit.log": "e2862411c2db06c3d8a0c804ba7ebd5b05f55b1644382b2df7d6e8b5c2a8213a",
+    "icon-sidebar-expanded-390.png": "0e99b7dd000957210eab4c546e40474d20225ad1d6f65af4ac710e21601aab0a",
+    "icon-sidebar-chat-compact-1440.png": "d65300f94b75f6765872357489f51920c8a50e0078e06ea459a20127927d6d80",
+    "sidebar-browser.log": "28ad4b3626c75e0681076a6d73064b6fd6d9a4103b54fd7ec33baf9fd49c3b20",
+    "frontend-build.log": "a220c872b8a1c9b72c9b81783118169eeb1d9c6da5e243fba107e8fd6d0fa020"
+  }
+}

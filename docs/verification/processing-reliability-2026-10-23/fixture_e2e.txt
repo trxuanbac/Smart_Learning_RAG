@@ -1,0 +1,48 @@
+
+> smart-learning-rag-frontend@0.1.0 test:e2e
+> playwright test
+
+
+Running 30 tests using 4 workers
+
+  -   1 e2e/backend.spec.ts:43:3 › real backend integration › admin catalog and promotion → lecturer upload → student SUBJECT chat with persisted sources
+  -   2 e2e/backend.spec.ts:164:3 › real backend integration › PRIVATE_DOCUMENT chat works for the uploader and is inaccessible to another user
+(node:32026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32029) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 e2e/chat-streaming.spec.ts:120:3 › stream completes one persisted exchange with accurate evidence labels on mobile (2.0s)
+  ✓   6 e2e/chat-polish.spec.ts:112:3 › chat keeps long content contained and supports keyboard drafts at 1440px (2.1s)
+  ✓   8 e2e/chat-polish.spec.ts:112:3 › chat keeps long content contained and supports keyboard drafts at 390px (1.6s)
+  ✓   7 e2e/chat-streaming.spec.ts:120:3 › json completes one persisted exchange with accurate evidence labels on mobile (2.0s)
+  ✓   5 e2e/answer-quality.spec.ts:4:3 › safe answers, stable citations and scoped summary at 1440px (4.6s)
+  ✓   9 e2e/chat-polish.spec.ts:174:1 › mobile conversation history exposes retry and recovers without losing a draft (1.5s)
+  ✓  10 e2e/chat-streaming.spec.ts:149:1 › stream errors discard unvalidated output and preserve the retry draft (1.4s)
+  ✓  12 e2e/chat-polish.spec.ts:194:1 › a conversation with no saved sources makes no evidence claim (1.4s)
+  ✓  13 e2e/chat-streaming.spec.ts:166:1 › stop before headers returns the question to the composer without another POST (1.8s)
+  ✓  14 e2e/layout.spec.ts:6:3 › student workspace is usable at 1440px (620ms)
+  ✓  15 e2e/lecturer.spec.ts:2:1 › lecturer can select SUBJECT and must choose a subject (842ms)
+  ✓  16 e2e/layout.spec.ts:6:3 › student workspace is usable at 390px (764ms)
+  ✓   3 e2e/documents-processing.spec.ts:109:1 › queued upload shows actual OCR progress and becomes available to ask on mobile (8.1s)
+  ✓  11 e2e/answer-quality.spec.ts:4:3 › safe answers, stable citations and scoped summary at 390px (3.5s)
+  ✓  18 e2e/route-loading.spec.ts:52:1 › login and registration render without requesting chat or research modules (729ms)
+  ✓  19 e2e/documents-processing.spec.ts:164:1 › a failed PDF displays safe guidance and can be queued again (975ms)
+  ✓  20 e2e/student.spec.ts:3:1 › student PDF upload uses PRIVATE and reports FAILED truthfully (1.2s)
+  ✓  21 e2e/route-loading.spec.ts:65:3 › STUDENT home preserves its guard without loading deferred modules (1.2s)
+  ✓  17 e2e/research.spec.ts:145:3 › research URL restores measured results and contains overflow at 1440px (2.3s)
+  ✓  23 e2e/route-loading.spec.ts:65:3 › LECTURER home preserves its guard without loading deferred modules (641ms)
+  ✓  25 e2e/route-loading.spec.ts:65:3 › ADMIN home preserves its guard without loading deferred modules (397ms)
+  ✓  26 e2e/route-loading.spec.ts:85:1 › a deferred research module keeps the workspace usable while loading (866ms)
+  ✓  22 e2e/documents-processing.spec.ts:188:1 › metadata failures preserve a filtered row until it reaches READY (3.3s)
+  ✓  24 e2e/research.spec.ts:145:3 › research URL restores measured results and contains overflow at 390px (2.7s)
+  ✓  28 e2e/research.spec.ts:208:3 › STUDENT cannot navigate to research or see its admin menu (368ms)
+  ✓  27 e2e/route-loading.spec.ts:112:1 › a failed deferred module exposes recovery and reloads the current route (1.7s)
+  ✓  29 e2e/research.spec.ts:208:3 › LECTURER cannot navigate to research or see its admin menu (351ms)
+  ✓  30 e2e/research.spec.ts:219:1 › manual scoring keeps generated answers immutable and submits nullable rubric cells at 390px (1.4s)
+
+  2 skipped
+  28 passed (16.7s)

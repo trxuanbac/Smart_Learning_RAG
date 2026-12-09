@@ -1,0 +1,616 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+_ test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False] _
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_docx_reads_paragraphs_and0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11ccca090>
+strict = False
+
+    @pytest.mark.parametrize("strict", [False, True])
+    def test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, strict: bool,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        def no_render(*args, **kwargs):
+            raise AssertionError("DOCX extraction must not invoke LibreOffice or PDF conversion")
+    
+        monkeypatch.setattr(WordDocumentConverter, "resolve_binary", no_render)
+        monkeypatch.setattr(WordDocumentConverter, "convert_to_pdf", no_render)
+        source = write_docx(tmp_path / "Giáo trình.DOCX", '''
+          <w:p><w:r><w:t>Trí tuệ nhân tạo – Nguyễn, 2026.</w:t></w:r></w:p>
+          <w:p><w:r><w:t xml:space="preserve">   </w:t></w:r></w:p>
+          <w:tbl><w:tr><w:tc><w:p><w:r><w:t>Protocol</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>TCP/IP 4.0</w:t></w:r></w:p></w:tc></w:tr>
+            <w:tr><w:tc><w:p><w:r><w:t>Địa chỉ</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>192.168.1.1</w:t></w:r></w:p></w:tc></w:tr>
+          </w:tbl>
+          <w:p><w:r><w:t>English answer.</w:t><w:tab/><w:t>Tiếng Việt!</w:t>
+            <w:br/><w:t>Dòng tiếp theo.</w:t></w:r></w:p>
+        ''', strict=strict)
+        original = source.read_bytes()
+>       pages = loader().load(str(source), "doc-word-001")
+                ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+_ test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[True] _
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_docx_reads_paragraphs_and1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11ea960c0>
+strict = True
+
+    @pytest.mark.parametrize("strict", [False, True])
+    def test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, strict: bool,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        def no_render(*args, **kwargs):
+            raise AssertionError("DOCX extraction must not invoke LibreOffice or PDF conversion")
+    
+        monkeypatch.setattr(WordDocumentConverter, "resolve_binary", no_render)
+        monkeypatch.setattr(WordDocumentConverter, "convert_to_pdf", no_render)
+        source = write_docx(tmp_path / "Giáo trình.DOCX", '''
+          <w:p><w:r><w:t>Trí tuệ nhân tạo – Nguyễn, 2026.</w:t></w:r></w:p>
+          <w:p><w:r><w:t xml:space="preserve">   </w:t></w:r></w:p>
+          <w:tbl><w:tr><w:tc><w:p><w:r><w:t>Protocol</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>TCP/IP 4.0</w:t></w:r></w:p></w:tc></w:tr>
+            <w:tr><w:tc><w:p><w:r><w:t>Địa chỉ</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>192.168.1.1</w:t></w:r></w:p></w:tc></w:tr>
+          </w:tbl>
+          <w:p><w:r><w:t>English answer.</w:t><w:tab/><w:t>Tiếng Việt!</w:t>
+            <w:br/><w:t>Dòng tiếp theo.</w:t></w:r></w:p>
+        ''', strict=strict)
+        original = source.read_bytes()
+>       pages = loader().load(str(source), "doc-word-001")
+                ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+_______ test_preserves_spaces_and_punctuation_but_excludes_deleted_text ________
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_preserves_spaces_and_punc0')
+
+    def test_preserves_spaces_and_punctuation_but_excludes_deleted_text(tmp_path: Path) -> None:
+        source = write_docx(tmp_path / "revisions.docx", '''
+          <w:p><w:r><w:t xml:space="preserve">  Value: 12.5%; </w:t></w:r>
+            <w:del><w:r><w:delText>Deleted answer</w:delText></w:r></w:del>
+            <w:ins><w:r><w:t>Đáp án mới.</w:t></w:r></w:ins></w:p>
+          <w:sdt><w:sdtPr/><w:sdtContent><w:p><w:r><w:t>Wrapped paragraph.</w:t>
+          </w:r></w:p></w:sdtContent></w:sdt>
+        ''')
+>       pages = loader().load(str(source), "word")
+                ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+____ test_does_not_treat_word_page_breaks_as_reliable_physical_page_numbers ____
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_does_not_treat_word_page_0')
+
+    def test_does_not_treat_word_page_breaks_as_reliable_physical_page_numbers(tmp_path: Path) -> None:
+        source = write_docx(tmp_path / "breaks.docx", '''
+          <w:p><w:r><w:t>Before</w:t><w:br w:type="page"/><w:t>After</w:t></w:r></w:p>
+          <w:p><w:r><w:t>Next paragraph</w:t></w:r></w:p>
+        ''')
+>       pages = loader().load(str(source), "word")
+                ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+___________________ test_empty_document_returns_no_segments ____________________
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_empty_document_returns_no0')
+
+    def test_empty_document_returns_no_segments(tmp_path: Path) -> None:
+        source = write_docx(tmp_path / "empty.docx", '<w:p><w:r><w:t> </w:t></w:r></w:p>')
+>       assert loader().load(str(source), "word") == []
+               ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+______ test_invalid_paths_and_content_raise_document_load_error[missing] _______
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_invalid_paths_and_content0')
+kind = 'missing'
+
+    @pytest.mark.parametrize("kind", ["missing", "directory", "extension", "corrupt"])
+    def test_invalid_paths_and_content_raise_document_load_error(tmp_path: Path, kind: str) -> None:
+        source = tmp_path / "source.docx"
+        if kind == "directory":
+            source.mkdir()
+        elif kind == "extension":
+            source = write_docx(tmp_path / "source.txt", '<w:p><w:r><w:t>Text</w:t></w:r></w:p>')
+        elif kind == "corrupt":
+            source.write_bytes(b"not an OOXML document")
+        with pytest.raises(DocumentLoadError):
+>           loader().load(str(source), "word")
+            ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+_____ test_invalid_paths_and_content_raise_document_load_error[directory] ______
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_invalid_paths_and_content1')
+kind = 'directory'
+
+    @pytest.mark.parametrize("kind", ["missing", "directory", "extension", "corrupt"])
+    def test_invalid_paths_and_content_raise_document_load_error(tmp_path: Path, kind: str) -> None:
+        source = tmp_path / "source.docx"
+        if kind == "directory":
+            source.mkdir()
+        elif kind == "extension":
+            source = write_docx(tmp_path / "source.txt", '<w:p><w:r><w:t>Text</w:t></w:r></w:p>')
+        elif kind == "corrupt":
+            source.write_bytes(b"not an OOXML document")
+        with pytest.raises(DocumentLoadError):
+>           loader().load(str(source), "word")
+            ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+_____ test_invalid_paths_and_content_raise_document_load_error[extension] ______
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_invalid_paths_and_content2')
+kind = 'extension'
+
+    @pytest.mark.parametrize("kind", ["missing", "directory", "extension", "corrupt"])
+    def test_invalid_paths_and_content_raise_document_load_error(tmp_path: Path, kind: str) -> None:
+        source = tmp_path / "source.docx"
+        if kind == "directory":
+            source.mkdir()
+        elif kind == "extension":
+            source = write_docx(tmp_path / "source.txt", '<w:p><w:r><w:t>Text</w:t></w:r></w:p>')
+        elif kind == "corrupt":
+            source.write_bytes(b"not an OOXML document")
+        with pytest.raises(DocumentLoadError):
+>           loader().load(str(source), "word")
+            ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+______ test_invalid_paths_and_content_raise_document_load_error[corrupt] _______
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_invalid_paths_and_content3')
+kind = 'corrupt'
+
+    @pytest.mark.parametrize("kind", ["missing", "directory", "extension", "corrupt"])
+    def test_invalid_paths_and_content_raise_document_load_error(tmp_path: Path, kind: str) -> None:
+        source = tmp_path / "source.docx"
+        if kind == "directory":
+            source.mkdir()
+        elif kind == "extension":
+            source = write_docx(tmp_path / "source.txt", '<w:p><w:r><w:t>Text</w:t></w:r></w:p>')
+        elif kind == "corrupt":
+            source.write_bytes(b"not an OOXML document")
+        with pytest.raises(DocumentLoadError):
+>           loader().load(str(source), "word")
+            ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+________________ test_legacy_doc_uses_text_export_and_never_pdf ________________
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_doc_uses_text_expo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11ead8ef0>
+
+    def test_legacy_doc_uses_text_export_and_never_pdf(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        source = tmp_path / "Mạng máy tính.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        binary = tmp_path / "office-text-fixture"
+        binary.write_text(
+            f"#!{sys.executable}\n"
+            "import pathlib, os, sys, urllib.parse\n"
+            "args=sys.argv[1:]\n"
+            "assert all('pdf' not in arg.lower() for arg in args)\n"
+            "assert 'txt:Text (encoded):UTF8' in args\n"
+            "assert os.environ.get('WORD_LOADER_TEST_SECRET') is None\n"
+            "profile=pathlib.Path(urllib.parse.unquote(next(a for a in args if a.startswith('-env:UserInstallation=')).split('file://', 1)[1]))\n"
+            "config=(profile/'user/registrymodifications.xcu').read_text()\n"
+            "assert 'DisableMacrosExecution' in config and 'DisableActiveContent' in config\n"
+            "target=pathlib.Path(args[args.index('--outdir')+1])/'input.txt'\n"
+            "target.write_text('Trí tuệ nhân tạo.\\n\\nA network connects devices.\\n', encoding='utf-8')\n",
+            encoding="utf-8",
+        )
+        binary.chmod(0o700)
+        monkeypatch.setenv("WORD_LOADER_TEST_SECRET", "not-for-office")
+        monkeypatch.setattr(
+            WordDocumentConverter, "convert_to_pdf",
+            lambda *args: pytest.fail("Legacy DOC must not be converted to PDF"),
+        )
+        configuration = Settings(_env_file=None, libreoffice_binary=str(binary))
+        original = source.read_bytes()
+>       pages = loader(configuration).load(str(source), "legacy")
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/rag/test_word_document_loader.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(app_name='smart-learning-rag', app_env='development', api_v1_prefix='/api/v1', log_level='INFO', embedding_mo...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+________________ test_legacy_doc_missing_runtime_is_actionable _________________
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_doc_missing_runtim0')
+
+    def test_legacy_doc_missing_runtime_is_actionable(tmp_path: Path) -> None:
+        source = tmp_path / "legacy.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        configuration = Settings(_env_file=None, libreoffice_binary=str(tmp_path / "missing"))
+        with pytest.raises(ServiceUnavailableError, match="LibreOffice"):
+>           loader(configuration).load(str(source), "legacy")
+            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/rag/test_word_document_loader.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(app_name='smart-learning-rag', app_env='development', api_v1_prefix='/api/v1', log_level='INFO', embedding_mo...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+____ test_legacy_extraction_rejects_missing_invalid_or_failed_output[pass] _____
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_extraction_rejects0')
+body = 'pass'
+
+    @pytest.mark.parametrize("body", ["pass", "target.write_bytes(b'\\xff\\xfeoops')", "raise SystemExit(2)"])
+    def test_legacy_extraction_rejects_missing_invalid_or_failed_output(
+        tmp_path: Path, body: str,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        source = tmp_path / "legacy.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        binary = tmp_path / "bad-office"
+        binary.write_text(
+            f"#!{sys.executable}\nimport pathlib, sys\n"
+            "target=pathlib.Path(sys.argv[sys.argv.index('--outdir')+1])/'input.txt'\n"
+            f"{body}\n",
+        )
+        binary.chmod(0o700)
+        with pytest.raises(DomainError, match="Word"):
+>           WordDocumentConverter(soffice_path=str(binary)).extract_text(source)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'WordDocumentConverter' object has no attribute 'extract_text'
+
+tests/rag/test_word_document_loader.py:188: AttributeError
+_ test_legacy_extraction_rejects_missing_invalid_or_failed_output[target.write_bytes(b'\\xff\\xfeoops')] _
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_extraction_rejects1')
+body = "target.write_bytes(b'\\xff\\xfeoops')"
+
+    @pytest.mark.parametrize("body", ["pass", "target.write_bytes(b'\\xff\\xfeoops')", "raise SystemExit(2)"])
+    def test_legacy_extraction_rejects_missing_invalid_or_failed_output(
+        tmp_path: Path, body: str,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        source = tmp_path / "legacy.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        binary = tmp_path / "bad-office"
+        binary.write_text(
+            f"#!{sys.executable}\nimport pathlib, sys\n"
+            "target=pathlib.Path(sys.argv[sys.argv.index('--outdir')+1])/'input.txt'\n"
+            f"{body}\n",
+        )
+        binary.chmod(0o700)
+        with pytest.raises(DomainError, match="Word"):
+>           WordDocumentConverter(soffice_path=str(binary)).extract_text(source)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'WordDocumentConverter' object has no attribute 'extract_text'
+
+tests/rag/test_word_document_loader.py:188: AttributeError
+_ test_legacy_extraction_rejects_missing_invalid_or_failed_output[raise SystemExit(2)] _
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_extraction_rejects2')
+body = 'raise SystemExit(2)'
+
+    @pytest.mark.parametrize("body", ["pass", "target.write_bytes(b'\\xff\\xfeoops')", "raise SystemExit(2)"])
+    def test_legacy_extraction_rejects_missing_invalid_or_failed_output(
+        tmp_path: Path, body: str,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        source = tmp_path / "legacy.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        binary = tmp_path / "bad-office"
+        binary.write_text(
+            f"#!{sys.executable}\nimport pathlib, sys\n"
+            "target=pathlib.Path(sys.argv[sys.argv.index('--outdir')+1])/'input.txt'\n"
+            f"{body}\n",
+        )
+        binary.chmod(0o700)
+        with pytest.raises(DomainError, match="Word"):
+>           WordDocumentConverter(soffice_path=str(binary)).extract_text(source)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'WordDocumentConverter' object has no attribute 'extract_text'
+
+tests/rag/test_word_document_loader.py:188: AttributeError
+__________ test_legacy_extraction_timeout_and_output_size_are_bounded __________
+
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_legacy_extraction_timeout0')
+
+    def test_legacy_extraction_timeout_and_output_size_are_bounded(tmp_path: Path) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        source = tmp_path / "legacy.doc"
+        source.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"fixture")
+        binary = tmp_path / "bounded-office"
+        binary.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(10)\n")
+        binary.chmod(0o700)
+        with pytest.raises(DomainError, match="timed out"):
+>           WordDocumentConverter(soffice_path=str(binary), timeout_seconds=0.05).extract_text(source)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'WordDocumentConverter' object has no attribute 'extract_text'
+
+tests/rag/test_word_document_loader.py:201: AttributeError
+_ test_real_word_files_preserve_unicode_table_and_original_without_pdf[.docx] __
+
+suffix = '.docx'
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_real_word_files_preserve_0')
+
+    @pytest.mark.parametrize("suffix", [".docx", ".doc"])
+    def test_real_word_files_preserve_unicode_table_and_original_without_pdf(
+        suffix: str, tmp_path: Path,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        converter = WordDocumentConverter(soffice_path=os.environ.get("LIBREOFFICE_BINARY", ""))
+        source = write_docx(tmp_path / "bilingual.docx", '''
+          <w:p><w:r><w:t>Trí tuệ nhân tạo. A computer network connects devices.</w:t></w:r></w:p>
+          <w:tbl><w:tblPr><w:tblW w:w="5000" w:type="dxa"/></w:tblPr>
+            <w:tblGrid><w:gridCol w:w="2500"/><w:gridCol w:w="2500"/></w:tblGrid>
+            <w:tr><w:tc><w:p><w:r><w:t>Protocol</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>TCP/IP</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+        ''')
+        if suffix == ".doc":
+            binary = converter.resolve_binary()
+            if binary is None:
+                pytest.skip("LibreOffice is not installed for the legacy DOC runtime test")
+            subprocess.run(
+                [str(binary), f"-env:UserInstallation={(tmp_path / 'fixture-profile').as_uri()}",
+                 "--headless", "--nologo", "--norestore", "--convert-to", "doc:MS Word 97",
+                 "--outdir", str(tmp_path), str(source)],
+                check=True, timeout=30, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            source = source.with_suffix(".doc")
+        original = source.read_bytes()
+>       pages = loader().load(str(source), "bilingual-word")
+                ^^^^^^^^
+
+tests/rag/test_word_document_loader.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = None
+
+    def loader(settings: Settings | None = None):
+>       from app.rag.word_document_loader import WordDocumentLoader
+E       ModuleNotFoundError: No module named 'app.rag.word_document_loader'
+
+tests/rag/test_word_document_loader.py:44: ModuleNotFoundError
+__ test_real_word_files_preserve_unicode_table_and_original_without_pdf[.doc] __
+
+suffix = '.doc'
+tmp_path = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_real_word_files_preserve_1')
+
+    @pytest.mark.parametrize("suffix", [".docx", ".doc"])
+    def test_real_word_files_preserve_unicode_table_and_original_without_pdf(
+        suffix: str, tmp_path: Path,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        converter = WordDocumentConverter(soffice_path=os.environ.get("LIBREOFFICE_BINARY", ""))
+        source = write_docx(tmp_path / "bilingual.docx", '''
+          <w:p><w:r><w:t>Trí tuệ nhân tạo. A computer network connects devices.</w:t></w:r></w:p>
+          <w:tbl><w:tblPr><w:tblW w:w="5000" w:type="dxa"/></w:tblPr>
+            <w:tblGrid><w:gridCol w:w="2500"/><w:gridCol w:w="2500"/></w:tblGrid>
+            <w:tr><w:tc><w:p><w:r><w:t>Protocol</w:t></w:r></w:p></w:tc>
+            <w:tc><w:p><w:r><w:t>TCP/IP</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+        ''')
+        if suffix == ".doc":
+            binary = converter.resolve_binary()
+            if binary is None:
+                pytest.skip("LibreOffice is not installed for the legacy DOC runtime test")
+>           subprocess.run(
+                [str(binary), f"-env:UserInstallation={(tmp_path / 'fixture-profile').as_uri()}",
+                 "--headless", "--nologo", "--norestore", "--convert-to", "doc:MS Word 97",
+                 "--outdir", str(tmp_path), str(source)],
+                check=True, timeout=30, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+
+tests/rag/test_word_document_loader.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = 30, check = True
+popenargs = (['/Users/chuoi/DATN/smart-learning-rag/backend/data/tools/LibreOffice.app/Contents/MacOS/soffice', '-env:UserInstalla...t-171/test_real_word_files_preserve_1/fixture-profile', '--headless', '--nologo', '--norestore', '--convert-to', ...],)
+kwargs = {'stdin': -3, 'stdout': -3, 'stderr': -3}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/Users/chuoi/DATN/smart-learning-rag/backend/data/tools/LibreOffice.app/Contents/MacOS/soffice', '-env:UserInstallation=file:///private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_real_word_files_preserve_1/fixture-profile', '--headless', '--nologo', '--norestore', '--convert-to', 'doc:MS Word 97', '--outdir', '/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_real_word_files_preserve_1', '/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-171/test_real_word_files_preserve_1/bilingual.docx']' returned non-zero exit status 1.
+
+/opt/homebrew/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py:571: CalledProcessError
+=============================== warnings summary ===============================
+tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[False]
+FAILED tests/rag/test_word_document_loader.py::test_docx_reads_paragraphs_and_table_rows_in_order_without_office_or_pdf[True]
+FAILED tests/rag/test_word_document_loader.py::test_preserves_spaces_and_punctuation_but_excludes_deleted_text
+FAILED tests/rag/test_word_document_loader.py::test_does_not_treat_word_page_breaks_as_reliable_physical_page_numbers
+FAILED tests/rag/test_word_document_loader.py::test_empty_document_returns_no_segments
+FAILED tests/rag/test_word_document_loader.py::test_invalid_paths_and_content_raise_document_load_error[missing]
+FAILED tests/rag/test_word_document_loader.py::test_invalid_paths_and_content_raise_document_load_error[directory]
+FAILED tests/rag/test_word_document_loader.py::test_invalid_paths_and_content_raise_document_load_error[extension]
+FAILED tests/rag/test_word_document_loader.py::test_invalid_paths_and_content_raise_document_load_error[corrupt]
+FAILED tests/rag/test_word_document_loader.py::test_legacy_doc_uses_text_export_and_never_pdf
+FAILED tests/rag/test_word_document_loader.py::test_legacy_doc_missing_runtime_is_actionable
+FAILED tests/rag/test_word_document_loader.py::test_legacy_extraction_rejects_missing_invalid_or_failed_output[pass]
+FAILED tests/rag/test_word_document_loader.py::test_legacy_extraction_rejects_missing_invalid_or_failed_output[target.write_bytes(b'\\xff\\xfeoops')]
+FAILED tests/rag/test_word_document_loader.py::test_legacy_extraction_rejects_missing_invalid_or_failed_output[raise SystemExit(2)]
+FAILED tests/rag/test_word_document_loader.py::test_legacy_extraction_timeout_and_output_size_are_bounded
+FAILED tests/rag/test_word_document_loader.py::test_real_word_files_preserve_unicode_table_and_original_without_pdf[.docx]
+FAILED tests/rag/test_word_document_loader.py::test_real_word_files_preserve_unicode_table_and_original_without_pdf[.doc]
+17 failed, 5 warnings in 1.10s
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

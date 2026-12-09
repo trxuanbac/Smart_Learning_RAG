@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-10-23T07:25:48.770940+00:00",
+  "all_document_manifest_hashes_match": true,
+  "pdf_pages": 59,
+  "all_pages_a4": true,
+  "vietnamese_new_sections_present": true,
+  "pptx_slides": 16,
+  "pptx_speaker_notes": 15,
+  "docx_toc_field": true,
+  "feature_slide_date": "21–23/10/2026",
+  "visual_checks": [
+    "New PDF section and table inspected on pages38and40.",
+    "Native QuickLook previews verified separately."
+  ],
+  "artifacts_sha256": {
+    "thesis.docx": "32b094ccdc542414168044c6542c2499d137ccbfd27d980edbf3babc57f23374",
+    "thesis.html": "991f8f30b0f1e52dc335f83e2caa9313ea00dd509dd61a6a0593fead4d7fb80b",
+    "defense.pptx": "230428ff58a502ec5df875a4f41697989323f0d9c88175557b3a20ee5a06f5ae",
+    "thesis.pdf": "205beb51391c127ce0d198130bb9b6c7f446680dee9596543df1792a1f1e5cc7"
+  }
+}

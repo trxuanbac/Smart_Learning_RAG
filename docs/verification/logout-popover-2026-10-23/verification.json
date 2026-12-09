@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-23T08:53:47.903889+00:00",
+  "scope": "Replace centered logout modal with compact nonmodal account popover anchored to logout button.",
+  "frontend": {
+    "passed": 161,
+    "files": 19
+  },
+  "browser_fixtures": {
+    "passed": 40,
+    "skipped": 2,
+    "skip_reason": "Optional real-backend harness not selected."
+  },
+  "production_build": "passed",
+  "backend_changed": false,
+  "backend_verification": {
+    "path": "docs/research/citation_recovery_verification.json",
+    "sha256": "d779ceed84dba452b17369973948109e0b9c6defddc0570c1bcfa30e08f3cea8",
+    "passed": 1128,
+    "rerun_for_this_ui_change": false
+  },
+  "behavior_verified": [
+    "No overlay; page remains interactive.",
+    "Account name and role are displayed.",
+    "Popup opens above desktop logout trigger and below mobile trigger when space requires.",
+    "Width <=300px and within viewport at1440px/390px for all three roles.",
+    "Cancel/Escape/outside dismissal preserves session.",
+    "Cancel initially focused; Cancel/Escape restore trigger focus.",
+    "Explicit confirmation clears app token; Google logout only on confirmation."
+  ],
+  "tested_source_sha256": {
+    "frontend/src/components/auth/LogoutPopover.tsx": "527d04991670b5619678b6a4d3f4f160da50dde820611b4b0fa6285aa9be87b9",
+    "frontend/src/layouts/WorkspaceLayout.tsx": "b0a070598cbcd516d851dd44d733141725b44620ac433e861306b65de5f38e86",
+    "frontend/src/layouts/WorkspaceLayout.test.tsx": "9398ea8a6f316a501194252aa1d26f5748a34e8341ed31ca4a66294f661f7b1e",
+    "frontend/src/styles.css": "e4d41176bf80853a0c4b909d89c8191ab8e8be48df23389f6f8d76ea919a6e90",
+    "frontend/e2e/logout-confirmation.spec.ts": "51413a5e3f8d07108e9618c626ec6f7bf35fa9425c485d1cf889a507624944e5",
+    "frontend/e2e/backend.spec.ts": "d0972562ccfd7a4a52c84724aa2041470cb2ae4da9bac2b68d7714e197ee2ca9",
+    "frontend/package.json": "a6e252f0878b6f32585e25ed6247fc4e6cab476d8b51fb1e773703cc131ec499",
+    "frontend/package-lock.json": "e805497f4f4d135a8b02197c7007dd9b069e6e1d969f12f32caf28753d53cd80"
+  },
+  "verification_files_sha256": {
+    "docs/verification/logout-popover-2026-10-23/logout-popover-1440.png": "3a7bbed8b9572610b2e8211602c67807f574d1b0b67e90cb87ac21901608efd6",
+    "docs/verification/logout-popover-2026-10-23/browser-fixtures.log": "2f8fae45939bf2287b5dd8e78ce532cae3eb00bab49c0fa7e71a4ac86d32dd64",
+    "docs/verification/logout-popover-2026-10-23/production-build.log": "1e60561cb9b73122a73dccd54942efe097b2aebf6894101ac16654066c8ad46e",
+    "docs/verification/logout-popover-2026-10-23/frontend-tests.log": "bfc01cfee07d72a9b31cc5c6c34dd6569ac75a13fda470bdf87c770dd4f3b3ee",
+    "docs/verification/logout-popover-2026-10-23/logout-popover-390.png": "b5064a3d1fd33de19befdb5f12f6460206aaf0d9f3e35b6d5cf17a4ffeeb03bf",
+    "docs/verification/logout-popover-2026-10-23/before-fix.log": "a3d8c17e0d5b8f3445541379376cdd4bae4aa93a51bf51f9f55daf76fdf33426"
+  },
+  "external_llm_calls": 0,
+  "independent_code_review": {
+    "completed": true,
+    "material_blockers": 0,
+    "reviewer": "logout_popover_review"
+  },
+  "dependency_audit": {
+    "new_popover_dependencies_flagged": false,
+    "preexisting_development_findings": [
+      "@vitest/mocker",
+      "tinypool",
+      "vitest"
+    ],
+    "major_dependency_migration_performed": false
+  }
+}

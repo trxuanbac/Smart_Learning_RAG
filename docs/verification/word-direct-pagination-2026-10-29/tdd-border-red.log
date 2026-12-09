@@ -1,0 +1,54 @@
+
+Running 1 test using 1 worker
+
+(node:69995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/admin-word-preview.spec.ts:718:1 › saved DOCX page breaks preserve both native sheets, original margins, headers, fonts and source bytes (2.3s)
+
+
+  1) e2e/admin-word-preview.spec.ts:718:1 › saved DOCX page breaks preserve both native sheets, original margins, headers, fonts and source bytes 
+
+    Error: Reader chrome must not shrink the native Word content area
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   0,
+    -   0,
+    -   0,
+    -   0,
+    +   1,
+    +   1,
+    +   1,
+    +   1,
+      ]
+
+      318 |     geometry.border,
+      319 |     "Reader chrome must not shrink the native Word content area",
+    > 320 |   ).toEqual([0, 0, 0, 0]);
+          |     ^
+      321 |   expect(geometry.contentWidth).toBeCloseTo(width - (1417 + 1134) / 15, 1);
+      322 |   expect(geometry.contentLeft).toBeCloseTo(1417 / 15, 1);
+      323 |   expect(geometry.contentTop).toBeCloseTo(1134 / 15, 1);
+        at nativePaperGeometry (/Users/chuoi/DATN/smart-learning-rag/frontend/e2e/admin-word-preview.spec.ts:320:5)
+        at /Users/chuoi/DATN/smart-learning-rag/frontend/e2e/admin-word-preview.spec.ts:733:43
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../private/tmp/smart-learning-rag-word-breaks-border-red-results/admin-word-preview-saved-D-cdd08-ders-fonts-and-source-bytes/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../private/tmp/smart-learning-rag-word-breaks-border-red-results/admin-word-preview-saved-D-cdd08-ders-fonts-and-source-bytes/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../private/tmp/smart-learning-rag-word-breaks-border-red-results/admin-word-preview-saved-D-cdd08-ders-fonts-and-source-bytes/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../private/tmp/smart-learning-rag-word-breaks-border-red-results/admin-word-preview-saved-D-cdd08-ders-fonts-and-source-bytes/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/admin-word-preview.spec.ts:718:1 › saved DOCX page breaks preserve both native sheets, original margins, headers, fonts and source bytes 

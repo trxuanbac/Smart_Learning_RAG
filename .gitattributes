@@ -1,0 +1,6 @@
+# These byte hashes are recorded in requirements-locks/manifest.json.
+backend/requirements*.txt text eol=lf
+backend/requirements-tooling.in text eol=lf
+backend/requirements-locks/*.lock text eol=lf
+backend/requirements-locks/manifest.json text eol=lf
+.github/workflows/*.yml text eol=lf

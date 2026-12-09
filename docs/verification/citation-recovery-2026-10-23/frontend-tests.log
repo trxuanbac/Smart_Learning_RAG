@@ -1,0 +1,33 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ✓ src/components/MessageComposer.test.tsx (3 tests) 317ms
+ ✓ src/components/research/ResearchWorkflow.test.tsx (12 tests) 796ms
+ ✓ src/pages/LoginPage.google.test.tsx (9 tests) 952ms
+ ✓ src/pages/DocumentsPage.processing.test.tsx (18 tests) 983ms
+ ✓ src/components/AnswerContent.test.tsx (13 tests) 954ms
+ ✓ src/pages/ChatPage.test.tsx (6 tests) 1177ms
+   ✓ shows incremental plain text then replaces it with only the validated persisted exchange  403ms
+ ✓ src/components/CatalogForms.test.tsx (2 tests) 401ms
+ ✓ src/api/conversationApi.test.ts (41 tests) 413ms
+ ✓ src/components/SourceCard.test.tsx (3 tests) 253ms
+ ✓ src/components/research/ResearchEvidence.test.tsx (2 tests) 246ms
+ ✓ src/contexts/AuthContext.test.tsx (4 tests) 162ms
+ ✓ src/pages/DocumentsPage.test.tsx (3 tests) 384ms
+ ✓ src/pages/ResearchPage.test.tsx (5 tests) 2447ms
+   ✓ polls persisted jobs to completion  2035ms
+ ✓ src/api/http.test.ts (19 tests) 18ms
+ ✓ src/lib/googleIdentity.test.ts (3 tests) 20ms
+ ✓ src/components/MessageList.test.tsx (6 tests) 134ms
+ ✓ src/pages/MajorsBrowserPage.test.tsx (1 test) 78ms
+ ✓ src/api/researchApi.test.ts (5 tests) 9ms
+
+ Test Files  18 passed (18)
+      Tests  155 passed (155)
+   Start at  15:26:15
+   Duration  4.23s (transform 1.06s, setup 2.61s, collect 4.60s, tests 9.74s, environment 7.03s, prepare 1.19s)
+

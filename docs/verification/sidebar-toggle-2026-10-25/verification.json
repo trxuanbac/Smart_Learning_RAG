@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-25T10:50:58.337332+00:00",
+  "scope": "Follow-up integration of main sidebar hide/show with chat drafts, open source excerpts and mobile chat height.",
+  "fix": {
+    "reproduced": "At 390x844, collapsed mobile chat ended at y=704 and left 140px below the chat.",
+    "cause": "Mobile chat retained the viewport height offset reserved for visible navigation.",
+    "result": "When navigation is hidden, chat fills the remaining viewport while keeping page padding and minimum usable height."
+  },
+  "checks": {
+    "baseline_chat_sidebar_passed": 1,
+    "baseline_mobile_height_failed": 1,
+    "focused_browser_passed": 15,
+    "browser_command": "npx playwright test e2e/chat-polish.spec.ts e2e/sidebar-toggle.spec.ts --workers=1",
+    "typecheck_and_build": "passed",
+    "prettier": "passed",
+    "frontend_unit_suite_rerun": false,
+    "independent_read_only_probes": {
+      "viewports": [
+        "320x568",
+        "844x390"
+      ],
+      "overflow": "none observed",
+      "account_help_logout_popovers_dismiss_on_toggle": true,
+      "hidden_state_survives_breadcrumb_and_browser_back": true,
+      "toggle_focus_and_session_preserved": true
+    }
+  },
+  "screenshots": {
+    "kind": "Synthetic isolated browser fixtures; not real users or research results.",
+    "files": [
+      "sidebar-chat-collapsed-1440.png",
+      "sidebar-chat-collapsed-390.png"
+    ],
+    "visually_inspected": [
+      "sidebar-chat-collapsed-390.png"
+    ]
+  },
+  "limits": {
+    "full_browser_suite_rerun": false,
+    "backend_suite_rerun": false,
+    "real_llm_calls": 0,
+    "real_email_sent": false,
+    "public_deployment": false,
+    "source_submission_archive_rebuilt": false
+  },
+  "artifact_sha256": {
+    "chat-sidebar-green.log": "70f7bedd6bff8b6e325a4530c2f408f504c957d3ea37789c033f67c2f23d991e",
+    "sidebar-chat-collapsed-390.png": "7c7b9ab1a43d9098f0f2d8c5bbde12f7ba02ca3cc5dde9714d7de20c904a822c",
+    "sidebar-chat-collapsed-1440.png": "89b4b062e900e66c5a62a47c174f0ef42cc14f70f34b028f4900d511d17f28c1",
+    "chat-height-red.log": "fdf191e80987be0d7093b300f30be41efe37d9b6a2ed2d1276d582776b99b6e9",
+    "frontend-build.log": "b146aee3f3ed8fd30073ef61fc7a6b784d7b7400e01e8fe35c775a4a0036c23a"
+  }
+}

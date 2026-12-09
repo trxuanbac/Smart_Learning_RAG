@@ -1,0 +1,28 @@
+{
+  "total_questions": 3,
+  "experiment_id": "exp_002_hybrid_rerank",
+  "performance": {
+    "retrieval_latency_ms": {
+      "count": 3,
+      "average_ms": 222.50540266759344,
+      "p50_ms": 237.5948340013565,
+      "p95_ms": 319.33722059948195
+    },
+    "llm_latency_ms": {
+      "count": 3,
+      "average_ms": 16002.216360999833,
+      "p50_ms": 4119.955583999399,
+      "p95_ms": 39069.495345298856
+    },
+    "latency_ms": {
+      "count": 3,
+      "average_ms": 16227.430764001232,
+      "p50_ms": 4222.741125002358,
+      "p95_ms": 39297.50336280122
+    }
+  },
+  "rejected_questions": 3,
+  "out_of_scope_rejection_rate": 1.0,
+  "rule": "strip(system_answer) equals exact INSUFFICIENT_CONTEXT_ANSWER; no paraphrase guessing",
+  "max_similarity_policy": "maximum among post-threshold retrieval chunks; null when none"
+}

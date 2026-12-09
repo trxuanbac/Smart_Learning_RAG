@@ -1,0 +1,69 @@
+erDiagram
+    users ||--o{ documents : uploads
+    users ||--o{ conversations : owns
+    majors ||--o{ subjects : contains
+    subjects o|--o{ documents : groups
+    subjects o|--o{ conversations : scopes
+    documents ||--o{ document_chunks : contains
+    documents o|--o{ conversations : scopes
+    conversations ||--o{ messages : contains
+    messages ||--o{ message_sources : cites
+    documents ||--o{ message_sources : identifies
+    document_chunks o|--o{ message_sources : optionally_links
+    users {
+        uuid id PK
+        string email UK
+        string password_hash
+        UserRole role
+        bool is_active
+    }
+    majors {
+        uuid id PK
+        string code UK
+        string name
+    }
+    subjects {
+        uuid id PK
+        uuid major_id FK
+        string code
+        string name
+    }
+    documents {
+        uuid id PK
+        uuid uploader_id FK
+        uuid subject_id FK
+        string file_name
+        string stored_file_name UK
+        DocumentVisibility visibility
+        DocumentProcessingStatus processing_status
+    }
+    document_chunks {
+        uuid id PK
+        uuid document_id FK
+        string chunk_id UK
+        int page_number
+        int chunk_index
+        string text
+    }
+    conversations {
+        uuid id PK
+        uuid user_id FK
+        uuid subject_id FK
+        uuid document_id FK
+        ConversationScope scope
+        string title
+    }
+    messages {
+        uuid id PK
+        uuid conversation_id FK
+        MessageRole role
+        string content
+    }
+    message_sources {
+        uuid id PK
+        uuid message_id FK
+        uuid document_id FK
+        uuid document_chunk_id FK
+        int page_number
+        float score
+    }

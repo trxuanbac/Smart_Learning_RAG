@@ -1,0 +1,9 @@
+# Example only: NOT installed by development or deployment preparation.
+# Install for the same non-root operator who owns .env.production and can use Docker.
+# This intentionally pauses application services during each offline backup.
+# PostgreSQL stays running. Only previously running app services are restarted.
+# Before using: adjust /opt/smart-learning-rag and create backups/ with mode 0700.
+# Copy completed backups off this server and test restoration separately.
+# Review retention and rotate backup.log; this example never deletes old archives.
+
+0 3 * * * cd /opt/smart-learning-rag && umask 077 && /usr/bin/python3 backend/scripts/backup_compose.py --stop-services >> /opt/smart-learning-rag/backups/backup.log 2>&1

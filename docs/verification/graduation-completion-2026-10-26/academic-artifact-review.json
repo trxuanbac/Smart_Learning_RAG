@@ -1,0 +1,142 @@
+{
+  "review_type": "ASSISTANT_TECHNICAL_VISUAL_REVIEW",
+  "reviewed_at_utc": "2026-10-26T05:58:55.385412+00:00",
+  "client_review_date": "2026-10-26",
+  "independent_academic_review": false,
+  "all_manifest_entries_match": true,
+  "manifest_entry_checks": [
+    {
+      "path": "docs/thesis/manuscript.md",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/defense/slides.md",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/thesis/print.css",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/report_assets/answer_quality_real_1440.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/research/results/holdout/figures/hit_at_k_comparison.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/research/results/holdout/figures/mrr_comparison.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/thesis/figures/hinh-2-1-rag-concept.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/thesis/figures/hinh-3-1-system-architecture.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/thesis/figures/hinh-3-2-database-erd.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/thesis/figures/hinh-3-3-question-answer-sequence.png",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/submission/thesis.docx",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/submission/thesis.html",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/submission/defense.pptx",
+      "sha256_matches": true,
+      "size_matches": true
+    },
+    {
+      "path": "docs/submission/thesis.pdf",
+      "sha256_matches": true,
+      "size_matches": true
+    }
+  ],
+  "thesis_pdf": {
+    "page_count": 68,
+    "page_dimensions_points": [
+      [
+        594.96,
+        841.92
+      ]
+    ],
+    "visually_reviewed_pages": [
+      21,
+      22,
+      45,
+      46
+    ]
+  },
+  "thesis_docx_zip_integrity_valid": true,
+  "defense": {
+    "slide_count": 18,
+    "notes_count": 17,
+    "rendered_pdf_page_count": 18,
+    "rendered_page_dimensions_points": [
+      960,
+      540
+    ],
+    "renderer": "Local LibreOffice Impress PDF export; isolated temporary profile and artifact copy",
+    "individually_reviewed_slides": [
+      4,
+      5,
+      9,
+      15,
+      17
+    ],
+    "all_slides_contact_sheet_reviewed": true,
+    "text_blocks_outside_page": 0
+  },
+  "visual_findings": [],
+  "academic_claim_findings": [],
+  "limits": [
+    "DOCX was checked for archive integrity and manifest identity; its final page count depends on updating fields in Word/LibreOffice.",
+    "Visual review is technical assistant inspection, not independent academic or human expert approval.",
+    "No new research run, LLM call or network access was performed."
+  ],
+  "previews": [
+    "docs/verification/graduation-completion-2026-10-26/defense-contact-sheet-review.png",
+    "docs/verification/graduation-completion-2026-10-26/defense-slide-04-review.png",
+    "docs/verification/graduation-completion-2026-10-26/defense-slide-05-review.png",
+    "docs/verification/graduation-completion-2026-10-26/defense-slide-09-review.png",
+    "docs/verification/graduation-completion-2026-10-26/defense-slide-15-review.png",
+    "docs/verification/graduation-completion-2026-10-26/defense-slide-17-review.png",
+    "docs/verification/graduation-completion-2026-10-26/thesis-page-21-review.png",
+    "docs/verification/graduation-completion-2026-10-26/thesis-page-22-review.png",
+    "docs/verification/graduation-completion-2026-10-26/thesis-page-45-review.png",
+    "docs/verification/graduation-completion-2026-10-26/thesis-page-46-review.png"
+  ],
+  "document_manifest_sha256": "37144b0b77a7cf2f7d94884c118385204bfb6ebdf18e3782e97b66b672a9a277",
+  "reviewed_artifact_sha256": {
+    "thesis.docx": "377a4c7e32fe0b0898c726e5081101c2120d6775d82d2504496a77888de55cbb",
+    "thesis.html": "fad31d3674f1e35e365d79eb7c9fd272156346e4f4b6e079a8558448ff5e7177",
+    "defense.pptx": "e9c47009fa2c41248b5b202c86a2efd8231b522bd6a854168c966f4b1555bf76",
+    "thesis.pdf": "0b9e26b8fc57e71d59e5794dd6891a13e75b01871cf89c46bdb7197e5fdb4a1c"
+  },
+  "final_architecture_label": "PDF / Word gốc",
+  "final_architecture_label_fits": true
+}

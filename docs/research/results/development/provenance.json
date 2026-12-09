@@ -1,0 +1,83 @@
+{
+  "retrieval": {
+    "run_id": "cdce4e69-2faf-43fc-8896-abd00c173b2e",
+    "kind": "RETRIEVAL",
+    "status": "COMPLETED",
+    "dataset_id": "1d26f125-d5dc-4532-a1f2-51f69fff3f52",
+    "dataset_revision": 1,
+    "source_run_id": null,
+    "configurations": [
+      {
+        "experiment_id": "exp_001",
+        "chunk_size": 300,
+        "chunk_overlap": 50,
+        "top_k": 3
+      },
+      {
+        "experiment_id": "exp_002",
+        "chunk_size": 500,
+        "chunk_overlap": 100,
+        "top_k": 5
+      },
+      {
+        "experiment_id": "exp_003",
+        "chunk_size": 800,
+        "chunk_overlap": 100,
+        "top_k": 5
+      },
+      {
+        "experiment_id": "exp_004",
+        "chunk_size": 1000,
+        "chunk_overlap": 100,
+        "top_k": 5
+      }
+    ],
+    "started_at": "2026-10-18T01:19:13.999209+00:00",
+    "finished_at": "2026-10-18T01:19:32.279434+00:00",
+    "model_information": {
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "embedding_batch_size": 32,
+      "llm_model": "gpt-4.1-mini",
+      "score_threshold": 0.3,
+      "max_context_characters": 20000,
+      "max_output_tokens": 1024,
+      "python": "3.12.11",
+      "platform": "macOS-26.3-arm64-arm-64bit",
+      "packages": {
+        "sentence-transformers": "5.7.0",
+        "chromadb": "1.5.9",
+        "PyMuPDF": "1.28.2",
+        "openai": "2.54.0",
+        "pydantic": "2.14.1"
+      }
+    },
+    "documents": [
+      {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "sha256": "a01b219e89807b116de7fff06a22b9a02daabb18cf64f0c08401f48f271a2c7e",
+        "page_count": 44
+      },
+      {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "sha256": "5dcc496f1d3014e2b426dfb11428bda0b34ca3f3fb2e09c5cf42dd338d0e4e04",
+        "page_count": 73
+      }
+    ],
+    "source_file_sha256": {
+      "run.json": "809990ee1c2d268fd10a939766c2e3df1d58cd88a5faf23478386c96791c0c13",
+      "questions.csv": "1609269812d5ad11ca3d80966f61b30531eb31a9c7c44c2c2caf3345b101ac0a",
+      "experiments.json": "6682aa8ff5431c6e4280a525a8a03b988d49ce1922aed57625c3199a12d4948d",
+      "corpus/04b7b541-d259-4863-acb7-0cfeedf5547d/Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf": "a01b219e89807b116de7fff06a22b9a02daabb18cf64f0c08401f48f271a2c7e",
+      "corpus/bd0a1788-3676-4d60-b60b-33f8abff84ae/Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf": "5dcc496f1d3014e2b426dfb11428bda0b34ca3f3fb2e09c5cf42dd338d0e4e04",
+      "results/experiment_ranking.csv": "541d91e2e9ca1b75f01b4d35c1b4d706b3b201e2629e8936e7bee5e3c035e64e",
+      "results/experiment_results.csv": "37b9561fc37b1e3336e803b5fd822fbbe62fb38fa5e5f9288b3f64f6e1ab38ea",
+      "results/retrieval_details.csv": "4f55f7c1e440d00f04fb5be923f916714d7adb88f3a8e8d729bf04f03a528b28",
+      "results/retrieval_error_analysis.csv": "6a2d679aaf2f4f703cd36b107d9c3cd2750e4cfc1cff0905fe50d29c0b8b5f03",
+      "results/retrieval_experiments.csv": "37b9561fc37b1e3336e803b5fd822fbbe62fb38fa5e5f9288b3f64f6e1ab38ea",
+      "results/retrieval_manifest.json": "616363e56242faa77054e5339248c32db10c2d4e65b4eba61e292d9915741883",
+      "results/experiment_audit.json": "3de8545966a4ef7fa334204eb6c51646ac1b24196ef12b1f0147efdf27a0e63b"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "university": "Trường Đại học Đại Nam",
+  "faculty": "Khoa Công nghệ thông tin",
+  "major": "Hệ thống thông tin",
+  "student_name": "Trần Xuân Bắc",
+  "student_id": "1771020068",
+  "supervisor": null,
+  "class": "CNTT 17-05",
+  "submission_year": 2026,
+  "note": "Thông tin trường, khoa, ngành, sinh viên, mã sinh viên và lớp được đồng bộ từ Đề cương ĐATN chính thức; trường giảng viên hướng dẫn giữ null để sinh viên điền đúng họ tên học hàm/học vị trước khi in nộp."
+}

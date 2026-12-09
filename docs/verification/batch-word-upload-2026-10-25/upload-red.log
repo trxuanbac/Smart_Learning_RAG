@@ -1,0 +1,213 @@
+FFFFF.                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access ___
+
+client = <starlette.testclient.TestClient object at 0x1124d62a0>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZjI2MzNhMi1iM2E5LTRkODktODM0OS03N...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.4KvdfpFaWzVjunptmLSHSJFhCuw3QF0gStsNRtPuLYY'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x120330170>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x121de4b30>)
+word_bytes = b'PK\x03\x04\x14\x00\x00\x00\x08\x00)\xb8Y]\xccT\x8c\x10\xe0\x00\x00\x00\x9c\x01\x00\x00\x13\x00\x00\x00[Content_Types...x01\xdc\x01\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x03\x00\x03\x00\xb9\x00\x00\x00\xb4\x02\x00\x00\x00\x00'
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<C39EC2A72F1BC389C3815661C2BBC3AA><14070D3F6A2836D05B54AFCF0BE8A741>]>>\nstartxref\n613\n%%EOF\n'
+db = <sqlalchemy.orm.session.Session object at 0x10a438950>
+settings = Settings(app_name='smart-learning-rag', app_env='test', api_v1_prefix='/api/v1', log_level='INFO', embedding_model_nam...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11e734800>
+
+    def test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access(
+        client, headers, rag_resources, word_bytes, pdf_bytes, db, settings, monkeypatch,
+    ) -> None:
+        inputs = patch_conversion(monkeypatch, pdf_bytes)
+        response = upload_word(client, headers, word_bytes)
+>       assert response.status_code == 201, response.text
+E       AssertionError: {"detail":"Only PDF files with a valid filename are accepted"}
+E       assert 400 == 201
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests/business/test_word_upload.py:102: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T23:01:10+0700 INFO app.main: Application started
+W1025 23:01:16.893000 12556 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-10-25T23:01:18+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T23:01:18+0700 INFO app.operations.request_metrics: request_id=15379dd9fec54959ab28630253b5e91b method=POST route=/documents status=400 complete=True duration_ms=71.754
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=15379dd9fec54959ab28630253b5e91b method=POST route=/documents status=400 complete=True duration_ms=71.754
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T23:01:18+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_______ test_converted_word_is_available_for_research_with_its_pdf_pages _______
+
+client = <starlette.testclient.TestClient object at 0x126265550>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZDBmNWYyOC1hMjBjLTRhOGUtOTg3OS0xO...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.54RqTAsz69q1v866hsFtNCuYxDxzbqJm467Tiq9Ir4M'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x126057740>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x126057530>)
+word_bytes = b'PK\x03\x04\x14\x00\x00\x00\x08\x00)\xb8Y]\xccT\x8c\x10\xe0\x00\x00\x00\x9c\x01\x00\x00\x13\x00\x00\x00[Content_Types...x01\xdc\x01\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x03\x00\x03\x00\xb9\x00\x00\x00\xb4\x02\x00\x00\x00\x00'
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<6C47C2ABC3AF401BC2B976C38CC2BA02><EB2AB3C33929B2F464F3F2C5004E564D>]>>\nstartxref\n613\n%%EOF\n'
+settings = Settings(app_name='smart-learning-rag', app_env='test', api_v1_prefix='/api/v1', log_level='INFO', embedding_model_nam...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1262fc7a0>
+
+    def test_converted_word_is_available_for_research_with_its_pdf_pages(
+        client, headers, rag_resources, word_bytes, pdf_bytes, settings, monkeypatch,
+    ) -> None:
+        patch_conversion(monkeypatch, pdf_bytes)
+        uploaded = upload_word(client, headers, word_bytes, name="Networks.DOCX")
+>       assert uploaded.status_code == 201, uploaded.text
+E       AssertionError: {"detail":"Only PDF files with a valid filename are accepted"}
+E       assert 400 == 201
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests/business/test_word_upload.py:142: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T23:01:18+0700 INFO app.main: Application started
+2026-10-25T23:01:19+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T23:01:19+0700 INFO app.operations.request_metrics: request_id=88835c4b2cfd4ad2966d9579dca7e2d2 method=POST route=/documents status=400 complete=True duration_ms=24.119
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=88835c4b2cfd4ad2966d9579dca7e2d2 method=POST route=/documents status=400 complete=True duration_ms=24.119
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_ test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads[storage-429] _
+
+client = <starlette.testclient.TestClient object at 0x1262cc470>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5YjJjZTVmMS0wMjQyLTQ4YTItODE0My1jN...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.jCTGghVzrAWHifd3kG8WizqnRnDcodOXLLUwZYRsgd4'}}
+word_bytes = b'PK\x03\x04\x14\x00\x00\x00\x08\x00)\xb8Y]\xccT\x8c\x10\xe0\x00\x00\x00\x9c\x01\x00\x00\x13\x00\x00\x00[Content_Types...x01\xdc\x01\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x03\x00\x03\x00\xb9\x00\x00\x00\xb4\x02\x00\x00\x00\x00'
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<3AC2957074C3A3C3BCC2940A1BC3B2C2><9E8DCCDA6D62709886CBAD7068759C09>]>>\nstartxref\n613\n%%EOF\n'
+settings = Settings(app_name='smart-learning-rag', app_env='test', api_v1_prefix='/api/v1', log_level='INFO', embedding_model_nam...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+db = <sqlalchemy.orm.session.Session object at 0x10a4b78c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x12630a7e0>
+limit_kind = 'storage', expected_status = 429
+
+    @pytest.mark.parametrize("limit_kind,expected_status", [("storage", 429), ("file", 400)])
+    def test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads(
+        client, headers, word_bytes, pdf_bytes, settings, db, monkeypatch, limit_kind, expected_status,
+    ) -> None:
+        client.app.state.settings = settings.model_copy(update={
+            "usage_limits_enabled": limit_kind == "storage",
+            "usage_max_storage_mb": 1,
+            "max_upload_size_mb": 2 if limit_kind == "storage" else 1,
+        })
+        oversized_pdf = pdf_bytes + b" " * (1024 * 1024 + 1 - len(pdf_bytes))
+        inputs = patch_conversion(monkeypatch, oversized_pdf)
+        response = upload_word(client, headers, word_bytes)
+>       assert response.status_code == expected_status, response.text
+E       AssertionError: {"detail":"Only PDF files with a valid filename are accepted"}
+E       assert 400 == 429
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests/business/test_word_upload.py:173: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application started
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T23:01:19+0700 INFO app.operations.request_metrics: request_id=63a1376345ca43b48a41982f35dd9ea8 method=POST route=/documents status=400 complete=True duration_ms=21.573
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=63a1376345ca43b48a41982f35dd9ea8 method=POST route=/documents status=400 complete=True duration_ms=21.573
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_ test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads[file-400] _
+
+client = <starlette.testclient.TestClient object at 0x12630a9f0>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNTVkZWE3YS1hOWFkLTQ1YTUtODBlYi04N...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.y9MEowSwdiI8JuapXapuqFJ_CbWKtijQGpVKcq5lwzQ'}}
+word_bytes = b'PK\x03\x04\x14\x00\x00\x00\x08\x00)\xb8Y]\xccT\x8c\x10\xe0\x00\x00\x00\x9c\x01\x00\x00\x13\x00\x00\x00[Content_Types...x01\xdc\x01\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x03\x00\x03\x00\xb9\x00\x00\x00\xb4\x02\x00\x00\x00\x00'
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<C3BE3553C3AEC2A548C3BBC29FC39CC2><E0D32DC9FBB98540F3013593B6C20D7A>]>>\nstartxref\n613\n%%EOF\n'
+settings = Settings(app_name='smart-learning-rag', app_env='test', api_v1_prefix='/api/v1', log_level='INFO', embedding_model_nam...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+db = <sqlalchemy.orm.session.Session object at 0x10a4b4470>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1263e2990>
+limit_kind = 'file', expected_status = 400
+
+    @pytest.mark.parametrize("limit_kind,expected_status", [("storage", 429), ("file", 400)])
+    def test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads(
+        client, headers, word_bytes, pdf_bytes, settings, db, monkeypatch, limit_kind, expected_status,
+    ) -> None:
+        client.app.state.settings = settings.model_copy(update={
+            "usage_limits_enabled": limit_kind == "storage",
+            "usage_max_storage_mb": 1,
+            "max_upload_size_mb": 2 if limit_kind == "storage" else 1,
+        })
+        oversized_pdf = pdf_bytes + b" " * (1024 * 1024 + 1 - len(pdf_bytes))
+        inputs = patch_conversion(monkeypatch, oversized_pdf)
+        response = upload_word(client, headers, word_bytes)
+        assert response.status_code == expected_status, response.text
+        assert db.scalar(select(func.count()).select_from(Document)) == 0
+        assert stored_files(settings.upload_directory) == []
+>       assert inputs and all(not path.exists() for path in inputs)
+E       assert ([])
+
+tests/business/test_word_upload.py:176: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application started
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T23:01:19+0700 INFO app.operations.request_metrics: request_id=5642cf7dd4c04f6a87d2d024b7fa39f1 method=POST route=/documents status=400 complete=True duration_ms=18.023
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=5642cf7dd4c04f6a87d2d024b7fa39f1 method=POST route=/documents status=400 complete=True duration_ms=18.023
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+__ test_failed_conversion_removes_partial_output_and_all_temporary_word_bytes __
+
+client = <starlette.testclient.TestClient object at 0x1262fd2b0>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwOGIyZWY1My05ZjFmLTQ3MDAtODRhZC1kO...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.22ZfKi1W9ymp68Qf9nGZhVjhueYb28CvvLZ0KWdo-ww'}}
+word_bytes = b'PK\x03\x04\x14\x00\x00\x00\x08\x00)\xb8Y]\xccT\x8c\x10\xe0\x00\x00\x00\x9c\x01\x00\x00\x13\x00\x00\x00[Content_Types...x01\xdc\x01\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x03\x00\x03\x00\xb9\x00\x00\x00\xb4\x02\x00\x00\x00\x00'
+settings = Settings(app_name='smart-learning-rag', app_env='test', api_v1_prefix='/api/v1', log_level='INFO', embedding_model_nam...hutdown_seconds=30.0, cors_origins=['http://localhost:5173', 'http://127.0.0.1:5173'], dev_seed_password=SecretStr(''))
+db = <sqlalchemy.orm.session.Session object at 0x1262cdee0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1264a6900>
+
+    def test_failed_conversion_removes_partial_output_and_all_temporary_word_bytes(
+        client, headers, word_bytes, settings, db, monkeypatch,
+    ) -> None:
+        from app.services.document_converter import WordDocumentConverter
+    
+        inputs: list[Path] = []
+    
+        def fail(self, input_path: Path, output_path: Path) -> Path:
+            inputs.append(input_path)
+            output_path.write_bytes(b"partial conversion")
+            raise DomainError("Word conversion could not be completed")
+    
+        monkeypatch.setattr(WordDocumentConverter, "convert_to_pdf", fail)
+        response = upload_word(client, headers, word_bytes)
+        assert response.status_code == 400, response.text
+        assert db.scalar(select(func.count()).select_from(Document)) == 0
+        assert stored_files(settings.upload_directory) == []
+>       assert inputs and all(not path.exists() for path in inputs)
+E       assert ([])
+
+tests/business/test_word_upload.py:196: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application started
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T23:01:19+0700 INFO app.operations.request_metrics: request_id=a6d6fbdd9d844feebbf59cc3f684dc01 method=POST route=/documents status=400 complete=True duration_ms=17.310
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=a6d6fbdd9d844feebbf59cc3f684dc01 method=POST route=/documents status=400 complete=True duration_ms=17.310
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T23:01:19+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+=============================== warnings summary ===============================
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+tests/business/test_word_upload.py::test_converted_word_is_available_for_research_with_its_pdf_pages
+  /Users/chuoi/DATN/smart-learning-rag/backend/.venv/lib/python3.12/site-packages/chromadb/api/models/CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/business/test_word_upload.py::test_word_upload_indexes_canonical_pdf_and_preserves_private_file_access
+FAILED tests/business/test_word_upload.py::test_converted_word_is_available_for_research_with_its_pdf_pages
+FAILED tests/business/test_word_upload.py::test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads[storage-429]
+FAILED tests/business/test_word_upload.py::test_converted_pdf_size_is_checked_before_publication_and_leaves_no_uploads[file-400]
+FAILED tests/business/test_word_upload.py::test_failed_conversion_removes_partial_output_and_all_temporary_word_bytes
+5 failed, 1 passed, 7 warnings in 11.05s
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

@@ -1,0 +1,14 @@
+{
+  "created_at_utc": "2026-10-19T22:54:46.009276+00:00",
+  "purpose": "Frontend visual acceptance with deterministic mocked data, NOT research observations.",
+  "data_origin": "PLAYWRIGHT_FIXTURE",
+  "real_llm_calls": 0,
+  "actual_research_metrics": false,
+  "artifacts": {
+    "research-1440.png": "09e5feeed4820e227f4bb9fa910299881525822a5c55c913e59fb10b1a7a608f",
+    "research-390.png": "4450ad7cb4d1823ac02c59856cdc0c868d204fdda458e8468e47164add3a1dc6",
+    "research-scoring-390.png": "88dcb31766028a707a428adb42f5e3fc46a0779fdadf627d706a55187af15d82",
+    "chat-polish-1440.png": "ce390d806b4eac9bf1f11d45c9fd640b41181f78bf96848df7b5b26a3ddb8751",
+    "chat-polish-390.png": "d6f9840763515d91d30843b5413483e33e33fbcc9967c9e2e709eff161b0b67b"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "schema_version": "master-local-operation-profile-v1",
+  "measurement_kind": "SYNTHETIC_LOCAL_OPERATION_PROFILE_NOT_RESEARCH",
+  "measured_at_utc": "2026-11-04T11:44:16.241926+00:00",
+  "environment": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.11",
+    "logical_cpu_count": 8,
+    "torch_intraop_threads": 2,
+    "torch_interop_threads": 1,
+    "packages": {
+      "sentence-transformers": "5.7.0",
+      "torch": "2.14.1",
+      "chromadb": "1.5.9",
+      "PyMuPDF": "1.28.2",
+      "pydantic": "2.14.1"
+    }
+  },
+  "model": {
+    "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "snapshot_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "sha256": "3c9d432895851cff0669a2299604bc3ae79a634ace2de06c25f205f54ab8ddb6",
+    "offline": true
+  },
+  "source_sha256": {
+    "synthetic-operation-profile.pdf": "a7d65172f3b8a6a1dbb9ba9f1751b66cc3126a0492814afc7c6dfe76d708100a",
+    "synthetic-structure-profile.docx": "1f142ccb399e9a7f2e16afad6fc7d59a4eff1ca6b7b8f5633faff4c35ffa768d"
+  },
+  "source_size_bytes": {
+    "synthetic-operation-profile.pdf": 3196,
+    "synthetic-structure-profile.docx": 1429
+  },
+  "pdf_pipeline": [
+    {
+      "measured_at_utc": "2026-11-04T11:44:14.617473+00:00",
+      "document_id": "synthetic-profile-only",
+      "document_name": "synthetic-operation-profile.pdf",
+      "page_count": 4,
+      "chunk_count": 24,
+      "embedding_dimension": 384,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "top_k": 5,
+      "score_threshold": 0.0,
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_model": null,
+      "retrieved_count": 5,
+      "indexing_latency_ms": 6394.365083999219,
+      "retrieval_latency_ms": 17.813333999583847,
+      "llm_latency_ms": null,
+      "total_rag_latency_ms": null,
+      "repeat_index": 0,
+      "cache_policy": "lazy-model-first-use"
+    },
+    {
+      "measured_at_utc": "2026-11-04T11:44:14.945194+00:00",
+      "document_id": "synthetic-profile-only",
+      "document_name": "synthetic-operation-profile.pdf",
+      "page_count": 4,
+      "chunk_count": 24,
+      "embedding_dimension": 384,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "top_k": 5,
+      "score_threshold": 0.0,
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_model": null,
+      "retrieved_count": 5,
+      "indexing_latency_ms": 316.89716600067186,
+      "retrieval_latency_ms": 10.795082999720762,
+      "llm_latency_ms": null,
+      "total_rag_latency_ms": null,
+      "repeat_index": 1,
+      "cache_policy": "warm-model-repeat-upsert"
+    },
+    {
+      "measured_at_utc": "2026-11-04T11:44:15.258983+00:00",
+      "document_id": "synthetic-profile-only",
+      "document_name": "synthetic-operation-profile.pdf",
+      "page_count": 4,
+      "chunk_count": 24,
+      "embedding_dimension": 384,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "top_k": 5,
+      "score_threshold": 0.0,
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_model": null,
+      "retrieved_count": 5,
+      "indexing_latency_ms": 303.36533399986365,
+      "retrieval_latency_ms": 10.414625000521482,
+      "llm_latency_ms": null,
+      "total_rag_latency_ms": null,
+      "repeat_index": 2,
+      "cache_policy": "warm-model-repeat-upsert"
+    },
+    {
+      "measured_at_utc": "2026-11-04T11:44:15.574636+00:00",
+      "document_id": "synthetic-profile-only",
+      "document_name": "synthetic-operation-profile.pdf",
+      "page_count": 4,
+      "chunk_count": 24,
+      "embedding_dimension": 384,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "top_k": 5,
+      "score_threshold": 0.0,
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_model": null,
+      "retrieved_count": 5,
+      "indexing_latency_ms": 304.42874999971536,
+      "retrieval_latency_ms": 11.221708999983093,
+      "llm_latency_ms": null,
+      "total_rag_latency_ms": null,
+      "repeat_index": 3,
+      "cache_policy": "warm-model-repeat-upsert"
+    },
+    {
+      "measured_at_utc": "2026-11-04T11:44:15.898826+00:00",
+      "document_id": "synthetic-profile-only",
+      "document_name": "synthetic-operation-profile.pdf",
+      "page_count": 4,
+      "chunk_count": 24,
+      "embedding_dimension": 384,
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "top_k": 5,
+      "score_threshold": 0.0,
+      "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "llm_model": null,
+      "retrieved_count": 5,
+      "indexing_latency_ms": 313.16312499984633,
+      "retrieval_latency_ms": 11.022624999895925,
+      "llm_latency_ms": null,
+      "total_rag_latency_ms": null,
+      "repeat_index": 4,
+      "cache_policy": "warm-model-repeat-upsert"
+    }
+  ],
+  "word_source_stages": [
+    {
+      "repeat_index": 0,
+      "extraction_and_structure_ms": 7.728792000307294,
+      "cleaning_ms": 0.7604579996041139,
+      "chunking_ms": 1.9320000001243898,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 1,
+      "extraction_and_structure_ms": 4.95024999963789,
+      "cleaning_ms": 0.7641669999429723,
+      "chunking_ms": 2.0450000001801527,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 2,
+      "extraction_and_structure_ms": 5.289458999868657,
+      "cleaning_ms": 0.7617500004926114,
+      "chunking_ms": 1.9106660001853015,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 3,
+      "extraction_and_structure_ms": 4.9471669999547885,
+      "cleaning_ms": 0.7526249992224621,
+      "chunking_ms": 1.9917910003641737,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 4,
+      "extraction_and_structure_ms": 5.14654100061307,
+      "cleaning_ms": 0.7596670002385508,
+      "chunking_ms": 1.9122079993394436,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 5,
+      "extraction_and_structure_ms": 4.894874999990861,
+      "cleaning_ms": 0.7449590002579498,
+      "chunking_ms": 1.9094159997621318,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 6,
+      "extraction_and_structure_ms": 5.047750000812812,
+      "cleaning_ms": 0.7489579993489315,
+      "chunking_ms": 1.9200000006094342,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 7,
+      "extraction_and_structure_ms": 4.987499999515421,
+      "cleaning_ms": 0.7422919998134603,
+      "chunking_ms": 1.9103750000795117,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 8,
+      "extraction_and_structure_ms": 4.979499999535619,
+      "cleaning_ms": 0.7532920008088695,
+      "chunking_ms": 1.9380409994482761,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    },
+    {
+      "repeat_index": 9,
+      "extraction_and_structure_ms": 5.042374999902677,
+      "cleaning_ms": 0.7494159999623662,
+      "chunking_ms": 1.9058749994655955,
+      "segment_count": 211,
+      "chunk_count": 211,
+      "table_count": 1,
+      "location_type": "SEGMENT"
+    }
+  ],
+  "unmeasured": [
+    "HTTP upload",
+    "SQL persistence",
+    "OCR",
+    "provider generation",
+    "end-to-end chat",
+    "admin dashboard",
+    "public network",
+    "concurrent production capacity"
+  ],
+  "limitations": [
+    "All source documents and questions are synthetic fixtures.",
+    "One developer workstation; no independent study participants or relevance labels.",
+    "The first PDF observation includes lazy model import/load; repeats reuse the model and upsert identical chunk IDs into a temporary Chroma index.",
+    "Word timings include exact original-byte verification and metadata; Word embeddings and Word retrieval were not timed.",
+    "External network, provider calls, .env reads, business database writes and application/research index writes were excluded by construction.",
+    "No universal performance target or production capacity can be inferred from these small local fixtures."
+  ]
+}

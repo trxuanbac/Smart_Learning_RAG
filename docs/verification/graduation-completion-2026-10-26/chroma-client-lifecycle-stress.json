@@ -1,0 +1,130 @@
+{
+  "kind": "SYNTHETIC_TEST_RESOURCE_STRESS",
+  "iterations": 24,
+  "native_threads_before": 1,
+  "native_threads_after": 1,
+  "max_native_threads_after_scope": 1,
+  "all_systems_released": true,
+  "samples": [
+    {
+      "iteration": 1,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 2,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 3,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 4,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 5,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 6,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 7,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 8,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 9,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 10,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 11,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 12,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 13,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 14,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 15,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 16,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 17,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 18,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 19,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 20,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 21,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 22,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 23,
+      "native_threads": 1,
+      "live_systems": 0
+    },
+    {
+      "iteration": 24,
+      "native_threads": 1,
+      "live_systems": 0
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-24T15:12:19.067045+00:00",
+  "scope": "Shared role-aware workspace navigation and visual system; student/lecturer/admin home, PDF and conversation collections, and chat presentation. Existing account/settings, authorization and RAG behavior preserved.",
+  "features": {
+    "role_navigation_grouped": true,
+    "breadcrumb_uses_actual_route": true,
+    "profile_click_settings_help_logout_retained": true,
+    "shared_type_controls_panels_consistent": true,
+    "dashboards_keep_real_api_totals_and_statuses": true,
+    "start_question_cta_opens_existing_ask_route": true,
+    "collections_integrate_search_filters_counts": true,
+    "mobile_document_cards_keep_actions_and_status": true,
+    "chat_reading_composer_source_hierarchy_refined": true,
+    "no_dummy_charts_or_model_online_claims": true,
+    "no_new_dependencies": true
+  },
+  "tests": {
+    "breadcrumb_red_failed": 1,
+    "breadcrumb_green_passed": 10,
+    "focused_dashboard_unit_passed": 3,
+    "focused_library_unit_passed": 25,
+    "focused_chat_unit_passed": 20,
+    "frontend_full_passed": 252,
+    "frontend_full_files": 40,
+    "dashboard_browser_passed": 7,
+    "library_browser_passed": 4,
+    "chat_browser_passed": 12,
+    "full_browser_passed": 68,
+    "full_browser_skipped": 2,
+    "skip_reason": "Optional real-backend browser harness not enabled.",
+    "typecheck_and_build": "passed",
+    "prettier_changed_files": "passed"
+  },
+  "review": {
+    "independent_read_only_review": "No actionable regressions identified in changed scope.",
+    "checked": [
+      "Role navigation/current routes",
+      "Actual paginated totals",
+      "Document ownership and processing action conditions",
+      "Tracked rows and filtered-empty states",
+      "Source/composer behavior and scoped mobile styles"
+    ],
+    "visual_check": "Parent inspected desktop/mobile dashboard, admin, document/conversation library and chat screenshots."
+  },
+  "screenshots": {
+    "kind": "Synthetic isolated browser fixtures; not real user/research data.",
+    "files": [
+      "dashboard-learning-1440.png",
+      "dashboard-learning-390.png",
+      "dashboard-admin-1440.png",
+      "dashboard-admin-390.png",
+      "library-documents-1440.png",
+      "library-documents-390.png",
+      "library-conversations-1440.png",
+      "library-conversations-390.png",
+      "chat-polish-1440.png",
+      "chat-polish-390.png",
+      "answer-quality-1440.png",
+      "answer-quality-390.png"
+    ],
+    "widths": [
+      1440,
+      390
+    ]
+  },
+  "unchanged": {
+    "backend_source_and_official_csv_hashes_match_prior_source_manifest": true,
+    "api_prefix_and_domain_interfaces": true,
+    "private_pdf_and_database_not_mutated": true,
+    "rag_streaming_citations_and_permissions_logic": true,
+    "historical_research_results": true,
+    "academic_artifacts": true
+  },
+  "limits": {
+    "backend_suite_rerun": false,
+    "real_backend_browser_harness_rerun": false,
+    "real_llm_calls": 0,
+    "smtp_emails_sent": 0,
+    "public_deployment": false,
+    "docker_images_rebuilt_for_ui": false
+  },
+  "commands": {
+    "unit": "npm test",
+    "browser": "npx playwright test --workers=1",
+    "build": "npm run build",
+    "format": "npx --no-install prettier --check <changed frontend files>"
+  },
+  "log_sha256": {
+    "smart-learning-rag-interface-breadcrumb-red.log": "f2561fc1ce87a4c2a90cf6b0df53aa3669f9dd6f34905234a160f007ac6163c6",
+    "smart-learning-rag-interface-breadcrumb-green.log": "fb3bc07e9fd684c400c2655a12f8bffdc9809658bfe91c06e2b9973a264499a0",
+    "smart-learning-rag-interface-dashboard-final.log": "281ab3d4b8a971c3d4722971e6cef6c0d2b21e67276fd6067c083430c1ab0623",
+    "smart-learning-rag-ui-library-browser.log": "196b0e7d0c5a67a8afded6063640d73ea666d5e3a0aa6351492c98987266cac7",
+    "smart-learning-rag-ui-chat-browser.log": "afc3b8105b505d8fdfe096fe01f5d7e930aecdf674ad062c658c9c95e0b8f018",
+    "smart-learning-rag-interface-collection-regression.log": "8b9e07e28c089e2add514ce9ebc29a3774ae68c045870f89820e5829acfa959a",
+    "smart-learning-rag-interface-unit-full.log": "ac00d2c787a29a19bd972c90ec59fb8bbf15224b33ad3a2ff43d780a3d96474b",
+    "smart-learning-rag-interface-browser-full.log": "9db7ff2b3a1121c89adac857931acd4ebdeffdb51315978cf402eca176ef6732",
+    "smart-learning-rag-interface-build.log": "74a6d7aa0dbafb9ad4b3bbd8f3d7949732d357afbdcbeb50def4ef6cfe8cd558",
+    "smart-learning-rag-interface-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+  }
+}

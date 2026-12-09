@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-10-24T04:59:37.993720+00:00",
+  "measurement_kind": "local_read_only_http_response_headers",
+  "base_url": "http://127.0.0.1:8000",
+  "endpoints": [
+    "/health"
+  ],
+  "requested_requests": 20,
+  "concurrency": 2,
+  "requests_per_second_limit": 5.0,
+  "duration_limit_seconds": 10.0,
+  "timeout_seconds": 5,
+  "completed_requests": 20,
+  "successful_requests": 20,
+  "failed_requests": 0,
+  "error_rate": 0.0,
+  "elapsed_seconds": 3.837981,
+  "observed_requests_per_second": 5.21107310387439,
+  "status_counts": {
+    "200": 20
+  },
+  "transport_error_counts": {},
+  "endpoint_counts": {
+    "/health": 20
+  },
+  "latency_ms": {
+    "min": 1.686,
+    "mean": 4.335,
+    "p50": 2.251,
+    "p95": 7.936,
+    "max": 26.594
+  },
+  "limitations": [
+    "Response-header timing includes failed requests; response bodies are not consumed.",
+    "Read-only metadata measurements do not measure retrieval, generation, or LLM capacity.",
+    "Loopback measurements do not establish public-network or production-user capacity."
+  ]
+}

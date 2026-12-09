@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-10-23T08:00:31.871148+00:00",
+  "llm_calls": 0,
+  "backend_health": 200,
+  "google_state": "disabled_until_owner_configures_oauth_client_id",
+  "existing_password_login": "passed_ADMIN_role_preserved",
+  "users_count": 3,
+  "documents_count": 2,
+  "subjects_count": 4,
+  "frontend_same_origin_proxy": "passed",
+  "migration_revision": "8b13f6a29c40",
+  "original_pdf_hashes_preserved": true,
+  "all_eight_table_legacy_rows_preserved": true
+}

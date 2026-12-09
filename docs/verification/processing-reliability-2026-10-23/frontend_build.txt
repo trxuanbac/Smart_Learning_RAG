@@ -1,0 +1,16 @@
+
+> smart-learning-rag-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1961 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                         0.69 kB │ gzip:   0.43 kB
+dist/assets/index-B8Gw0DDV.css         33.44 kB │ gzip:   8.14 kB
+dist/assets/ChatPage-Bqt6EaeT.js       10.66 kB │ gzip:   3.89 kB
+dist/assets/ResearchPage-Gk2MdPng.js   37.92 kB │ gzip:  11.03 kB
+dist/assets/SourceList-BWa2x41U.js    165.13 kB │ gzip:  50.80 kB
+dist/assets/index-CqgE1jsi.js         400.31 kB │ gzip: 127.84 kB
+✓ built in 3.10s

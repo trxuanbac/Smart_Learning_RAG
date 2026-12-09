@@ -1,0 +1,65 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/utils/renderWordPreview.test.ts
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/utils/renderWordPreview.test.ts (8 tests | 2 failed) 155ms
+   × multiple saved breaks inside one run retain each text fragment once and in order 12ms
+   × an internal saved break cannot swallow a later next-page section boundary 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > multiple saved breaks inside one run retain each text fragment once and in order
+AssertionError: expected [ …(2) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "Trang đầu — First sheetTrước ngắt đã lưu",
+-   "Giữa hai ngắt đã lưu",
+-   "Sau ngắt thứ haiKết thúc nguyên vẹn — Intact ending",
++   "Giữa hai ngắt đã lưuSau ngắt thứ haiKết thúc nguyên vẹn — Intact ending",
+  ]
+
+ ❯ src/utils/renderWordPreview.test.ts:101:58
+     99|   const doc = new DOMParser().parseFromString(await renderWordPreview(…
+    100|   const articles = [...doc.querySelectorAll("section.word-document > a…
+    101|   expect(articles.map((article) => article.textContent)).toEqual([
+       |                                                          ^
+    102|     "Trang đầu — First sheetTrước ngắt đã lưu",
+    103|     "Giữa hai ngắt đã lưu",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > an internal saved break cannot swallow a later next-page section boundary
+AssertionError: expected [ …(2) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "Trang đầu — First sheetTrước ngắt trong section",
+-   "Sau ngắt trong section",
+-   "Section hai — Second sectionKết thúc nguyên vẹn — Intact ending",
++   "Sau ngắt trong sectionSection hai — Second sectionKết thúc nguyên vẹn — Intact ending",
+  ]
+
+ ❯ src/utils/renderWordPreview.test.ts:111:58
+    109|   const doc = new DOMParser().parseFromString(await renderWordPreview(…
+    110|   const articles = [...doc.querySelectorAll("section.word-document > a…
+    111|   expect(articles.map((article) => article.textContent)).toEqual([
+       |                                                          ^
+    112|     "Trang đầu — First sheetTrước ngắt trong section",
+    113|     "Sau ngắt trong section",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  21:41:09
+   Duration  900ms (transform 51ms, setup 146ms, import 33ms, tests 155ms, environment 472ms)
+

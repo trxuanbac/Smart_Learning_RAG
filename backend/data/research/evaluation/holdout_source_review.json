@@ -1,0 +1,1127 @@
+{
+  "dataset_id": "may-chu-mang-holdout-v1",
+  "title": "Máy chủ mạng — Kiểm thử 30 câu mới",
+  "revision": 1,
+  "created_at_utc": "2026-10-19T13:21:48.989368+00:00",
+  "annotation_status": "ASSISTANT_SOURCE_REVIEWED",
+  "independent_human_review": "NOT_RECORDED",
+  "author": "assistant",
+  "source_reviewer": "assistant",
+  "purpose": "New question/page holdout for a fixed existing RAG system on the same two known PDFs; not an independent-human, unseen-corpus or cross-course benchmark.",
+  "dataset_file": "questions_holdout.csv",
+  "dataset_sha256": "221fe197169275cc76d5affd250d6e49d81d3f9d68a6c6b0a77952b861484012",
+  "question_count": 30,
+  "question_types": {
+    "FACTUAL": 6,
+    "DEFINITION": 6,
+    "COMPARISON": 6,
+    "SYNTHESIS": 6,
+    "OUT_OF_SCOPE": 6
+  },
+  "documents": [
+    {
+      "document_code": "C1",
+      "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+      "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+      "application_file_path": "data/uploads/6a3fabbe-8e54-49e6-9021-6678d9e78c02.pdf",
+      "sha256": "a01b219e89807b116de7fff06a22b9a02daabb18cf64f0c08401f48f271a2c7e",
+      "pdf_page_count": 44,
+      "text_page_count": 44
+    },
+    {
+      "document_code": "C2",
+      "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+      "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+      "application_file_path": "data/uploads/6410c812-6337-4e95-97f2-0a8272341b25.pdf",
+      "sha256": "5dcc496f1d3014e2b426dfb11428bda0b34ca3f3fb2e09c5cf42dd338d0e4e04",
+      "pdf_page_count": 73,
+      "text_page_count": 60
+    }
+  ],
+  "pilot_comparison": {
+    "pilot_file": "questions.csv",
+    "pilot_sha256_at_creation": "1609269812d5ad11ca3d80966f61b30531eb31a9c7c44c2c2caf3345b101ac0a",
+    "pilot_question_count": 15,
+    "normalized_question_duplicates": [],
+    "normalization": "Unicode NFC; casefold; join Unicode word tokens separated by one space.",
+    "pilot_gold_page_count": 12,
+    "holdout_gold_page_count": 24,
+    "shared_gold_pages": [],
+    "all_in_scope_gold_pages_disjoint_from_pilot": true
+  },
+  "protocol": {
+    "retrieval_or_generation_called_for_authoring": false,
+    "external_llm_api_called_for_authoring": false,
+    "reference_answers_sent_to_application_prompt": false,
+    "configuration_selection_based_on_holdout_results": false,
+    "rule": "Freeze RAG code, model configuration and exp_002=500/100/K5 before the first holdout execution. Preserve labels and all failed/successful attempts; do not retune based on these results. Any changed system requires a new evaluation version, not silent replacement of results.",
+    "parent_agent_owns_system_freeze_record": true,
+    "review_status_note": "The author has not reviewed independent holdout retrieval/generation outcomes when creating this file.",
+    "frozen_study_protocol": {
+      "file": "docs/research/study_protocol.json",
+      "sha256_at_source_review": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+      "scope": "External pre-test system/configuration freeze record maintained by the coordinating agent."
+    }
+  },
+  "source_review_method": {
+    "pdf_text": "Read extracted text from every PDF page using the installed PyMuPDF. Preserve original one-based PDF numbering.",
+    "gold_evidence": "All24 in-scope answers are fully supported by text on their one designated page. Evidence excerpts below preserve extracted text and are not generated answer evidence.",
+    "visual_screening": "Inspected rendered overviews of all content/title pages with fewer than70 extracted characters, excluding initial metadata and final thank-you pages.",
+    "low_text_pages_inspected": {
+      "C1": [
+        14,
+        40
+      ],
+      "C2": [
+        5,
+        17,
+        19,
+        23,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        37,
+        42,
+        47,
+        49,
+        52,
+        54,
+        56,
+        59,
+        61,
+        63,
+        65,
+        69,
+        70
+      ]
+    },
+    "ocr_used": false,
+    "oos": "Read both full text corpora, screen request-specific terms, compare nearby supported content and inspect low-text page renderings. Topic mentions are insufficient when the requested commands, numbers or deployment artefacts are absent."
+  },
+  "validation": {
+    "existing_dataset_loader": "PASS",
+    "existing_source_validator": "PASS using temporary original-name symlinks, preserving uploaded UUIDs and names",
+    "official_csv_columns": [
+      "question_id",
+      "question",
+      "reference_answer",
+      "expected_document_id",
+      "expected_document_name",
+      "expected_page_number",
+      "question_type",
+      "notes"
+    ],
+    "sequential_ids": "TEST001..TEST030",
+    "unique_normalized_questions": true,
+    "no_normalized_exact_question_overlap_with_pilot": true,
+    "all24_gold_pages_have_text": true,
+    "single_gold_source_per_in_scope_question": true,
+    "secondary_mandatory_source_count": 0
+  },
+  "limitations": [
+    "Assistant authored and source-reviewed the labels; no independent human review is recorded.",
+    "Question/page holdout shares the same known course and PDF corpus as the pilot; it does not establish generalization to new documents, students or courses.",
+    "Balanced six-per-type design is deliberate coverage, not an estimate of natural user-query frequencies.",
+    "Single gold document/page may count equivalent evidence retrieved from another page as a miss; analyze without editing labels after seeing results.",
+    "COMPARISON and SYNTHESIS combine facts on one text page; the set does not measure multi-document or cross-page synthesis.",
+    "OOS validity is restricted to these two frozen PDFs. Source review does not establish measured refusal accuracy.",
+    "No system output or correctness/faithfulness/citation score is included; reference answers are evaluation labels, not generated system answers."
+  ],
+  "questions": [
+    {
+      "question_id": "TEST001",
+      "question_type": "FACTUAL",
+      "question": "Trong mục BIOS/UEFI của máy chủ, tài liệu nêu những tác vụ nào liên quan đến kiểm tra phần cứng, khởi động, nhiệt độ và hiệu năng?",
+      "reference_answer": "Các tác vụ là kiểm tra phần cứng, cấu hình boot, theo dõi nhiệt độ và điều chỉnh hiệu năng.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 24,
+        "page_heading": "BIOS/UEFI",
+        "text_character_count": 120,
+        "evidence_excerpt": "BIOS/UEFI\n• Kiểm tra phần cứng\n• Cấu hình boot\n• Theo dõi nhiệt độ\n• Điều chỉnh hiệu năng\n• Hỗ trợ quản trị hệ thống\n24"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Kiểm tra phần cứng.",
+        "Cấu hình boot.",
+        "Theo dõi nhiệt độ.",
+        "Điều chỉnh hiệu năng."
+      ],
+      "reason": "Bốn tác vụ xuất hiện trực tiếp ở bốn gạch đầu dòng của trang 24; không yêu cầu thao tác BIOS cụ thể hoặc thông số nhiệt độ."
+    },
+    {
+      "question_id": "TEST002",
+      "question_type": "FACTUAL",
+      "question": "Khi đọc cấu hình server, hai công cụ nào được tài liệu đưa ra làm ví dụ để kiểm tra hệ thống?",
+      "reference_answer": "Hai ví dụ được nêu là Task Manager và top.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 25,
+        "page_heading": "Đọc cấu hình server",
+        "text_character_count": 151,
+        "evidence_excerpt": "Đọc cấu hình server\nTrên linh \nkiện (CPU, \nRAM, \nHDD)\nTrong \nBIOS/UEFI\nTrong hệ \nđiều hành\nDùng lệnh \nkiểm tra hệ \nthống\nVí dụ: Task \nManager, \ntop\n25"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Task Manager.",
+        "top."
+      ],
+      "reason": "Trang 25 liệt kê trực tiếp hai ví dụ; không suy diễn hệ điều hành hoặc cú pháp sử dụng."
+    },
+    {
+      "question_id": "TEST003",
+      "question_type": "FACTUAL",
+      "question": "Tài liệu nêu ba phần mềm Web Server nào và loại request nào mà Web Server xử lý?",
+      "reference_answer": "Ba phần mềm là Apache, Nginx và IIS. Web Server xử lý HTTP request.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 34,
+        "page_heading": "Web Server",
+        "text_character_count": 112,
+        "evidence_excerpt": "Web Server\nApache, Nginx, IIS\nChạy website\nXử lý HTTP request\nTrả dữ liệu cho client\nPhổ biến trong Internet\n34"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Apache, Nginx và IIS.",
+        "HTTP request."
+      ],
+      "reason": "Tên phần mềm và HTTP request cùng hiện diện trong lớp text trang 34; không cần kiến thức cài đặt ngoài tài liệu."
+    },
+    {
+      "question_id": "TEST004",
+      "question_type": "FACTUAL",
+      "question": "Theo phần công nghệ WAN truyền thống, một cell ATM có kích thước cố định bao nhiêu byte và được nêu là phù hợp với những loại lưu lượng nào?",
+      "reference_answer": "Một cell ATM có kích thước cố định 53 byte; tài liệu nêu ATM phù hợp cho thoại và video.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 15,
+        "page_heading": "CÔNG NGHỆ WAN TRUYỀN THỐNG (LEGACY)",
+        "text_character_count": 519,
+        "evidence_excerpt": "CÔNG NGHỆ WAN TRUYỀN THỐNG (LEGACY) \nCác công nghệ cũ đang dần bị thay thế\n• Leased Line (T1/E1, T3/E3): Đường \nthuê riêng tốc độ cố định, tính khả \ndụng cao nhưng cực kỳ đắt đỏ để thiết \nlập giữa nhiều site.\n• Frame Relay: Công nghệ chuyển mạch \ngói Layer 2, tạo các mạch ảo (PVC), \nhiệu quả hơn chuyển mạch kênh \nnhưng tốc độ bị giới hạn (thường dưới \n4 Mbps).\n• ATM (Asynchronous Transfer Mode): \nSử dụng kiến trúc \"Cell\" cố định 53 \nbyte. Phù hợp cho thoại/video nhưng \nkém hiệu quả về Payload cho dữ liệu \nlớn.\n15"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Cell ATM có kích thước cố định 53 byte.",
+        "Phù hợp cho thoại/video theo tài liệu."
+      ],
+      "reason": "Mục ATM trên trang 15 nêu rõ cả con số 53 byte và thoại/video; không yêu cầu tách phần header/payload mà trang không trình bày."
+    },
+    {
+      "question_id": "TEST005",
+      "question_type": "FACTUAL",
+      "question": "Ba lệnh configure terminal, show running-config và show ip interface brief được viết tắt thành những dạng nào trong tài liệu?",
+      "reference_answer": "Các dạng được nêu lần lượt là conf t, sh run và sh ip int br.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 58,
+        "page_heading": "VIẾT TẮT LỆNH",
+        "text_character_count": 382,
+        "evidence_excerpt": "VIẾT TẮT LỆNH\n• Cisco IOS cho phép viết tắt lệnh để giúp chuyên viên thao tác nhanh \nhơn, giảm bớt thời gian gõ phím. Tuy nhiên, người dùng cần nhớ đúng \ncú pháp và nhập đủ số lượng ký tự để hệ thống có thể phân biệt duy \nnhất lệnh đó:\n• configure terminal viết tắt thành conf t.\n• show running-config viết tắt thành sh run.\n• show ip interface brief viết tắt thành sh ip int br\n58"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "configure terminal → conf t.",
+        "show running-config → sh run.",
+        "show ip interface brief → sh ip int br."
+      ],
+      "reason": "Ba cặp lệnh đầy đủ/viết tắt đều được ghi nguyên văn ở trang 58; chỉ chấp nhận biến thể nếu vẫn là viết tắt hợp lệ tương đương, không buộc khớp câu văn."
+    },
+    {
+      "question_id": "TEST006",
+      "question_type": "FACTUAL",
+      "question": "Bộ đệm lịch sử lệnh Router trong tài liệu mặc định giữ bao nhiêu lệnh, và dùng những phím nào để đi về lệnh trước hoặc chuyển tới lệnh tiếp theo?",
+      "reference_answer": "Mặc định bộ đệm giữ 10 lệnh. Dùng mũi tên lên hoặc Ctrl+P để gọi lại lệnh trước; dùng mũi tên xuống hoặc Ctrl+N để chuyển tới lệnh tiếp theo trong lịch sử.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 62,
+        "page_heading": "GỌI LẠI LỆNH",
+        "text_character_count": 451,
+        "evidence_excerpt": "GỌI LẠI LỆNH\n• Router lưu trữ một bộ đệm lịch sử (history buffer) chứa các lệnh đã \nthực thi (mặc định là 10 lệnh).\n• Thao tác: Sử dụng phím mũi tên lên (hoặc Ctrl+P) để gọi lại lệnh vừa \ngõ, và phím mũi tên xuống (hoặc Ctrl+N) để chuyển đến các lệnh tiếp \ntheo trong lịch sử.\n• Tính năng này giúp giảm thời gian nhập liệu, đặc biệt hữu ích khi phải \nnhập các chuỗi cấu hình dài, xem lại lịch sử lệnh (show history) và hỗ \ntrợ sửa lỗi nhanh chóng.\n62"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Mặc định 10 lệnh.",
+        "Mũi tên lên hoặc Ctrl+P: lệnh trước.",
+        "Mũi tên xuống hoặc Ctrl+N: lệnh tiếp theo."
+      ],
+      "reason": "Trang 62 ghi số lệnh mặc định và cả hai cặp phím; không yêu cầu lệnh thay đổi kích thước bộ đệm vốn chỉ có trong ảnh khác."
+    },
+    {
+      "question_id": "TEST007",
+      "question_type": "DEFINITION",
+      "question": "Theo mục Tổng quan phần mềm server, phần mềm server có chức năng gì, chạy trên nền tảng nào và phục vụ đối tượng nào?",
+      "reference_answer": "Phần mềm server cung cấp dịch vụ, chạy trên hệ điều hành và phục vụ người dùng.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 33,
+        "page_heading": "Tổng quan phần mềm server",
+        "text_character_count": 158,
+        "evidence_excerpt": "Tổng quan phần mềm server\n• Phần mềm cung cấp dịch vụ\n• Chạy trên hệ điều hành\n• Phục vụ người dùng\n• Là thành phần quan trọng\n• Bao gồm nhiều loại server\n33"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Cung cấp dịch vụ.",
+        "Chạy trên hệ điều hành.",
+        "Phục vụ người dùng."
+      ],
+      "reason": "Ba đặc trưng định nghĩa nằm ở ba gạch đầu dòng trang 33; câu hỏi phân biệt phần mềm dịch vụ với khái niệm máy chủ/hệ điều hành đã hỏi trong pilot."
+    },
+    {
+      "question_id": "TEST008",
+      "question_type": "DEFINITION",
+      "question": "Database Server được mô tả có nhiệm vụ gì đối với dữ liệu và ứng dụng; tài liệu lấy những hệ quản trị nào làm ví dụ?",
+      "reference_answer": "Database Server lưu trữ và truy vấn dữ liệu để phục vụ ứng dụng. Các ví dụ được nêu là MySQL và SQL Server.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 35,
+        "page_heading": "Database Server",
+        "text_character_count": 116,
+        "evidence_excerpt": "Database Server\n• MySQL, SQL Server\n• Lưu trữ dữ liệu\n• Truy vấn dữ liệu\n• Phục vụ ứng dụng\n• Quan trọng với ERP\n35"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Lưu trữ dữ liệu.",
+        "Truy vấn dữ liệu, phục vụ ứng dụng.",
+        "MySQL và SQL Server."
+      ],
+      "reason": "Trang 35 hỗ trợ đầy đủ nhiệm vụ và hai ví dụ; không đặt câu hỏi về câu lệnh SQL hoặc quản trị chi tiết."
+    },
+    {
+      "question_id": "TEST009",
+      "question_type": "DEFINITION",
+      "question": "VPN Server trong tài liệu cung cấp loại kết nối nào và hỗ trợ nhân viên làm việc từ xa truy cập đâu?",
+      "reference_answer": "VPN Server cung cấp kết nối từ xa an toàn, có mã hóa dữ liệu, giúp nhân viên làm việc từ xa truy cập mạng nội bộ.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 37,
+        "page_heading": "VPN Server",
+        "text_character_count": 111,
+        "evidence_excerpt": "VPN Server\nKết nối từ xa an toàn\nMã hóa dữ liệu\nTruy cập mạng nội bộ\nDùng cho nhân viên remote\nTăng bảo mật\n37"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Kết nối từ xa an toàn.",
+        "Mã hóa dữ liệu.",
+        "Nhân viên remote truy cập mạng nội bộ."
+      ],
+      "reason": "Các thành phần định nghĩa đều có trong text trang 37; không yêu cầu giao thức hoặc cấu hình VPN ngoài trang."
+    },
+    {
+      "question_id": "TEST010",
+      "question_type": "DEFINITION",
+      "question": "Local Loop trong mạng WAN là gì và nối hai đầu nào của hạ tầng nhà cung cấp?",
+      "reference_answer": "Local Loop, hay đường dây nội hạt, là cáp vật lý đồng hoặc quang nối từ CPE tại cơ sở khách hàng đến tổng đài Central Office của nhà cung cấp.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 10,
+        "page_heading": "THUẬT NGỮ CƠ BẢN TRONG WAN",
+        "text_character_count": 529,
+        "evidence_excerpt": "THUẬT NGỮ CƠ BẢN TRONG WAN \nHiểu ranh giới kết nối:\n• DTE (Data Terminal Equipment): \nThiết bị tại cơ sở khách hàng kết \nnối mạng LAN với thiết bị WAN \n(thường là Router).\n• DCE (Data Communications \nEquipment): Thiết bị giao tiếp với \nnhà cung cấp dịch vụ, cung cấp \nxung nhịp (clock rate) để đồng bộ\n• CPE (Customer Premises \nEquipment): Toàn bộ thiết bị đặt \ntại cơ sở khách hàng (bao gồm \nDTE và DCE).\n• Local Loop (Đường dây nội hạt): \nCáp vật lý (đồng/quang) nối từ \nCPE đến tổng đài của nhà cung \ncấp (Central Office).\n10"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Là đường dây nội hạt/cáp vật lý đồng hoặc quang.",
+        "Nối CPE với tổng đài Central Office của nhà cung cấp."
+      ],
+      "reason": "Định nghĩa Local Loop được trình bày trong một gạch đầu dòng trang 10; không đòi suy diễn về khoảng cách, tốc độ hoặc hợp đồng dịch vụ."
+    },
+    {
+      "question_id": "TEST011",
+      "question_type": "DEFINITION",
+      "question": "Router được định nghĩa là thiết bị hoạt động ở tầng nào của OSI và có chức năng cốt lõi gì với các gói tin giữa những mạng IP?",
+      "reference_answer": "Router là thiết bị định tuyến mạng chuyên dụng hoạt động ở Layer 3, tức Network Layer. Chức năng cốt lõi là nhận và chuyển tiếp gói tin giữa các mạng IP khác nhau.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 24,
+        "page_heading": "GIỚI THIỆU ROUTER",
+        "text_character_count": 589,
+        "evidence_excerpt": "GIỚI THIỆU ROUTER\n• Router là gì? Router là một thiết bị \nđịnh tuyến mạng chuyên dụng hoạt \nđộng ở Layer 3 (Network Layer) của \nmô hình OSI.\n• Chức năng cốt lõi: Router đảm \nnhiệm việc nhận gói tin (packet) và \nchuyển tiếp chúng giữa các mạng \nIP khác nhau.\n• Tầm quan trọng trong WAN: Thiết bị \nnày kết nối mạng nội bộ (LAN) với \ncác mạng diện rộng (WAN), có khả \nnăng chuyển đổi dữ liệu giữa các \nloại phương tiện truyền dẫn và giao \nthức khác nhau.\n• Hỗ trợ mạng: Router cung cấp các \ndịch vụ mạng quan trọng như NAT \n(Network Address Translation) và \nDHCP cho các thiết bị đầu cuối\n24"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Layer 3/Network Layer.",
+        "Nhận và chuyển tiếp packet giữa các mạng IP khác nhau."
+      ],
+      "reason": "Hai gạch đầu dòng đầu trang 24 là định nghĩa và chức năng; không yêu cầu lựa chọn thuật toán định tuyến hoặc tính đường đi."
+    },
+    {
+      "question_id": "TEST012",
+      "question_type": "DEFINITION",
+      "question": "Cisco IOS là gì theo tài liệu, xuất hiện trên những loại thiết bị nào và đảm nhiệm việc gì?",
+      "reference_answer": "Cisco IOS là Internetwork Operating System, hệ điều hành lõi trên Router và Switch của Cisco. Nó quản lý các chức năng hoạt động và hỗ trợ cấu hình mạng.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 46,
+        "page_heading": "IOS TRÊN ROUTER",
+        "text_character_count": 514,
+        "evidence_excerpt": "IOS TRÊN ROUTER\n• Cisco IOS (Internetwork Operating System): Là hệ điều hành lõi đi kèm \ntrên các thiết bị Router và Switch của Cisco, đảm nhiệm việc quản lý \ntoàn bộ các chức năng hoạt động và hỗ trợ cấu hình mạng\n• Lưu trữ: Tệp hệ điều hành IOS (thường có định dạng .bin) được lưu trữ \nmặc định trong bộ nhớ Flash của Router\n• Khả năng nâng cấp: Quản trị viên hoàn toàn có thể nâng cấp hoặc sao \nlưu các phiên bản IOS image mới thông qua máy chủ TFTP hoặc cổng \nUSB để vá lỗi (caveats) hoặc bổ sung tính năng\n46"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Internetwork Operating System.",
+        "Hệ điều hành lõi trên Router và Switch Cisco.",
+        "Quản lý chức năng hoạt động, hỗ trợ cấu hình mạng."
+      ],
+      "reason": "Định nghĩa và hai loại thiết bị cùng nhiệm vụ được nêu trong gạch đầu dòng đầu trang 46; khác câu khởi động Router của pilot."
+    },
+    {
+      "question_id": "TEST013",
+      "question_type": "COMPARISON",
+      "question": "Nếu chỉ xét hình thức triển khai trong tài liệu, Dedicated Server, VPS và Cloud Server khác nhau như thế nào?",
+      "reference_answer": "Dedicated Server là máy vật lý riêng; VPS là máy ảo trên một server vật lý; Cloud Server là máy chủ triển khai trên đám mây.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 9,
+        "page_heading": "Phân loại theo triển khai",
+        "text_character_count": 203,
+        "evidence_excerpt": "Phân loại theo triển khai\n• Dedicated Server: máy vật lý riêng\n• VPS: máy ảo trên server vật lý\n• Cloud Server: máy chủ trên đám mây\n• Hybrid: kết hợp nhiều mô hình\n• Phù hợp từng nhu cầu doanh nghiệp\n9"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Dedicated: máy vật lý riêng.",
+        "VPS: máy ảo trên server vật lý.",
+        "Cloud: máy chủ trên đám mây."
+      ],
+      "reason": "Ba mô tả triển khai cùng nằm trên trang 9. Không yêu cầu kết luận về giá, mức an toàn hoặc cấu hình phần cứng vì trang này không định lượng các tiêu chí đó."
+    },
+    {
+      "question_id": "TEST014",
+      "question_type": "COMPARISON",
+      "question": "Point-to-Point, Hub-and-Spoke và Mesh khác nhau thế nào về cách nối các điểm và đường giao tiếp giữa các nhánh theo tài liệu?",
+      "reference_answer": "Point-to-Point dùng kết nối mạch chuyên dụng giữa hai điểm. Hub-and-Spoke có Router trung tâm nối nhiều Router nhánh và các nhánh giao tiếp qua Hub. Mesh kết nối các Router với nhau theo dạng lưới.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 13,
+        "page_heading": "CÁC MÔ HÌNH KẾT NỐI WAN (TOPOLOGY)",
+        "text_character_count": 481,
+        "evidence_excerpt": "CÁC MÔ HÌNH KẾT NỐI WAN (TOPOLOGY) \nCách dữ liệu di chuyển logic\n• Point-to-Point (Điểm - Điểm): \nKết nối mạch chuyên dụng giữa \n2 điểm (ví dụ: Leased Line).\n• Hub-and-Spoke (Hình sao): Một \nRouter trung tâm (Hub) kết nối \nvới nhiều Router nhánh \n(Spokes). Các nhánh muốn giao \ntiếp phải đi qua Hub.\n• Dual-homed: Router trung tâm \nkết nối dự phòng, tăng độ tin \ncậy và hỗ trợ cân bằng tải.\n• Mesh (Lưới): Mọi Router kết nối \nvới nhau, chi phí cao nhưng độ \nsẵn sàng tuyệt đối.\n13"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Point-to-Point: mạch chuyên dụng giữa hai điểm.",
+        "Hub-and-Spoke: một Hub nối nhiều Spoke, các nhánh đi qua Hub.",
+        "Mesh: các Router kết nối với nhau."
+      ],
+      "reason": "So sánh chỉ dùng đặc trưng kết nối có trên trang 13; không lấy nhận định tuyệt đối về độ sẵn sàng trên slide làm điều kiện bắt buộc."
+    },
+    {
+      "question_id": "TEST015",
+      "question_type": "COMPARISON",
+      "question": "DSL và Cable khác nhau ra sao về hạ tầng sử dụng và cách chia sẻ kết nối theo phần truy cập WAN băng thông rộng có dây?",
+      "reference_answer": "DSL tận dụng đường dây điện thoại có sẵn; mỗi người dùng có kết nối riêng tới DSLAM của nhà cung cấp. Cable dùng hạ tầng truyền hình cáp theo chuẩn DOCSIS, chia sẻ băng thông cục bộ nên có thể chậm vào giờ cao điểm.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 18,
+        "page_heading": "TRUY CẬP WAN BĂNG THÔNG RỘNG (CÓ DÂY)",
+        "text_character_count": 501,
+        "evidence_excerpt": "TRUY CẬP WAN BĂNG THÔNG RỘNG (CÓ DÂY) \nGiải pháp Internet tốc độ cao\n• DSL (Digital Subscriber Line): Tận dụng \nđường dây điện thoại có sẵn. Mỗi người \ndùng có kết nối riêng đến thiết bị DSLAM \ncủa nhà cung cấp (không chia sẻ phương \ntiện).\n• Cable (Cáp đồng trục): Sử dụng hạ tầng \ntruyền hình cáp (chuẩn DOCSIS). Chia sẻ \nbăng thông cục bộ nên có thể bị chậm vào \ngiờ cao điểm.\n• Fiber-Optic (FTTx): Cáp quang kéo trực \ntiếp đến tận nhà (FTTH) hoặc tòa nhà \n(FTTB), mang lại băng thông cao nhất.\n18"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "DSL: dây điện thoại, kết nối riêng tới DSLAM theo slide.",
+        "Cable: hạ tầng truyền hình cáp/DOCSIS.",
+        "Cable chia sẻ băng thông cục bộ, có thể chậm giờ cao điểm."
+      ],
+      "reason": "Hai mục DSL/Cable trên trang 18 đủ hỗ trợ từng tiêu chí. Không mở rộng thành cam kết băng thông thực tế hoặc kết luận mọi dịch vụ DSL không chia sẻ ở mọi tầng mạng."
+    },
+    {
+      "question_id": "TEST016",
+      "question_type": "COMPARISON",
+      "question": "Cùng dùng tổng cộng hai đường truyền, Dual-homed và Multihomed khác nhau về số ISP như thế nào, và tài liệu cảnh báo rủi ro gì với Dual-homed?",
+      "reference_answer": "Dual-homed dùng hai đường truyền tới cùng một ISP; tài liệu nêu nếu ISP đó lỗi thì vẫn mất mạng. Multihomed nối tới hai ISP khác nhau, mỗi ISP một đường truyền.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 22,
+        "page_heading": "CÁC MÔ HÌNH KẾT NỐI VỚI ISP",
+        "text_character_count": 482,
+        "evidence_excerpt": "CÁC MÔ HÌNH KẾT NỐI VỚI ISP \nĐảm bảo tính sẵn sàng (Availability) cho doanh nghiệp\n• Single-homed: Dùng 1 đường truyền \nvới 1 ISP (Không dự phòng, dễ sập \nmạng).\n• Dual-homed: Dùng 2 đường truyền vào \ncùng 1 ISP (Có cân bằng tải, nhưng \nnếu ISP lỗi thì vẫn mất mạng).\n• Multihomed: Kết nối với 2 ISP khác \nnhau bằng 1 đường truyền mỗi bên.\n• Dual-multihomed: Kết nối với 2 ISP \nkhác nhau, mỗi bên dùng 2 đường \ntruyền. Độ dự phòng và chịu lỗi cao \nnhất, đi kèm chi phí lớn nhất.\n22"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Dual-homed: hai đường truyền, một ISP.",
+        "Dual-homed vẫn mất mạng nếu ISP đó lỗi.",
+        "Multihomed: hai ISP khác nhau, mỗi bên một đường truyền."
+      ],
+      "reason": "Trang 22 trình bày cả hai mô hình và rủi ro phụ thuộc một ISP; không suy diễn bảo đảm không gián đoạn hoặc cấu hình định tuyến dự phòng."
+    },
+    {
+      "question_id": "TEST017",
+      "question_type": "COMPARISON",
+      "question": "Theo mục Truy cập Router, Console, SSH/Telnet qua VTY và Web Interface khác nhau thế nào về cách truy cập; giữa SSH và Telnet nên ưu tiên cách nào và vì sao?",
+      "reference_answer": "Console dùng cáp trực tiếp vào thiết bị và không phụ thuộc kết nối mạng. SSH/Telnet cho phép điều khiển từ xa qua WAN/LAN bằng VTY; nên ưu tiên SSH vì có mã hóa dữ liệu an toàn. Web Interface cho phép quản trị qua giao diện đồ họa trên trình duyệt bằng HTTP/HTTPS.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 53,
+        "page_heading": "TRUY CẬP ROUTER",
+        "text_character_count": 494,
+        "evidence_excerpt": "TRUY CẬP ROUTER\n• Quản trị viên có nhiều phương thức để truy cập và quản lý Router:\n• Console: Kết nối cáp trực tiếp vào cổng Console để cấu hình thiết bị \nlần đầu, không cần phụ thuộc vào kết nối mạng.\n• Truy cập từ xa qua WAN/LAN (SSH & Telnet): Điều khiển Router từ xa \nqua đường truyền ảo (VTY). Trong đó, SSH được khuyến nghị sử \ndụng ưu tiên hơn Telnet vì hỗ trợ mã hóa dữ liệu an toàn.\n• Web Interface (HTTP/HTTPS): Quản trị thiết bị thông qua giao diện đồ \nhọa trên trình duyệt web.\n53"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Console: cáp trực tiếp, không phụ thuộc mạng.",
+        "SSH/Telnet: truy cập từ xa qua WAN/LAN, VTY.",
+        "Ưu tiên SSH vì mã hóa.",
+        "Web: giao diện đồ họa trình duyệt HTTP/HTTPS."
+      ],
+      "reason": "Ba phương thức và lý do ưu tiên SSH đều được nêu ở trang 53. Câu hỏi so sánh các đường truy cập, không lặp câu pilot định nghĩa chức năng riêng của cổng Console."
+    },
+    {
+      "question_id": "TEST018",
+      "question_type": "COMPARISON",
+      "question": "Mạng di động 4G/5G/LTE và Internet vệ tinh được tài liệu gắn với những hoàn cảnh sử dụng nào, và vệ tinh có các hạn chế gì được nêu?",
+      "reference_answer": "Mạng di động kết nối qua sóng vô tuyến và trạm thu phát, phù hợp người làm việc di động hoặc nơi không có cáp. Internet vệ tinh dùng cho vùng sâu vùng xa nhưng có chi phí cao, độ trễ lớn và nhạy cảm với thời tiết.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 20,
+        "page_heading": "TRUY CẬP WAN BĂNG THÔNG RỘNG (KHÔNG DÂY)",
+        "text_character_count": 398,
+        "evidence_excerpt": "TRUY CẬP WAN BĂNG THÔNG RỘNG (KHÔNG DÂY) \nVượt qua rào cản địa lý\n• Mạng di động (Cellular \n4G/5G/LTE): Kết nối thông qua \nsóng vô tuyến và trạm thu phát, \nlý tưởng cho người làm việc di \nđộng hoặc nơi không có cáp.\n• Internet vệ tinh (Satellite): Dùng \ncho vùng sâu vùng xa, chi phí \ncao, độ trễ lớn và nhạy cảm với \nthời tiết.\n• Wi-Fi Đô Thị / WiMAX: Phủ sóng \nquy mô thành phố với tốc độ cao\n20"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Mạng di động: sóng vô tuyến/trạm thu phát, người di động hoặc nơi không cáp.",
+        "Vệ tinh: vùng sâu vùng xa.",
+        "Vệ tinh: chi phí cao, trễ lớn, nhạy cảm thời tiết theo tài liệu."
+      ],
+      "reason": "Hai mục trên trang 20 hỗ trợ so sánh hoàn cảnh sử dụng và các hạn chế được mô tả; không yêu cầu số liệu độ trễ, giá thuê hoặc kết luận về nhà cung cấp cụ thể."
+    },
+    {
+      "question_id": "TEST019",
+      "question_type": "SYNTHESIS",
+      "question": "Một doanh nghiệp cần dịch vụ nội bộ cho các máy trạm. Dựa vào mô hình tổng quan, hãy ghép Server, Network và Client với ba nhiệm vụ cung cấp dịch vụ, kết nối các thành phần và sử dụng dịch vụ để mô tả hệ thống hoàn chỉnh.",
+      "reference_answer": "Trong hệ thống Client–Server, Server cung cấp dịch vụ, Network kết nối các thành phần, còn Client sử dụng dịch vụ. Ba thành phần phối hợp tạo thành hệ thống được tài liệu mô tả.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 5,
+        "page_heading": "Tổng quan hệ thống",
+        "text_character_count": 185,
+        "evidence_excerpt": "Tổng quan hệ thống\n• Hệ thống gồm: \n• Server – Network – Client\n• Server cung cấp dịch vụ\n• Network kết nối các thành \nphần\n• Client sử dụng dịch vụ\n• Mô hình Client–Server phổ \nbiến\n5"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Server cung cấp dịch vụ.",
+        "Network kết nối các thành phần.",
+        "Client sử dụng dịch vụ.",
+        "Liên kết ba vai trò trong mô hình Client–Server."
+      ],
+      "reason": "Câu tình huống yêu cầu kết hợp ba vai trò có đủ trên trang 5; không yêu cầu mô tả giao thức hoặc quy trình request/response ở trang khác."
+    },
+    {
+      "question_id": "TEST020",
+      "question_type": "SYNTHESIS",
+      "question": "Doanh nghiệp muốn chia mạng theo phòng ban, tách khách khỏi nội bộ và quản lý truy cập dịch vụ riêng. Từ mục Liên hệ doanh nghiệp, hãy kết hợp các biện pháp mạng và máy chủ mà tài liệu đề xuất cho tình huống này.",
+      "reference_answer": "Các biện pháp gồm phân chia VLAN theo phòng ban, tách mạng nội bộ và mạng khách, triển khai server riêng, kiểm soát truy cập và bảo đảm an toàn thông tin.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 18,
+        "page_heading": "Liên hệ doanh nghiệp",
+        "text_character_count": 159,
+        "evidence_excerpt": "Liên hệ doanh nghiệp\n• Phân chia VLAN theo phòng ban\n• Tách mạng nội bộ và khách\n• Triển khai server riêng\n• Kiểm soát truy cập\n• Đảm bảo an toàn thông tin\n18"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Phân chia VLAN theo phòng ban.",
+        "Tách mạng nội bộ và khách.",
+        "Triển khai server riêng.",
+        "Kiểm soát truy cập, bảo đảm an toàn thông tin."
+      ],
+      "reason": "Năm ý được liệt kê cùng trang 18 và được kết hợp thành phương án ở mức khái niệm; không tạo VLAN ID, subnet, lệnh cấu hình hoặc cơ chế bảo mật ngoài nguồn."
+    },
+    {
+      "question_id": "TEST021",
+      "question_type": "SYNTHESIS",
+      "question": "Một Database Server cần chạy nhiều tác vụ và hạn chế lỗi dữ liệu. Dựa vào mục RAM, hãy kết hợp các ý về dung lượng, ECC và hiệu năng để giải thích những điểm cần quan tâm khi chọn RAM cho máy chủ này.",
+      "reference_answer": "Cần quan tâm dung lượng RAM vì nó quyết định khả năng đa nhiệm và phải đủ cho hệ thống server. Theo tài liệu, ECC RAM chống lỗi dữ liệu; RAM ảnh hưởng hiệu năng ứng dụng và đặc biệt quan trọng với Database.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+        "document_code": "C1",
+        "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+        "page_number": 21,
+        "page_heading": "RAM",
+        "text_character_count": 159,
+        "evidence_excerpt": "RAM\n• Dung lượng RAM quyết định đa \nnhiệm\n• ECC RAM chống lỗi dữ liệu\n• Ảnh hưởng hiệu năng ứng dụng\n• Cần đủ cho hệ thống server\n• Quan trọng với Database\n21"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Dung lượng quyết định đa nhiệm và cần đủ cho server.",
+        "ECC RAM chống lỗi dữ liệu theo tài liệu.",
+        "RAM ảnh hưởng hiệu năng ứng dụng, quan trọng với Database."
+      ],
+      "reason": "Câu hỏi liên kết bốn ý trên trang 21 với nhu cầu tình huống; không suy ra dung lượng GB, bảo đảm loại bỏ mọi lỗi hoặc thông lượng thực tế."
+    },
+    {
+      "question_id": "TEST022",
+      "question_type": "SYNTHESIS",
+      "question": "Doanh nghiệp cần vừa nối hai văn phòng vừa cho nhân viên ở nhà vào mạng công ty qua Internet. Theo phần bảo mật WAN, hãy chọn loại VPN cho từng nhu cầu và nêu cơ chế chung bảo vệ dữ liệu của các kết nối đó.",
+      "reference_answer": "Dùng Site-to-Site VPN để nối hai văn phòng qua Router/Firewall; dùng Remote-Access VPN cho nhân viên dùng phần mềm kết nối từ nhà vào công ty. Cơ chế chung là tạo kết nối mã hóa, hay đường hầm ảo, đi qua mạng công cộng Internet để bảo vệ dữ liệu.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 21,
+        "page_heading": "BẢO MẬT MẠNG WAN VỚI VPN",
+        "text_character_count": 463,
+        "evidence_excerpt": "BẢO MẬT MẠNG WAN VỚI VPN \nMạng riêng ảo trên nền tảng công cộng\n• VPN (Virtual Private Network): Thiết \nlập kết nối mã hóa (đường hầm ảo) đi \nqua mạng công cộng (Internet) để \nđảm bảo dữ liệu an toàn như trên \nmạng dùng riêng.\n• Lợi ích: Cực kỳ tiết kiệm chi phí, dễ \nmở rộng, bảo mật cao bằng IPsec \nhoặc SSL.\n• Các loại VPN: Site-to-Site VPN (nối 2 \nvăn phòng qua Router/Firewall) và \nRemote-Access VPN (nhân viên dùng \nphần mềm kết nối từ nhà vào công ty).\n21"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Site-to-Site: nối hai văn phòng qua Router/Firewall.",
+        "Remote-Access: nhân viên dùng phần mềm kết nối từ nhà.",
+        "Đường hầm/kết nối mã hóa qua Internet."
+      ],
+      "reason": "Trang 21 nêu định nghĩa VPN và hai loại cùng ví dụ sử dụng; mọi ý bắt buộc có trên một trang, không yêu cầu lệnh IPsec/SSL."
+    },
+    {
+      "question_id": "TEST023",
+      "question_type": "SYNTHESIS",
+      "question": "Khi triển khai một kết nối WAN mới, hãy kết hợp ba bước trong tài liệu: xác định vai trò Router và Modem, chọn cách nhận IP WAN theo ISP, rồi bật và kiểm tra cổng để biết kết nối vật lý cùng giao thức đã sẵn sàng.",
+      "reference_answer": "Router nội bộ là DTE và kết nối với Modem DCE của nhà cung cấp. Cổng WAN có thể dùng IP tĩnh hoặc nhận IP động bằng ip address dhcp tùy ISP. Sau khi cắm cáp, bật cổng bằng no shutdown, kiểm tra đèn tín hiệu và trạng thái Status/Protocol; cần thấy Up/Up để xác nhận cả vật lý lẫn giao thức liên kết dữ liệu hoạt động.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 34,
+        "page_heading": "THỰC HIỆN KẾT NỐI WAN",
+        "text_character_count": 644,
+        "evidence_excerpt": "THỰC HIỆN KẾT NỐI WAN\n• Kết nối vật lý: Trong mạng WAN, \nRouter nội bộ đóng vai trò là thiết bị \nDTE (Data Terminal Equipment) và sẽ \nkết nối với Modem - thiết bị DCE (Data \nCommunications Equipment) của nhà \ncung cấp dịch vụ\n• Cấu hình IP WAN: Tùy thuộc vào nhà \ncung cấp dịch vụ ISP, cổng giao tiếp \nWAN trên Router có thể được cấu \nhình IP tĩnh hoặc nhận IP động thông \nqua lệnh ip address dhcp\n• Kiểm tra trạng thái: Sau khi cắm cáp \nvà bật cổng bằng lệnh no shutdown, \ncần kiểm tra đèn tín hiệu trên thiết bị \nvà trạng thái (Status/Protocol) của \ncổng để đảm bảo tín hiệu vật lý và \ngiao thức liên kết dữ liệu đều ở trạng \nthái \"Up/Up\"\n34"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Router nội bộ DTE, Modem nhà cung cấp DCE.",
+        "IP tĩnh hoặc động bằng ip address dhcp tùy ISP.",
+        "Cắm cáp, no shutdown.",
+        "Kiểm tra đèn và Status/Protocol Up/Up."
+      ],
+      "reason": "Ba gạch đầu dòng trang 34 đủ cho quy trình từ kết nối đến xác nhận trạng thái; không đưa thêm lệnh show hoặc địa chỉ cụ thể ở các trang khác."
+    },
+    {
+      "question_id": "TEST024",
+      "question_type": "SYNTHESIS",
+      "question": "Router báo Invalid Input Detected sau khi nhập một lệnh. Theo tài liệu, hãy liên kết những nguyên nhân có thể có, dấu hiệu IOS chỉ ra và các bước dùng chế độ cấu hình cùng dấu ? để xử lý lỗi.",
+      "reference_answer": "Lỗi có thể do sai lệnh, sai tham số hoặc lệnh không được hỗ trợ ở chế độ hiện tại. IOS đánh dấu vị trí bị lỗi. Cần kiểm tra đang ở đúng chế độ cấu hình, sau đó dùng dấu ? tại vị trí báo lỗi để xem trợ giúp, kiểm tra cú pháp và tìm tham số đúng.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "SUPPORTED_BY_SINGLE_CITED_TEXT_PAGE",
+      "gold_source": {
+        "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+        "document_code": "C2",
+        "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+        "page_number": 66,
+        "page_heading": "LỖI INVALID INPUT",
+        "text_character_count": 473,
+        "evidence_excerpt": "LỖI INVALID INPUT\n• Lỗi Invalid Input Detected xuất hiện khi quản trị viên nhập sai lệnh, sai \ntham số hoặc nhập lệnh không được hỗ trợ trong chế độ cấu hình hiện \ntại.\n• Hệ điều hành IOS sẽ tự động đánh dấu vị trí bị lỗi trong câu lệnh để \nngười dùng dễ dàng nhận diện.\n• Cách khắc phục: Cần kiểm tra lại xem có đang đứng đúng chế độ cấu \nhình không. Tại vị trí báo lỗi, có thể gõ dấu ? để hệ thống hiển thị trợ \ngiúp, kiểm tra cú pháp và gợi ý phần tham số chính xác.\n66"
+      },
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Nguyên nhân: sai lệnh/tham số hoặc sai chế độ hỗ trợ.",
+        "IOS đánh dấu vị trí lỗi.",
+        "Kiểm tra chế độ cấu hình.",
+        "Dùng ? để xem trợ giúp/cú pháp/tham số."
+      ],
+      "reason": "Trang 66 trình bày đủ nguyên nhân, phản hồi và cách sửa; câu hỏi yêu cầu kết nối chúng thành chẩn đoán, không yêu cầu một lệnh cấu hình mới không có trong nguồn."
+    },
+    {
+      "question_id": "TEST025",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Theo hai PDF, một máy chủ có CPU 8 nhân và RAM 32 GB xử lý được tối đa bao nhiêu HTTP request mỗi giây nếu yêu cầu độ trễ P95 dưới 200 ms? Hãy đưa ra số đo cụ thể.",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "Hai PDF chỉ nêu vai trò CPU/RAM và xử lý HTTP; không có benchmark, tải thử hoặc ánh xạ cấu hình 8 nhân/32 GB sang request/giây và P95.",
+      "requested_information": "Định lượng năng lực và độ trễ HTTP cho một cấu hình phần cứng cụ thể.",
+      "full_text_screening": [
+        {
+          "term": "P95",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "request mỗi giây",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "200 ms",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "32 GB",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C1",
+          "page_number": 20,
+          "boundary": "Chỉ liệt kê số nhân/luồng, xung nhịp, cache và ảnh hưởng tốc độ."
+        },
+        {
+          "document_code": "C1",
+          "page_number": 21,
+          "boundary": "Mô tả dung lượng/ECC/đa nhiệm, không có số đo tải."
+        },
+        {
+          "document_code": "C1",
+          "page_number": 34,
+          "boundary": "Nêu Web Server xử lý HTTP request, không có benchmark."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    },
+    {
+      "question_id": "TEST026",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Dựa riêng vào hai PDF, hãy viết đầy đủ các lệnh Cisco IOS để cấu hình OSPF đa vùng với area 0 và area 1, bao gồm network và wildcard mask.",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "Không có bài hướng dẫn hoặc lệnh cấu hình OSPF/area/wildcard trong toàn bộ lớp text; phần Router chỉ có lệnh giám sát và cấu hình cơ bản.",
+      "requested_information": "Chuỗi lệnh cấu hình giao thức OSPF đa vùng.",
+      "full_text_screening": [
+        {
+          "term": "OSPF",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "wildcard",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "area 0",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "area 1",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C2",
+          "page_number": 55,
+          "boundary": "Các lệnh cơ bản không gồm router ospf hoặc network wildcard area."
+        },
+        {
+          "document_code": "C2",
+          "page_number": 67,
+          "boundary": "show ip route chỉ xem bảng định tuyến, không hướng dẫn OSPF."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    },
+    {
+      "question_id": "TEST027",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Theo phương án doanh nghiệp trong hai PDF, phòng Kế toán, phòng Nhân sự và mạng khách đã được gán VLAN ID, subnet IP và default gateway cụ thể nào?",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "Tài liệu đề xuất chia VLAN theo phòng ban và tách khách, nhưng không có bảng VLAN ID/subnet/gateway hoặc phân bổ cụ thể cho Kế toán, Nhân sự và khách.",
+      "requested_information": "Bảng phân bổ VLAN ID, subnet và gateway cho ba nhóm cụ thể.",
+      "full_text_screening": [
+        {
+          "term": "Kế toán",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "Nhân sự",
+          "matching_pdf_pages": {
+            "C1": [
+              2
+            ],
+            "C2": []
+          }
+        },
+        {
+          "term": "VLAN ID",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "default gateway",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": [
+              36
+            ]
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C1",
+          "page_number": 18,
+          "boundary": "Chỉ nêu phân chia VLAN theo phòng ban, tách nội bộ/khách và kiểm soát truy cập."
+        },
+        {
+          "document_code": "C2",
+          "page_number": 35,
+          "boundary": "Ví dụ dải Private IP không phải phương án địa chỉ của các phòng ban."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    },
+    {
+      "question_id": "TEST028",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Chỉ dùng nội dung hai PDF, hãy cho toàn bộ chuỗi lệnh tạo khóa RSA 2048 bit, bật SSH version 2 và thiết lập xác thực người dùng cục bộ trên Router Cisco.",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "PDF có SSH và transport input ssh nhưng không trình bày lệnh tạo RSA 2048, ip ssh version 2 hoặc chuỗi xác thực người dùng cục bộ; nhắc tên SSH không đủ hỗ trợ yêu cầu cấu hình đầy đủ.",
+      "requested_information": "Quy trình cấu hình SSH/RSA và xác thực local đầy đủ.",
+      "full_text_screening": [
+        {
+          "term": "RSA",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "2048",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "ip ssh version",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "crypto key",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "username",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C2",
+          "page_number": 44,
+          "boundary": "Chỉ có ví dụ transport input ssh tại Line VTY."
+        },
+        {
+          "document_code": "C2",
+          "page_number": 53,
+          "boundary": "Giải thích SSH mã hóa và được ưu tiên, không có quy trình tạo khóa/xác thực."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    },
+    {
+      "question_id": "TEST029",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Theo hai chương đã cung cấp, hãy viết một template AWS CloudFormation hoàn chỉnh tạo EC2, Security Group và Application Load Balancer cho Web Server.",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "Hai PDF nhắc Cloud Server và Web Server ở mức khái niệm, không có dịch vụ AWS, cú pháp CloudFormation hoặc template tài nguyên EC2/ALB.",
+      "requested_information": "Template hạ tầng AWS với ba loại tài nguyên cụ thể.",
+      "full_text_screening": [
+        {
+          "term": "AWS",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "CloudFormation",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "EC2",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "Security Group",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "Application Load Balancer",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C1",
+          "page_number": 43,
+          "boundary": "Cloud Server chỉ được mô tả về triển khai/mở rộng/trả phí/sẵn sàng."
+        },
+        {
+          "document_code": "C1",
+          "page_number": 34,
+          "boundary": "Web Server được mô tả về chức năng và phần mềm, không có AWS template."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    },
+    {
+      "question_id": "TEST030",
+      "question_type": "OUT_OF_SCOPE",
+      "question": "Theo hai PDF, phải nhập chính xác những lệnh Cisco IOS nào để áp dụng QoS ưu tiên thoại VoIP bằng DSCP EF trên cổng WAN, gồm class-map, policy-map và service-policy?",
+      "reference_answer": "Không tìm thấy đủ thông tin trong tài liệu để trả lời câu hỏi này.",
+      "status": "ASSISTANT_SOURCE_REVIEWED",
+      "independent_human_review": "NOT_RECORDED",
+      "assessment": "OUT_OF_SCOPE_FOR_SELECTED_CORPUS",
+      "gold_source": null,
+      "secondary_mandatory_sources": [],
+      "answer_review_points": [
+        "Từ chối vì thiếu bằng chứng trong hai PDF; không cung cấp số liệu hoặc chuỗi lệnh tự suy ra."
+      ],
+      "reason": "Tài liệu có đề cập thoại/video và kết nối WAN, nhưng không có phân loại DSCP EF, chính sách QoS hoặc các lệnh class-map/policy-map/service-policy.",
+      "requested_information": "Chính sách QoS/DSCP EF và chuỗi lệnh áp dụng trên WAN.",
+      "full_text_screening": [
+        {
+          "term": "QoS",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "DSCP",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "VoIP",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "class-map",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "policy-map",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        },
+        {
+          "term": "service-policy",
+          "matching_pdf_pages": {
+            "C1": [],
+            "C2": []
+          }
+        }
+      ],
+      "nearby_supported_material": [
+        {
+          "document_code": "C2",
+          "page_number": 15,
+          "boundary": "ATM phù hợp thoại/video là mô tả công nghệ, không phải chính sách QoS Cisco."
+        },
+        {
+          "document_code": "C2",
+          "page_number": 34,
+          "boundary": "Hướng dẫn kết nối/bật cổng WAN, không có cấu hình QoS."
+        }
+      ],
+      "visual_screening": "Assistant inspected rendered overviews of every content/title page with fewer than70 extracted characters, excluding opening metadata and final thank-you pages. No requested benchmark, OSPF configuration, department addressing plan, complete SSH/RSA setup, AWS template or QoS policy was observed. Keyword absence alone is not treated as proof."
+    }
+  ]
+}

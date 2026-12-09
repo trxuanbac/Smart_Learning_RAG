@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-28T06:51:33.321233+00:00",
+  "client_date": "2026-10-28",
+  "scope": "Admin detail drawer: explicit original PDF viewing with native page navigation/zoom and authenticated original download; DOC/DOCX original-download fallback. Frontend-only change.",
+  "frontend": {
+    "passed": 404,
+    "test_files": 55,
+    "new_component_cases": 17,
+    "build_and_typecheck": "passed",
+    "prettier": "passed",
+    "main_javascript_chunk_kB": 542.53,
+    "build_warning": "Main chunk exceeds Vite default500kB warning; build succeeded."
+  },
+  "browser": {
+    "passed": 139,
+    "skipped": 2,
+    "new_preview_cases": 11,
+    "skip_reason": "Optional real backend harness not configured; all fixture preview cases executed.",
+    "scope": "Synthetic accounts/documents, all API requests intercepted; actual PDF.js canvas/worker renders two-page fixture.",
+    "sizes_px": [
+      1440,
+      900,
+      390
+    ],
+    "proof_pngs": 16,
+    "unique_output_directory": "/private/tmp/smart-learning-rag-original-preview-browser-final",
+    "visual_review": "Root and browser agent inspected PDF desktop/mobile, Word fallback and nested-delete layering; long names contained."
+  },
+  "backend": {
+    "related_passed": 25,
+    "related_warnings": 55,
+    "related_command": "backend/.venv/bin/python -m pytest backend/tests/business/test_original_file_integrity.py backend/tests/business/test_documents.py -q",
+    "full_suite_rerun": false,
+    "source_and_test_hashes_unchanged": 354,
+    "full_suite_baseline": {
+      "path": "docs/verification/admin-documents-2026-10-27/verification.json",
+      "passed": 1662,
+      "skipped": 1,
+      "warnings": 792,
+      "note": "Historical full run, not a new full backend run for this UI-only task."
+    }
+  },
+  "project_contract": {
+    "correct": 63,
+    "total": 63
+  },
+  "frozen_inputs": {
+    "research_files_checked": 40,
+    "backend_source_and_test_files_checked": 354,
+    "dependency_files_checked": 10,
+    "academic_manifest_entries_checked": 14,
+    "all_unchanged": true,
+    "historical_screenshot_proofs_restored": 10,
+    "baseline": "docs/submission/manifest-before-admin-original-preview-2026-10-28.json",
+    "database_migration_or_reindex_performed": false,
+    "original_user_files_rewritten": false
+  },
+  "behaviors_verified": {
+    "metadata_no_original_or_extraction_request": true,
+    "explicit_native_PDF_pages_and_zoom": true,
+    "download_original_bytes_filename_and_authenticated_ID": true,
+    "all_processing_states_allowed": true,
+    "HTTP_403_404_409_errors_and_retry": true,
+    "download_independent_of_preview": true,
+    "close_metadata_document_switch_invalidates_old_responses": true,
+    "same_name_different_ID_isolation": true,
+    "same_ID_reopen_starts_metadata": true,
+    "blob_URL_revocation": true,
+    "keyboard_tabs_and_return_focus": true,
+    "mobile_containment_and_nested_delete": true,
+    "Word_no_auto_extraction_or_conversion": true
+  },
+  "review": {
+    "critical_or_important_findings": 0,
+    "independent_verification": "Reviewer independently ran37tests in3files; UI implementer ran40focusedtests. Included in final full frontend coverage.",
+    "independent_academic_approval": false
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "private_owners_unauthenticated": 401,
+    "checked_at_utc": "2026-10-28T06:42:55.371517+00:00",
+    "scope": "Read-only health/login/OpenAPI and denied unauthenticated metadata request only.",
+    "external_llm_calls": 0
+  },
+  "boundaries": {
+    "database_schema_or_migration_changed": false,
+    "RAG_interfaces_or_API_changed": false,
+    "original_user_files_rewritten_or_reindexed": false,
+    "external_LLM_calls": 0,
+    "new_research_scores_labels_or_participants": false,
+    "SMTP_email_sent": false,
+    "public_deployment": false,
+    "Word_physical_pagination_verified_in_browser": false,
+    "Word_to_PDF_conversion": false,
+    "latest_container_suite_rerun": false
+  },
+  "source_distribution": {
+    "final_hash_record": "docs/submission/delivery_acceptance.json",
+    "before_task_checkpoint": "docs/submission/source-before-admin-original-preview-2026-10-28.zip",
+    "no_Git_metadata": "Existing source ZIP/hash workflow used; no repository initialized."
+  },
+  "raw_logs": {
+    "backend_related": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-backend.log",
+      "sha256": "9f0c509fd9b7ae9c4e83d671ce81bad494614374e1a295604b3867357ba8ac5d",
+      "size_bytes": 1161
+    },
+    "frontend_full": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-frontend.log",
+      "sha256": "56c81b05f646feacb11e88be8a1a1e4a6d2b0f17c1f1ce4791c96ef86fb5b841",
+      "size_bytes": 301
+    },
+    "browser_full": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-browser-full.log",
+      "sha256": "2d896e6693eb091575dfc0c1be9d87b836aeeb97ad5711cde806e138cee54698",
+      "size_bytes": 17758
+    },
+    "build_typecheck": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-build.log",
+      "sha256": "6eb53c456f83ce91c6a95499799229c0897804a41eecf7a94b4ca2849b707041",
+      "size_bytes": 1520
+    },
+    "prettier": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "size_bytes": 66
+    },
+    "project_contract": {
+      "local_path": "/tmp/smart-learning-rag-original-preview-contract.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+      "size_bytes": 1680
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "checked_at_utc": "2026-10-23T08:31:17.751871+00:00",
+  "llm_calls": 0,
+  "backend_health": 200,
+  "frontend_login": 200,
+  "google_config_enabled": true,
+  "existing_password_login": "passed",
+  "strict_citations": true,
+  "citation_repair_attempts": 1,
+  "answer_policy": {
+    "version": "scoped-summary-and-context-v3",
+    "candidate_multiplier": 3,
+    "summary_max_chunks": 1000,
+    "summary_max_characters": 40000,
+    "summary_max_sources": 30,
+    "require_citations": true,
+    "hybrid_enabled": false,
+    "lexical_max_chunks": 5000,
+    "citation_repair_attempts": 1
+  },
+  "missing_citation_message": "Câu trả lời chưa có trích dẫn nguồn hợp lệ. Vui lòng thử lại."
+}

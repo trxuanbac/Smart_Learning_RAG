@@ -1,0 +1,8 @@
+{
+  "requests": 30,
+  "concurrency": 4,
+  "status_counts": {
+    "200": 30
+  },
+  "external_llm_calls": 0
+}

@@ -1,0 +1,166 @@
+# API — smart-learning-rag
+
+Duy nhất prefix nghiệp vụ `/api/v1`. Bearer JWT cho mọi endpoint trừ register/login; `/health` public. Swagger `/docs` hoặc `/api/v1/docs`, schema `/api/v1/openapi.json`. Runtime OpenAPI là nguồn chi tiết field/validation, bảng dưới ghi shape thật và policy service.
+
+| Method / Path | Role / policy | Request | Success response | Errors |
+| --- | --- | --- | --- | --- |
+| POST `/api/v1/auth/register` | Public | RegisterRequest | 201 UserResponse | 409 duplicate email; 422 validation; 500 |
+| POST `/api/v1/auth/login` | Public | LoginRequest | 200 TokenResponse | 401 bad/disabled account; 422; 500 |
+| GET `/api/v1/auth/me` | Any active user | Path/query only | 200 UserResponse | 401, 403 if role denied, 422, 500 |
+| GET `/api/v1/users` | ADMIN | Path/query only | 200 list[UserResponse] | 401, 403 if role denied, 422, 500 |
+| GET `/api/v1/users/{user_id}` | ADMIN | Path/query only | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
+| PATCH `/api/v1/users/{user_id}/role` | ADMIN | UserRoleUpdate | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
+| PATCH `/api/v1/users/{user_id}/status` | ADMIN | UserStatusUpdate | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/majors` | Any active user | Path/query only | 200 list[MajorResponse] | 401, 403 if role denied, 422, 500 |
+| POST `/api/v1/majors` | ADMIN | MajorCreate | 201 MajorResponse | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/majors/{major_id}` | Any active user | Path/query only | 200 MajorResponse | 401, 403, 404, 409, 422, 500 |
+| PUT `/api/v1/majors/{major_id}` | ADMIN | MajorUpdate | 200 MajorResponse | 401, 403, 404, 409, 422, 500 |
+| DELETE `/api/v1/majors/{major_id}` | ADMIN | Path/query only | 204 empty | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/subjects` | Any active user | Path/query only | 200 list[SubjectResponse] | 401, 403 if role denied, 422, 500 |
+| POST `/api/v1/subjects` | ADMIN | SubjectCreate | 201 SubjectResponse | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/subjects/{subject_id}` | Any active user | Path/query only | 200 SubjectResponse | 401, 403, 404, 409, 422, 500 |
+| PUT `/api/v1/subjects/{subject_id}` | ADMIN | SubjectUpdate | 200 SubjectResponse | 401, 403, 404, 409, 422, 500 |
+| DELETE `/api/v1/subjects/{subject_id}` | ADMIN | Path/query only | 204 empty | 401, 403, 404, 409, 422, 500 |
+| POST `/api/v1/documents` | STUDENT: PRIVATE; LECTURER: PRIVATE/SUBJECT; ADMIN: all | multipart: file PDF, visibility, subject_id? | 201 DocumentResponse | 400 invalid PDF/size/MIME; 401/403/404/422; 500 |
+| GET `/api/v1/documents` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 list[DocumentResponse] | 401, 403 if role denied, 422, 500 |
+| GET `/api/v1/documents/{document_id}` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 DocumentResponse | 401, 403, 404, 409, 422, 500 |
+| DELETE `/api/v1/documents/{document_id}` | Uploader / ADMIN | Path/query only | 204 empty | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/documents/{document_id}/file` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 PDF bytes | 401, 403, 404, 409, 422, 500 |
+| POST `/api/v1/conversations` | Owner; create/list current user | ConversationCreate | 201 ConversationResponse | 401, 403, 404, 409, 422, 500 |
+| GET `/api/v1/conversations` | Owner; create/list current user | Path/query only | 200 list[ConversationResponse] | 401, 403 if role denied, 422, 500 |
+| GET `/api/v1/conversations/{conversation_id}` | Owner; create/list current user | Path/query only | 200 ConversationDetail | 401, 403, 404, 409, 422, 500 |
+| DELETE `/api/v1/conversations/{conversation_id}` | Owner; create/list current user | Path/query only | 204 empty | 401, 403, 404, 409, 422, 500 |
+| POST `/api/v1/conversations/{conversation_id}/messages` | Owner; create/list current user | MessageCreate | 201 ChatResponse | 401, 403, 404, 409, 422, 500 |
+| GET `/health` | Public | Path/query only | 200 object | — |
+
+## Request / response semantics
+
+`GET /api/v1/documents/{document_id}/content` bổ sung nội dung Word READY theo `{document_id, document_name, location_type: "SEGMENT", segments: [{segment_number, text}]}`; kiểm tra quyền như tải tệp và trả `Cache-Control: no-store`. Không trả HTML hoặc PDF giả. `GET .../file` giữ đường dẫn và trả MIME/tệp gốc tương ứng. Response nguồn tin nhắn có thêm `location_type: "PAGE" | "SEGMENT"`; `page_number` là vị trí đoạn với Word, trang vật lý với PDF.
+
+Upload tài liệu nhận thêm DOC/DOCX trên cùng endpoint `POST /api/v1/documents` với một `file` mỗi request. Giao diện tải nhiều tệp bằng các request tuần tự. Word được lưu nguyên bản; `file_name`, `mime_type`, `file_size` phản ánh DOC/DOCX gốc. Hạn mức dung lượng tính byte tệp gốc. DOCX đọc XML trực tiếp, DOC trích xuất văn bản cục bộ, không tạo PDF. Word không trích xuất được giữ FAILED để thử lại hoặc tải xuống tệp gốc. Xem [MULTI_FILE_WORD_UPLOAD](MULTI_FILE_WORD_UPLOAD.md).
+
+- RegisterRequest: full_name, email, password; role extra bị422. Response UserResponse không chứa password_hash. LoginRequest: email/password JSON, không form OAuth. TokenResponse: access_token và token_type=bearer. /auth/me trả profile DB hiện tại.
+- UserRoleUpdate: {"role":"LECTURER"}; UserStatusUpdate: {"is_active":false}. Không demote/disable admin hoạt động cuối cùng; trả409.
+- MajorCreate/Update: code, name, description?; SubjectCreate/Update thêm major_id. PUT schema cụ thể ở Swagger. List hỗ trợ offset0/limit100, cap500; subjects filter major_id. FK đang được dùng khi xóa trả409.
+- DocumentResponse gồm id/uploader_id/subject_id/file_name/mime_type/file_size/visibility/processing_status/created_at/updated_at. Không có physical path. List filters subject_id, visibility, processing_status, uploader_id, offset/limit. Upload synchronous trả201 ngay cả khi indexing cuối FAILED: client phải đọc processing_status; không coi201 là READY. MIME/empty/header sai trả400 trước lưu document. Actual PDF hỏng hoặc không có text phát hiện trong pipeline được giữ FAILED để người dùng xóa/thử lại.
+- GET file: application/pdf attachment, Cache-Control:no-store, nosniff; frontend fetch Bearer → blob → viewer #page. Không có public URL tĩnh cho PRIVATE.
+- ConversationCreate: title? (default VI), scope, subject_id?, document_id?. SUBJECT chỉ subject_id; DOCUMENT/PRIVATE_DOCUMENT cần document_id, validate scope/ownership server. ConversationDetail gồm messages thời gian tăng dần; MessageResponse content/role/sources. Xóa document có thể xóa trực tiếp conversation document theo FK.
+- MessageCreate nhận `{"content":"Câu hỏi của bạn","answer_language":"vi"}`; `answer_language` tùy chọn, chỉ `vi`/`en`, mặc định `vi`, áp dụng cho JSON và SSE trên cùng endpoint messages. Client không được truyền tùy ý document_ids, top_k hoặc role để tăng phạm vi. ChatResponse gồm user_message và assistant_message. Sources có id/document_id/document_chunk_id?/document_name/chunk_id?/page_number/score/rank/text?. text là chunk SQL nếu còn; source metadata do backend cung cấp, không parse từ LLM. Exchange chỉ commit khi generation và source validation thành công; lỗi rollback cả USER/ASSISTANT. Chưa idempotency key cho retry request. Xem [ngôn ngữ câu trả lời](ANSWER_LANGUAGE.md).
+
+## Research API — ADMIN
+
+Mọi endpoint dưới `/api/v1/research` dùng `require_admin`: thiếu/không hợp lệ JWT
+trả 401, tài khoản active khác ADMIN trả 403. Bảng dùng prefix `/research`
+cho ngắn; UUID trong path là ID dataset/run/document tương ứng.
+
+| Method / Path | Request | Success response | Policy/lỗi chính |
+| --- | --- | --- | --- |
+| GET `/research/documents` | — | 200 ResearchDocument[] | Chỉ PDF READY có file đọc được, nằm trong upload storage |
+| GET `/research/configs` | — | 200 ExperimentConfig[] | Cấu hình từ `data/research/evaluation/experiments.yaml` |
+| GET `/research/datasets` | — | 200 ResearchDataset[] | Các bộ dữ liệu đã lưu |
+| POST `/research/datasets` | `ResearchDatasetCreate` | 201 ResearchDataset | 400 nếu document không READY/không an toàn/trùng |
+| GET `/research/datasets/{id}` | — | 200 ResearchDataset | 404 nếu không có |
+| PUT `/research/datasets/{id}/questions` | `ResearchQuestionsUpdate` | 200 ResearchDataset | 409 revision cũ; 400 vượt giới hạn/cột dư |
+| POST `/research/datasets/{id}/questions/import` | Multipart `file`, `expected_revision` | 200 ResearchDataset | File `.csv`, UTF-8/BOM, đúng tám cột; 400 format/size; 409 revision cũ |
+| POST `/research/datasets/{id}/validate` | — | 200 ResearchDataset | Tính lại lỗi nguồn/câu hỏi; lỗi từng dòng trong `validation` |
+| GET `/research/datasets/{id}/questions.csv` | — | 200 CSV UTF-8 BOM | Tám cột chính thức; attachment, no-store |
+| GET `/research/runs` | Query `dataset_id?` UUID | 200 ResearchRun[] | Lịch sử lưu bền vững |
+| POST `/research/runs` | `ResearchRunCreate` | 202 ResearchRun | Preflight rồi snapshot/queue; 400 lựa chọn/dữ liệu/key; 409 dataset đang chạy |
+| GET `/research/runs/{id}` | — | 200 ResearchRun | PENDING/RUNNING/COMPLETED/FAILED; 404 nếu không có |
+| GET `/research/runs/{id}/results` | — | 200 ResearchResults | Run chưa COMPLETED có list rỗng/summary null |
+| PUT `/research/runs/{id}/scores/{question_id}` | `ResearchScoreUpdate` | 200 ResearchResults | Chỉ generation COMPLETED; 409 revision/trạng thái; 404 câu không thuộc run |
+| GET `/research/runs/{id}/artifacts/{name}` | Tên file trong allowlist | 200 CSV/JSON/PNG bytes | Chỉ run COMPLETED; 409 chưa hoàn thành; 404 tên/file không được phép |
+| GET `/research/runs/{id}/documents/{document_id}/file` | — | 200 PDF snapshot | Chỉ document thuộc run; inline, no-store, nosniff; 404 nếu không có |
+
+`ResearchDocument` gồm `id`, `file_name`, `subject_id`, `subject_name`,
+`visibility`, `uploader_id`, `page_count`, `file_size`; không có physical path.
+`ExperimentConfig` gồm `experiment_id`, `chunk_size`, `chunk_overlap`, `top_k`.
+
+`ResearchDatasetCreate`: `{name, document_ids}`; tên 1–200 ký tự, chọn 1–20 UUID
+khác nhau. `ResearchDataset`: `id,name,document_ids,revision,questions,validation,
+created_at,updated_at`. Câu hỏi dùng đúng tám field của CSV chính thức:
+
+```text
+question_id, question, reference_answer, expected_document_id,
+expected_document_name, expected_page_number, question_type, notes
+```
+
+`ResearchQuestionsUpdate`: `{questions, expected_revision}`; tối đa 1000 dòng,
+5 MB, chỉ tám tên cột đó. Import thay toàn bộ câu hỏi đã lưu. CSV sai cấu trúc
+bị từ chối; dòng đọc được nhưng sai domain/source vẫn lưu làm bản nháp, trả
+`validation={valid,valid_rows,invalid_rows,question_type_counts,errors}` với
+`errors=[{row,question_id,field,message}]`. `row` bắt đầu 1 theo record dữ liệu;
+không phải số dòng vật lý của field nhiều dòng. Validation hợp lệ không xác
+nhận đáp án chuẩn đã được duyệt đúng ngữ nghĩa.
+
+Thiếu source ID chỉ tự điền khi tên PDF gốc khớp chính xác và duy nhất trong
+corpus đã chọn; có ID đúng nhưng tên trống có thể điền tên gốc. UUID sai hoặc tên
+trùng không được đổi âm thầm. Lưu/import tăng revision; kiểm tra lại dữ liệu
+không đổi giữ revision, thay đổi nguồn/validation có thể tạo revision mới.
+
+`ResearchRunCreate` luôn có `dataset_id`, `kind`; không cho client truyền file
+path/index path/model/API key. `kind` là `RETRIEVAL`, `GENERATION` hoặc
+`OUT_OF_SCOPE`. Retrieval phải chọn rõ `experiment_ids` có trên server, không
+trùng. Generation/OOS phải có `source_run_id` retrieval COMPLETED cùng dataset
+revision và một `experiment_id` thuộc lượt đó (Top K ≤ 20). Có thể truyền
+`score_threshold` hữu hạn trong [−1,1]; bỏ qua dùng mặc định backend.
+Nếu model embedding backend đã đổi so với lượt nguồn, phải đo retrieval mới.
+
+Khi thiếu `OPENAI_API_KEY` backend hoặc loại câu cần đánh giá, generation/OOS bị
+từ chối trước khi queue. Người vận hành cung cấp key/model và người dùng chọn
+cấu hình; API không tự chọn best hay tạo kết quả giả. Retrieval không gọi LLM.
+Mỗi lượt dùng snapshot giữ UUID/tên gốc, câu hỏi/config/hash và index tách khỏi
+Chroma ứng dụng. Generation/OOS dùng snapshot lượt nguồn đã chọn, không mở lại
+PDF upload gốc; việc đọc kết quả/PDF snapshot cũ không phụ thuộc upload còn tồn tại.
+
+`ResearchRun` gồm `id,dataset_id,dataset_revision,kind,status,experiment_ids,
+experiment_id,source_run_id,created_at,started_at,finished_at,error,stage,
+score_threshold`. 202 xác nhận job được lưu/queue, không phải đã đo thành công.
+Poll GET run để đợi COMPLETED. Mỗi dataset chỉ có một job PENDING/RUNNING;
+backend executor xử lý nối tiếp, một coordinator sở hữu storage. Job bị process
+bỏ dở được đánh FAILED khi coordinator mở lại, không tự replay paid calls.
+
+`ResearchResults` gồm `run,retrieval,ranking,generation,out_of_scope_results,
+manual_scores,citation,out_of_scope,performance,artifacts,model_information`.
+`artifacts` là tên file được phép, không là đường dẫn. Chưa đo trả null/list
+rỗng; Top K = 3 có Hit@5 null và không tham gia xếp hạng chính. MRR là MRR@top_k;
+Hit/MRR loại OOS khỏi mẫu số; latency vẫn có OOS. Citation tự động chỉ match
+UUID/page; OOS dùng exact-refusal rule được mô tả trong [RESEARCH_GUIDE](RESEARCH_GUIDE.md).
+
+`manual_scores={revision,rows,summary}` chỉ có sau generation. `ResearchScoreUpdate`
+gồm `correctness_score`, `faithfulness_score`, `citation_score` là integer strict
+0–2 hoặc null; `notes` tối đa 5000 ký tự; `expected_revision` bắt buộc. Không nhận
+boolean, chuỗi số hoặc số thực làm điểm. Null/CSV trống không tính như 0; summary
+có denominator mỗi tiêu chí. Request này cập nhật trọn các ô điểm/notes của một
+câu, nên client gửi cả ba giá trị muốn giữ. Reference/system answer bất biến;
+điểm được đối chiếu answer thật trước khi xuất summary/chart.
+
+Download chỉ nhận tên trong allowlist và file đã sinh của run. Raw `run.json`,
+fulltext audits và path tùy ý không được export qua route artifacts; PDF snapshot
+có route ADMIN riêng. Không public static `RESEARCH_STORAGE_PATH`. Storage mặc
+định `backend/data/research/runtime`, được cấu hình bằng `RESEARCH_STORAGE_PATH`
+và lưu ngoài tám bảng nghiệp vụ. Xem [USER_GUIDE](USER_GUIDE.md) để dùng workflow web.
+
+## Hoàn thiện tải trùng và phản hồi ngày26/10/2026
+
+`POST /api/v1/documents` trả `201` và `reused=false` khi tạo mới; `200` và `reused=true` khi dùng lại tệp cùng tên/nội dung trong cùng tài khoản/phạm vi. Trạng thái xử lý và quota của tài liệu có sẵn giữ nguyên. Hash/snapshot không trả qua metadata. GET Word content dùng snapshot đã lập chỉ mục để giữ vị trí nguồn; bản ghi cũ chưa có snapshot dùng native-only.
+
+`PUT /api/v1/conversations/{conversation_id}/messages/{message_id}/feedback` nhận rating `HELPFUL|UNHELPFUL`, reason tùy chọn `INCORRECT|MISSING_CONTEXT|WRONG_SOURCES|UNCLEAR|OTHER`, note tối đa1.000 ký tự. DELETE cùng đường dẫn204. Chỉ chủ hội thoại còn quyền đọc phạm vi được cập nhật câu ASSISTANT. GET detail/PUT/DELETE không cache; response message thêm nullable `feedback_rating`, `feedback_reason`, `feedback_note`, `feedback_updated_at`. Đây là ý kiến người dùng, không phải nhãn hay số đo correctness. Chi tiết tại [hướng dẫn hoàn thiện](GRADUATION_COMPLETION.md).
+
+## Error format
+
+Domain error: {"detail":"safe message"}; validation422: detail là list loc/msg/type, không trả input/password/context. 401 có WWW-Authenticate:Bearer; inactive/token expired cũng401. Ownership violation403, missing404, unique/FK conflict409. Lỗi nội bộ/LLM/storage500 trả detail generic, stack chỉ log server. Frontend chuyển known errors sang tiếng Việt, không đưa raw backend technical text vào UI. Nginx deployment còn có413 request quá lớn/429 rate limit; không coi đó là FastAPI schema mới.
+
+PUBLIC/SUBJECT tài liệu yêu cầu đăng nhập, không có enrollment. ADMIN có thể đọc PRIVATE document nhưng không đọc hội thoại của người khác. Lệnh audit cập nhật API_INVENTORY.md từ OpenAPI và naming_audit.md; không ghi đè tài liệu này. Các ví dụ request trong tài liệu chỉ minh họa shape, không phải dataset/measurement nghiên cứu.
+
+Word `/content` có metadata `fidelity: EXTRACTED_TEXT`, `physical_page_numbers_available: false`. `/file` và `/content` kiểm original size/checksum đã có, trả409 khi không khớp; legacy thiếu checksum không tự được ghi bổ sung khi đọc. Giữ nguyên tệp gốc không phải chứng nhận web đã hiển thị đúng phân trang Word.
+
+## Quản lý tài liệu ADMIN theo người tải
+
+Giữ `GET /api/v1/documents` trả array + `X-Total-Count`, tham số `offset/limit/q/visibility/processing_status/uploader_id/subject_id`. Thêm `shared_only=true` (PUBLIC hoặc SUBJECT), `file_type=PDF|DOC|DOCX`, `date_from/date_to=YYYY-MM-DD` theo ngày lịch Việt Nam UTC+7, bao gồm ngày cuối. Shared cùng PRIVATE, ngày đảo ngược/không hợp lệ hoặc ngày 0001-01-01 trả422. Sắp xếp giữ `created_at DESC, id`.
+
+Metadata thêm `uploader: {id,full_name,email,role,is_active}` chỉ cho ADMIN, vai trò khác nhận null. Không trả đường dẫn kho hoặc làm lộ email người tải qua màn học tập.
+
+API chỉ ADMIN: `GET /api/v1/documents/private-owners?q=&offset=&limit=` trả array + `X-Total-Count` người có PRIVATE; `GET /api/v1/documents/private-owners/{uploader_id}` trả `{uploader_id,full_name,email,role,is_active,document_count,storage_bytes}`. COUNT/SUM tính mọi trạng thái PRIVATE đang lưu; dung lượng từ `file_size` gốc, không phụ thuộc bộ lọc tài liệu. Người còn tồn tại nhưng không có PRIVATE trả0; người không tồn tại404.
+
+`GET /api/v1/users` giữ array và quyền ADMIN, bổ sung `q` tìm tên/email và `X-Total-Count` sau lọc. Không thay response thành envelope `items/page`. Các thống kê/metadata trên không tạo embedding, mở Chroma hoặc gọi LLM. Xem [thiết kế và cách dùng](ADMIN_DOCUMENT_MANAGEMENT.md).

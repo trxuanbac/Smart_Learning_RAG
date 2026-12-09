@@ -1,0 +1,13 @@
+flowchart TD
+    Dev[Development: existing 15 questions and 2 PDFs] --> Compare[Four configuration comparisons]
+    Compare --> Freeze[Retain baseline 500/100/K5; threshold 0.3]
+    Freeze --> Code[Freeze code, model, settings and source hashes]
+    Code --> New[New held-out 30 questions;24 gold pages disjoint from development]
+    New --> Hash[Freeze question CSV before test queries]
+    Hash --> Test[Raw retrieval for all four configurations]
+    Hash --> Gen[Baseline generation for24 in-scope questions]
+    Hash --> OOS[Baseline OOS for6 unsupported questions]
+    Test --> Report[Actual metrics and error analysis; no test-driven retuning]
+    Gen --> Report
+    OOS --> Report
+    Report --> Human[Human scoring remains pending; assistant review kept separate]

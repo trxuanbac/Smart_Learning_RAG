@@ -1,0 +1,43 @@
+F
+=================================== FAILURES ===================================
+_________ test_missing_qa_citations_regenerate_once_with_same_evidence _________
+
+    def test_missing_qa_citations_regenerate_once_with_same_evidence() -> None:
+        retriever = Retrieval()
+        provider = ScriptedProvider(["VPN mã hóa dữ liệu.", "VPN mã hóa dữ liệu. [Nguồn](source:vpn-source)"])
+>       result = qa(provider, retriever=retriever).ask("VPN bảo vệ dữ liệu thế nào?", document_ids=["vpn-document"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/rag/test_citation_recovery.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/rag/service.py:86: in ask
+    sources = resolve_answer_sources(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = 'VPN mã hóa dữ liệu.'
+context = [RetrievedChunk(document_id='vpn-document', document_name='Mạng.pdf', page_number=7, text='VPN tạo đường truyền riêng và mã hóa dữ liệu khi kết nối mạng.', chunk_id='vpn-source', chunk_index=2, score=0.82, rank=1)]
+require_citations = True, max_sources = None
+
+    def resolve_answer_sources(
+        answer: str,
+        context: list[RetrievedChunk],
+        *,
+        require_citations: bool = False,
+        max_sources: int | None = None,
+    ) -> list[RetrievedChunk]:
+        """Resolve generated links solely against real supplied source identities."""
+        if not require_citations and answer.strip() == INSUFFICIENT_CONTEXT_ANSWER:
+            return []
+        known = {chunk.chunk_id: chunk for chunk in context}
+        cited = _citation_ids(answer)
+        if cited - known.keys():
+            raise LLMError("Language provider referenced a source outside the supplied context")
+        if require_citations and not cited:
+>           raise LLMError("Language provider omitted required source citations")
+E           app.core.exceptions.LLMError: Language provider omitted required source citations
+
+app/rag/context_selection.py:169: LLMError
+=========================== short test summary info ============================
+FAILED tests/rag/test_citation_recovery.py::test_missing_qa_citations_regenerate_once_with_same_evidence
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.23s

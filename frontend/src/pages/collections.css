@@ -1,0 +1,286 @@
+.collection-page {
+  min-width: 0;
+}
+.collection-page .collection-surface {
+  overflow: hidden;
+}
+.collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+.collection-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 180px;
+  flex: 1 1 220px;
+}
+.collection-search > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+}
+.collection-search .search-input {
+  width: 100%;
+  min-width: 0;
+  padding-left: 38px;
+  font-size: 13px;
+}
+.collection-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.collection-filters .compact-select {
+  width: auto;
+  max-width: 210px;
+  min-width: 132px;
+  font-size: 12px;
+}
+.collection-toolbar .segmented {
+  flex-shrink: 0;
+  background: var(--color-muted);
+  border-color: var(--color-border);
+}
+.collection-toolbar .segmented button.selected {
+  color: var(--color-primary);
+}
+.collection-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.collection-summary h2 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.collection-result-count {
+  color: var(--color-muted-foreground);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.collection-surface > .error-notice,
+.collection-surface > p[role="status"] {
+  margin: 12px 20px;
+}
+.collection-page .empty-state {
+  padding: 48px 24px;
+}
+.collection-page .empty-state > .button {
+  margin-top: 20px;
+}
+.collection-page .loading {
+  min-height: 200px;
+}
+.collection-page .document-library-table {
+  min-width: 760px;
+}
+.document-library-table th:first-child {
+  width: 36%;
+  min-width: 230px;
+}
+.collection-page .document-library-table th {
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.collection-page .document-library-table td {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.document-file-metadata {
+  min-width: 0;
+  flex: 1;
+}
+.document-file-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+  line-height: 1.55;
+  max-width: 320px;
+}
+.document-file-details {
+  margin-top: 5px;
+  color: var(--color-muted-foreground);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.collection-page .file-symbol {
+  width: 38px;
+  height: 45px;
+}
+.collection-page .collection-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.collection-page .collection-row-actions .button {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.collection-page .conversation-library-row {
+  padding: 19px 20px;
+  gap: 16px;
+}
+.conversation-library-row .subject-icon {
+  background: var(--color-muted);
+  border-color: var(--color-border);
+  color: var(--color-muted-foreground);
+}
+.conversation-library-link {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+.conversation-library-link h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.6;
+  transition: color 120ms;
+}
+.conversation-library-link:hover h3 {
+  color: var(--color-primary);
+}
+.conversation-library-metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+  color: var(--color-muted-foreground);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.conversation-scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+}
+@media (max-width: 639px) {
+  .collection-toolbar {
+    padding: 14px;
+    gap: 10px;
+  }
+  .collection-search {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .collection-filters {
+    flex: 1 1 100%;
+  }
+  .collection-filters .compact-select {
+    flex: 1 1 120px;
+    min-width: 0;
+    max-width: none;
+    width: 0;
+    min-height: 44px;
+  }
+  .collection-page .collection-row-actions .icon-button,
+  .collection-page .collection-row-actions .button,
+  .collection-toolbar .button,
+  .collection-toolbar .segmented button,
+  .collection-search .search-input {
+    min-height: 44px;
+  }
+  .collection-page .collection-row-actions .icon-button {
+    width: 44px;
+  }
+  .collection-summary {
+    padding: 16px 14px;
+  }
+  .collection-page .document-library-table,
+  .document-library-table tbody,
+  .document-library-table tr,
+  .document-library-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .document-library-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .document-library-table tr {
+    padding: 18px 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .document-library-table tr:last-child {
+    border-bottom: 0;
+  }
+  .collection-page .document-library-table td {
+    padding: 0;
+    border: 0;
+  }
+  .document-library-table td:first-child {
+    margin-bottom: 12px;
+  }
+  .document-library-table td:first-child > div {
+    align-items: flex-start;
+  }
+  .document-file-name {
+    max-width: none;
+    -webkit-line-clamp: 4;
+  }
+  .document-library-table td:nth-child(2) {
+    width: auto;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .document-library-table td:nth-child(3) {
+    margin-bottom: 10px;
+  }
+  .document-library-table td:nth-child(4)::before {
+    content: "Tải lên: ";
+  }
+  .document-library-table td:last-child {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+  .collection-page .conversation-library-row {
+    padding: 18px 14px;
+    gap: 8px;
+  }
+  .conversation-library-row .subject-icon {
+    display: none;
+  }
+  .conversation-library-row .collection-row-actions {
+    gap: 0;
+  }
+  .conversation-library-metadata {
+    gap: 5px;
+  }
+}

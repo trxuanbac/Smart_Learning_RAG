@@ -1,0 +1,35 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ✓ src/components/SourceCard.test.tsx (3 tests) 237ms
+ ✓ src/components/research/ResearchEvidence.test.tsx (2 tests) 238ms
+ ✓ src/components/research/ResearchWorkflow.test.tsx (12 tests) 1025ms
+ ✓ src/components/AnswerContent.test.tsx (13 tests) 1208ms
+ ✓ src/pages/DocumentsPage.processing.test.tsx (18 tests) 1238ms
+ ✓ src/api/conversationApi.test.ts (17 tests) 366ms
+ ✓ src/pages/ChatPage.test.tsx (6 tests) 1372ms
+   ✓ shows incremental plain text then replaces it with only the validated persisted exchange  598ms
+ ✓ src/components/CatalogForms.test.tsx (2 tests) 357ms
+ ✓ src/components/MessageList.test.tsx (6 tests) 145ms
+ ✓ src/pages/MajorsBrowserPage.test.tsx (1 test) 110ms
+ ✓ src/pages/ResearchPage.test.tsx (5 tests) 2497ms
+   ✓ polls persisted jobs to completion  2050ms
+ ✓ src/pages/DocumentsPage.test.tsx (3 tests) 348ms
+ ✓ src/contexts/AuthContext.test.tsx (4 tests) 179ms
+ ✓ src/components/MessageComposer.test.tsx (3 tests) 504ms
+   ✓ rejects blank messages and preserves a failed question for retry  306ms
+ ✓ src/api/http.test.ts (10 tests) 24ms
+ ✓ src/api/researchApi.test.ts (5 tests) 15ms
+ ✓ src/lib/googleIdentity.test.ts (3 tests) 25ms
+ ✓ src/pages/LoginPage.google.test.tsx (9 tests) 1050ms
+   ✓ Google callback authenticates through backend and navigates (register=false)  422ms
+
+ Test Files  18 passed (18)
+      Tests  122 passed (122)
+   Start at  14:55:12
+   Duration  5.29s (transform 1.17s, setup 2.83s, collect 5.26s, tests 10.94s, environment 9.47s, prepare 1.50s)
+

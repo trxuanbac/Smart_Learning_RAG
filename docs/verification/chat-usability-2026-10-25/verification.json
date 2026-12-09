@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-25T11:28:34.384759+00:00",
+  "scope": "Reader-controlled chat scrolling, per-user/conversation tab drafts, editable suggestions and searchable authorized sources. Includes prior compact sidebar and centered logout regressions.",
+  "features": {
+    "near_bottom_follow_and_local_jump": true,
+    "reading_position_retained_during_updates": true,
+    "drafts_survive_navigation_and_reload_in_tab": true,
+    "draft_limits": {
+      "conversations": 20,
+      "characters_each": 10000,
+      "restore_age_hours": 24
+    },
+    "drafts_removed_on_send_or_session_end_or_replacement": true,
+    "old_unmounted_session_writers_blocked": true,
+    "summary_preserves_different_draft": true,
+    "suggestions_prefill_and_focus_without_post": true,
+    "suggestions_keep_existing_text": true,
+    "accent_insensitive_source_search": true,
+    "source_selection_and_title_preserved_while_filtering": true,
+    "ready_and_private_ownership_constraints_retained": true,
+    "search_enter_does_not_create_conversation": true,
+    "empty_chat_content_reachable_on_phone": true,
+    "new_dependencies": 0
+  },
+  "tests": {
+    "draft_composer_auth_behavior_red_failed": 6,
+    "source_picker_unit_passed": 11,
+    "scroll_and_answer_content_targeted_passed": 30,
+    "draft_composer_auth_targeted_passed": 27,
+    "frontend_full_passed": 292,
+    "frontend_full_files": 43,
+    "focused_browser_passed": 10,
+    "full_browser_passed": 93,
+    "full_browser_skipped": 2,
+    "skip_reason": "Real-backend/PostgreSQL browser harness is opt-in and was not enabled.",
+    "typecheck_and_build": "passed",
+    "prettier_changed_frontend_files": "passed",
+    "phone_overflow_regression_red": "Expanded 390x844 first child was 44.58px above the scrollable start.",
+    "phone_overflow_regression_green": "First child, heading, all suggestions and hint reachable within the empty chat without page scroll."
+  },
+  "review": {
+    "draft_privacy": "Independent read-only review found no blocking issues; direct stale-writer tests added and passed in full suite.",
+    "visual": "Parent inspected source picker/mobile drafts, desktop jump control and phone empty-state screenshots."
+  },
+  "screenshots": {
+    "kind": "Isolated synthetic browser fixtures; not real users, academic answers or research measurements.",
+    "files": [
+      "chat-usability-drafts-1440.png",
+      "chat-usability-drafts-390.png",
+      "chat-usability-empty-phone-compact.png",
+      "chat-usability-empty-phone-expanded.png",
+      "chat-usability-reader-1440.png",
+      "chat-usability-reader-390.png",
+      "chat-usability-sources-1440.png",
+      "chat-usability-sources-390.png"
+    ]
+  },
+  "commands": {
+    "unit": "npm test -- --maxWorkers=2",
+    "browser": "npx playwright test --workers=1",
+    "build": "npm run build",
+    "format": "npx --no-install prettier --check <changed frontend files>"
+  },
+  "limits": {
+    "backend_suite_rerun": false,
+    "real_backend_browser_harness_rerun": false,
+    "real_llm_calls": 0,
+    "real_email_sent": false,
+    "public_deployment": false,
+    "new_research_scores_created": false,
+    "independent_human_dataset_review": false,
+    "actual_user_usability_study": false,
+    "academic_documents_regenerated": false,
+    "raw_test_logs_excluded_from_source_archive": true
+  },
+  "delivery_verification": "docs/submission/delivery_acceptance.json records the rebuilt archive and source hashes after packaging.",
+  "artifact_sha256": {
+    "frontend-browser.log": "905d5a7c0427ef2435a85746c78378f1dcbde295d2c4709219bca6b392bbce84",
+    "drafts-green.log": "56551472f72a86eb0e12c8a8a3dea3599e90b59b454d524a8aa640c4efeaee74",
+    "frontend-unit.log": "f275bbf697cd2398bfc252a0475c43c45aa916fa092db7a488042abafa7a0529",
+    "chat-usability-empty-phone-compact.png": "adc2541107129b28779b9cd4e03455cfc61993c2f64ecc788789207e7359660b",
+    "chat-usability-empty-phone-expanded.png": "34aa65f07a05de1fc3e2ba1c9f8972d274c542738215cab8233c5c86a1e40d1e",
+    "chat-usability-reader-1440.png": "480304f44e65132ed7fcb4660500aad786f2f96a073227374927e80cc6540275",
+    "chat-usability-reader-390.png": "6f811bb4103fde3b83caa0ba152d02bcaec342469621767646a705a224ae249e",
+    "chat-usability-sources-1440.png": "321eaf73c82a25557c6e14bfc193c7bd6c97b60309e4037a943b525c91c50b81",
+    "chat-usability-drafts-1440.png": "86e227e6aec2e6dde75c84756b2606fb7d7d8e0e0cd5f923d361fa8964b2e749",
+    "frontend-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "drafts-red.log": "4de96cb630dc4f3586ce57a78f83d809343050d0e610adcaeed1ac9f07edc12c",
+    "frontend-build.log": "819792cef100601f988b42d95890d9d21ddea3489b9c41f7e5dd90c50ab0cf55",
+    "chat-usability-drafts-390.png": "faac9daf9da175e4af96aeb43c23d31c43bcea7620bd617fa7b6cc76c50a0971",
+    "chat-usability-sources-390.png": "42a778d717dad831f00f0d9526f75ad7b38de27c64b2510fc0a6525eb73ebaf3"
+  }
+}

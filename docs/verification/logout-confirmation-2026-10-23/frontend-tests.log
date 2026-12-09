@@ -1,0 +1,43 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ✓ src/api/conversationApi.test.ts (41 tests) 517ms
+ ✓ src/components/research/ResearchWorkflow.test.tsx (12 tests) 1246ms
+   ✓ research workflow > selects a source by identity despite duplicate names and saves all eight raw fields with revision  443ms
+ ✓ src/pages/DocumentsPage.processing.test.tsx (18 tests) 1479ms
+   ✓ real OCR stages and attempts stay visible until polling enables asking at READY  416ms
+ ✓ src/pages/LoginPage.google.test.tsx (9 tests) 1554ms
+   ✓ Google callback authenticates through backend and navigates (register=false)  465ms
+   ✓ an existing email requires password confirmation before linking  401ms
+ ✓ src/pages/ChatPage.test.tsx (6 tests) 1597ms
+   ✓ shows incremental plain text then replaces it with only the validated persisted exchange  706ms
+   ✓ stop discards the partial answer and preserves the question for retry  340ms
+ ✓ src/components/AnswerContent.test.tsx (13 tests) 1678ms
+   ✓ renders semantic Markdown, GFM tables and code with local overflow regions  496ms
+   ✓ resolves a known chunk to the authenticated PDF and original page after source reordering  303ms
+   ✓ can activate a cited source while its card is hidden, and retries PDF access errors  320ms
+ ✓ src/components/CatalogForms.test.tsx (2 tests) 333ms
+ ✓ src/components/MessageComposer.test.tsx (3 tests) 291ms
+ ✓ src/pages/DocumentsPage.test.tsx (3 tests) 249ms
+ ✓ src/components/research/ResearchEvidence.test.tsx (2 tests) 123ms
+ ✓ src/components/SourceCard.test.tsx (3 tests) 332ms
+ ✓ src/pages/ResearchPage.test.tsx (5 tests) 2586ms
+   ✓ restores an immutable completed run from URL without posting another job and preserves null Hit@5  345ms
+   ✓ polls persisted jobs to completion  2030ms
+ ✓ src/api/http.test.ts (19 tests) 23ms
+ ✓ src/layouts/WorkspaceLayout.test.tsx (5 tests) 763ms
+ ✓ src/contexts/AuthContext.test.tsx (4 tests) 162ms
+ ✓ src/components/MessageList.test.tsx (6 tests) 184ms
+ ✓ src/lib/googleIdentity.test.ts (3 tests) 29ms
+ ✓ src/pages/MajorsBrowserPage.test.tsx (1 test) 90ms
+ ✓ src/api/researchApi.test.ts (5 tests) 8ms
+
+ Test Files  19 passed (19)
+      Tests  160 passed (160)
+   Start at  15:41:34
+   Duration  5.13s (transform 1.11s, setup 2.98s, collect 5.30s, tests 13.24s, environment 8.29s, prepare 1.32s)
+

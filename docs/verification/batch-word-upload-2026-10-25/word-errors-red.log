@@ -1,0 +1,102 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/utils/apiErrors.word.test.ts
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/utils/apiErrors.word.test.ts (5 tests | 5 failed) 8ms
+   × shows the owned Word upload explanation: Máy chủ chưa bật tải tài liệu Word. Hãy tải bản PDF. 4ms
+   × shows the owned Word upload explanation: Máy chủ chưa sẵn sàng đọc tài liệu Word. Vui lòng tải bản PDF. 1ms
+   × shows the owned Word upload explanation: Không thể chuyển tài liệu Word. Hãy kiểm tra tệp hoặc xuất thành PDF rồi tải lại. 1ms
+   × shows the owned Word upload explanation: Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại. 1ms
+   × explains bounded input size without exposing unknown converter output 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/apiErrors.word.test.ts > shows the owned Word upload explanation: Máy chủ chưa bật tải tài liệu Word. Hãy tải bản PDF.
+AssertionError: expected 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tr…' to be 'Máy chủ chưa bật tải tài liệu Word. H…' // Object.is equality
+
+Expected: "Máy chủ chưa bật tải tài liệu Word. Hãy tải bản PDF."
+Received: "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra thông tin và tệp PDF."
+
+ ❯ src/utils/apiErrors.word.test.ts:10:57
+      8|   "Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại.",
+      9| ])("shows the owned Word upload explanation: %s", (detail) => {
+     10|   expect(apiErrorDetail(400, { detail }, "/documents")).toBe(detail);
+       |                                                         ^
+     11| });
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/utils/apiErrors.word.test.ts > shows the owned Word upload explanation: Máy chủ chưa sẵn sàng đọc tài liệu Word. Vui lòng tải bản PDF.
+AssertionError: expected 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tr…' to be 'Máy chủ chưa sẵn sàng đọc tài liệu Wo…' // Object.is equality
+
+Expected: "Máy chủ chưa sẵn sàng đọc tài liệu Word. Vui lòng tải bản PDF."
+Received: "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra thông tin và tệp PDF."
+
+ ❯ src/utils/apiErrors.word.test.ts:10:57
+      8|   "Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại.",
+      9| ])("shows the owned Word upload explanation: %s", (detail) => {
+     10|   expect(apiErrorDetail(400, { detail }, "/documents")).toBe(detail);
+       |                                                         ^
+     11| });
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/utils/apiErrors.word.test.ts > shows the owned Word upload explanation: Không thể chuyển tài liệu Word. Hãy kiểm tra tệp hoặc xuất thành PDF rồi tải lại.
+AssertionError: expected 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tr…' to be 'Không thể chuyển tài liệu Word. Hãy k…' // Object.is equality
+
+Expected: "Không thể chuyển tài liệu Word. Hãy kiểm tra tệp hoặc xuất thành PDF rồi tải lại."
+Received: "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra thông tin và tệp PDF."
+
+ ❯ src/utils/apiErrors.word.test.ts:10:57
+      8|   "Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại.",
+      9| ])("shows the owned Word upload explanation: %s", (detail) => {
+     10|   expect(apiErrorDetail(400, { detail }, "/documents")).toBe(detail);
+       |                                                         ^
+     11| });
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/utils/apiErrors.word.test.ts > shows the owned Word upload explanation: Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại.
+AssertionError: expected 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tr…' to be 'Máy chủ đang chuyển tài liệu Word. Hã…' // Object.is equality
+
+Expected: "Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại."
+Received: "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra thông tin và tệp PDF."
+
+ ❯ src/utils/apiErrors.word.test.ts:10:57
+      8|   "Máy chủ đang chuyển tài liệu Word. Hãy chờ một lát rồi thử lại.",
+      9| ])("shows the owned Word upload explanation: %s", (detail) => {
+     10|   expect(apiErrorDetail(400, { detail }, "/documents")).toBe(detail);
+       |                                                         ^
+     11| });
+     12|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/utils/apiErrors.word.test.ts > explains bounded input size without exposing unknown converter output
+AssertionError: expected 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tr…' to be 'Tệp tải lên vượt quá giới hạn 20 MB.' // Object.is equality
+
+Expected: "Tệp tải lên vượt quá giới hạn 20 MB."
+Received: "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra thông tin và tệp PDF."
+
+ ❯ src/utils/apiErrors.word.test.ts:16:5
+     14|   expect(
+     15|     apiErrorDetail(400, { detail: "Document exceeds 20 MB limit" }, "/…
+     16|   ).toBe("Tệp tải lên vượt quá giới hạn 20 MB.");
+       |     ^
+     17|   expect(
+     18|     apiErrorDetail(400, { detail: "/private/converter-output" }, "/doc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  23:03:38
+   Duration  561ms (transform 34ms, setup 119ms, import 17ms, tests 8ms, environment 321ms)
+

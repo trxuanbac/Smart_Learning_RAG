@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-23T08:42:44.894017+00:00",
+  "scope": "Logout confirmation only, shared existing dialog and auth behavior; browser fixtures never logout the real user.",
+  "frontend": {
+    "passed": 160,
+    "files": 19
+  },
+  "browser_fixtures": {
+    "passed": 40,
+    "skipped": 2,
+    "skip_reason": "Optional real-backend harness not selected."
+  },
+  "production_build": "passed",
+  "backend_changed": false,
+  "backend_verification": {
+    "path": "docs/research/citation_recovery_verification.json",
+    "sha256": "d779ceed84dba452b17369973948109e0b9c6defddc0570c1bcfa30e08f3cea8",
+    "passed": 1128,
+    "rerun_for_this_ui_change": false
+  },
+  "behavior_verified": [
+    "Logout icon opens confirmation without clearing session.",
+    "Cancel, Escape and outside click preserve session and route.",
+    "Focus returns to logout trigger; cancel is initially focused.",
+    "Explicit confirmation clears app token and redirects to login.",
+    "Google automatic selection disabled only on confirmation.",
+    "ADMIN, LECTURER, STUDENT at desktop1440px/mobile390px."
+  ],
+  "tested_source_sha256": {
+    "frontend/src/layouts/WorkspaceLayout.tsx": "1d928ea2b03da2321bf8628f05f5c40d20c828e4dfd16dba3e89d4982bdc7b6b",
+    "frontend/src/components/ui/ConfirmDialog.tsx": "dcf09a5f3644f373d6ba1baa4f39ca25de8ccfb4abcd62fbe267aee2218bd4e5",
+    "frontend/src/layouts/WorkspaceLayout.test.tsx": "734fe67c52029e19b9c53ac549beb66f673e2778d91ac39db20ba810c62daeb1",
+    "frontend/e2e/logout-confirmation.spec.ts": "1b3f63cd34cf939f2dd5a690f5140c25165162f7fa0a0b615fbc3b576a14a3fd",
+    "frontend/e2e/backend.spec.ts": "d0972562ccfd7a4a52c84724aa2041470cb2ae4da9bac2b68d7714e197ee2ca9"
+  },
+  "verification_files_sha256": {
+    "docs/verification/logout-confirmation-2026-10-23/browser-fixtures.log": "8b50d34260f665a62018780d58d960676d483592bae1ff974e8de2bcbe26b1f4",
+    "docs/verification/logout-confirmation-2026-10-23/logout-1440.png": "969053a65f825ddc06a6e2ded78e6df5ca5d663701893237edc6d25b0590c85f",
+    "docs/verification/logout-confirmation-2026-10-23/production-build.log": "a17cae945205738260c390511b1c589a72657a5e3af44d1d70f54d654f26cefe",
+    "docs/verification/logout-confirmation-2026-10-23/logout-390.png": "ed627cff01eabc44f15ef9747286e5d3a60c55d74a5d8789f092f3b88282fb3c",
+    "docs/verification/logout-confirmation-2026-10-23/frontend-tests.log": "12ac2e37be27ef7e19b44354249e22efda3ca34b136b1f6efcea9780751302d0",
+    "docs/verification/logout-confirmation-2026-10-23/before-fix.log": "dd8f78c503283bbb0728e6e9709ba6eb819d0e92b13f35d3554a8ebf99b8fab2"
+  },
+  "external_llm_calls": 0,
+  "independent_code_review": {
+    "completed": true,
+    "material_blockers": 0,
+    "reviewer": "logout_confirmation_review"
+  }
+}

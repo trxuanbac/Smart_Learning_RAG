@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-25T15:54:35.987030+00:00",
+  "scope": "Selectable vi/en output for PDF QA and short/long/range summaries; unchanged original questions, evidence identities, page metadata and retrieval/index configuration.",
+  "features": {
+    "languages": [
+      "vi",
+      "en"
+    ],
+    "default_language": "vi",
+    "trusted_literal_request_field": "answer_language",
+    "question_language_independent_of_answer_language": true,
+    "json_and_sse_same_existing_endpoint": true,
+    "citation_repair_and_no_context_refusal_localized": true,
+    "short_long_and_page_range_summaries_localized": true,
+    "changing_selection_does_not_post_or_translate_history": true,
+    "selection_disabled_during_reply_and_history_recovery": true,
+    "source_quotes_names_and_pages_not_translated": true,
+    "database_migration_required": false,
+    "new_dependencies": 0
+  },
+  "tests": {
+    "integration_red_failed": 14,
+    "integration_red_passed": 5,
+    "integration_green_passed": 38,
+    "backend_full_passed": 1450,
+    "backend_full_skipped": 1,
+    "backend_full_warnings": 739,
+    "backend_skip_reason": "Isolated Docker backup rehearsal is opt-in; RUN_DOCKER_OPERATION_TESTS not enabled.",
+    "backend_warnings": "PyMuPDF SWIG and Chroma legacy embedding config deprecations.",
+    "frontend_full_passed": 300,
+    "frontend_test_files": 43,
+    "focused_language_browser_passed": 5,
+    "full_browser_passed": 98,
+    "full_browser_skipped": 2,
+    "browser_skip_reason": "Real-backend/PostgreSQL browser harness is opt-in and was not enabled.",
+    "ruff": "passed",
+    "pip_check": "passed",
+    "contract_correct": 63,
+    "contract_total": 63,
+    "typecheck_and_build": "passed",
+    "prettier_changed_frontend_files": "passed",
+    "initial_restricted_run": {
+      "passed": 1443,
+      "failed": 2,
+      "skipped": 6,
+      "resolution": "Chromium launch denied by OS sandbox; final full run used allowed local tools. Auditor exact signature updated to require the owner-requested optional keyword-only vi default while keeping original positional parameters. No business checks weakened."
+    }
+  },
+  "review": {
+    "independent_read_only_review": "No blocking propagation, citation, permission or persistence issues found. Default VI direct and 5-stage map/reduce summary requests matched previous source ZIP.",
+    "default_vi_system_prompt_sha256": "088f7b2b8bb7ed33b2dd39e6a7c926126290efbf595bb9d0d9fedd7c9f4e88c2",
+    "visual": "Desktop 1440px and phone 390px screenshots inspected; selector, range controls, composer and stop button remain usable."
+  },
+  "runtime": {
+    "backend_reloaded_gracefully": true,
+    "health_http": 200,
+    "openapi_http": 200,
+    "answer_language_optional_enum_and_default_verified": true,
+    "api_paths_unchanged": true,
+    "llm_smoke_called": false
+  },
+  "preservation": {
+    "packaged_data_and_research_files_hash_unchanged": 47,
+    "academic_artifacts_and_document_manifest_unchanged": true,
+    "dependency_manifests_unchanged": true,
+    "index_model_and_thresholds_not_changed": true
+  },
+  "screenshots": {
+    "kind": "Isolated synthetic accounts, English PDF excerpts and mock answers; not real academic results.",
+    "files": [
+      "answer-language-1440.png",
+      "answer-language-390.png",
+      "answer-language-pending-390.png",
+      "answer-language-summary-1440.png",
+      "answer-language-summary-390.png"
+    ]
+  },
+  "commands": {
+    "backend": ".venv/bin/python -m pytest -q",
+    "frontend": "npm test -- --maxWorkers=2",
+    "browser": "npx playwright test --workers=1",
+    "build": "npm run build",
+    "lint": ".venv/bin/python -m ruff check app scripts tests",
+    "contract": ".venv/bin/python scripts/audit_project_contract.py"
+  },
+  "limits": {
+    "real_llm_calls": 0,
+    "new_research_scores_created": false,
+    "cross_language_quality_benchmark_performed": false,
+    "independent_human_dataset_review": false,
+    "real_email_sent": false,
+    "public_deployment": false,
+    "academic_documents_regenerated": false,
+    "natural_summary_commands_with_language_suffix_recognized": false,
+    "raw_test_logs_excluded_from_source_archive": true
+  },
+  "delivery_verification": "docs/submission/delivery_acceptance.json records final source archive and workspace hash verification.",
+  "artifact_sha256": {
+    "answer-language-1440.png": "9e434211f277a08c7b7b16798b8afe318f95a8a6dcb17c951df6c92091fca1a8",
+    "answer-language-390.png": "7985f4c391cae2e50d207f526a1bf90b1c85cc64edeb20ceea623488bc7d8d3d",
+    "answer-language-pending-390.png": "75f96ef0e820e37e06ab70f1e38d2bf937a4bf99976309f0ed0e7d5f8261d1d2",
+    "answer-language-summary-1440.png": "300d32893875eb8999b9d2a44cbdd25bc3c1aa746bb27b9b41ba75383fae6612",
+    "answer-language-summary-390.png": "d7fc3a0f4facfebb08505b45bbaec8350d0338b33635dff2fa90b858b4031842",
+    "backend-final.log": "f32f8b4faa611350265307f717bb6a70ea78b42bd35943353b31ee5d4f4f977d",
+    "backend-integration-green.log": "32264e6084fe412c7b95f081b0b874b4406c2e421a7fe9d4ae920f2f38116996",
+    "backend-integration-red.log": "f0283c79785b950cd9c42ba4e202ff08ef26b70a8d9e2abc606948cd654a96b5",
+    "backend-sandbox-run.log": "92dd505767c1a8122f40c1e8a09da53838e9e72d02c5a8fe8c8525efe8185e4d",
+    "contract.log": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+    "frontend-browser.log": "9ccd917747b418d18d17e9eae37c6212ab525fa28ee12dfdcfaf5f94e67408c6",
+    "frontend-build.log": "3f9026fe37f73247287c93c145278388984c4ea4f0beebbf61d08ceeffecc152",
+    "frontend-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "frontend-unit.log": "25f6653c8e7c2aad014f1117a8c741caa022c148ba8294936294fb18cc97d1fa",
+    "pip-check.log": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e",
+    "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

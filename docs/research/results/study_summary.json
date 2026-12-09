@@ -1,0 +1,251 @@
+{
+  "exported_at_utc": "2026-10-19T17:34:41.779100+00:00",
+  "protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+  "status": "incomplete_generation",
+  "export_mode": "retrieval_only",
+  "protocol_amendment": {
+    "path": "study_protocol_amendment_01.json",
+    "sha256": "a3e618c5ae749bb2e68ebbbfcaa8ede4ccaeec3d54cc6c88e5c69723d78e82fb",
+    "parent_protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+    "amendment_version": 1,
+    "created_at_utc": "2026-10-19T13:32:15.216838+00:00",
+    "reason": "Gemini3.8Flash exhausted daily free-tier20requests. Preserve failed attempts; repeat all generation/OOS with accessible stableGemini3.5FlashLite. This is an infrastructure-constrained model change, not selection based on heldout quality.",
+    "code_change_scope": "Only GeminiLLMProvider HTTP429 transport: honor provider cooldown<=60seconds; do not replay exhausted daily quota. Retriever/chunking/prompt/contextpolicy remain unchanged.",
+    "settings_overrides": {
+      "llm_model_name": "gemini-3.5-flash-lite"
+    },
+    "code_sha256_overrides": {
+      "app/rag/llms/gemini_provider.py": "c54cfb2aa763b3b98ca03bb70d694b1936b5539918005bc4cd84fc0e8a9d000b"
+    }
+  },
+  "omitted_stages": [
+    "development_generation",
+    "development_out_of_scope",
+    "holdout_generation",
+    "holdout_out_of_scope"
+  ],
+  "selected_configuration": {
+    "experiment_id": "exp_002",
+    "chunk_size": 500,
+    "chunk_overlap": 100,
+    "top_k": 5
+  },
+  "development": {
+    "dataset": {
+      "id": "1d26f125-d5dc-4532-a1f2-51f69fff3f52",
+      "revision": 1,
+      "sha256": "1609269812d5ad11ca3d80966f61b30531eb31a9c7c44c2c2caf3345b101ac0a",
+      "total_questions": 15,
+      "question_type_counts": {
+        "DEFINITION": 4,
+        "FACTUAL": 4,
+        "COMPARISON": 2,
+        "SYNTHESIS": 2,
+        "OUT_OF_SCOPE": 3
+      },
+      "annotation_origin": "ASSISTANT_SOURCE_REVIEWED; independent human validation not recorded"
+    },
+    "runs": {
+      "retrieval": "cdce4e69-2faf-43fc-8896-abd00c173b2e"
+    },
+    "retrieval": [
+      {
+        "chunk_size": 300,
+        "chunk_overlap": 50,
+        "top_k": 3,
+        "total_questions": 15,
+        "scored_questions": 12,
+        "out_of_scope_questions": 3,
+        "hit_at_1": 0.6666666666666666,
+        "hit_at_3": 0.9166666666666666,
+        "hit_at_5": null,
+        "mrr": 0.7916666666666666,
+        "average_latency_ms": 26.024133466610994,
+        "experiment_id": "exp_001"
+      },
+      {
+        "chunk_size": 500,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 15,
+        "scored_questions": 12,
+        "out_of_scope_questions": 3,
+        "hit_at_1": 0.75,
+        "hit_at_3": 0.9166666666666666,
+        "hit_at_5": 0.9166666666666666,
+        "mrr": 0.8333333333333334,
+        "average_latency_ms": 14.471905399113894,
+        "experiment_id": "exp_002"
+      },
+      {
+        "chunk_size": 800,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 15,
+        "scored_questions": 12,
+        "out_of_scope_questions": 3,
+        "hit_at_1": 0.5833333333333334,
+        "hit_at_3": 0.8333333333333334,
+        "hit_at_5": 0.8333333333333334,
+        "mrr": 0.7083333333333334,
+        "average_latency_ms": 14.52819433179684,
+        "experiment_id": "exp_003"
+      },
+      {
+        "chunk_size": 1000,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 15,
+        "scored_questions": 12,
+        "out_of_scope_questions": 3,
+        "hit_at_1": 0.5833333333333334,
+        "hit_at_3": 0.8333333333333334,
+        "hit_at_5": 0.8333333333333334,
+        "mrr": 0.7083333333333334,
+        "average_latency_ms": 15.489199999137782,
+        "experiment_id": "exp_004"
+      }
+    ],
+    "performance": {
+      "retrieval": [
+        {
+          "experiment_id": "exp_001",
+          "count": 15,
+          "average_ms": 26.024133466610994,
+          "p50_ms": 15.906833999906667,
+          "p95_ms": 61.2466339051025
+        },
+        {
+          "experiment_id": "exp_002",
+          "count": 15,
+          "average_ms": 14.471905399113894,
+          "p50_ms": 14.27191699622199,
+          "p95_ms": 17.99757860135287
+        },
+        {
+          "experiment_id": "exp_003",
+          "count": 15,
+          "average_ms": 14.52819433179684,
+          "p50_ms": 13.439082991681062,
+          "p95_ms": 18.724999792175367
+        },
+        {
+          "experiment_id": "exp_004",
+          "count": 15,
+          "average_ms": 15.489199999137782,
+          "p50_ms": 15.190916994470172,
+          "p95_ms": 19.434704301238526
+        }
+      ]
+    }
+  },
+  "holdout": {
+    "dataset": {
+      "id": "54946755-527b-4a6b-b39f-95d8cc86d467",
+      "revision": 1,
+      "sha256": "221fe197169275cc76d5affd250d6e49d81d3f9d68a6c6b0a77952b861484012",
+      "total_questions": 30,
+      "question_type_counts": {
+        "FACTUAL": 6,
+        "DEFINITION": 6,
+        "COMPARISON": 6,
+        "SYNTHESIS": 6,
+        "OUT_OF_SCOPE": 6
+      },
+      "annotation_origin": "ASSISTANT_SOURCE_REVIEWED; independent human validation not recorded"
+    },
+    "runs": {
+      "retrieval": "412ef1dd-92af-4ff8-81a6-8cd63c792b79"
+    },
+    "retrieval": [
+      {
+        "chunk_size": 300,
+        "chunk_overlap": 50,
+        "top_k": 3,
+        "total_questions": 30,
+        "scored_questions": 24,
+        "out_of_scope_questions": 6,
+        "hit_at_1": 0.7916666666666666,
+        "hit_at_3": 0.9166666666666666,
+        "hit_at_5": null,
+        "mrr": 0.8541666666666666,
+        "average_latency_ms": 30.135880535332642,
+        "experiment_id": "exp_001"
+      },
+      {
+        "chunk_size": 500,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 30,
+        "scored_questions": 24,
+        "out_of_scope_questions": 6,
+        "hit_at_1": 0.7916666666666666,
+        "hit_at_3": 0.875,
+        "hit_at_5": 0.9166666666666666,
+        "mrr": 0.84375,
+        "average_latency_ms": 18.141920800553635,
+        "experiment_id": "exp_002"
+      },
+      {
+        "chunk_size": 800,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 30,
+        "scored_questions": 24,
+        "out_of_scope_questions": 6,
+        "hit_at_1": 0.75,
+        "hit_at_3": 0.875,
+        "hit_at_5": 0.9166666666666666,
+        "mrr": 0.8229166666666666,
+        "average_latency_ms": 15.39551246581444,
+        "experiment_id": "exp_003"
+      },
+      {
+        "chunk_size": 1000,
+        "chunk_overlap": 100,
+        "top_k": 5,
+        "total_questions": 30,
+        "scored_questions": 24,
+        "out_of_scope_questions": 6,
+        "hit_at_1": 0.75,
+        "hit_at_3": 0.875,
+        "hit_at_5": 0.9166666666666666,
+        "mrr": 0.8229166666666666,
+        "average_latency_ms": 16.213979101060733,
+        "experiment_id": "exp_004"
+      }
+    ],
+    "performance": {
+      "retrieval": [
+        {
+          "experiment_id": "exp_001",
+          "count": 30,
+          "average_ms": 30.135880535332642,
+          "p50_ms": 18.39264550653752,
+          "p95_ms": 33.951377294579274
+        },
+        {
+          "experiment_id": "exp_002",
+          "count": 30,
+          "average_ms": 18.141920800553635,
+          "p50_ms": 17.453499509429093,
+          "p95_ms": 23.524066852405653
+        },
+        {
+          "experiment_id": "exp_003",
+          "count": 30,
+          "average_ms": 15.39551246581444,
+          "p50_ms": 14.82716699683806,
+          "p95_ms": 19.47568994219182
+        },
+        {
+          "experiment_id": "exp_004",
+          "count": 30,
+          "average_ms": 16.213979101060733,
+          "p50_ms": 15.961395503836684,
+          "p95_ms": 21.535793606744843
+        }
+      ]
+    }
+  }
+}

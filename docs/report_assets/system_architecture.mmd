@@ -1,0 +1,15 @@
+flowchart LR
+    Browser[React TypeScript UI] -->|Bearer JWT /api/v1| API[FastAPI routers]
+    API --> Business[Business services: auth catalog documents conversations chat]
+    Business --> Repos[Repositories SQLAlchemy 2]
+    Repos --> PG[(PostgreSQL: 8 business tables)]
+    Business -->|authorized document_ids| RAG[RAGService and DocumentIndexingService]
+    RAG --> Embed[EmbeddingProvider: multilingual SentenceTransformer]
+    RAG --> Vector[VectorStore: ChromaVectorStore]
+    Vector --> Chroma[(Persistent collection document_chunks)]
+    RAG --> LLM[LLMProvider: GeminiLLMProvider or OpenAILLMProvider]
+    Business --> Files[(UUID named PDF storage)]
+    Browser -->|authenticated fetch then blob viewer| API
+    API --> Research[ADMIN ResearchService: frozen datasets and jobs]
+    Research --> Snapshots[(Private snapshots and isolated research index)]
+    Research --> RAG

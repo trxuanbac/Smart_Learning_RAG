@@ -1,0 +1,279 @@
+{
+  "schema_version": "supplemental-gold-sources-v1",
+  "dataset_sha256": "f1643bf4dadf360ac391630a6b4549e187c5d1238fc68f8820cfd4a2a96af7c4",
+  "origin": "ASSISTANT_DERIVED_NOT_APPROVED",
+  "reviewer_name": null,
+  "reviewed_at": null,
+  "questions": [
+    {
+      "question_id": "TEST001",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 24
+        }
+      ]
+    },
+    {
+      "question_id": "TEST002",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 25
+        }
+      ]
+    },
+    {
+      "question_id": "TEST003",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 34
+        }
+      ]
+    },
+    {
+      "question_id": "TEST004",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 15
+        }
+      ]
+    },
+    {
+      "question_id": "TEST005",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 58
+        }
+      ]
+    },
+    {
+      "question_id": "TEST006",
+      "question_type": "FACTUAL",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 62
+        }
+      ]
+    },
+    {
+      "question_id": "TEST007",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 33
+        }
+      ]
+    },
+    {
+      "question_id": "TEST008",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 35
+        }
+      ]
+    },
+    {
+      "question_id": "TEST009",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 37
+        }
+      ]
+    },
+    {
+      "question_id": "TEST010",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 10
+        }
+      ]
+    },
+    {
+      "question_id": "TEST011",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 24
+        }
+      ]
+    },
+    {
+      "question_id": "TEST012",
+      "question_type": "DEFINITION",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 46
+        }
+      ]
+    },
+    {
+      "question_id": "TEST013",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 9
+        }
+      ]
+    },
+    {
+      "question_id": "TEST014",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 13
+        }
+      ]
+    },
+    {
+      "question_id": "TEST015",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 18
+        }
+      ]
+    },
+    {
+      "question_id": "TEST016",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 22
+        }
+      ]
+    },
+    {
+      "question_id": "TEST017",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 53
+        }
+      ]
+    },
+    {
+      "question_id": "TEST018",
+      "question_type": "COMPARISON",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 20
+        }
+      ]
+    },
+    {
+      "question_id": "TEST019",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 5
+        }
+      ]
+    },
+    {
+      "question_id": "TEST020",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 18
+        }
+      ]
+    },
+    {
+      "question_id": "TEST021",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 21
+        }
+      ]
+    },
+    {
+      "question_id": "TEST022",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 21
+        }
+      ]
+    },
+    {
+      "question_id": "TEST023",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 34
+        }
+      ]
+    },
+    {
+      "question_id": "TEST024",
+      "question_type": "SYNTHESIS",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 66
+        }
+      ]
+    },
+    {
+      "question_id": "TEST025",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    },
+    {
+      "question_id": "TEST026",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    },
+    {
+      "question_id": "TEST027",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    },
+    {
+      "question_id": "TEST028",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    },
+    {
+      "question_id": "TEST029",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    },
+    {
+      "question_id": "TEST030",
+      "question_type": "OUT_OF_SCOPE",
+      "sources": []
+    }
+  ]
+}

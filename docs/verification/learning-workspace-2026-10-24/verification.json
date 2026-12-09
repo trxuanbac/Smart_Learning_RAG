@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-24T04:49:01.267801+00:00",
+  "scope": "Approved account, history, library, PDF evidence, bounded-summary and academic-preparation upgrade.",
+  "backend": {
+    "passed": 1288,
+    "skipped": 1,
+    "skip_reason": "Opt-in Docker backup rehearsal not repeated; actual local PostgreSQL backup/restore migration was tested separately.",
+    "warnings": 715
+  },
+  "frontend": {
+    "unit_passed": 202,
+    "unit_files": 35,
+    "fixture_e2e_passed": 49,
+    "fixture_e2e_skipped": 2,
+    "skip_reason": "Optional real-backend browser harness not enabled.",
+    "build": "passed",
+    "npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "contract": {
+    "correct": 63,
+    "total": 63,
+    "business_tables": 8,
+    "rag_interfaces_and_exact_schema_fields_preserved": true
+  },
+  "checks": {
+    "ruff": "passed",
+    "pip_check": "passed",
+    "supplemental_draft_validation": "passed_30_questions_not_approved"
+  },
+  "database_update": {
+    "backup_created": true,
+    "backup_path_private": "backend/data/backups/before-workspace-upgrade-2026-10-24.tar.gz",
+    "isolated_postgresql_restore_and_migration": "passed",
+    "old_revision": "8b13f6a29c40",
+    "new_revision": "c4f8a1d92e70",
+    "old_fields_all_eight_tables_unchanged": true,
+    "row_counts_at_migration": {
+      "users": 4,
+      "majors": 2,
+      "subjects": 4,
+      "documents": 2,
+      "document_chunks": 115,
+      "conversations": 9,
+      "messages": 22,
+      "message_sources": 38
+    },
+    "new_credential_fields_zero_or_null": true,
+    "temporary_rehearsal_database_and_storage_cleaned": true
+  },
+  "preservation": {
+    "original_pdfs_unchanged": 2,
+    "frozen_dataset_and_protocol_hashes_unchanged": 4,
+    "academic_deliverables_regenerated": false,
+    "historical_research_results_rewritten": false
+  },
+  "local_smoke": {
+    "backend_health": 200,
+    "account_status": 200,
+    "smtp_enabled": false,
+    "paged_collections_status": 200,
+    "authorized_totals_available": true
+  },
+  "pdf_browser": {
+    "synthetic_real_pdf_bytes": true,
+    "physical_page_10_rendered": true,
+    "unique_match_highlighted": true,
+    "page_navigation_removes_unrelated_highlight": true,
+    "permission_denial_and_retry": true,
+    "history_reload_retains_source_identity": true,
+    "widths_px": [
+      1440,
+      390
+    ],
+    "screenshots": [
+      "pdf-evidence-1440.png",
+      "pdf-evidence-390.png",
+      "collection-history-1440.png",
+      "collection-history-390.png",
+      "collection-documents-390.png"
+    ]
+  },
+  "limits": {
+    "real_smtp_email_sent": false,
+    "real_llm_calls": 0,
+    "new_empirical_scores_created": false,
+    "independent_human_review_recorded": false,
+    "public_deployment_completed": false,
+    "provider_quota_and_live_generation_quality_verified": false,
+    "smtp_background_queue_durable": false,
+    "pdf_highlighting_all_scan_layouts_supported": false
+  },
+  "commands": {
+    "backend": ".venv/bin/python -m pytest -q",
+    "frontend": "npm test",
+    "browser": "npx playwright test",
+    "build": "npm run build",
+    "contract": ".venv/bin/python scripts/audit_project_contract.py",
+    "lint": ".venv/bin/python -m ruff check app scripts tests",
+    "pip": ".venv/bin/python -m pip check",
+    "npm_audit": "npm audit --json"
+  },
+  "command_log_sha256": {
+    "backend-final.log": "6a0fe68f81014ba6c7bc5e247dc6b7d9bf0a30613e30a24fa9b03d74e60ed467",
+    "frontend-final.log": "e01eabbd81822e56e8d37482575835f4c5a56ea41122d88a7c03a699ccc797aa",
+    "browser-final.log": "bc54244eb2557ae0b3ec9761d7a7875ad88ae70029c22093cf527ac695e3e93d",
+    "build-final.log": "26fadf529e9470f67b58610b78485fee3a874815cd7294236f9e17249b31dcb6",
+    "contract.log": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+    "lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "pip.log": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e",
+    "migration-rehearsal.log": "a1da755a53ee8fa6a1d30e319c9b4a4a4faaaec149e38412227743018aded803",
+    "npm-audit.json": "05ab24125e91fffe8741448c0c7ea66526fa69b7b0aadbc68b74e657479ceab9"
+  },
+  "source_package": {
+    "file_count": 688,
+    "packager_tests_passed": 13,
+    "private_data_and_real_environment_excluded": true,
+    "archive_and_file_checksums": "docs/submission/source_manifest.json"
+  }
+}

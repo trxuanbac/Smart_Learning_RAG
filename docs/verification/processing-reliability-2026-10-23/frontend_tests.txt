@@ -1,0 +1,45 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run --run
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ✓ src/components/MessageComposer.test.tsx (3 tests) 612ms
+   ✓ rejects blank messages and preserves a failed question for retry  458ms
+ ✓ src/components/CatalogForms.test.tsx (2 tests) 698ms
+   ✓ subject form displays backend validation failures without pretending success  426ms
+ ✓ src/components/AnswerContent.test.tsx (13 tests) 1830ms
+   ✓ renders semantic Markdown, GFM tables and code with local overflow regions  351ms
+   ✓ resolves a known chunk to the authenticated PDF and original page after source reordering  360ms
+   ✓ can activate a cited source while its card is hidden, and retries PDF access errors  438ms
+ ✓ src/components/research/ResearchWorkflow.test.tsx (12 tests) 1496ms
+   ✓ research workflow > selects a source by identity despite duplicate names and saves all eight raw fields with revision  443ms
+ ✓ src/pages/DocumentsPage.processing.test.tsx (18 tests) 1920ms
+   ✓ real OCR stages and attempts stay visible until polling enables asking at READY  417ms
+ ✓ src/pages/ChatPage.test.tsx (6 tests) 2040ms
+   ✓ shows incremental plain text then replaces it with only the validated persisted exchange  859ms
+   ✓ truncated completion reconciles saved history without duplicate visible messages or lost drafts  497ms
+ ✓ src/api/conversationApi.test.ts (17 tests) 683ms
+ ✓ src/pages/DocumentsPage.test.tsx (3 tests) 564ms
+   ✓ student upload offers PRIVATE only and failed documents cannot be queried  463ms
+ ✓ src/pages/ResearchPage.test.tsx (5 tests) 2661ms
+   ✓ restores an immutable completed run from URL without posting another job and preserves null Hit@5  351ms
+   ✓ polls persisted jobs to completion  2120ms
+ ✓ src/contexts/AuthContext.test.tsx (4 tests) 221ms
+ ✓ src/components/research/ResearchEvidence.test.tsx (2 tests) 1053ms
+   ✓ opens the frozen run PDF at its original cited page and preserves actual excerpt evidence  896ms
+ ✓ src/components/SourceCard.test.tsx (3 tests) 1854ms
+   ✓ opens only an authenticated PDF blob at the cited original page and releases it  1033ms
+   ✓ shows the backend rank and similarity without presenting an answer probability  559ms
+ ✓ src/components/MessageList.test.tsx (6 tests) 631ms
+ ✓ src/pages/MajorsBrowserPage.test.tsx (1 test) 390ms
+   ✓ loads actual majors and links to the existing subject page with an ID filter  388ms
+ ✓ src/api/http.test.ts (10 tests) 74ms
+ ✓ src/api/researchApi.test.ts (5 tests) 23ms
+
+ Test Files  16 passed (16)
+      Tests  110 passed (110)
+   Start at  09:54:35
+   Duration  7.44s (transform 1.37s, setup 3.90s, collect 8.22s, tests 16.75s, environment 12.79s, prepare 1.15s)
+

@@ -1,0 +1,9 @@
+{
+  "backend_health": 200,
+  "frontend_login": 200,
+  "versioned_openapi": 200,
+  "private_owners_unauthenticated": 401,
+  "checked_at_utc": "2026-10-28T14:53:59.692782+00:00",
+  "scope": "Read-only health/login/OpenAPI and denied unauthenticated admin metadata only.",
+  "external_llm_calls": 0
+}

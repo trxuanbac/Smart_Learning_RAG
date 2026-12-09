@@ -1,0 +1,101 @@
+{
+  "protocol_version": 1,
+  "created_at_utc": "2026-10-19T13:18:47.079102+00:00",
+  "title": "Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG",
+  "study_type": "within-corpus held-out questions; case study, not unseen-document benchmark",
+  "development": {
+    "dataset_id": "1d26f125-d5dc-4532-a1f2-51f69fff3f52",
+    "revision": 1,
+    "retrieval_run_id": "cdce4e69-2faf-43fc-8896-abd00c173b2e",
+    "question_count": 15,
+    "in_scope_count": 12,
+    "out_of_scope_count": 3,
+    "questions_sha256": "1609269812d5ad11ca3d80966f61b30531eb31a9c7c44c2c2caf3345b101ac0a"
+  },
+  "selected_configuration": {
+    "experiment_id": "exp_002",
+    "chunk_size": 500,
+    "chunk_overlap": 100,
+    "top_k": 5
+  },
+  "selection_rule": "Retain operational 500/100/K5 baseline, also best observed development pilot among Hit@5-comparable configurations; no improvement-over-baseline claim.",
+  "test_design": {
+    "question_count": 30,
+    "in_scope_count": 24,
+    "out_of_scope_count": 6,
+    "question_type_counts": {
+      "FACTUAL": 6,
+      "DEFINITION": 6,
+      "COMPARISON": 6,
+      "SYNTHESIS": 6,
+      "OUT_OF_SCOPE": 6
+    },
+    "retuning_after_test": false,
+    "annotation_origin": "AI assistant source review; no independent human validation recorded"
+  },
+  "corpus": [
+    {
+      "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+      "document_name": "Chuong 1. Tổng quan về cài đặt, cấu hình máy chủ, mạng và triển khai ứng dụng.pdf",
+      "sha256": "a01b219e89807b116de7fff06a22b9a02daabb18cf64f0c08401f48f271a2c7e",
+      "page_count": 44
+    },
+    {
+      "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+      "document_name": "Chuong 2. Cấu hình hệ thống mạng, máy chủ.pdf",
+      "sha256": "5dcc496f1d3014e2b426dfb11428bda0b34ca3f3fb2e09c5cf42dd338d0e4e04",
+      "page_count": 73
+    }
+  ],
+  "settings": {
+    "embedding_model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "embedding_batch_size": 32,
+    "llm_provider": "gemini",
+    "llm_model_name": "gemini-3.8-flash",
+    "gemini_thinking_level": "low",
+    "llm_timeout_seconds": 45.0,
+    "llm_max_retries": 2,
+    "llm_max_output_tokens": 8192,
+    "rag_score_threshold": 0.3,
+    "rag_max_context_characters": 20000,
+    "rag_max_question_characters": 10000,
+    "rag_candidate_multiplier": 3,
+    "rag_summary_max_chunks": 1000,
+    "rag_summary_max_characters": 40000,
+    "rag_summary_max_sources": 30
+  },
+  "frozen_rag_code_sha256": {
+    "app/core/config.py": "efb676ed94da6a4c3c559bd810bb2577f6638cbf9c15b8286be292ce09bb1bbe",
+    "app/rag/__init__.py": "94fd68fa6afb1503542ed98db957eb330e88cfe26c8871eaa4da8e5c6de82cee",
+    "app/rag/answer_policy.py": "b7c83e5458a60c3045ae660e88d5479a0955961a7447fecf5c2eddb4f105c43f",
+    "app/rag/chunker.py": "729418585ca31d2c7f6039c91fb6c44262a89b81536170147ec96a8c5fb70d17",
+    "app/rag/context_selection.py": "f81e96a08fee1681d34016286184e399d3bf8180174cffc77a2d5bdf95dd56be",
+    "app/rag/document_loader.py": "fa057d51681f45d03e86b0b4a18aece3b127d61a2dbbc8838d7c7735d5dd245d",
+    "app/rag/embeddings/__init__.py": "1649e03494926fb8b33cca1e727c154992b9b7829833d728ec9c35fc9c2684e6",
+    "app/rag/embeddings/base.py": "881f39c11e29e59a3c983bc4f6242575bd2c637a940ba8ac7dc2e3b999a3feb1",
+    "app/rag/embeddings/sentence_transformer.py": "b5dc2b1c6c3a6adc02d0a4a27470924a0daf9ffcc6a7f44e6d1fa797b3cb0e90",
+    "app/rag/indexing_service.py": "3430e902153583e1338538feb75d6cb9a9bb383ffbdab59e3de958325e0d064c",
+    "app/rag/llms/__init__.py": "60c3c423bcabd03fd142a971debb0fb2cb2e167167dfa0b2519a332184b6972e",
+    "app/rag/llms/base.py": "e950823b4e10b33261a97b09ab73f5ce7e7c30aabfa10701309dd87f6f69d608",
+    "app/rag/llms/factory.py": "5123b78a225d7a3be789dc757f8e4116472942a308f129678adad2b7b0148483",
+    "app/rag/llms/gemini_provider.py": "438511fc9567b70c591521f872c64175a07f3fce69baf202fdf46ef74d4d8448",
+    "app/rag/llms/openai_provider.py": "d62c39a3c1055c8314a9c2077a00debe2de6b5f7ef235b48656c2a688c362683",
+    "app/rag/prompt_builder.py": "74e5c7dffbdf7854263d3115c3e7eea05c05c97dcb7e3a551a06cc93030a1b1b",
+    "app/rag/retriever.py": "a4f1c0378d25f0216e012daea63a9fb28458b1c7369d417c1b0a210a0e8b9f79",
+    "app/rag/schemas.py": "0abb9ec4a8d873cf5692f5ffcb7cf824c7cb487173925cd59cd02eaf7d29d14d",
+    "app/rag/service.py": "e0de84311ceaba18dd539e9b0f8933956dca76fcaa2fac83d25eccd5986f4b79",
+    "app/rag/summary_service.py": "f28a32c8de6b7a26e8ac35cd2026c020eb337c9e2b421b8e2ee5d69ec7bbff11",
+    "app/rag/text_cleaner.py": "2ecf903c3638a678860b5b5972d092759b63d5ae49092235c32e08729a1df134",
+    "app/rag/vectorstores/__init__.py": "ebffbdd22a785cafa6547f0e5bf1f0691088b37f40bb7b6e3cad3d6f832c4fc1",
+    "app/rag/vectorstores/base.py": "9c54c9ec70f628f13ffe63cd9fe658dd3d73e95756975088f163702b22075978",
+    "app/rag/vectorstores/chroma.py": "037d007db56da0651c1153343d11e5ee2cd2a2176c80115476db03eec12f3303"
+  },
+  "human_rubric_scores": "Remain unfilled until independently scored. AI-assisted review must be separate and identified.",
+  "api_request_bound": {
+    "pilot_generation_questions": 12,
+    "pilot_out_of_scope_questions": 3,
+    "test_generation_questions": 24,
+    "test_out_of_scope_questions": 6,
+    "note": "45 questions maximum requiring generation; real LLM call count can be lower when no context; transport retry policy recorded separately."
+  }
+}

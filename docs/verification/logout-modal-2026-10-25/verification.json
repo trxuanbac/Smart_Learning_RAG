@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-25T11:03:23.071763+00:00",
+  "scope": "Centered logout confirmation with dim backdrop, reusing the existing delete confirmation dialog visuals requested by the owner.",
+  "features": {
+    "account_menu_closes_before_confirmation": true,
+    "centered_modal_and_backdrop": true,
+    "initial_focus_on_cancel": true,
+    "cancel_escape_backdrop_preserve_session_and_draft": true,
+    "dismiss_returns_focus_to_profile": true,
+    "only_explicit_confirm_logs_out": true,
+    "generic_safe_logout_error_and_retry": true,
+    "compact_sidebar_supported": true,
+    "existing_confirm_dialog_callers_compatible": true
+  },
+  "tests": {
+    "behavior_red_failed": 3,
+    "layout_unit_passed": 14,
+    "frontend_full_passed": 256,
+    "frontend_test_files": 40,
+    "focused_browser_passed": 9,
+    "browser_roles": [
+      "STUDENT",
+      "LECTURER",
+      "ADMIN"
+    ],
+    "browser_widths": [
+      1440,
+      390
+    ],
+    "typecheck_and_build": "passed",
+    "prettier_changed_frontend_files": "passed",
+    "commands": [
+      "npm test -- --maxWorkers=2",
+      "npx playwright test e2e/logout-confirmation.spec.ts --workers=1",
+      "npm run build"
+    ]
+  },
+  "review": "Read-only review found no actionable issues. Browser agent and parent inspected centered desktop and mobile compact screenshots.",
+  "screenshots": {
+    "kind": "Isolated synthetic browser fixtures; not real users or research results.",
+    "files": [
+      "logout-confirmation-STUDENT-1440-expanded.png",
+      "logout-confirmation-STUDENT-390-compact.png"
+    ]
+  },
+  "limits": {
+    "full_browser_suite_rerun": false,
+    "backend_suite_rerun": false,
+    "real_llm_calls": 0,
+    "real_email_sent": false,
+    "public_deployment": false,
+    "source_submission_archive_rebuilt": false
+  },
+  "artifact_sha256": {
+    "frontend-unit.log": "295950dd08643c93277fdbcacb378e1ca590df5b00fbc2b8bf97d8ab49dbd8ce",
+    "logout-browser.log": "18717d60a3d5a01a2365976d82c6b0e5bbe6e8b35c60e4eb5c31ffdb650920d5",
+    "layout-unit.log": "3e4d4f92f9a5d2ecb276994435af42373c3ed5c6becad32ddb7817d78073768c",
+    "logout-confirmation-STUDENT-1440-expanded.png": "f674bfbb7cfae1ce57b234233f4cb21ce71aade158df016f7dab75b96f04bc33",
+    "frontend-build.log": "4ba61af1803cb0dc6b43bb0c7997032f879c744bc29bbd445a3fa0b45fe0d3e8",
+    "logout-confirmation-STUDENT-390-compact.png": "a81cb3dcb8a871d0c0144827af34ff214acdfb61a471edb99eaaae7276b42439"
+  }
+}

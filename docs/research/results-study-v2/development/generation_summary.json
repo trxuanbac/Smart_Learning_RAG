@@ -1,0 +1,24 @@
+{
+  "total_questions": 12,
+  "experiment_id": "exp_002_hybrid_rerank",
+  "performance": {
+    "retrieval_latency_ms": {
+      "count": 12,
+      "average_ms": 324.6323436669627,
+      "p50_ms": 341.8702295020921,
+      "p95_ms": 539.2003578497679
+    },
+    "llm_latency_ms": {
+      "count": 12,
+      "average_ms": 32061.71176749922,
+      "p50_ms": 30578.693583498534,
+      "p95_ms": 68031.23326059921
+    },
+    "latency_ms": {
+      "count": 12,
+      "average_ms": 32392.388992833123,
+      "p50_ms": 30981.685437500346,
+      "p95_ms": 68328.51099754844
+    }
+  }
+}

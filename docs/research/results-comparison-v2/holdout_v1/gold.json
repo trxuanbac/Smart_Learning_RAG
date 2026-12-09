@@ -1,0 +1,356 @@
+{
+  "schema_version": "retrieval-gold-v2",
+  "dataset_sha256": "221fe197169275cc76d5affd250d6e49d81d3f9d68a6c6b0a77952b861484012",
+  "corpus_sha256": "372bfb39208d78fa04158bbcc4491e5f3ca681f2c63c7c04b389c2c396a0842e",
+  "questions": [
+    {
+      "question_id": "TEST001",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 24,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST002",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 25,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST003",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 34,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST004",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 15,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST005",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 58,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST006",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 62,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST007",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 33,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST008",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 35,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST009",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 37,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST010",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 10,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST011",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 24,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST012",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 46,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST013",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 9,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST014",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 13,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST015",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 18,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST016",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 22,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST017",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 53,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST018",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 20,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST019",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 5,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST020",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 18,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST021",
+      "sources": [
+        {
+          "document_id": "04b7b541-d259-4863-acb7-0cfeedf5547d",
+          "page_number": 21,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST022",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 21,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST023",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 34,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST024",
+      "sources": [
+        {
+          "document_id": "bd0a1788-3676-4d60-b60b-33f8abff84ae",
+          "page_number": 66,
+          "location_type": "PAGE",
+          "grade": null
+        }
+      ],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST025",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST026",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST027",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST028",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST029",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    },
+    {
+      "question_id": "TEST030",
+      "sources": [],
+      "relevance_complete": false,
+      "graded": false
+    }
+  ],
+  "annotation_status": "SUPPLIED_LABELS_NOT_INDEPENDENTLY_VERIFIED"
+}

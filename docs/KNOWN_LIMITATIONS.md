@@ -1,0 +1,26 @@
+# Hạn chế và trạng thái chưa xác minh
+
+Cập nhật: **2026-11-09**. Danh sách này phân biệt giới hạn thiết kế hiện tại với việc chưa đủ bằng chứng triển khai; không thay kết quả nghiên cứu bằng ước đoán.
+
+| Hạng mục                   | Giới hạn / bằng chứng còn thiếu                                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Generation / quality judge | Có pipeline/review strict và test; generation/judge provider thật của đợt nâng cấp vẫn hoãn. **CHƯA CÓ DỮ LIỆU** về correctness/faithfulness/completeness mới                                                |
+| Human review               | Cần chuyên gia thực và đủ item overlap. Kappa có thể null do không đủ mẫu hoặc expected agreement = 1; schema hợp lệ không phải human approval                                                               |
+| Hybrid V2                  | Tool dùng exact cosine in-memory, không đo Chroma production. Chưa có comparison mới trên corpus nghiên cứu thật; không suy statistical significance từ repeats                                              |
+| Nhãn relevance             | Gold không exhaustive không xác định Recall/Precision/AP; grades thiếu không có graded nDCG. Null không phải 0                                                                                               |
+| Word                       | RAG SEGMENT khác trang ảnh LibreOffice. Chưa xác minh fidelity Microsoft Word hoặc mapping segment→PNG; không phát minh page jump. Legacy structure NULL, không backfill ngầm                                |
+| Frozen Word research       | Chưa có trusted full-text endpoint cho nguồn Word frozen; UI công bố unavailable, không lấy live document thay thế                                                                                           |
+| PDF search / OCR           | PDF.js tìm text layer của original. OCR backend không tự thêm text layer vào file; scan gaps được báo. Giới hạn 1.000 trang, 4 triệu ký tự, 1.000 kết quả; có cancellation và thông báo incomplete           |
+| Citation                   | Valid ID hoặc `CITED` chỉ là structural evidence, không khẳng định semantic support. QA fallback tương thích còn tùy `RAG_REQUIRE_CITATIONS`                                                                 |
+| Reading memory             | Opt-in localStorage theo tài khoản/tài liệu/version/locator; không đồng bộ server/cross-device. Reopen mặc định 100%, chỉ Resume rõ ràng mới restore; citation ưu tiên                                       |
+| Telemetry                  | Chỉ trường provider thật sự trả/adapter quan sát. Legacy messages unmeasured; internal SDK retries không nhất thiết quan sát riêng; journal lỗi có retention/drop. Chi phí NULL khi chưa có verified pricing |
+| Admin statistics           | Feedback là ý kiến owner hiện hành, không phải semantic gold. Aggregates không cấp quyền đọc private conversation; research reviews tách chat feedback                                                       |
+| SMTP                       | Có code/templates/token lifecycle/test; chưa có receipt thật. Verification enabled/required mặc định false; không tuyên bố verified email vì gửi mock thành công                                             |
+| UAT                        | Chưa có participant/observations thật. Tool offline chỉ ghi facilitator input; không có completion/satisfaction mới                                                                                          |
+| Hiệu năng                  | Chưa có end-to-end throughput/latency benchmark mới tại môi trường đích; timing của isolated probe có scope, không suy capacity toàn hệ thống                                                                |
+| Storage / scaling          | SQL/file/Chroma không distributed transaction. Worker/FileLock cần shared local filesystem; chưa nghiệm thu nhiều replicas hoặc queue phân tán                                                               |
+| Runtime / deployment       | PostgreSQL 18.6/migration và LibreOffice đã kiểm bằng dữ liệu mẫu riêng. Database ứng dụng trả connection refused ngày 09/11, chưa được migrate. Chưa có public deployment/TLS/domain cho bản nâng cấp |
+| Office isolation           | LibreOffice/text parser chạy local; chưa OS/network sandbox hoàn chỉnh hoặc independent pentest                                                                                                              |
+| Regression / bằng chứng cũ | Kết quả mới nằm trong TEST_REPORT. Manifest 155 protected hashes và backup 230 PNG ngày 01/11 nằm ở thư mục tạm cũ không còn tìm thấy; không khẳng định đã kiểm lại chúng. Browser chạy trên bản sao để giữ ảnh lịch sử |
+
+Nguồn và quy trình tiếp tục: [TEST_REPORT](TEST_REPORT.md), [AI_EVALUATION](AI_EVALUATION.md), [HYBRID_SEARCH_EXPERIMENT](HYBRID_SEARCH_EXPERIMENT.md), [UAT_REPORT](UAT_REPORT.md), [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md), [SECURITY_REVIEW](SECURITY_REVIEW.md). Phần đã đo trước đây giữ nguyên protocol/ngày/bundle lịch sử; không ghi đè để tạo cảm giác kết quả nâng cấp đã được xác nhận.

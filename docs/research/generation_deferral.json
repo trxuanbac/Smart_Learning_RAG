@@ -1,0 +1,8 @@
+{
+  "recorded_at_utc": "2026-10-19T17:36:30.512418+00:00",
+  "user_instruction": "Chỉ hoàn thiện tài liệu, chưa gọi Gemini",
+  "scope": "No new Gemini generation or OOS research calls. Complete documents using measured retrieval evidence.",
+  "generation_status": "DEFERRED_BY_USER",
+  "complete_generation_results": false,
+  "automatic_approval_review": "Previously rejected outbound PDF snippets pending explicit consent; user chose documents only."
+}

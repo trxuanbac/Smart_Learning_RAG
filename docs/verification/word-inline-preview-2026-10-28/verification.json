@@ -1,0 +1,91 @@
+{
+  "verified_at_utc": "2026-10-28T16:18:41.898540+00:00",
+  "scope": "ADMIN document details / original tab: local DOCX preview, legacy DOC extracted text. PDF and saved RAG source locations retain existing behavior.",
+  "checks": {
+    "frontend": {
+      "passed": 423,
+      "test_files": 59,
+      "command": "npm test"
+    },
+    "browser_regression": {
+      "passed": 53,
+      "workers": 1,
+      "includes_new_word_cases": 12,
+      "command": "npx playwright test e2e/admin-word-preview.spec.ts e2e/admin-original-preview.spec.ts e2e/admin-pdf-reading.spec.ts e2e/centered-dialogs.spec.ts e2e/chat-polish.spec.ts e2e/research-reviews.spec.ts e2e/direct-word.spec.ts --workers=1"
+    },
+    "build_typecheck": "passed; existing main-bundle size warning remains",
+    "prettier": "passed",
+    "project_contract_correct": 63,
+    "dependency_versions": {
+      "docx-preview": "0.4.1",
+      "dompurify": "3.4.17",
+      "package_lock_installed_versions_match": true
+    },
+    "independent_read_only_review": "No material findings after StrictMode/fit-observer fixes."
+  },
+  "behavior_verified": [
+    "Genuine OOXML headings, Vietnamese/English text, table and embedded PNG, without changing original download bytes.",
+    "Native100% on open/expansion; actual body zoom and fit-width; native wheel scroll at1440/900/390px.",
+    "Script-disabled same-origin frame for controlled zoom/Escape; restrictive CSP, no active links or remote document requests.",
+    "One authenticated read per session including StrictMode replay, explicit retries, late-response and same-name document isolation.",
+    "Legacy DOC stable extracted segments and escaped text; no invented physical page numbers."
+  ],
+  "diagnostics": [
+    "Pre-implementation admin Word tests failed for missing viewing behavior.",
+    "First browser run exposed duplicate StrictMode requests and queued fit observer overriding expanded100%; targeted failing unit tests reproduced both and pass after fixes.",
+    "First cold browser case encountered Vite dependency optimization reload; stable-run cases pass without increasing global timeouts.",
+    "Build found test-only Node fixture/type issues; unit fixture now uses browser-compatible JSON bytes and build passes."
+  ],
+  "limits": [
+    "DOCX preview is HTML approximation; fonts, shapes, text boxes, automatic pagination and physical Word page numbers are not guaranteed.",
+    "DOC uses existing READY-only /content API and may omit original layout/images/tables.",
+    "25MiB compressed DOCX preview limit; expanded memory/time still depend on document complexity.",
+    "Existing in-flight HTTP/render work is not physically aborted. Closed pending downloads skip parsing, and stale results cannot commit.",
+    "Existing conversation Word-source surface remains unchanged; this upgrade is the ADMIN original-preview surface.",
+    "No Gemini/LLM/SMTP calls, reindexing, migrations, real document mutations or research scores were produced.",
+    "Backend suite was not rerun; source archive and prior acceptance checkpoints remain historical."
+  ],
+  "changed_files_sha256": {
+    "frontend/package.json": "8fc59e6715febe69d64fdf1d355e1a216faecea120784b40732438146e74170f",
+    "frontend/package-lock.json": "e1d57b72d34e5efddd5cbe129a9a0754f50ad67e2e4d0423cc30588326281bdc",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx": "68ed7268a4c2f3ec49c80f372448655d7b799ef5f00ad9c59b2902ff805a8c48",
+    "frontend/src/components/admin-documents/admin-documents.css": "0420f1289042d657c23fe9420ec895320142999803d8dfc655b98c2d54031573",
+    "frontend/src/components/WordDocumentViewer.tsx": "9baa76a6736d02576722e44dbc3d02fa83fab1c515a61737424683891f84943c",
+    "frontend/src/components/word-document-viewer.css": "90caabf6800095341a783d54fd765ba908b674f0fede9735ba967653e927c995",
+    "frontend/src/hooks/useWordDocumentPreview.ts": "3521b6917030a7089ede28989a2980d75d92a33290c8cf4e51864731e4ac27f9",
+    "frontend/src/utils/renderWordPreview.ts": "7a698d1db7098a384a37c441335d8e971d6ef5796a1093c904782893e9ff2001",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.preview.test.tsx": "5cfdbaac16ef1aa95b29e1e8c0491968c44776b8cfc9c0ed9ba8dc6ff4d71249",
+    "frontend/src/components/WordDocumentViewer.test.tsx": "331054d0bd3a6297dfd8d4f4829b43b717cc7873e56284b33cdf54b0f4def76f",
+    "frontend/src/hooks/useWordDocumentPreview.test.tsx": "9706bf2b2d51601284f96a21bb6b85bd5cd757946e4dc23088d9d279fcaccfc6",
+    "frontend/src/utils/renderWordPreview.test.ts": "deaafa7a037f0c2ba20b543a0aef7c0e80bbd11029cc2afe749bf1815a8c83ef",
+    "frontend/src/test/fixtures/word-preview-docx.json": "96039981f9747da89fd863c0efe64395f27da53acdae27ff4fa9490f24febc37",
+    "frontend/e2e/admin-original-preview.spec.ts": "1d4fcb81a2b378e62f1695d59edbfd197393749f5983ea84fd6fdfd639d7f3ae",
+    "frontend/e2e/admin-word-preview.spec.ts": "9146ab66eeac2c1e8c7b2b208e68447bd6e48b1ab624820250697fbf20172a22",
+    "frontend/e2e/wordFixture.ts": "4e317a748fb79eceebf471b339bf368077bf803357622a0c4b86740c59400442",
+    "docs/ADMIN_ORIGINAL_PREVIEW.md": "c91edfbee0d1cf8f1a7097d1ba41739eb2fe14306a839606e600db3064207e19",
+    "docs/ORIGINAL_DOCUMENT_FIDELITY.md": "b04a8e4993c150759318e24ce75647e73a7e5bbb6b9307f4e4b29051ca8d5cbb",
+    "docs/superpowers/plans/2026-10-28-inline-word-preview.md": "3e5a242f80a53efe4ec44ef0e897124f060dc2d270d22bfa361ebfc8128426f3"
+  },
+  "screenshots": [
+    "docx-error-403.png",
+    "docx-error-404.png",
+    "docx-error-409.png",
+    "docx-expanded-390.png",
+    "docx-expanded-900.png",
+    "docx-expanded-desktop.png",
+    "docx-fit-scroll-390.png",
+    "docx-fit-scroll-900.png",
+    "docx-rendered-desktop.png",
+    "docx-stale-response-ignored.png",
+    "legacy-doc-extracted-segments.png"
+  ],
+  "logs": {
+    "frontend": "/private/tmp/smart-learning-rag-word-preview-frontend-final.log",
+    "build": "/private/tmp/smart-learning-rag-word-preview-build.log",
+    "browser_regression": "/private/tmp/smart-learning-rag-word-preview-browser-regression.log",
+    "word_browser": "/private/tmp/smart-learning-rag-word-preview-browser-fixed.log",
+    "format": "/private/tmp/smart-learning-rag-word-preview-format.log",
+    "contract": "/private/tmp/smart-learning-rag-word-preview-contract.log"
+  },
+  "historical_screenshots_preserved": 173
+}

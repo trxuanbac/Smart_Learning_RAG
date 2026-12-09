@@ -1,0 +1,52 @@
+W1022 19:18:12.844000 9205 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+.................................................................        [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+tests/business/test_answer_quality_integration.py: 16 warnings
+tests/business/test_chat.py: 29 warnings
+tests/business/test_chat_streaming.py: 14 warnings
+tests/business/test_conversations.py: 4 warnings
+tests/business/test_documents.py: 37 warnings
+tests/business/test_followup_questions.py: 20 warnings
+tests/business/test_ocr_upload.py: 2 warnings
+tests/evaluation/test_answer_quality_pipeline.py: 12 warnings
+tests/evaluation/test_gemini_web_runner.py: 3 warnings
+tests/evaluation/test_research_pipeline.py: 12 warnings
+tests/evaluation/test_upgrade_cli.py: 32 warnings
+tests/evaluation/test_upgrade_provenance.py: 18 warnings
+tests/evaluation/test_web_runner.py: 15 warnings
+tests/rag/test_hybrid_retrieval.py: 189 warnings
+tests/rag/test_indexing_service.py: 37 warnings
+tests/rag/test_ocr_processor.py: 3 warnings
+tests/rag/test_retrieval_evaluation.py: 10 warnings
+tests/rag/test_retriever.py: 14 warnings
+tests/rag/test_vector_store.py: 66 warnings
+  /Users/chuoi/DATN/smart-learning-rag/backend/.venv/lib/python3.12/site-packages/chromadb/api/models/CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1001 passed, 538 warnings in 103.43s (0:01:43)
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

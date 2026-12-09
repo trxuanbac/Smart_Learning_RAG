@@ -1,0 +1,22 @@
+
+Running 15 tests using 1 worker
+
+(node:39044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 1440px (2.1s)
+  ✓   2 e2e/chat-polish.spec.ts:169:3 › chat keeps long content contained and supports keyboard drafts at 1440px (1.1s)
+  ✓   3 e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 390px (1.5s)
+  ✓   4 e2e/chat-polish.spec.ts:169:3 › chat keeps long content contained and supports keyboard drafts at 390px (1.5s)
+  ✓   5 e2e/chat-polish.spec.ts:231:1 › mobile conversation history exposes retry and recovers without losing a draft (910ms)
+  ✓   6 e2e/chat-polish.spec.ts:251:1 › a conversation with no saved sources makes no evidence claim (1.5s)
+  ✓   7 e2e/sidebar-toggle.spec.ts:74:5 › STUDENT can hide and restore the sidebar without losing work at 1440px (1.0s)
+  ✓   8 e2e/sidebar-toggle.spec.ts:74:5 › STUDENT can hide and restore the sidebar without losing work at 900px (792ms)
+  ✓   9 e2e/sidebar-toggle.spec.ts:74:5 › STUDENT can hide and restore the sidebar without losing work at 390px (754ms)
+  ✓  10 e2e/sidebar-toggle.spec.ts:74:5 › LECTURER can hide and restore the sidebar without losing work at 1440px (698ms)
+  ✓  11 e2e/sidebar-toggle.spec.ts:74:5 › LECTURER can hide and restore the sidebar without losing work at 900px (712ms)
+  ✓  12 e2e/sidebar-toggle.spec.ts:74:5 › LECTURER can hide and restore the sidebar without losing work at 390px (675ms)
+  ✓  13 e2e/sidebar-toggle.spec.ts:74:5 › ADMIN can hide and restore the sidebar without losing work at 1440px (734ms)
+  ✓  14 e2e/sidebar-toggle.spec.ts:74:5 › ADMIN can hide and restore the sidebar without losing work at 900px (780ms)
+  ✓  15 e2e/sidebar-toggle.spec.ts:74:5 › ADMIN can hide and restore the sidebar without losing work at 390px (686ms)
+
+  15 passed (16.2s)

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-26T08:52:14.566399+00:00",
+  "client_date": "2026-10-26",
+  "scope": "DOCX raster OCR, stable indexed Word source snapshots, scoped byte-identical upload reuse, owned answer feedback, separate supplemental evaluation tooling and refreshed academic documents",
+  "backend": {
+    "passed": 1620,
+    "skipped": 1,
+    "warnings": 792,
+    "command": "cd backend && .venv/bin/python -m pytest tests -q",
+    "skip_reason": "Opt-in isolated Docker backup rehearsal not requested in this run"
+  },
+  "frontend": {
+    "passed": 339,
+    "test_files": 48,
+    "typecheck_and_build": "passed",
+    "formatting": "passed",
+    "build_warning": "Main JS chunk 500.36 kB slightly exceeds Vite default 500 kB warning; build succeeds"
+  },
+  "browser": {
+    "passed": 110,
+    "skipped": 2,
+    "scope": "Synthetic intercepted API fixtures at desktop/mobile sizes; optional real-backend harness skipped"
+  },
+  "static_checks": {
+    "ruff": "passed",
+    "pip_check": "passed",
+    "project_contract_correct": 63,
+    "project_contract_total": 63,
+    "dependency_manifests_unchanged": true
+  },
+  "database": {
+    "private_offline_backup_created": true,
+    "revision_before": "c4f8a1d92e70",
+    "revision_after": "a92d7ef403b1",
+    "old_columns_and_row_counts_preserved_tables": 8,
+    "application_originals_and_indexes_not_rebuilt": true
+  },
+  "local_runtime": {
+    "backend_health": 200,
+    "frontend_login": 200,
+    "versioned_openapi": 200,
+    "new_feedback_and_upload_response_contracts_verified": true
+  },
+  "academic": {
+    "pdf_pages": 68,
+    "all_pdf_pages_a4": true,
+    "pptx_slides": 18,
+    "speaker_notes": 17,
+    "manifest_entries_verified": 14,
+    "visual_review": "academic-artifact-review.json",
+    "independent_human_review": false,
+    "word_toc_requires_editor_update": true
+  },
+  "research": {
+    "protected_historical_files_unchanged": 72,
+    "new_llm_calls": 0,
+    "new_official_research_scores": false,
+    "new_word_labels": false,
+    "new_human_participants": false,
+    "generation_status": "DEFERRED_BY_USER",
+    "supplemental_templates": "EMPTY_NOT_RESULTS"
+  },
+  "implementation_boundaries": {
+    "binary_doc_embedded_image_ocr": false,
+    "docx_raster_image_ocr": true,
+    "word_to_pdf_normalization": false,
+    "old_ready_documents_automatically_reindexed": false,
+    "feedback_is_verified_correctness": false,
+    "distributed_dedup_or_quotas": false,
+    "public_deployment": false,
+    "real_smtp_email_sent": false
+  },
+  "validation_history": [
+    {
+      "run": "initial_full_backend",
+      "outcome": "terminated at native Chroma resource exhaustion; temporary clients accumulated >2000 threads"
+    },
+    {
+      "fix": "test-only Client.close lifecycle cleanup",
+      "evidence": "chroma-client-lifecycle-stress.json",
+      "stress_scopes": 24,
+      "native_threads_before": 1,
+      "native_threads_after": 1
+    },
+    {
+      "run": "second_full_backend",
+      "outcome": "1619 passed; one slide-label regression failed; PDF/Word label restored and focused4 passed"
+    },
+    {
+      "run": "final_full_backend",
+      "outcome": "1620 passed,1 skipped"
+    }
+  ],
+  "raw_logs": {
+    "backend": {
+      "local_path": "/tmp/smart-learning-rag-completion-backend-verified.log",
+      "sha256": "21275d8bde457ea4c43086df9f8fc8c94a0a3af001fc02c4f534c53cbbf0fa3e"
+    },
+    "frontend": {
+      "local_path": "/tmp/smart-learning-rag-completion-frontend-full.log",
+      "sha256": "f2d1590fffcaec8283819b3baf6a882d2a5bd70ccb5b3d804c1fbf4c5dc75516"
+    },
+    "browser": {
+      "local_path": "/tmp/smart-learning-rag-completion-browser-full.log",
+      "sha256": "17c6e2735b678279a2562c1ff8b3b93d2373ad89fa9825c02d4a4c4e65ba24b4"
+    },
+    "build": {
+      "local_path": "/tmp/smart-learning-rag-completion-build.log",
+      "sha256": "c1f8a3196e1031d8569cafee4ad952478f8017061aadf7fd739107153ffb6b4d"
+    },
+    "ruff": {
+      "local_path": "/tmp/smart-learning-rag-completion-ruff-verified.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "contract": {
+      "local_path": "/tmp/smart-learning-rag-completion-contract-verified.log",
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f"
+    },
+    "pip": {
+      "local_path": "/tmp/smart-learning-rag-completion-pip.log",
+      "sha256": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e"
+    },
+    "format": {
+      "local_path": "/tmp/smart-learning-rag-completion-format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    "academic": {
+      "local_path": "/tmp/smart-learning-rag-completion-academic-final.log",
+      "sha256": "0e7443c57efd9a7286aff04f55bdba598cb5d90bd6acb49ad5ce23db1b44542c"
+    }
+  },
+  "raw_log_policy": "Raw logs stay local and are excluded from the source distribution.",
+  "source_distribution": {
+    "member_and_workspace_hashes_verified": true,
+    "source_file_count": 936,
+    "final_archive_hash_record": "docs/submission/delivery_acceptance.json",
+    "private_originals_models_keys_backups_excluded": true
+  }
+}

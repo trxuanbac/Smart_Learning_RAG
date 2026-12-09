@@ -1,0 +1,225 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/layouts/WorkspaceLayout.test.tsx
+
+
+ RUN  v3.2.7 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/layouts/WorkspaceLayout.test.tsx (4 tests | 4 failed) 4187ms
+   × logout icon opens confirmation and keeps session until confirmed 1078ms
+     → Unable to find role="dialog" and name "Đăng xuất tài khoản?"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × cancel logout preserves the session and restores focus to the trigger 1038ms
+     → Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × Escape dismisses logout confirmation without ending the session 1037ms
+     → Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × explicit logout confirmation clears the application session and returns to login 1032ms
+     → Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/layouts/WorkspaceLayout.test.tsx > logout icon opens confirmation and keeps session until confirmed
+TestingLibraryElementError: Unable to find role="dialog" and name "Đăng xuất tài khoản?"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/layouts/WorkspaceLayout.test.tsx:36:31
+     34|   show();
+     35|   await userEvent.click(await screen.findByRole("button", { name: "Đăn…
+     36|   const dialog = await screen.findByRole("dialog", { name: "Đăng xuất …
+       |                               ^
+     37|   expect(within(dialog).getByRole("button", { name: "Hủy" })).toBeInTh…
+     38|   expect(within(dialog).getByRole("button", { name: "Đăng xuất" })).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/layouts/WorkspaceLayout.test.tsx > cancel logout preserves the session and restores focus to the trigger
+TestingLibraryElementError: Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/layouts/WorkspaceLayout.test.tsx:47:31
+     45|   const trigger = await screen.findByRole("button", { name: "Đăng xuất…
+     46|   await userEvent.click(trigger);
+     47|   const dialog = await screen.findByRole("dialog");
+       |                               ^
+     48|   await waitFor(() => expect(within(dialog).getByRole("button", { name…
+     49|   await userEvent.click(within(dialog).getByRole("button", { name: "Hủ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/layouts/WorkspaceLayout.test.tsx > Escape dismisses logout confirmation without ending the session
+TestingLibraryElementError: Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/layouts/WorkspaceLayout.test.tsx:59:16
+     57|   show();
+     58|   await userEvent.click(await screen.findByRole("button", { name: "Đăn…
+     59|   await screen.findByRole("dialog");
+       |                ^
+     60|   await userEvent.keyboard("{Escape}");
+     61|   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/layouts/WorkspaceLayout.test.tsx > explicit logout confirmation clears the application session and returns to login
+TestingLibraryElementError: Unable to find role="dialog"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mTrang đăng nhập[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/layouts/WorkspaceLayout.test.tsx:68:31
+     66|   show();
+     67|   await userEvent.click(await screen.findByRole("button", { name: "Đăn…
+     68|   const dialog = await screen.findByRole("dialog");
+       |                               ^
+     69|   await userEvent.click(within(dialog).getByRole("button", { name: "Đă…
+     70|   expect(await screen.findByText("Trang đăng nhập")).toBeInTheDocument…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  15:39:43
+   Duration  5.04s (transform 103ms, setup 174ms, collect 131ms, tests 4.19s, environment 315ms, prepare 47ms)
+

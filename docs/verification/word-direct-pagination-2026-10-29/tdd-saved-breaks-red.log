@@ -1,0 +1,58 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/utils/renderWordPreview.test.ts
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/utils/renderWordPreview.test.ts (6 tests | 2 failed) 179ms
+   × honors a saved Word page break inside a run without duplicating or losing text 24ms
+   × a continuous section stays on the same sheet 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > honors a saved Word page break inside a run without duplicating or losing text
+AssertionError: expected [ <section …(2)>…(3)</section> ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/utils/renderWordPreview.test.ts:57:18
+     55|   const doc = new DOMParser().parseFromString(await renderWordPreview(…
+     56|   const sheets = [...doc.querySelectorAll("section.word-document")];
+     57|   expect(sheets).toHaveLength(2);
+       |                  ^
+     58|   expect(sheets[0].querySelector("article")?.textContent).toBe("Trang …
+     59|   expect(sheets[1].querySelector("article")?.textContent).toBe("Sau ng…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > a continuous section stays on the same sheet
+AssertionError: expected <section …(2)>…(3)</section>
+…(1) to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/utils/renderWordPreview.test.ts:72:57
+     70| test("a continuous section stays on the same sheet", async () => {
+     71|   const doc = new DOMParser().parseFromString(await renderWordPreview(…
+     72|   expect(doc.querySelectorAll("section.word-document")).toHaveLength(1…
+       |                                                         ^
+     73|   expect(doc.querySelectorAll("section.word-document > article")).toHa…
+     74|   expect(doc.querySelector("article")?.textContent).toContain("Kết thú…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  21:37:02
+   Duration  800ms (transform 50ms, setup 125ms, import 29ms, tests 179ms, environment 364ms)
+

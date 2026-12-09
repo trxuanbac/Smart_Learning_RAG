@@ -1,0 +1,10 @@
+{
+  "html_sha256": "c8279344301d5893283813d9178084ada930867156df106fcf24643803035061",
+  "pdf_sha256": "dc68b985e97a714ffd32483dc0ba8d0258cf9070f83138658fed3e094acef87e",
+  "pdf_page_count": 46,
+  "question_count": 30,
+  "tool": "local Chromium; external resources blocked",
+  "independent_human_review": "NOT_RECORDED",
+  "dataset_version": 2,
+  "study_status": "POST_EVALUATION_LABEL_REVISION_NOT_EVALUATED"
+}

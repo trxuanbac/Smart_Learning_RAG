@@ -1,0 +1,9 @@
+{
+  "backend_health": 200,
+  "frontend_login": 200,
+  "versioned_openapi": 200,
+  "checked_at_utc": "2026-10-26T09:34:21.643129+00:00",
+  "word_fidelity_metadata_live": true,
+  "real_llm_calls": 0,
+  "scope": "Read-only HTTP health/login/OpenAPI; no user authentication, upload or question request"
+}

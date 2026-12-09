@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_native_word_preview_requires_authentication _______________
+
+client = <starlette.testclient.TestClient object at 0x115950500>
+
+    def test_native_word_preview_requires_authentication(client) -> None:
+        """A native preview must never expose the stored original without authentication."""
+        response = client.get("/api/v1/documents/00000000-0000-0000-0000-000000000001/preview")
+>       assert response.status_code == 401
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/business/test_word_preview.py:7: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-31T20:25:32+0700 INFO app.main: Application started
+----------------------------- Captured stderr call -----------------------------
+2026-10-31T20:25:32+0700 INFO app.operations.request_metrics: request_id=b397b255d81346819b63de8527ee93e5 method=GET route=UNMATCHED status=404 complete=True duration_ms=30.071
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=b397b255d81346819b63de8527ee93e5 method=GET route=UNMATCHED status=404 complete=True duration_ms=30.071
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-31T20:25:32+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+=============================== warnings summary ===============================
+tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/business/test_word_preview.py::test_native_word_preview_requires_authentication
+1 failed, 5 warnings in 1.82s
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

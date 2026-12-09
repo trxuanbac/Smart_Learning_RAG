@@ -1,0 +1,21 @@
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+tests/business/test_direct_word_upload.py: 27 warnings
+tests/business/test_word_upload.py: 11 warnings
+  /Users/chuoi/DATN/smart-learning-rag/backend/.venv/lib/python3.12/site-packages/chromadb/api/models/CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 43 warnings in 11.32s
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

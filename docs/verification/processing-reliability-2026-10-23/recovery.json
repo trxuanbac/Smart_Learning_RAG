@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-10-23T02:56:33.482008+00:00",
+  "backup": "backend/data/backups/pre-processing-migration-20261022.tar.gz",
+  "backup_sha256": "0939d0a74d3ec5fdaaa7d824150d56a17131d386ee9a3c8ea036a4e93b2df043",
+  "backup_bytes": 39463240,
+  "restore_database": "smart_learning_rag_restore_20261023_e29ba5",
+  "restore_directory": "backend/data/recovery_validation/smart_learning_rag_restore_20261023_e29ba5",
+  "all_eight_business_table_counts_match": true,
+  "row_counts": {
+    "users": 3,
+    "majors": 2,
+    "subjects": 4,
+    "documents": 2,
+    "document_chunks": 115,
+    "conversations": 5,
+    "messages": 12,
+    "message_sources": 30
+  },
+  "document_paths_remapped": 2,
+  "two_original_pdf_hashes_match": true,
+  "frozen_dataset_protocol_hashes_match": true,
+  "local_and_restored_migration_head": "67ad48c12ef0",
+  "external_llm_calls": 0,
+  "restored_files_hash_verified": 97,
+  "file_hash_check_scope": "All restored filesystem payloads before opening a restored Chroma client.",
+  "restored_chroma_searchable": true,
+  "restored_chroma_chunk_count": 115,
+  "restored_embedding_dimension": 384
+}

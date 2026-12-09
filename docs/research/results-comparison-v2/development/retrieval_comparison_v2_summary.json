@@ -1,0 +1,415 @@
+{
+  "total_questions": 15,
+  "scored_questions": 12,
+  "out_of_scope_questions": 3,
+  "repetitions": 3,
+  "top_k": 5,
+  "strategies": {
+    "bm25": {
+      "metrics": {
+        "hit_at_1": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_3": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_5": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "mrr": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "known_source_coverage_at_k": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "recall_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "ndcg_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "average_precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "candidate_return_rate": {
+          "value": 1.0,
+          "numerator": 3.0,
+          "denominator": 3,
+          "sample_count": 3
+        },
+        "answer_refusal_rate": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "embedding_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "reranking_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        }
+      },
+      "latency": {
+        "average_ms": 2.403693577798549,
+        "p50_ms": 2.3204169992823154,
+        "p95_ms": 3.2082749981782395,
+        "invocation_count": 45,
+        "question_count": 15
+      }
+    },
+    "hybrid": {
+      "metrics": {
+        "hit_at_1": {
+          "value": 0.75,
+          "numerator": 9.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_3": {
+          "value": 0.9166666666666666,
+          "numerator": 11.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_5": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "mrr": {
+          "value": 0.85,
+          "numerator": 10.2,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "known_source_coverage_at_k": {
+          "value": 1.0,
+          "numerator": 12.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "recall_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "ndcg_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "average_precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "candidate_return_rate": {
+          "value": 1.0,
+          "numerator": 3.0,
+          "denominator": 3,
+          "sample_count": 3
+        },
+        "answer_refusal_rate": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "embedding_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "reranking_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        }
+      },
+      "latency": {
+        "average_ms": 4.49438615550106,
+        "p50_ms": 4.409041997860186,
+        "p95_ms": 5.352733602194348,
+        "invocation_count": 45,
+        "question_count": 15
+      }
+    },
+    "vector": {
+      "metrics": {
+        "hit_at_1": {
+          "value": 0.75,
+          "numerator": 9.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_3": {
+          "value": 0.9166666666666666,
+          "numerator": 11.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "hit_at_5": {
+          "value": 0.9166666666666666,
+          "numerator": 11.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "mrr": {
+          "value": 0.8333333333333334,
+          "numerator": 10.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "known_source_coverage_at_k": {
+          "value": 0.9166666666666666,
+          "numerator": 11.0,
+          "denominator": 12,
+          "sample_count": 12
+        },
+        "precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "recall_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "ndcg_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "average_precision_at_k": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "candidate_return_rate": {
+          "value": 1.0,
+          "numerator": 3.0,
+          "denominator": 3,
+          "sample_count": 3
+        },
+        "answer_refusal_rate": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "embedding_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        },
+        "reranking_cost": {
+          "value": null,
+          "numerator": null,
+          "denominator": 0,
+          "sample_count": 0
+        }
+      },
+      "latency": {
+        "average_ms": 6.1307537333858715,
+        "p50_ms": 2.1737919996667188,
+        "p95_ms": 15.481607799301853,
+        "invocation_count": 45,
+        "question_count": 15
+      }
+    }
+  },
+  "paired_differences": {
+    "bm25_minus_vector": {
+      "hit_at_1": {
+        "value": 0.25,
+        "numerator": 3.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "hit_at_3": {
+        "value": 0.08333333333333333,
+        "numerator": 1.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "hit_at_5": {
+        "value": 0.08333333333333333,
+        "numerator": 1.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "mrr": {
+        "value": 0.16666666666666666,
+        "numerator": 2.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "known_source_coverage_at_k": {
+        "value": 0.08333333333333333,
+        "numerator": 1.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "precision_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "recall_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "ndcg_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "average_precision_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "candidate_return_rate": {
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 3,
+        "sample_count": 3
+      },
+      "latency_ms": {
+        "value": -3.727060155587323,
+        "numerator": -55.90590233380984,
+        "denominator": 15,
+        "sample_count": 15
+      }
+    },
+    "hybrid_minus_vector": {
+      "hit_at_1": {
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "hit_at_3": {
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "hit_at_5": {
+        "value": 0.08333333333333333,
+        "numerator": 1.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "mrr": {
+        "value": 0.01666666666666667,
+        "numerator": 0.20000000000000004,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "known_source_coverage_at_k": {
+        "value": 0.08333333333333333,
+        "numerator": 1.0,
+        "denominator": 12,
+        "sample_count": 12
+      },
+      "precision_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "recall_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "ndcg_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "average_precision_at_k": {
+        "value": null,
+        "numerator": null,
+        "denominator": 0,
+        "sample_count": 0
+      },
+      "candidate_return_rate": {
+        "value": 0.0,
+        "numerator": 0.0,
+        "denominator": 3,
+        "sample_count": 3
+      },
+      "latency_ms": {
+        "value": -1.6363675778848117,
+        "numerator": -24.545513668272175,
+        "denominator": 15,
+        "sample_count": 15
+      }
+    }
+  },
+  "interpretation": "Descriptive paired question means; repeats are not independent labels; unknown judgments stay null; primary-only gold cannot establish exhaustive Recall/Precision/nDCG/AP; no answer quality/refusal, monetary costs, statistical significance or human approval is inferred. Latency is in-memory exact search, not Chroma production latency; small-sample p95 is unstable."
+}

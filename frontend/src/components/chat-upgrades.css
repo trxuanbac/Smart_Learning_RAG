@@ -1,0 +1,290 @@
+.chat-evidence-layout {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+.chat-evidence-layout.has-evidence {
+  grid-template-columns:
+    minmax(320px, 1fr)
+    14px
+    minmax(340px, var(--evidence-panel-width, 46%));
+}
+.chat-evidence-layout.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+.evidence-split-resizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 6px;
+}
+.evidence-split-grip {
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background: #d5e2dd;
+  transition:
+    background 150ms ease,
+    height 150ms ease;
+}
+.evidence-split-resizer:hover .evidence-split-grip,
+.evidence-split-resizer:focus-visible .evidence-split-grip,
+.chat-evidence-layout.is-resizing .evidence-split-grip {
+  height: 64px;
+  background: #0f766e;
+}
+.evidence-quick-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  background: #f8fbfa;
+  scrollbar-width: thin;
+}
+.evidence-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  min-height: 27px;
+  padding: 3px 9px;
+  border: 1px solid #d7e4df;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #365049;
+  font-size: 11px;
+  font-weight: 550;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.evidence-quick-chip:hover:not(:disabled) {
+  background: #edf7f3;
+  border-color: #9ec8bb;
+}
+.evidence-quick-chip.active {
+  background: #0f766e;
+  border-color: #0d665f;
+  color: #ffffff;
+  font-weight: 600;
+}
+.chat-evidence-conversation {
+  min-width: 0;
+}
+.chat-evidence-layout.has-evidence .conversation-sidebar {
+  display: none;
+}
+.chat-evidence-layout.has-evidence .chat-mobile-action {
+  display: inline-flex;
+}
+.pdf-evidence-panel {
+  min-width: 0;
+  height: calc(100dvh - 126px);
+  min-height: 500px;
+  overflow: auto;
+  border: 1px solid var(--color-border, #e3e8e7);
+  border-radius: 9px;
+  background: var(--color-card, #fff);
+}
+.pdf-evidence-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-card, #fff);
+  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pdf-evidence-header > div {
+  flex: 1;
+}
+.pdf-evidence-header h2 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+.pdf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border, #e3e8e7);
+}
+.pdf-toolbar .button {
+  padding: 6px;
+  min-height: 34px;
+}
+.pdf-toolbar label {
+  display: flex;
+  flex-direction: row;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pdf-toolbar input {
+  width: 58px;
+  padding: 5px;
+}
+.pdf-page-scroll {
+  overflow: auto;
+  padding: 10px;
+  max-width: 100%;
+}
+.pdf-page-canvas {
+  position: relative;
+  width: max-content;
+  line-height: 0;
+  margin-inline: auto;
+  background: white;
+}
+.pdf-page-canvas canvas {
+  display: block;
+}
+.pdf-evidence-highlight {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(250 204 21 / 32%);
+  border: 1px solid rgb(180 130 0 / 25%);
+}
+.pdf-match-note {
+  line-height: 1.6;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border, #e3e8e7);
+}
+.pdf-source-excerpt {
+  padding: 12px;
+  border-top: 1px solid var(--color-border, #e3e8e7);
+  font-size: 12px;
+}
+.pdf-source-excerpt summary {
+  cursor: pointer;
+  color: var(--color-primary, #0f766e);
+  font-weight: 600;
+}
+.pdf-source-excerpt p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.answer-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.answer-copy .button {
+  min-height: 30px;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+.summary-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.summary-range input {
+  width: 68px;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.summary-range label {
+  font-size: 11px;
+  color: var(--color-muted-foreground, #64716f);
+}
+.summary-range .button {
+  min-height: 32px;
+  font-size: 12px;
+}
+@media (max-width: 1099px) {
+  .chat-evidence-layout.has-evidence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evidence-split-resizer {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .summary-range {
+    width: 100%;
+  }
+  .chat-header {
+    flex-wrap: wrap;
+  }
+  .pdf-toolbar label {
+    flex: 1;
+  }
+}
+
+/* Shared native PDF reading surface. Page placeholders keep document scrolling stable. */
+.pdf-document-viewer {
+  position: relative;
+  min-width: 0;
+}
+.pdf-page-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 100%;
+}
+.pdf-page-slot {
+  flex: 0 0 auto;
+  background: white;
+}
+.pdf-page-scroll {
+  overflow-anchor: none;
+  touch-action: pan-x pan-y;
+}
+.pdf-page-scroll:focus-visible {
+  outline: 2px solid var(--color-primary, #0f766e);
+  outline-offset: -2px;
+}
+.pdf-fit-page:not(.pdf-continuous) .pdf-page-scroll {
+  height: 72dvh;
+  max-height: 72dvh;
+}
+.pdf-viewer-status {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 9px;
+  border: 1px solid var(--color-border, #e3e8e7);
+  border-radius: 4px;
+  background: var(--color-card, #fff);
+  pointer-events: none;
+}
+.pdf-toolbar-divider {
+  height: 18px;
+  width: 1px;
+  margin-inline: 4px;
+  background: var(--color-border, #e3e8e7);
+}
+.pdf-zoom-value {
+  min-width: 44px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-foreground, #64716f);
+}
+.pdf-toolbar [aria-pressed="true"] {
+  background: var(--color-muted, #eff4f3);
+  color: var(--color-foreground, #18302b);
+}

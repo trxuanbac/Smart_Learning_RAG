@@ -1,0 +1,139 @@
+W1025 22:18:01.544000 86609 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+............................................................F........... [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+..............................................................s......... [ 49%]
+..........................................................s.ss.....ss... [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+................................F....................................... [ 99%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_____________ test_pdf_contains_real_vietnamese_text_and_a4_pages ______________
+
+document_project = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-150/test_pdf_contains_real_vietnam0/project')
+
+    @pytest.mark.skipif(PANDOC is None or shutil.which("node") is None, reason="PDF requires local document tools")
+    def test_pdf_contains_real_vietnamese_text_and_a4_pages(document_project: Path) -> None:
+        import pymupdf
+    
+>       _builder()(project_root=document_project, pandoc=PANDOC, pdf=True)
+
+tests/evaluation/test_graduation_documents.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/evaluation/graduation_documents.py:303: in build_graduation_documents
+    _run([str(node), str(pdf_helper), "--project-root", str(root), "--html", str(staging / "thesis.html"), "--output", str(staging / "thesis.pdf")], root)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+command = ['/usr/local/bin/node', '/Users/chuoi/DATN/smart-learning-rag/frontend/scripts/render_graduation_pdf.mjs', '--project-...00gn/T/pytest-of-chuoi/pytest-150/test_pdf_contains_real_vietnam0/project/.graduation-build-eu_saso0/thesis.html', ...]
+root = PosixPath('/private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-150/test_pdf_contains_real_vietnam0/project')
+content = None
+
+    def _run(command: list[str], root: Path, *, content: str | None = None) -> str:
+        try:
+            result = subprocess.run(
+                command, cwd=root, input=content, capture_output=True,
+                text=True, check=False, timeout=180,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ValueError(f"Document tool could not run ({command[0]}): {exc}") from exc
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip()
+>           raise ValueError(f"Document tool failed ({Path(command[0]).name}): {detail}")
+E           ValueError: Document tool failed (node): Error: browserType.launch: Target page, context or browser has been closed
+E           Browser logs:
+E           
+E           <launching> /Users/chuoi/DATN/smart-learning-rag/backend/data/playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/playwright_chromiumdev_profile-Pya8vf --remote-debugging-pipe --no-startup-window
+E           <launched> pid=88670
+E           [pid=88670][err] [1025/222038.539194:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+E           [pid=88670][err] [1025/222038.559690:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+E           [pid=88670][err] [1025/222038.562947:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+E           [pid=88670][err] [1025/222038.570273:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.88670: Permission denied (1100)
+E           Call log:
+E           [2m  - <launching> /Users/chuoi/DATN/smart-learning-rag/backend/data/playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/playwright_chromiumdev_profile-Pya8vf --remote-debugging-pipe --no-startup-window[22m
+E           [2m  - <launched> pid=88670[22m
+E           [2m  - [pid=88670][err] [1025/222038.539194:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+E           [2m  - [pid=88670][err] [1025/222038.559690:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+E           [2m  - [pid=88670][err] [1025/222038.562947:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+E           [2m  - [pid=88670][err] [1025/222038.570273:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.88670: Permission denied (1100)[22m
+E           [2m  - [pid=88670] <gracefully close start>[22m
+E           [2m  - [pid=88670] <kill>[22m
+E           [2m  - [pid=88670] <will force kill>[22m
+E           [2m  - [pid=88670] exception while trying to kill process: Error: kill EPERM[22m
+E           [2m  - [pid=88670] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+E           [2m  - [pid=88670] starting temporary directories cleanup[22m
+E           [2m  - [pid=88670] finished temporary directories cleanup[22m
+E           [2m  - [pid=88670] <gracefully close end>[22m
+
+app/evaluation/graduation_documents.py:63: ValueError
+_______ test_project_contract_audit_has_no_missing_or_inconsistent_names _______
+
+    def test_project_contract_audit_has_no_missing_or_inconsistent_names() -> None:
+        findings = audit_contract()
+        assert findings
+>       assert all(status == "CORRECT" for status in findings.values()), findings
+E       AssertionError: {'/api/v1': 'CORRECT', 'Chroma collection document_chunks': 'CORRECT', 'ChromaVectorStore': 'CORRECT', 'Conversation': 'CORRECT', ...}
+E       assert False
+E        +  where False = all(<generator object test_project_contract_audit_has_no_missing_or_inconsistent_names.<locals>.<genexpr> at 0x1333cde50>)
+
+tests/test_contract.py:9: AssertionError
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+tests/business/test_answer_language.py: 22 warnings
+tests/business/test_answer_quality_integration.py: 26 warnings
+tests/business/test_chat.py: 42 warnings
+tests/business/test_chat_error_messages.py: 56 warnings
+tests/business/test_chat_streaming.py: 35 warnings
+tests/business/test_conversations.py: 6 warnings
+tests/business/test_documents.py: 50 warnings
+tests/business/test_followup_questions.py: 28 warnings
+tests/business/test_long_summaries.py: 40 warnings
+tests/business/test_ocr_upload.py: 3 warnings
+tests/business/test_usage_enforcement.py: 2 warnings
+tests/evaluation/test_answer_quality_pipeline.py: 12 warnings
+tests/evaluation/test_gemini_web_runner.py: 3 warnings
+tests/evaluation/test_research_pipeline.py: 12 warnings
+tests/evaluation/test_upgrade_cli.py: 32 warnings
+tests/evaluation/test_upgrade_provenance.py: 18 warnings
+tests/evaluation/test_web_runner.py: 15 warnings
+tests/rag/test_hybrid_retrieval.py: 189 warnings
+tests/rag/test_indexing_progress.py: 13 warnings
+tests/rag/test_indexing_service.py: 37 warnings
+tests/rag/test_ocr_processor.py: 3 warnings
+tests/rag/test_retrieval_evaluation.py: 10 warnings
+tests/rag/test_retriever.py: 14 warnings
+tests/rag/test_vector_store.py: 66 warnings
+  /Users/chuoi/DATN/smart-learning-rag/backend/.venv/lib/python3.12/site-packages/chromadb/api/models/CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/operations/test_compose_backup_docker.py:23: Set RUN_DOCKER_OPERATION_TESTS=1 for the isolated Docker backup rehearsal
+SKIPPED [1] tests/operations/test_offline_recovery.py:358: OS sandbox denies process inspection; PID checks are best effort
+SKIPPED [4] tests/operations/test_production_compose.py:237: Local Docker daemon unavailable or socket access restricted
+FAILED tests/evaluation/test_graduation_documents.py::test_pdf_contains_real_vietnamese_text_and_a4_pages
+FAILED tests/test_contract.py::test_project_contract_audit_has_no_missing_or_inconsistent_names
+2 failed, 1443 passed, 6 skipped, 739 warnings in 234.42s (0:03:54)
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

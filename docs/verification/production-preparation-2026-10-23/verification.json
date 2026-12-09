@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-23T13:56:51.482545+00:00",
+  "scope": "Free local production deployment preparation; no cloud provisioning or public cutover.",
+  "backend": {
+    "passed": 1179,
+    "skipped": 1,
+    "warnings": 675,
+    "cwd": "backend",
+    "command": ".venv/bin/python -m pytest tests -q",
+    "skip_reason": "Opt-in Docker backup rehearsal was run separately",
+    "post_type_annotation_focused_passed": 55
+  },
+  "frontend": {
+    "unit_passed": 161,
+    "unit_files": 19,
+    "fixture_e2e_passed": 40,
+    "fixture_e2e_skipped": 2,
+    "skip_reason": "Optional real-backend harness not enabled",
+    "build": "passed",
+    "vitest": "4.1.12",
+    "npm_audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "production_proxy": {
+    "passed": 7,
+    "offline_caddy_validate": true,
+    "nginx_config_and_real_requests": true,
+    "trusted_client_rate_limits": true,
+    "untrusted_forwarding_spoof_refused": true,
+    "published_test_ports": 0,
+    "current_frontend_image_rerun": true
+  },
+  "backup_rehearsal": {
+    "actual_docker_and_postgresql": "passed",
+    "restored_business_tables": 8,
+    "archive_payload_files": 4,
+    "synthetic_major_restored": true,
+    "pdf_hash_matches": true,
+    "originally_running_fixture_writers_resumed": 3,
+    "fixture_resources_cleaned": true,
+    "user_data_used": false,
+    "real_app_services_stopped": false,
+    "automatic_schedule_installed": false
+  },
+  "container_images": {
+    "backend": "build_passed",
+    "frontend": "build_passed",
+    "backend_pip_check": "passed",
+    "fresh_research_and_ocr_volumes_nonroot_writable": true,
+    "locked_runtime_linux_dependencies": false
+  },
+  "contract": {
+    "correct": 63,
+    "total": 63
+  },
+  "ruff": "passed_app_scripts_tests",
+  "pip_check": "passed",
+  "preservation": {
+    "frozen_inputs": {
+      "backend/data/uploads/6a3fabbe-8e54-49e6-9021-6678d9e78c02.pdf": true,
+      "backend/data/uploads/6410c812-6337-4e95-97f2-0a8272341b25.pdf": true,
+      "backend/data/research/evaluation/questions_holdout.csv": true,
+      "backend/data/research/evaluation/questions_holdout_v2.csv": true,
+      "docs/research/study_protocol.json": true,
+      "docs/research/study_protocol_amendment_01.json": true
+    },
+    "academic_deliverables_regenerated": false,
+    "runtime_data_or_keys_moved": false
+  },
+  "local_services": {
+    "backend_health": 200,
+    "frontend_login": 200
+  },
+  "limits": {
+    "public_deployment_completed": false,
+    "public_tls_certificate_issued": false,
+    "production_env_created": false,
+    "server_or_domain_purchased": false,
+    "external_llm_calls_by_agent": 0,
+    "live_google_login_acceptance": false,
+    "full_load_benchmarked": false,
+    "per_account_cost_quota_implemented": false,
+    "container_restore_cutover_automated": false
+  },
+  "review_fixes": [
+    "Reject FIFO before blocking read",
+    "Refuse dollar/backslash interpolation ambiguity",
+    "Suppress secret-bearing tool diagnostics",
+    "Isolate Compose from shell configuration overrides",
+    "Validate apostrophe quote parity with actual Compose",
+    "Create research/OCR mount directories as app-owned before volume initialization",
+    "Preserve raced existing backup files and restart original writers after failures"
+  ],
+  "changed_or_added_source_files": {
+    ".env.production.example": {
+      "sha256": "4f29c4cf811e661b6b00bb273aa85887a0f30ed414acc11f36d110f7cb8fda59",
+      "size_bytes": 1869
+    },
+    ".gitignore": {
+      "sha256": "5923b16468cee8506d1763de144bc9de6c26ac3af7b9166fefca3cde6cc75fb4",
+      "size_bytes": 1412
+    },
+    "README.md": {
+      "sha256": "385c82abb05283465eeaa52c7147aa542a9b77310a8aee06b53c8216b8757cce",
+      "size_bytes": 15930
+    },
+    "backend/Dockerfile": {
+      "sha256": "6303286565c8fb6f460aa99ccdf8e46b1bac9d60a98facdfa3c42f0eefaedb17",
+      "size_bytes": 957
+    },
+    "backend/app/operations/compose_backup.py": {
+      "sha256": "50f6f6c69e37825e7e59ce654bb53fc765c4d94588cdeae6b171f3e0bb43f361",
+      "size_bytes": 24062
+    },
+    "backend/app/operations/production_config.py": {
+      "sha256": "cddd4bad281a3999a118433dfbe76f2569102d221faba7e13d8a493aca12d351",
+      "size_bytes": 10635
+    },
+    "backend/scripts/backup_compose.py": {
+      "sha256": "125cedbc626642c8a6fa63257adf9972ab7f00af21e933059a1c59858994b8d4",
+      "size_bytes": 302
+    },
+    "backend/scripts/check_production.py": {
+      "sha256": "2be246e9f03355760a1c5e4c7cddbaed7787e76da77554a9b295450dba1c4f61",
+      "size_bytes": 2983
+    },
+    "backend/scripts/package_graduation_source.py": {
+      "sha256": "9aabce4607186c63d8247e7d38013f479363b4677a8920ca493e2a1de5c83244",
+      "size_bytes": 11749
+    },
+    "backend/scripts/prepare_production.py": {
+      "sha256": "8f22f0e8c29e5ae7bd3cab1c07360ae54e4a8297a12f82c46f120927cb790ee3",
+      "size_bytes": 1540
+    },
+    "backend/tests/evaluation/test_graduation_source_package.py": {
+      "sha256": "26b29cf56a009c6c6c87b9a08a1683792e3787564dce28d35b786fdf482f8fa8",
+      "size_bytes": 10161
+    },
+    "backend/tests/operations/test_compose_backup.py": {
+      "sha256": "7a5c4f2770e8ac65b9ad685cf2468ce318be1815268c32b3c922e8b4319508a4",
+      "size_bytes": 14670
+    },
+    "backend/tests/operations/test_compose_backup_docker.py": {
+      "sha256": "874f903ad82f095639eeed9bb13aa8d05757b8206e03d8c59ef55c0faf30c075",
+      "size_bytes": 6414
+    },
+    "backend/tests/operations/test_production_compose.py": {
+      "sha256": "61ae8061824d0a718e570ad78c29a2068badade1710acdd118da34240268a791",
+      "size_bytes": 17195
+    },
+    "backend/tests/operations/test_production_config.py": {
+      "sha256": "9436758e9045d6968b7a74a2b12be09e1f3dbe4f9d2219f80006d8bab10c52c1",
+      "size_bytes": 9683
+    },
+    "deploy/Caddyfile": {
+      "sha256": "eba8b879e61a4b95f804fde6c54067872ede5a83176b35b3928789909cd36a0e",
+      "size_bytes": 686
+    },
+    "deploy/backup.cron.example": {
+      "sha256": "438d292d3289f93fc84ae6ddf929a2389067479ca6274e511238163592d67ed6",
+      "size_bytes": 727
+    },
+    "deploy/nginx.production.conf": {
+      "sha256": "992c398f63ee566ace817ebe228d5c7e9dba120291eb7e479c25be27e33f3b1b",
+      "size_bytes": 2127
+    },
+    "docker-compose.production.yml": {
+      "sha256": "9fb5879e945236c6ebed79bbb9656ad4cf2d5f6c8ed35f9cb65a2080731605a1",
+      "size_bytes": 6665
+    },
+    "docs/COMPOSE_BACKUP.md": {
+      "sha256": "1eb68925aa924ce924dc6e578aaf44536eafa47f0f632cd1c486f571b05d60e8",
+      "size_bytes": 10598
+    },
+    "docs/DEPLOYMENT.md": {
+      "sha256": "cd84b92b5c477fd49772efbb826296f8cbe76fa678f0b4d8c368c9c6cae880ee",
+      "size_bytes": 9044
+    },
+    "docs/GRADUATION_DELIVERY.md": {
+      "sha256": "85c4b776c0acdd6fee30857257f8230796dd299fdaef1b0165471c9825e4e019",
+      "size_bytes": 10692
+    },
+    "docs/PRODUCTION_CONFIGURATION.md": {
+      "sha256": "2e97507181bf59963a5f1d15bccea72f63571b9a3bbef4d08c804523a5b0af07",
+      "size_bytes": 10359
+    },
+    "docs/PUBLIC_DEPLOYMENT.md": {
+      "sha256": "31844d5fd58a0496bd176baecef603f41cdeb8bdc190eedcfb9268fd4170822a",
+      "size_bytes": 8745
+    },
+    "docs/superpowers/plans/2026-10-23-production-preparation.md": {
+      "sha256": "7d9f8cd7b6fd729e9205a33d8b47acd623fffeb4f814b8ac2ac56a36f254fba5",
+      "size_bytes": 3267
+    },
+    "docs/verification/production-preparation-2026-10-23/frozen-inputs.json": {
+      "sha256": "6f0cdb2bad11402f8f1f1cd50a72e1ac98a2611852d513fd0720404d49e50bf8",
+      "size_bytes": 386
+    },
+    "docs/verification/production-preparation-2026-10-23/local-services.json": {
+      "sha256": "7bc5ae7cccd73722d515d97e1a3b01f4eb9da35425073bfe8b5921b055baee59",
+      "size_bytes": 52
+    },
+    "docs/verification/production-preparation-2026-10-23/npm-audit.json": {
+      "sha256": "200a179e514c7af12d7c6c7d52ed776c8eea4d91a9e2c13f4ee6957ef7e5b84c",
+      "size_bytes": 365
+    },
+    "frontend/package-lock.json": {
+      "sha256": "e8e172e69fedebfaa40725c7e4c8a9d46948d0e438e1e156aae58556e2ea7977",
+      "size_bytes": 208329
+    },
+    "frontend/package.json": {
+      "sha256": "73df8fba563ab9b5663b3cac11369a96781a8b411252fe1035c346c5b5261242",
+      "size_bytes": 1202
+    },
+    "frontend/src/test-setup.ts": {
+      "sha256": "33129b7b3c343e12aeb8becf84516e8ccfcb2ed72c022b24751f7defd4b82cb0",
+      "size_bytes": 339
+    }
+  },
+  "evidence_files": {
+    "backend-tests.log": {
+      "sha256": "6b017d62978a58d870c8ebbcea2b2e457c9375ceba833dbfad15546feaa6fe83",
+      "size_bytes": 3877
+    },
+    "frontend-tests.log": {
+      "sha256": "3f59327de974e2357dfb1758853dd9e323ab043a86c4b652eb834c29c16ffbd8",
+      "size_bytes": 299
+    },
+    "frontend-build.log": {
+      "sha256": "11cf9d6b1361a4b74a8f7b0137c1fb273d1e5e8e01b7f46ab09cf56a90bea5c9",
+      "size_bytes": 641
+    },
+    "browser-tests.log": {
+      "sha256": "99d8ea7fc8acd32ab12b05a67b61d2f2d01c1d9812d07000e0b56f34444aac7a",
+      "size_bytes": 5720
+    },
+    "production-proxy.log": {
+      "sha256": "3bdb6fcd717e7e1bfe1ea4ba206d5e6d50f9502ea78ce860a1c8dfbacc77bcf3",
+      "size_bytes": 98
+    },
+    "compose-backup-docker.log": {
+      "sha256": "c6572a96106158274c7f87ebc5ff6e12e1ebcfbb1c4c93179b7ba64eb6e01f9e",
+      "size_bytes": 190
+    },
+    "configuration-tests.log": {
+      "sha256": "e7b353b159cfe0a256da8a98d83682ec07f170094d73d35a6f8a69e5ac9f3858",
+      "size_bytes": 99
+    },
+    "focused-final.log": {
+      "sha256": "c8e246869094c6bacf8aae79bd36a4cb3769981643559657eb52ed754521f84f",
+      "size_bytes": 99
+    },
+    "project-contract.log": {
+      "sha256": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+      "size_bytes": 1680
+    },
+    "ruff.log": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "size_bytes": 19
+    },
+    "pip-check.log": {
+      "sha256": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e",
+      "size_bytes": 303
+    },
+    "container-pip-check.log": {
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "size_bytes": 30
+    },
+    "backend-image-build.log": {
+      "sha256": "dff98903fc8be795f0b3bbc45d3f2ffdab2a51ee2d4b89d57aba2934a91079d6",
+      "size_bytes": 2248
+    },
+    "frontend-image-build.log": {
+      "sha256": "93a60f81a8eab1ac82297fdad723e6a9831e9e489bc3bdcd43e75176afa5bc51",
+      "size_bytes": 4136
+    },
+    "npm-audit.json": {
+      "sha256": "200a179e514c7af12d7c6c7d52ed776c8eea4d91a9e2c13f4ee6957ef7e5b84c",
+      "size_bytes": 365
+    },
+    "frozen-inputs.json": {
+      "sha256": "6f0cdb2bad11402f8f1f1cd50a72e1ac98a2611852d513fd0720404d49e50bf8",
+      "size_bytes": 386
+    },
+    "local-services.json": {
+      "sha256": "7bc5ae7cccd73722d515d97e1a3b01f4eb9da35425073bfe8b5921b055baee59",
+      "size_bytes": 52
+    }
+  }
+}

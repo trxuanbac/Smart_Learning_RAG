@@ -1,0 +1,55 @@
+{
+  "amendment_version": 1,
+  "created_at_utc": "2026-10-19T13:32:15.216838+00:00",
+  "parent_protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+  "reason": "Gemini3.8Flash exhausted daily free-tier20requests. Preserve failed attempts; repeat all generation/OOS with accessible stableGemini3.5FlashLite. This is an infrastructure-constrained model change, not selection based on heldout quality.",
+  "settings_overrides": {
+    "llm_model_name": "gemini-3.5-flash-lite"
+  },
+  "frozen_rag_code_sha256": {
+    "app/core/config.py": "efb676ed94da6a4c3c559bd810bb2577f6638cbf9c15b8286be292ce09bb1bbe",
+    "app/rag/__init__.py": "94fd68fa6afb1503542ed98db957eb330e88cfe26c8871eaa4da8e5c6de82cee",
+    "app/rag/answer_policy.py": "b7c83e5458a60c3045ae660e88d5479a0955961a7447fecf5c2eddb4f105c43f",
+    "app/rag/chunker.py": "729418585ca31d2c7f6039c91fb6c44262a89b81536170147ec96a8c5fb70d17",
+    "app/rag/context_selection.py": "f81e96a08fee1681d34016286184e399d3bf8180174cffc77a2d5bdf95dd56be",
+    "app/rag/document_loader.py": "fa057d51681f45d03e86b0b4a18aece3b127d61a2dbbc8838d7c7735d5dd245d",
+    "app/rag/embeddings/__init__.py": "1649e03494926fb8b33cca1e727c154992b9b7829833d728ec9c35fc9c2684e6",
+    "app/rag/embeddings/base.py": "881f39c11e29e59a3c983bc4f6242575bd2c637a940ba8ac7dc2e3b999a3feb1",
+    "app/rag/embeddings/sentence_transformer.py": "b5dc2b1c6c3a6adc02d0a4a27470924a0daf9ffcc6a7f44e6d1fa797b3cb0e90",
+    "app/rag/indexing_service.py": "3430e902153583e1338538feb75d6cb9a9bb383ffbdab59e3de958325e0d064c",
+    "app/rag/llms/__init__.py": "60c3c423bcabd03fd142a971debb0fb2cb2e167167dfa0b2519a332184b6972e",
+    "app/rag/llms/base.py": "e950823b4e10b33261a97b09ab73f5ce7e7c30aabfa10701309dd87f6f69d608",
+    "app/rag/llms/factory.py": "5123b78a225d7a3be789dc757f8e4116472942a308f129678adad2b7b0148483",
+    "app/rag/llms/gemini_provider.py": "c54cfb2aa763b3b98ca03bb70d694b1936b5539918005bc4cd84fc0e8a9d000b",
+    "app/rag/llms/openai_provider.py": "d62c39a3c1055c8314a9c2077a00debe2de6b5f7ef235b48656c2a688c362683",
+    "app/rag/prompt_builder.py": "74e5c7dffbdf7854263d3115c3e7eea05c05c97dcb7e3a551a06cc93030a1b1b",
+    "app/rag/retriever.py": "a4f1c0378d25f0216e012daea63a9fb28458b1c7369d417c1b0a210a0e8b9f79",
+    "app/rag/schemas.py": "0abb9ec4a8d873cf5692f5ffcb7cf824c7cb487173925cd59cd02eaf7d29d14d",
+    "app/rag/service.py": "e0de84311ceaba18dd539e9b0f8933956dca76fcaa2fac83d25eccd5986f4b79",
+    "app/rag/summary_service.py": "f28a32c8de6b7a26e8ac35cd2026c020eb337c9e2b421b8e2ee5d69ec7bbff11",
+    "app/rag/text_cleaner.py": "2ecf903c3638a678860b5b5972d092759b63d5ae49092235c32e08729a1df134",
+    "app/rag/vectorstores/__init__.py": "ebffbdd22a785cafa6547f0e5bf1f0691088b37f40bb7b6e3cad3d6f832c4fc1",
+    "app/rag/vectorstores/base.py": "9c54c9ec70f628f13ffe63cd9fe658dd3d73e95756975088f163702b22075978",
+    "app/rag/vectorstores/chroma.py": "037d007db56da0651c1153343d11e5ee2cd2a2176c80115476db03eec12f3303"
+  },
+  "code_change_scope": "Only GeminiLLMProvider HTTP429 transport: honor provider cooldown<=60seconds; do not replay exhausted daily quota. Retriever/chunking/prompt/contextpolicy remain unchanged.",
+  "unchanged": [
+    "corpus",
+    "development/test questions and gold labels",
+    "experiment exp_002500/100/K5",
+    "threshold0.3",
+    "generation/outputbudget/thinkingLOW",
+    "embedding model",
+    "no heldout-driven retuning"
+  ],
+  "failed_runs": [
+    "fa7c9cf2-16a5-4461-8c08-dc9400672cf4",
+    "2c7c3fad-e02d-4f0b-97c0-22f4fc821eb0"
+  ],
+  "standalone_model_access_check": {
+    "model": "gemini-3.5-flash-lite",
+    "http_status": 200,
+    "finish_reason": "STOP",
+    "not_a_research_measurement": true
+  }
+}

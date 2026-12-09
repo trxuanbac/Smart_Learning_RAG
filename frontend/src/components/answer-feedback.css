@@ -1,0 +1,110 @@
+.answer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+.answer-actions .answer-copy,
+.chat-workspace .answer-actions .answer-copy {
+  margin-top: 0;
+}
+.answer-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.answer-feedback .answer-feedback-icon {
+  width: 34px;
+  min-height: 34px;
+  padding: 7px;
+  color: var(--color-muted-foreground);
+}
+.answer-feedback .answer-feedback-icon[aria-pressed="true"] {
+  color: var(--color-primary);
+  background: var(--color-secondary);
+}
+.answer-feedback-panel {
+  z-index: 60;
+  width: 348px;
+  max-width: calc(100vw - 32px);
+  max-height: min(560px, var(--radix-popover-content-available-height));
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background);
+  padding: 18px;
+  box-shadow: 0 8px 28px rgb(19 40 35 / 12%);
+}
+.answer-feedback-panel h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.answer-feedback-hint {
+  color: var(--color-muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.answer-feedback-panel label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 15px 0 6px;
+}
+.answer-feedback-panel select,
+.answer-feedback-panel textarea {
+  width: 100%;
+  font-size: 13px;
+  padding: 9px 10px;
+}
+.answer-feedback-panel textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+.answer-feedback-count {
+  display: block;
+  text-align: right;
+  color: var(--color-muted-foreground);
+  font-size: 11px;
+  margin-top: 5px;
+}
+.answer-feedback-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.answer-feedback-footer > div {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+.answer-feedback-footer .button {
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.answer-feedback-error {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-destructive);
+  max-width: 320px;
+  margin: 6px 0;
+}
+@media (max-width: 640px) {
+  .answer-feedback .answer-feedback-icon {
+    width: 44px;
+    min-height: 44px;
+  }
+  .answer-feedback-panel select,
+  .answer-feedback-panel textarea {
+    font-size: 16px;
+  }
+  .answer-feedback-footer .button {
+    min-height: 44px;
+  }
+}

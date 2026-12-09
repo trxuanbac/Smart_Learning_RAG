@@ -1,0 +1,90 @@
+{
+  "checked_at_utc": "2026-10-23T03:35:46.878904+00:00",
+  "scope": "Real software processing/recovery HTTP smoke; synthetic PDFs are not research observations.",
+  "fixture_sha256": "adad9fa8bf64fee329ae64bc33cc00776b1ac52460f2a5a613b347776f85381e",
+  "results": {
+    "local": {
+      "valid_pdf": {
+        "upload_status": 201,
+        "initial_status": "UPLOADED",
+        "initial_stage": "QUEUED",
+        "upload_latency_ms": 37.729,
+        "final_status": "READY",
+        "attempts": 1,
+        "observed_stages": [
+          "CLEANUP",
+          "EMBEDDING",
+          "STORING",
+          "READY"
+        ],
+        "pdf_download_bytes_match": true,
+        "retry_ready_status": 409
+      },
+      "invalid_pdf": {
+        "initial_status": 201,
+        "final_status": "FAILED",
+        "observed_stages": [
+          "CLEANUP",
+          "FAILED"
+        ],
+        "retry_status": 200,
+        "retry_final_status": "FAILED",
+        "retry_attempts": 2,
+        "safe_public_error": true,
+        "retry_observed_stages": [
+          "CLEANUP",
+          "FAILED"
+        ]
+      },
+      "synthetic_documents_deleted": 2,
+      "existing_document_ids_unchanged": true
+    },
+    "docker": {
+      "valid_pdf": {
+        "upload_status": 201,
+        "initial_status": "UPLOADED",
+        "initial_stage": "QUEUED",
+        "upload_latency_ms": 42.978,
+        "final_status": "READY",
+        "attempts": 1,
+        "observed_stages": [
+          "CLEANUP",
+          "READY"
+        ],
+        "pdf_download_bytes_match": true,
+        "retry_ready_status": 409
+      },
+      "invalid_pdf": {
+        "initial_status": 201,
+        "final_status": "FAILED",
+        "observed_stages": [
+          "CLEANUP",
+          "FAILED"
+        ],
+        "retry_status": 200,
+        "retry_final_status": "FAILED",
+        "retry_attempts": 2,
+        "safe_public_error": true,
+        "retry_observed_stages": [
+          "CLEANUP",
+          "FAILED"
+        ]
+      },
+      "synthetic_documents_deleted": 2,
+      "existing_document_ids_unchanged": true
+    },
+    "docker_read_only_smoke": {
+      "scope": "50 authenticated document-list requests, 10 client workers paced at most 6.7 requests/s on a local machine; no chat/embedding/generation in measured requests; not a capacity benchmark.",
+      "requests": 50,
+      "concurrency": 10,
+      "http_200": 50,
+      "elapsed_seconds": 7.368,
+      "p50_ms": 12.266,
+      "p95_ms": 18.904,
+      "favicon_matches_source": true,
+      "versioned_openapi": 200
+    }
+  },
+  "original_pdfs_and_frozen_datasets_protocols_unchanged": true,
+  "external_llm_calls": 0
+}

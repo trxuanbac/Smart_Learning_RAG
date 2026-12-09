@@ -1,0 +1,92 @@
+{
+  "status": "native_office_word_preview_verified_with_limits",
+  "date": "2026-10-31",
+  "user_constraint": "Original Word retained, no PDF generated",
+  "scope": "Default native Word preview in admin document details; approximate HTML/text is explicit fallback only.",
+  "verification": {
+    "frontend_tests": 453,
+    "frontend_test_files": 61,
+    "backend_relevant_tests": 101,
+    "operations_tests": 13,
+    "browser_tests": 65,
+    "project_contract_checks": 63,
+    "production_build_and_typecheck": "PASS",
+    "prettier": "PASS",
+    "ruff": "PASS"
+  },
+  "actual_uploaded_word_checks": {
+    "native_libreoffice_pages": 5,
+    "native_paper_css_px": [
+      816,
+      1056
+    ],
+    "raster_pixels": [
+      1225,
+      1585
+    ],
+    "api_manifest_and_all_pages_status": 200,
+    "anonymous_status": 401,
+    "original_download_checksum_unchanged": true,
+    "browser_first_and_last_pages_decoded": true,
+    "browser_expanded_zoom": "100%",
+    "external_or_mutating_browser_requests": 0,
+    "microsoft_word_reference_verified": false
+  },
+  "privacy": "All published screenshots and browser traces use synthetic documents. Actual upload images, names, IDs and auth material are not copied here.",
+  "generated_pdf_or_pdf_intermediate": false,
+  "llm_calls": 0,
+  "migration_or_reindex": false,
+  "runtime": {
+    "frontend": "http://localhost:5173",
+    "backend": "http://localhost:8000",
+    "backend_restarted": true
+  },
+  "known_limits": [
+    "LibreOffice layout is not a Microsoft Word equivalence certificate",
+    "Unavailable fonts and complex Office layout may differ",
+    "Auto-inserted blank pages in odd/even sections may be rejected clearly when native cursor cannot address the page",
+    "PNG pages do not expose selectable text; original Word and explicit approximate fallback remain available",
+    "Public deployment still needs converter filesystem/network isolation"
+  ],
+  "build_note": "Existing main-bundle size warning remains; build passed. Dockerfile Python script-provider dependencies were added; no new production image was built or published.",
+  "historical_verification_pngs_restored": 212,
+  "synthetic_screenshots": [
+    "native-word-expanded-390.png",
+    "native-word-expanded-900.png",
+    "native-word-expanded-fit-scroll.png",
+    "native-word-explicit-approximation.png",
+    "native-word-fit-390.png",
+    "native-word-fit-900.png",
+    "native-word-forbidden.png",
+    "native-word-original-100.png",
+    "native-word-page-three.png",
+    "native-word-stale-manifest-ignored.png"
+  ],
+  "source_sha256": {
+    "backend/app/services/word_preview.py": "a6072538caa25649a193fb714f3f40bc30ddf530f6d4daaa0a3d85aa2f779d3b",
+    "backend/app/services/word_preview_renderer.py": "50aa50d8fcc20c99ff518bb5e49e2e584164064927dc657b060168ace727a4c5",
+    "backend/app/services/word_preview_worker.py": "0fb2e6332d16f05c324bbe48715dcd4d9aba80d572911d2b68f0c61d13629fd9",
+    "backend/app/schemas/word_preview.py": "5aa3f75c2a754416641c18a2bcb7326e9954396e6247f5bc23b78c49299fc7da",
+    "backend/app/api/v1/documents.py": "22cb34e69b1043a8305f92f16a979e6bdd502023d1bf1e78eeacac6273cbdebc",
+    "backend/app/core/config.py": "c2a09916dd42c26c01111778043d58de09626731c5cf312177028396122fa09f",
+    "backend/.env.example": "28f09b85862c59f099eeac6d6e5b63e9e5943aae1e5de43fde613145801e6738",
+    "backend/Dockerfile": "99fc278023457895affbf56a53e11c03ed004be28e5d479cd25dde83fa740083",
+    "backend/tests/business/test_word_preview.py": "b9422721598e41fadaf42c5564127169a90ccb6ecc34eb4e8cd2ccec6774cb76",
+    "backend/tests/business/test_word_preview_renderer.py": "1ca7eee6706db328404e09d931a9b8c46f05ab962c22f348b9384052ac07d866",
+    "frontend/src/components/WordDocumentViewer.tsx": "83f33f75a09115d43ee6a1a8a8cc83f533726a4c1049e6ccd3118ffd07531bbb",
+    "frontend/src/components/NativeWordPageViewer.tsx": "dcd1141288236c985163878cee1dc96db9c250699ef0179b5ac0cd7bc699afba",
+    "frontend/src/components/WordPreviewInformation.tsx": "bc019b1c6f7446a6d042b20163ddf094c985cafa55f011ca85c50773ca989bdd",
+    "frontend/src/components/native-word-page-viewer.css": "dedf520cbf9131fd6b9e0ba277fabe73e795cb2ec4eba7e017f4a896d52d9146",
+    "frontend/src/hooks/useNativeWordPreview.ts": "5ac03a0c0d96c0348edf469dbbca5e5c1fa604e60ed23fa539fd80ea2b75fd5d",
+    "frontend/src/hooks/useNativeWordPage.ts": "0d257431c9fda214f58f50d3528dd106620efe0841b760fc07d7a57c39c58bd3",
+    "frontend/src/api/documentApi.ts": "5859877ca82fe6eda481f9e14720eb958f94136e911df07f6c44b4968d37f620",
+    "frontend/src/types/domain.ts": "a9c57335a1b250ea4e61f4735748570555e05fc3776dd463d1ee4f8f50dce872",
+    "frontend/src/components/WordDocumentViewer.native.test.tsx": "712618ac4d3c16c868226bb759092321d9a8a3478199c953b2f581e26377fb82",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.preview.test.tsx": "26d7efe4e37f7c56d50bd1671a64f34cabf37e2b50270b385c18cb25c1a81876",
+    "frontend/src/api/nativeWordPreview.test.ts": "da3453857ef6c0d69b78fb72096badedf97cefe05f14b2c4f47b11d47c5c1d33",
+    "frontend/e2e/native-word-preview.spec.ts": "142c79a5a03f96079d24ade3a2dbf2bf0f6a19bcd9c2032ad478ae9f69d6fdaf",
+    "frontend/e2e/admin-word-preview.spec.ts": "c7ee2269a2c52736be6d3921dd705129be02ac62accf5280225dd0f3b45230a2",
+    "frontend/e2e/word-toolbar-layout.spec.ts": "8592511266f9cea4cff68570c7de27cec7bd92dd239f7bf7eba4ee3830ce5d23",
+    "frontend/e2e/admin-original-preview.spec.ts": "b255112650ddd9238dd35e784282a42014d3ef1867e75f7e62469f66e4a39ee8"
+  }
+}

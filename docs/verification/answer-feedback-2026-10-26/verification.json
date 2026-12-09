@@ -1,0 +1,69 @@
+{
+  "client_date": "2026-10-26",
+  "scope": "Private owner answer feedback; synthetic verification only",
+  "migration": {
+    "revision": "f6a81d902c37",
+    "down_revision": "e2c5b93a7d10",
+    "applied_to_real_database": false,
+    "new_tables": 0
+  },
+  "verification": {
+    "backend": {
+      "passed": 19,
+      "command": ".venv/bin/python -m pytest tests/business/test_answer_feedback.py tests/business/test_answer_feedback_migration.py tests/business/test_conversations.py -q",
+      "log": "/tmp/smart-learning-rag-feedback-backend-final.log"
+    },
+    "frontend": {
+      "passed": 71,
+      "command": "npm test -- src/components/AnswerFeedback.test.tsx src/components/MessageList.test.tsx src/components/CopyAnswerButton.test.tsx src/api/conversationApi.test.ts",
+      "log": "/tmp/smart-learning-rag-feedback-ui-final.log"
+    },
+    "browser": {
+      "passed": 3,
+      "widths": [
+        1440,
+        390
+      ],
+      "command": "npx playwright test e2e/answer-feedback.spec.ts --reporter=line",
+      "log": "/tmp/smart-learning-rag-feedback-browser.log"
+    },
+    "typecheck": {
+      "passed": true,
+      "log": "/tmp/smart-learning-rag-feedback-typecheck-final.log"
+    },
+    "ruff": {
+      "passed": true,
+      "log": "/tmp/smart-learning-rag-feedback-ruff-final.log"
+    },
+    "prettier": {
+      "passed": true,
+      "log": "/tmp/smart-learning-rag-feedback-prettier-final.log"
+    }
+  },
+  "coverage": [
+    "Authenticated owner only, including no admin override",
+    "Only saved assistant messages in matching conversations",
+    "Save, edit, reload, remove and repeat remove",
+    "Rating/reason allowlist and note length limit",
+    "Original answer content remains unchanged",
+    "Migration preserves existing rows and fixed tables",
+    "Negative details optional and keyboard-dismissable",
+    "Failures preserve existing opinion and draft",
+    "Pending controls prevent duplicate actions",
+    "Original Word copy uses logical segment labels",
+    "PUT and DELETE mirror GET scope access after original document permissions are revoked",
+    "Private conversation detail and feedback responses use Cache-Control no-store"
+  ],
+  "research_results_created": false,
+  "llm_calls_performed": false,
+  "screenshots": {
+    "feedback-1440.png": {
+      "sha256": "6e88af50d33911a1349fb075ee652949df29eedc5e869ab5562efb2f11e05851",
+      "synthetic": true
+    },
+    "feedback-390.png": {
+      "sha256": "ac4cc76639cc2d08ec3e5742148ced4def0037e6506eb5afdf58db1209851e09",
+      "synthetic": true
+    }
+  }
+}

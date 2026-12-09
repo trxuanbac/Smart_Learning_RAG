@@ -1,0 +1,10 @@
+{
+  "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "weight_bytes": 470641600,
+  "weight_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+  "restored_same_observed_bytes": true,
+  "embedding_model_changed": false,
+  "original_index_rebuilt": false,
+  "external_llm_calls": 0
+}

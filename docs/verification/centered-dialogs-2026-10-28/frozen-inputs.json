@@ -1,0 +1,11 @@
+{
+  "baseline": "docs/submission/manifest-before-centered-dialogs-2026-10-28.json",
+  "protected_research_files_unchanged": 40,
+  "backend_source_and_test_files_unchanged": 354,
+  "dependency_manifests_and_locks_unchanged": 10,
+  "academic_manifest_entries_unchanged_and_matching": 14,
+  "database_migration_or_reindex_performed": false,
+  "original_user_files_rewritten": false,
+  "public_component_names_and_RAG_interfaces_changed": false,
+  "historical_screenshot_proofs_restored": 40
+}

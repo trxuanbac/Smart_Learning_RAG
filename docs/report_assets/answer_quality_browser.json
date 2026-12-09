@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-19",
+  "purpose": "Actual local browser acceptance; no research scores",
+  "checks": [
+    {
+      "width": 1440,
+      "markdown": "PASS: headings and lists rendered",
+      "source_pdf_http_status": 200,
+      "source_page": 2,
+      "reload": "PASS: same chunk and page",
+      "no_horizontal_overflow": true,
+      "page_errors": 0
+    },
+    {
+      "width": 390,
+      "markdown": "PASS: headings and lists rendered",
+      "source_pdf_http_status": 200,
+      "source_page": 2,
+      "reload": "PASS: same chunk and page",
+      "no_horizontal_overflow": true,
+      "page_errors": 0
+    }
+  ]
+}

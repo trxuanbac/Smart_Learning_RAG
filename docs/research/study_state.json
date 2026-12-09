@@ -1,0 +1,59 @@
+{
+  "created_at_utc": "2026-10-19T13:20:03.783572+00:00",
+  "protocol_sha256": "75eb4e56cacf34abfb4b5dc92d89839c2af71e9519b568b7800e071009622d5c",
+  "runs": {
+    "holdout_retrieval": {
+      "id": "412ef1dd-92af-4ff8-81a6-8cd63c792b79",
+      "request": {
+        "dataset_id": "54946755-527b-4a6b-b39f-95d8cc86d467",
+        "kind": "RETRIEVAL",
+        "experiment_ids": [
+          "exp_001",
+          "exp_002",
+          "exp_003",
+          "exp_004"
+        ]
+      },
+      "status": "COMPLETED",
+      "finished_at": "2026-10-19T13:25:03.574201+00:00"
+    }
+  },
+  "holdout_dataset_id": "54946755-527b-4a6b-b39f-95d8cc86d467",
+  "holdout_imported": true,
+  "holdout_dataset_revision": 1,
+  "protocol_amendment": {
+    "path": "study_protocol_amendment_01.json",
+    "sha256": "a3e618c5ae749bb2e68ebbbfcaa8ede4ccaeec3d54cc6c88e5c69723d78e82fb"
+  },
+  "failed_attempts": [
+    {
+      "phase": "development_generation",
+      "id": "fa7c9cf2-16a5-4461-8c08-dc9400672cf4",
+      "request": {
+        "dataset_id": "1d26f125-d5dc-4532-a1f2-51f69fff3f52",
+        "kind": "GENERATION",
+        "experiment_id": "exp_002",
+        "source_run_id": "cdce4e69-2faf-43fc-8896-abd00c173b2e",
+        "score_threshold": 0.3
+      },
+      "status": "FAILED",
+      "reason": "GeminiHTTP429dailyquota20/model/project",
+      "finished_at": "2026-10-19T13:24:50.539657+00:00"
+    },
+    {
+      "phase": "holdout_generation",
+      "id": "2c7c3fad-e02d-4f0b-97c0-22f4fc821eb0",
+      "request": {
+        "dataset_id": "54946755-527b-4a6b-b39f-95d8cc86d467",
+        "kind": "GENERATION",
+        "experiment_id": "exp_002",
+        "source_run_id": "412ef1dd-92af-4ff8-81a6-8cd63c792b79",
+        "score_threshold": 0.3
+      },
+      "status": "FAILED",
+      "safe_error": "Không hoàn thành được lượt chạy. Kiểm tra PDF, mô hình embedding hoặc dịch vụ LLM rồi tạo lượt mới.",
+      "reason": "GeminiHTTP429dailyquota20/model/project",
+      "finished_at": "2026-10-19T13:25:20.930688+00:00"
+    }
+  ]
+}

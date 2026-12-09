@@ -1,0 +1,37 @@
+# Báo cáo kiểm thử nâng cấp
+
+Cập nhật: **2026-11-04**. Phân loại: **IMPLEMENTED** = có code; **TESTED** = đã chạy test có phạm vi; **VERIFIED** = kết quả quan sát trực tiếp theo phạm vi; **BLOCKED** = cần dependency/dữ liệu/người tham gia chưa có. Test bằng fixture không biến thành kết quả nghiên cứu/UAT.
+
+## Kết quả được phép ghi nhận
+
+| Đợt chạy                         | Phạm vi / kết quả                                          | Giới hạn                                                                                     |
+| -------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Baseline 2026-11-01              | Backend 1.687 passed / 5 failed / 6 skipped trong sandbox  | Theo [audit](PROJECT_AUDIT.md); lỗi runtime/Office cần tách môi trường                       |
+| Recheck runtime lịch sử          | 6/6 case liên quan pass ngoài sandbox                      | Bao phủ 5 lỗi sandbox; không cộng vào full suite thành số pass mới                           |
+| Viewer 2026-11-04                | 20 Vitest files / **85 tests passed**                      | Unit/component/source isolation và synthetic fixtures                                        |
+| Viewer browser 2026-11-04        | **7 Playwright tests passed**, 1440/820/390px              | Real PDF.js/PNG renderer nhưng API bị intercept read-only; không provider/DB/người dùng thật |
+| Auth targeted 2026-11-04         | **72 tests passed** theo kết quả targeted của đợt auth     | Không thay thế full backend suite hoặc SMTP receipt thật                                     |
+| Global regression/build cuối đợt | **Đang tổng hợp; chưa có kết quả cuối trong tài liệu này** | Lấy log/chỉ số mới từ [IMPLEMENTATION_STATUS](IMPLEMENTATION_STATUS.md) khi root hoàn tất    |
+
+Viewer typecheck từng pass khi source frontend ổn định. Lần cuối của worker viewer gặp imports AdminQuality đang được tạo bởi task song song; không ghi thành lỗi viewer hoặc tuyên bố global typecheck đã đạt. Root phải ghi kết quả fresh global typecheck/build sau khi các file mới hoàn tất. Prettier check của năm file sửa trong viewer handoff đã pass.
+
+## Coverage theo tính năng
+
+- Quality: [strict rubric/metrics](../backend/tests/evaluation/test_answer_quality.py), [judge](../backend/tests/evaluation/test_quality_judge.py), [service](../backend/tests/business/test_answer_quality_service.py), [API](../backend/tests/business/test_answer_quality_api.py) và [integration](../backend/tests/business/test_answer_quality_integration.py). Kiểm source IDs/quotes, JSON/revision/actor/frozen integrity/null/Kappa; kết quả full cuối đợt chưa được điền ở đây.
+- Retrieval V2: [runner](../backend/tests/evaluation/test_retrieval_comparison_v2.py), [metrics](../backend/tests/evaluation/test_retrieval_comparison_v2_metrics.py), [CLI](../backend/tests/evaluation/test_retrieval_comparison_v2_cli.py). Analytical fixtures không phải nghiên cứu mới.
+- Word: [structure](../backend/tests/rag/test_word_structure.py), [same-pass indexing](../backend/tests/rag/test_indexing_word_structure.py), [persistence](../backend/tests/business/test_word_structure_persistence.py), [migration](../backend/tests/business/test_word_structure_migration.py).
+- Auth: [sessions](../backend/tests/business/test_auth_sessions.py), [verification](../backend/tests/business/test_email_verification.py), [throttle](../backend/tests/operations/test_login_throttle.py). SMTP dùng transport test; không tuyên bố có thư thật.
+- Viewer: Unicode/cancellation/scan gaps, trusted Word segments, stale approximate marks, repeat same-result navigation, Escape-before-dialog, default 100%, explicit Resume, user/version isolation và citation priority. [Browser spec](../frontend/e2e/document-search-progress.spec.ts), [new screenshots](verification/master-upgrade-2026-11-04/viewer).
+- Monitoring/UAT: [telemetry tests](../backend/tests/rag/test_generation_telemetry.py), [admin aggregates](../backend/tests/business/test_admin_quality.py), [UAT schema/export](../backend/tests/evaluation/test_uat.py); implementation availability không chứng minh real traffic/UAT.
+
+## Lệnh và chứng cứ viewer
+
+Từ `frontend/`: `npm test -- <20 selected test files>` đã chạy 85 tests; danh sách cụ thể gồm utilities documentSearch/pdfSearch/readingProgress, hooks documentSearch/readingProgress/viewerShortcuts/sourcePreview/frozenWord, reader/search/toolbar/source components và ResearchEvidence. `npx playwright test e2e/document-search-progress.spec.ts --workers=1 --output=/private/tmp/master-viewer-final-browser` đạt 7/7. Browser local cần escalation vì sandbox không cho bind loopback; sau tool approval chỉ dùng intercepted synthetic API. Assertion không có mutation, request không mong đợi hoặc pageerror đều đạt.
+
+Hai regression mới đã thấy đỏ trước sửa: end-of-document clamp đánh nhầm trang trước, Escape tool đến sau handler của dialog. Continuous layout trước sửa ghi đè scroll tới search hit; browser test sau sửa xác nhận repeat navigation và đóng tool giữ scroll.
+
+230 PNG lịch sử và 155 protected hashes thuộc baseline cần kiểm toàn bộ bởi bước nghiệm thu chung; viewer chỉ ghi **6 PNG mới** vào November 4 folder. Không suy từ việc tạo ảnh mới rằng mọi historical hash đã được kiểm lại.
+
+## Chưa được chứng minh
+
+**CHƯA CÓ DỮ LIỆU** generation/judge thật của nâng cấp, hybrid comparison corpus thật, semantic quality do chuyên gia chấm, SMTP nhận thư, UAT participant và benchmark throughput mới. Không tính latency synthetic browser/unit test thành hiệu năng production. [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md) theo dõi các giới hạn đó.

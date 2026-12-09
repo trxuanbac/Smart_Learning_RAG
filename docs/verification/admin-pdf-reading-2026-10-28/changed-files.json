@@ -1,0 +1,39 @@
+{
+  "baseline": "docs/submission/manifest-before-admin-pdf-reading-2026-10-28.json",
+  "modified": [
+    "README.md",
+    "docs/ADMIN_ORIGINAL_PREVIEW.md",
+    "frontend/src/components/PdfDocumentViewer.tsx",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.preview.test.tsx",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.tsx",
+    "frontend/src/components/admin-documents/admin-documents.css",
+    "frontend/src/components/chat-upgrades.css"
+  ],
+  "added": [
+    "docs/ADMIN_PDF_READING_ACCEPTANCE.md",
+    "docs/superpowers/plans/2026-10-28-admin-pdf-reading.md",
+    "docs/verification/admin-pdf-reading-2026-10-28/changed-files.json",
+    "docs/verification/admin-pdf-reading-2026-10-28/collapsed-after-escape-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/collapsed-after-escape-390.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/collapsed-after-escape-900.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/continuous-wheel-far-page-57-expanded-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/expanded-fit-page-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/expanded-fit-page-390.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/expanded-fit-page-900.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/frozen-inputs.json",
+    "docs/verification/admin-pdf-reading-2026-10-28/landscape-fit-page-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/local-runtime.json",
+    "docs/verification/admin-pdf-reading-2026-10-28/mobile-explicit-first-page-390.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/partial-page-57-fit-whole-current-page-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/portrait-fit-page-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/portrait-fit-width-1440.png",
+    "docs/verification/admin-pdf-reading-2026-10-28/verification.json",
+    "frontend/e2e/admin-pdf-reading.spec.ts",
+    "frontend/src/components/PdfDocumentViewer.test.tsx",
+    "frontend/src/components/PdfPageCanvas.tsx"
+  ],
+  "removed": [],
+  "backend_or_dependency_files_changed": false,
+  "original_user_files_rewritten": false
+}

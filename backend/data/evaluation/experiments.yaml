@@ -1,0 +1,5 @@
+experiments:
+  - {experiment_id: exp_001, chunk_size: 300, chunk_overlap: 50, top_k: 3}
+  - {experiment_id: exp_002, chunk_size: 500, chunk_overlap: 100, top_k: 5}
+  - {experiment_id: exp_003, chunk_size: 800, chunk_overlap: 100, top_k: 5}
+  - {experiment_id: exp_004, chunk_size: 1000, chunk_overlap: 100, top_k: 5}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "client_date": "2026-10-26",
+  "checked_at_utc": "2026-10-26T04:10:00.348414+00:00",
+  "scope": "Original Word files retained and read directly without PDF conversion. Native DOCX XML, local legacy DOC text extraction, logical segment citations/source viewer, original file download and generic location summaries.",
+  "supersedes_word_storage_design": "docs/verification/batch-word-upload-2026-10-25/verification.json",
+  "features": {
+    "original_doc_docx_filename_mime_and_bytes_preserved": true,
+    "original_file_storage_quota": true,
+    "new_word_upload_pipeline_converts_pdf": false,
+    "native_docx_requires_office": false,
+    "legacy_doc_uses_temporary_utf8_text_only": true,
+    "word_reader_limits": {
+      "characters": 2000000,
+      "segments": 10000
+    },
+    "domain_fields_and_existing_pdf_interfaces_unchanged": true,
+    "word_internal_page_number_meaning": "Stable one-based logical text segment, not a physical Word page.",
+    "api_source_location_types": [
+      "PAGE",
+      "SEGMENT"
+    ],
+    "new_authenticated_word_content_endpoint": "/api/v1/documents/{document_id}/content",
+    "word_content_cache_control": "no-store",
+    "word_content_nosniff": true,
+    "plain_text_word_viewer_and_original_download": true,
+    "generic_summary_positions_pdf_pages_or_word_segments": true,
+    "short_long_and_mixed_summary_location_coverage": true,
+    "historical_pdf_prompt_payload_and_refusal_preserved": true,
+    "pdf_page_research_guard_rejects_word_sources": true,
+    "batch_upload_and_bilingual_modes_retained": true,
+    "new_python_js_dependencies": 0,
+    "database_migration_required": false
+  },
+  "tests": {
+    "backend_full_passed": 1529,
+    "backend_full_skipped": 1,
+    "backend_warnings": 777,
+    "backend_skip_reason": "Docker backup rehearsal is opt-in and was not requested for the full run.",
+    "backend_warnings_reason": "PyMuPDF SWIG and Chroma legacy embedding config deprecations.",
+    "word_loader_and_compatibility_converter_focused_passed": 43,
+    "direct_word_upload_business_cases_passed": 23,
+    "word_location_rag_focused_passed": 116,
+    "frontend_full_passed": 328,
+    "frontend_test_files": 47,
+    "full_browser_passed": 104,
+    "full_browser_skipped": 2,
+    "browser_skip_reason": "Real-backend/PostgreSQL browser harness is opt-in and was not enabled.",
+    "ruff": "passed",
+    "pip_check": "passed",
+    "contract_correct": 63,
+    "contract_total": 63,
+    "typecheck_and_build": "passed",
+    "prettier_changed_frontend_files": "passed",
+    "debugging_evidence": "Synthetic BoW fixtures needed a known vocabulary term for the Vietnamese paragraph and summary command. Production zero-vector validation retained. New content API no-store requirement added and tested."
+  },
+  "runtime": {
+    "backend_gracefully_reloaded": true,
+    "backend_health_http": 200,
+    "openapi_http": 200,
+    "frontend_login_http": 200,
+    "original_word_upload_enabled": true,
+    "legacy_doc_text_runtime_available": true,
+    "original_download_route_unchanged": true,
+    "new_word_content_route_and_source_location_schema_verified": true,
+    "new_docker_word_image_built": false,
+    "docker_definition_and_compose_updated": true,
+    "legacy_pdf_conversion_method_kept_for_compatibility_only": true
+  },
+  "review": {
+    "source_viewer": "Desktop and phone screenshots inspected; cited Word segments and original download are visible, HTML-like source text renders literally.",
+    "pdf_regression": "Full suite includes old PDF reading, source highlighting, summary, retrieval/evaluation, privacy, streaming and upload flows."
+  },
+  "preservation": {
+    "packaged_data_and_research_files_hash_unchanged": 47,
+    "academic_artifacts_and_manifest_hash_unchanged": true,
+    "python_js_dependency_manifests_unchanged": true,
+    "old_pdf_documents_and_index_not_rebuilt": true
+  },
+  "screenshots": {
+    "kind": "Synthetic source/LLM fixtures, not academic findings or actual users.",
+    "files": [
+      "batch-upload-partial-1440.png",
+      "batch-upload-partial-390.png",
+      "batch-upload-selected-1440.png",
+      "direct-word-1440.png",
+      "direct-word-390.png"
+    ]
+  },
+  "commands": {
+    "backend": ".venv/bin/python -m pytest -q",
+    "frontend": "npm test -- --maxWorkers=2",
+    "browser": "npx playwright test --workers=1",
+    "build": "npm run build",
+    "lint": ".venv/bin/python -m ruff check app scripts tests"
+  },
+  "limits": {
+    "real_llm_calls": 0,
+    "new_research_scores_created": false,
+    "academic_documents_regenerated": false,
+    "public_deployment": false,
+    "real_email_sent": false,
+    "old_word_originals_recovered_from_pdf": false,
+    "embedded_word_images_ocr_supported": false,
+    "word_layout_editor_provided": false,
+    "raw_test_logs_excluded_from_source_archive": true,
+    "new_word_app_path_calls_pdf_conversion": false
+  },
+  "delivery_verification": "docs/submission/delivery_acceptance.json records the rebuilt source ZIP/member/workspace hashes.",
+  "artifact_sha256": {
+    "backend-full.log": "539bf2628b15fcfb6c23026c23b68ba363d68c2a6c0759317be9a3cf017fedd4",
+    "batch-upload-partial-1440.png": "03e2e825c1bc07f2ef9fdf2790d51f73478f58dd473da7694a07cf8b7771b62f",
+    "batch-upload-partial-390.png": "1bd8102404d19a60d1d0811248ef689d56478961aa4d7e04e0db775117c67b53",
+    "batch-upload-selected-1440.png": "aff874beff7029ee5526d2a7439a591abafa12a154a98590c026b291c310572e",
+    "business-final.log": "0069bbf58fe102dabe16b8ab48f3a71037a032321a0082ce8b90f8926cb2a8c5",
+    "contract.log": "6d65c09681fc50266fcace32f1af163d8b5627ab8cb14a0729072b7d257dba5f",
+    "direct-word-1440.png": "44298b71153a6fa651004c45c3b89918481557bdc9b6b47bb41462c23a5426e2",
+    "direct-word-390.png": "9efb872c4bc68e48763af07792d1e6b68dd4cc0ba337685f1019ac193e2a108d",
+    "frontend-browser.log": "3cb604f3fc90bc45d9ace7c81500862a6608e45e2dac3441670e05a292a0e232",
+    "frontend-build.log": "32bf1484d1224acaca80d228bed444ffda77caa30a1c5bcae0216846cd7b35f0",
+    "frontend-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "frontend-unit.log": "969e9f9e66231b335d3adf68fc750a6be7a1e7c3c63eb9238fb47ac171c6851d",
+    "pip-check.log": "caff07489262d136c53b61f21f0fc8aae14780a1848bb891389b6e9d518f0b5e",
+    "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "word-loader-final.log": "3cfaf6ef8014624c7fa9c724b64989280f7c7001e6e8d98ff6d1d60b4c3c06fa",
+    "word-loader-red.log": "3be2d98036d602e4e686b804d3c2b6be91bc87e51f23a09ed81373c1988de68b",
+    "word-locations-green.log": "e464ea6b31726a593d25aa4d7d07d0adb3594d91372e3f002f8ed20fb683ac0e"
+  }
+}

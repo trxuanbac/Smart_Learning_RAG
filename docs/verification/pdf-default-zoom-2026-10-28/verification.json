@@ -1,0 +1,59 @@
+{
+  "verified_at_utc": "2026-10-28T15:27:30.490650+00:00",
+  "scope": "Actual PDF zoom defaults to 100% on open and each expansion; current page and proportional reading position retained; collapse keeps manual zoom.",
+  "production_files": [
+    "frontend/src/components/PdfDocumentViewer.tsx",
+    "frontend/src/components/PdfPageCanvas.tsx",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx"
+  ],
+  "changed_files_sha256": {
+    "frontend/src/components/PdfDocumentViewer.tsx": "41dfbcdf61379990660d49f86bc286367988924cf99d87884598da9dab5540ee",
+    "frontend/src/components/PdfPageCanvas.tsx": "27389daffb92ea07c6c9a984921d3d88bb437056711bda3afb766b87ae77f4c8",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx": "be59a81f8c78119ae1d21447a49bf47d137adbeda14b7a4945ff6ac5d9a96d69",
+    "frontend/src/components/PdfDocumentViewer.test.tsx": "fccc0d58bee2a0e17ccbdaa9c55af9592300d10b630670ea89a1a6eab747cdbe",
+    "frontend/e2e/admin-pdf-reading.spec.ts": "3c1a2a5f50076ba70bb4d100e98a12727c2cdb7c49587436c757753e5dc30af9",
+    "docs/ADMIN_ORIGINAL_PREVIEW.md": "f24cf1a9ecdfc71f127dedd1ccadef8f213865f9e968602b5767c3cbc88c617a"
+  },
+  "checks": {
+    "frontend": {
+      "passed": 417,
+      "files": 56,
+      "command": "npm test"
+    },
+    "build_and_typecheck": {
+      "status": "passed",
+      "command": "npm run build",
+      "existing_warning": "Main bundle remains above the 500 kB warning threshold."
+    },
+    "browser_regression": {
+      "passed": 37,
+      "command": "npx playwright test e2e/admin-pdf-reading.spec.ts e2e/admin-original-preview.spec.ts e2e/centered-dialogs.spec.ts e2e/chat-polish.spec.ts e2e/research-reviews.spec.ts --workers=1",
+      "network": "Intercepted API; synthetic accounts and PDF bytes only."
+    },
+    "prettier": {
+      "status": "passed",
+      "scope": "Five changed TypeScript files"
+    },
+    "red_before_fix": {
+      "unit_tests_failed_for_expected_native_geometry": 2,
+      "browser_tests_failed_for_expected_zoom": 2
+    },
+    "independent_read_only_review": "No material finding."
+  },
+  "screenshots": [
+    "expanded-100-percent-390.png",
+    "original-100-percent-390.png",
+    "expanded-100-percent-1440.png",
+    "original-100-percent-1440.png"
+  ],
+  "limits": [
+    "Existing 12 MP canvas guard retained for exceptionally large pages.",
+    "Legacy browser-native iframe remains controlled by the browser; the active PDF.js viewer is changed.",
+    "Backend, research metrics, source archive and prior acceptance checkpoints were not changed."
+  ],
+  "logs": {
+    "frontend": "/private/tmp/smart-learning-rag-zoom100-frontend.log",
+    "build": "/private/tmp/smart-learning-rag-zoom100-build.log",
+    "browser": "/private/tmp/smart-learning-rag-zoom100-browser-regression.log"
+  }
+}

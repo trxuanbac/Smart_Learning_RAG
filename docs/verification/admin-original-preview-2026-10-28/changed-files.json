@@ -1,0 +1,41 @@
+{
+  "baseline": "docs/submission/manifest-before-admin-original-preview-2026-10-28.json",
+  "modified": [
+    "README.md",
+    "docs/ADMIN_DOCUMENT_MANAGEMENT.md",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.tsx",
+    "frontend/src/components/admin-documents/admin-documents.css"
+  ],
+  "added": [
+    "docs/ADMIN_ORIGINAL_PREVIEW.md",
+    "docs/ADMIN_ORIGINAL_PREVIEW_ACCEPTANCE.md",
+    "docs/superpowers/plans/2026-10-28-admin-original-preview.md",
+    "docs/verification/admin-original-preview-2026-10-28/changed-files.json",
+    "docs/verification/admin-original-preview-2026-10-28/frozen-inputs.json",
+    "docs/verification/admin-original-preview-2026-10-28/local-runtime.json",
+    "docs/verification/admin-original-preview-2026-10-28/metadata-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/metadata-390.png",
+    "docs/verification/admin-original-preview-2026-10-28/metadata-900.png",
+    "docs/verification/admin-original-preview-2026-10-28/nested-delete-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/nested-delete-390.png",
+    "docs/verification/admin-original-preview-2026-10-28/nested-delete-900.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-error-403-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-error-404-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-error-409-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-preview-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-preview-390.png",
+    "docs/verification/admin-original-preview-2026-10-28/original-preview-900.png",
+    "docs/verification/admin-original-preview-2026-10-28/pdf-two-pages-navigation-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/same-name-distinct-document-late-response-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/verification.json",
+    "docs/verification/admin-original-preview-2026-10-28/word-doc-fallback-1440.png",
+    "docs/verification/admin-original-preview-2026-10-28/word-docx-fallback-1440.png",
+    "frontend/e2e/admin-original-preview.spec.ts",
+    "frontend/src/components/admin-documents/AdminOriginalPreview.tsx",
+    "frontend/src/components/admin-documents/DocumentDetailDrawer.preview.test.tsx"
+  ],
+  "removed": [],
+  "original_uploaded_files_changed": false,
+  "backend_changed": false,
+  "dependency_manifests_or_locks_changed": false
+}

@@ -1,0 +1,28 @@
+{
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy",
+      "Image": "smart-learning-rag-acceptance-backend",
+      "Name": "smart-learning-rag-acceptance-backend-1"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy",
+      "Image": "smart-learning-rag-acceptance-frontend",
+      "Name": "smart-learning-rag-acceptance-frontend-1"
+    },
+    {
+      "Service": "postgres",
+      "State": "running",
+      "Health": "healthy",
+      "Image": "postgres:18-alpine",
+      "Name": "smart-learning-rag-acceptance-postgres-1"
+    }
+  ],
+  "fixture_model": "BoW local fixture",
+  "api_keys_configured": false,
+  "verified_before_stopping_acceptance_project": true
+}

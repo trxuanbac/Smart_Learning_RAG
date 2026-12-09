@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-10-24T10:44:19.423749+00:00",
+  "scope": "ChatGPT-inspired focused account settings UI with real capabilities, measured usage and initiating-session protection. No backend or academic-data change.",
+  "interaction": {
+    "profile_menu_opens_modal_without_navigation": true,
+    "settings_tabs": [
+      "Hồ sơ",
+      "Bảo mật",
+      "Mức sử dụng"
+    ],
+    "explicit_name_edit_and_cancel": true,
+    "drafts_preserved_between_tabs": true,
+    "keyboard_tabs_and_modal_focus": true,
+    "close_returns_profile_focus": true,
+    "legacy_direct_account_routes_retained": true,
+    "google_only_method_truthful_without_irrelevant_password_warnings": true,
+    "external_google_management_link_only_no_google_account_visited": true,
+    "local_password_change_retains_session_revocation": true,
+    "usage_groups_daily_vs_storage": true,
+    "usage_refresh_read_only": true,
+    "usage_progress_true_zero_unlimited_exhausted": true,
+    "counting_details_collapsed": true,
+    "counting_summary_in_viewport_at_tested_sizes": true,
+    "long_identity_strings_fit": true,
+    "existing_small_logout_and_help_preserved": true
+  },
+  "session_regressions": {
+    "startup_and_refresh_results_bound_to_initiating_token": true,
+    "delayed_profile_save_does_not_refresh_another_session": true,
+    "old_password_response_does_not_clear_replacement_session": true,
+    "same_session_password_completion_still_revokes_after_dialog_close": true,
+    "old_http_401_does_not_expire_new_or_logged_out_session": true
+  },
+  "tests": {
+    "account_settings_red_failed": 8,
+    "account_settings_green_passed": 8,
+    "usage_panel_passed": 9,
+    "security_panel_passed": 14,
+    "http_tests_passed": 22,
+    "auth_context_passed": 7,
+    "focused_settings_session_passed": 60,
+    "frontend_full_passed": 249,
+    "frontend_full_files": 40,
+    "browser_focused_passed": 16,
+    "browser_full_passed": 57,
+    "browser_full_skipped": 2,
+    "browser_skip_reason": "Optional real-backend harness not enabled.",
+    "later_compact_usage_browser_passed": 2,
+    "later_account_screenshot_browser_passed": 8,
+    "typecheck_and_build": "passed",
+    "browser_roles": [
+      "ADMIN",
+      "LECTURER",
+      "STUDENT"
+    ],
+    "browser_viewport_widths": [
+      1440,
+      390
+    ]
+  },
+  "visual_review": {
+    "screenshots_are_synthetic_fixtures": true,
+    "profile_desktop_and_mobile": "Single name/role presentation, compact editable identity rows, long email wraps.",
+    "google_security": "Linked method and real management link; no unrelated password/unconfigured-email text.",
+    "usage": "True figures/progress and remaining values, collapsed policy visible, internal scroll for expanded content."
+  },
+  "unchanged": {
+    "backend_files": true,
+    "api_and_rag_interfaces": true,
+    "database_schema_and_private_data": true,
+    "official_csv_and_historical_research_scores": true,
+    "thesis_and_slides": true,
+    "dependencies": true
+  },
+  "limits": {
+    "backend_suite_rerun": false,
+    "real_backend_e2e_rerun": false,
+    "real_llm_calls": 0,
+    "smtp_emails_sent": 0,
+    "public_deployment": false,
+    "docker_images_rebuilt_for_this_ui": false
+  },
+  "commands": {
+    "unit": "npm test",
+    "browser": "npx playwright test --workers=1",
+    "build": "npm run build"
+  },
+  "log_sha256": {
+    "smart-learning-rag-settings-red.log": "0e1d1d39e008f9f4186ab70b6daa9d3926529c505aaad336890717bd99a8dc18",
+    "smart-learning-rag-settings-green.log": "bedc51b1f3711071bbd3b0a76b784b9a42f1607eb191a1bf6b5d8ea92f886100",
+    "smart-learning-rag-settings-session-green.log": "467ce83baabf083a405d0ce2504de77511394ecd3d541a73b175674a840ae278",
+    "smart-learning-rag-auth-session-red.log": "202202d03919b64e5227ce7c37b48e90a0f060875cdec7f49caf1a996f92e462",
+    "smart-learning-rag-password-session-race-red.log": "18a88d35d2173ffae34d35bb8b51c93ed7ab9ada20fb282a2a8ea5126d72e668",
+    "smart-learning-rag-password-session-race-green.log": "780454cefff6d3c71fcf613961767654b41ac69776ade1cb64043331fea7da99",
+    "smart-learning-rag-settings-unit-full.log": "846e4b1e050e57d26e9d72c2d1e3787e416e691de24112dc9b460c8b8f730f11",
+    "smart-learning-rag-settings-browser-focused.log": "200cedd5281610d7dbfd5f0ccf0e8982dd8b526d7bf1497c735be184c1e322e8",
+    "smart-learning-rag-settings-browser-full.log": "cb6b4f51cf3e34109f1bb782a7475472515733c379e3ac0dd2d3add4d84ed4cd",
+    "smart-learning-rag-settings-usage-layout-final.log": "a4ce2caca470ce8236074bed6404b0442cfb1350c409c06efa1f9c8a017f09b7",
+    "smart-learning-rag-settings-account-final.log": "6b7263ba5026a6749b4f0c108e015aec415c9d6677b8a5d107c1fd93ce5642e3",
+    "smart-learning-rag-settings-build.log": "f08c2ac30667e3c23d74423599c56e6e704dc9e22bf13b3e91c650152892ebac"
+  },
+  "review": "Independent read-only accessibility and session recheck: no unresolved actionable findings in changed scope."
+}

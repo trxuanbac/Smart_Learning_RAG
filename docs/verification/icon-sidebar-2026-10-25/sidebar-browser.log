@@ -1,0 +1,28 @@
+
+Running 16 tests using 2 workers
+
+(node:42057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:42056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/16] e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 1440px
+[2/16] e2e/sidebar-toggle.spec.ts:75:5 › STUDENT can use the compact sidebar without losing work at 1440px
+[3/16] e2e/sidebar-toggle.spec.ts:75:5 › STUDENT can use the compact sidebar without losing work at 900px
+[4/16] e2e/chat-polish.spec.ts:177:3 › chat keeps long content contained and supports keyboard drafts at 1440px
+[5/16] e2e/sidebar-toggle.spec.ts:75:5 › STUDENT can use the compact sidebar without losing work at 390px
+[6/16] e2e/chat-polish.spec.ts:112:3 › sidebar toggling preserves the chat draft and source inspection at 390px
+[7/16] e2e/sidebar-toggle.spec.ts:75:5 › STUDENT can use the compact sidebar without losing work at 320px
+[8/16] e2e/chat-polish.spec.ts:177:3 › chat keeps long content contained and supports keyboard drafts at 390px
+[9/16] e2e/sidebar-toggle.spec.ts:75:5 › LECTURER can use the compact sidebar without losing work at 1440px
+[10/16] e2e/sidebar-toggle.spec.ts:75:5 › LECTURER can use the compact sidebar without losing work at 900px
+[11/16] e2e/chat-polish.spec.ts:239:1 › mobile conversation history exposes retry and recovers without losing a draft
+[12/16] e2e/chat-polish.spec.ts:259:1 › a conversation with no saved sources makes no evidence claim
+[13/16] e2e/sidebar-toggle.spec.ts:75:5 › LECTURER can use the compact sidebar without losing work at 390px
+[14/16] e2e/sidebar-toggle.spec.ts:75:5 › ADMIN can use the compact sidebar without losing work at 1440px
+[15/16] e2e/sidebar-toggle.spec.ts:75:5 › ADMIN can use the compact sidebar without losing work at 900px
+[16/16] e2e/sidebar-toggle.spec.ts:75:5 › ADMIN can use the compact sidebar without losing work at 390px
+  16 passed (13.6s)

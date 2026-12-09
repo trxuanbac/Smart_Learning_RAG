@@ -1,0 +1,26 @@
+flowchart TD
+    PDF[PDF] --> Loader[PDFDocumentLoader: original 1-based page]
+    Loader --> Page[DocumentPage]
+    Page --> Cleaner[TextCleaner: whitespace only]
+    Cleaner --> Chunker[DocumentChunker: character boundaries and overlap]
+    Chunker --> Chunk[DocumentChunk]
+    Chunk --> EmbedDocs[EmbeddingProvider.embed_documents: batch L2]
+    EmbedDocs --> Add[VectorStore.add_chunks: cosine collection document_chunks]
+    Question[Authorized question] --> Query[EmbeddingProvider.embed_query]
+    Query --> Search[VectorStore.search: allowed document_ids]
+    Search --> Filter[Retriever: threshold and contiguous rank]
+    Filter --> Retrieved[RetrievedChunk]
+    Retrieved --> Kind{Whole-document request?}
+    Kind -->|QA| Select[Distinct useful candidates; original cosine retained]
+    Select --> Empty{Any context?}
+    Kind -->|Summary| Whole[All scoped indexed text in page order; no threshold]
+    Whole --> Cap{Input fits 1000 chunks and 40000 characters?}
+    Cap -->|No| Limit[Clear capacity error before LLM]
+    Cap -->|Yes| Summary[DocumentSummaryService: per-document sections]
+    Summary --> Generate
+    Empty -->|No| Fallback[Exact insufficient-context response; no LLM]
+    Empty -->|Yes| Budget[Bounded evidence context]
+    Budget --> Prompt[RAGPromptBuilder]
+    Prompt --> Generate[LLMProvider.generate]
+    Generate --> Citation[CommonMark citation validation against actual context]
+    Citation --> Answer[RAGAnswer: answer plus real cited chunks]

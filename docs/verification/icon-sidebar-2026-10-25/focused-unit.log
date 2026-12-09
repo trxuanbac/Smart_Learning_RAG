@@ -1,0 +1,13 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/layouts/WorkspaceLayout.test.tsx src/components/research/ResearchReviewPanel.test.tsx
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  17:55:08
+   Duration  1.75s (transform 331ms, setup 294ms, import 562ms, tests 982ms, environment 777ms)
+

@@ -1,0 +1,43 @@
+
+> smart-learning-rag-frontend@0.1.0 test
+> vitest run src/utils/renderWordPreview.test.ts
+
+
+ RUN  v4.1.12 /Users/chuoi/DATN/smart-learning-rag/frontend
+
+ ❯ src/utils/renderWordPreview.test.ts (9 tests | 1 failed) 173ms
+   × a styled page-break-before applies once rather than adding blank continuation sheets 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/renderWordPreview.test.ts > a styled page-break-before applies once rather than adding blank continuation sheets
+AssertionError: expected [ 'Trang đầu — First sheet', …(5) ] to deeply equal [ 'Trang đầu — First sheet', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "Trang đầu — First sheet",
+    "Trước ngắt đã lưu",
++   "",
+    "Giữa hai ngắt đã lưu",
++   "",
+    "Sau ngắt thứ haiKết thúc nguyên vẹn — Intact ending",
+  ]
+
+ ❯ src/utils/renderWordPreview.test.ts:127:58
+    125|   const doc = new DOMParser().parseFromString(await renderWordPreview(…
+    126|   const articles = [...doc.querySelectorAll("section.word-document > a…
+    127|   expect(articles.map((article) => article.textContent)).toEqual([
+       |                                                          ^
+    128|     "Trang đầu — First sheet",
+    129|     "Trước ngắt đã lưu",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  21:45:30
+   Duration  903ms (transform 68ms, setup 143ms, import 42ms, tests 173ms, environment 444ms)
+

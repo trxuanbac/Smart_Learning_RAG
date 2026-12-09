@@ -1,0 +1,36 @@
+
+> smart-learning-rag-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 2078 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   0.69 kB │ gzip:   0.43 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs       1,264.34 kB
+dist/assets/OperationsPage-lCTDlZBO.css           1.06 kB │ gzip:   0.46 kB
+dist/assets/SourceList-CpB1Bj-Y.css               2.74 kB │ gzip:   0.85 kB
+dist/assets/AdminQualityPage-Dw2wJ8yi.css         3.20 kB │ gzip:   0.96 kB
+dist/assets/WordDocumentViewer-BqnORnqI.css       4.72 kB │ gzip:   1.23 kB
+dist/assets/ResearchPage-DbnJSp0H.css             7.97 kB │ gzip:   1.78 kB
+dist/assets/ChatPage-BbPaj9PK.css                14.40 kB │ gzip:   3.11 kB
+dist/assets/index-D0eGv3UW.css                   98.29 kB │ gzip:  18.98 kB
+dist/assets/wordSearch-roXaiuL4.js                0.61 kB │ gzip:   0.44 kB
+dist/assets/OperationsPage-CoMd4T6p.js            2.85 kB │ gzip:   1.30 kB
+dist/assets/ReadingProgressPanel-DPyGZHDq.js      6.47 kB │ gzip:   2.60 kB
+dist/assets/AdminQualityPage-Bwpvv-Zu.js         11.14 kB │ gzip:   3.84 kB
+dist/assets/useViewerShortcuts-BXymnFp_.js       11.81 kB │ gzip:   4.41 kB
+dist/assets/ChatPage-vsMtiQpJ.js                 24.25 kB │ gzip:   8.31 kB
+dist/assets/WordDocumentViewer-DdLsDAh8.js       52.80 kB │ gzip:  19.59 kB
+dist/assets/ResearchPage-CtwUKvOh.js             83.96 kB │ gzip:  22.58 kB
+dist/assets/SourceList-CTiYtXD3.js              170.13 kB │ gzip:  52.37 kB
+dist/assets/docx-preview-C6zqKvqf.js            173.18 kB │ gzip:  50.92 kB
+dist/assets/PdfDocumentViewer-Bym0x3il.js       450.92 kB │ gzip: 136.93 kB
+dist/assets/index-Crmn8RhH.js                   554.85 kB │ gzip: 171.81 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.17s

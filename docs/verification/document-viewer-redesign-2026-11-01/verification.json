@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-01",
+  "scope": "Unified Document Viewer header and responsive tools for PDF, DOC and DOCX",
+  "frontend_unit": {
+    "passed": 468,
+    "total": 468,
+    "files": 63,
+    "log": "frontend-unit.log"
+  },
+  "browser": {
+    "passed": 103,
+    "total": 103,
+    "log": "browser.log",
+    "workers": 1,
+    "fixtures": "Synthetic PDF/DOCX and native PNG pages; API interception isolated from the real database",
+    "viewports": [
+      "1440x900",
+      "900x900",
+      "390x900",
+      "844x390"
+    ]
+  },
+  "typecheck_and_build": {
+    "status": "PASS",
+    "log": "frontend-build.log",
+    "known_warning": "Main application chunk remains above the Vite default 500 kB warning threshold"
+  },
+  "prettier": {
+    "status": "PASS",
+    "log": "prettier.log"
+  },
+  "project_contract": {
+    "correct": 63,
+    "log": "project-contract.log"
+  },
+  "actual_uploaded_word_check": {
+    "status": "PASS",
+    "native_page_count": 5,
+    "shared_header": true,
+    "page_navigation_zoom_and_expand": true,
+    "original_download_checksum_matches": true,
+    "original_file_and_indexed_metadata_unchanged": true,
+    "external_requests": 0,
+    "mutation_requests": 0,
+    "note": "Actual document screenshots and identity are private and excluded from this evidence folder. Native page count is not a Microsoft Word layout attestation."
+  },
+  "checks": [
+    "Filename replaces redundant title",
+    "No separate PDF or Word toolbar row in reading mode",
+    "Header and tools use shared components",
+    "Container-responsive More menu",
+    "Only applicable controls for each format",
+    "Pagination, zoom, fit, expand at100%, scrolling and original download",
+    "Nested menus, keyboard focus and Escape",
+    "Late responses and Blob URL cleanup",
+    "Existing admin filters, metadata, delete/retry and source citation flows"
+  ],
+  "unchanged": [
+    "RAG public interfaces",
+    "API routes",
+    "Database tables and enums",
+    "Original uploaded bytes",
+    "PDF and Word layout engines",
+    "Word original retained without PDF conversion"
+  ],
+  "limits": [
+    "Word preview remains LibreOffice-based and is not certified pixel-identical to Microsoft Word",
+    "Approximate DOCX sections and extracted DOC segments are not physical page references",
+    "No LLM calls or research metrics were produced"
+  ],
+  "historical_png_evidence": {
+    "files_restored": 222,
+    "checksums_match": true
+  },
+  "screenshots": [
+    {
+      "file": "pdf-desktop-1440.png",
+      "sha256": "2e953ed6f74de3f5f8bea4d710fd8af3fd1bc04f5eb1c57620770501d66e638d",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "pdf-tablet-900.png",
+      "sha256": "57cd5c27fbabab6b4e4a04a9db6fab329f9f12ba5c281c8d3b8ae2b1c2e5524a",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "pdf-mobile-390.png",
+      "sha256": "46def835faa178882039852b6e8751bc21fcf3f64a0155d288561e6420f4b27d",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "word-native-desktop-1440.png",
+      "sha256": "876988f2dcd6941bcd920c396f3af9a3a64759dc821a08d263dff29837928af6",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "word-native-tablet-900.png",
+      "sha256": "091bd7661ffc9d02c4341e7485fa04fa898809c7159fb501d3f058f986ea1c5c",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "word-native-mobile-390.png",
+      "sha256": "3418af4c53a236e7782cb7fbd6724f705ef9112d568d6442089c61605eef6e12",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "word-docx-fallback-desktop-1440.png",
+      "sha256": "c6312dac769da17c2a1f3f1b6af040e3a5b3f4b661c3dedba6eb3f926f40e536",
+      "source": "synthetic test fixture"
+    },
+    {
+      "file": "word-docx-fallback-mobile-390.png",
+      "sha256": "3c2f1b2eaf6a7644425727cde12d5da95f44bff9ed9e7b456b650454c15ac5d9",
+      "source": "synthetic test fixture"
+    }
+  ]
+}

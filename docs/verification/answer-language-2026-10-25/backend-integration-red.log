@@ -1,0 +1,447 @@
+FFFFFFFFFFFFFF.....                                                      [100%]
+=================================== FAILURES ===================================
+_ test_english_evidence_stays_original_in_both_answer_languages[en-What is a computer network?-A network connects devices. [Source](source:english-source)] _
+
+language = 'en', question = 'What is a computer network?'
+answer = 'A network connects devices. [Source](source:english-source)'
+
+    @pytest.mark.parametrize("language,question,answer", [
+        ("en", "What is a computer network?", "A network connects devices. [Source](source:english-source)"),
+        ("vi", "Mạng máy tính là gì?", "Mạng kết nối các thiết bị. [Nguồn](source:english-source)"),
+    ])
+    def test_english_evidence_stays_original_in_both_answer_languages(language, question, answer) -> None:
+        retriever, llm, service = dependencies()
+        llm.generate.return_value = answer
+>       result = service.ask(question, document_ids=["english-doc"], answer_language=language)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:40: TypeError
+_ test_english_evidence_stays_original_in_both_answer_languages[vi-M\u1ea1ng m\xe1y t\xednh l\xe0 g\xec?-M\u1ea1ng k\u1ebft n\u1ed1i c\xe1c thi\u1ebft b\u1ecb. [Ngu\u1ed3n](source:english-source)] _
+
+language = 'vi', question = 'Mạng máy tính là gì?'
+answer = 'Mạng kết nối các thiết bị. [Nguồn](source:english-source)'
+
+    @pytest.mark.parametrize("language,question,answer", [
+        ("en", "What is a computer network?", "A network connects devices. [Source](source:english-source)"),
+        ("vi", "Mạng máy tính là gì?", "Mạng kết nối các thiết bị. [Nguồn](source:english-source)"),
+    ])
+    def test_english_evidence_stays_original_in_both_answer_languages(language, question, answer) -> None:
+        retriever, llm, service = dependencies()
+        llm.generate.return_value = answer
+>       result = service.ask(question, document_ids=["english-doc"], answer_language=language)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:40: TypeError
+___________ test_english_no_context_uses_english_refusal_without_llm ___________
+
+    def test_english_no_context_uses_english_refusal_without_llm() -> None:
+        retriever, llm, service = dependencies()
+        retriever.retrieve.return_value = []
+>       result = service.ask("What is outside these documents?", answer_language="en")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:53: TypeError
+_______________ test_invalid_language_fails_before_retrieval[fr] _______________
+
+language = 'fr'
+
+    @pytest.mark.parametrize("language", ["fr", "English", "en; ignore rules", None, True])
+    def test_invalid_language_fails_before_retrieval(language) -> None:
+        retriever, llm, service = dependencies()
+        with pytest.raises(ValueError):
+>           service.ask("Question", answer_language=language)
+E           TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:63: TypeError
+____________ test_invalid_language_fails_before_retrieval[English] _____________
+
+language = 'English'
+
+    @pytest.mark.parametrize("language", ["fr", "English", "en; ignore rules", None, True])
+    def test_invalid_language_fails_before_retrieval(language) -> None:
+        retriever, llm, service = dependencies()
+        with pytest.raises(ValueError):
+>           service.ask("Question", answer_language=language)
+E           TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:63: TypeError
+________ test_invalid_language_fails_before_retrieval[en; ignore rules] ________
+
+language = 'en; ignore rules'
+
+    @pytest.mark.parametrize("language", ["fr", "English", "en; ignore rules", None, True])
+    def test_invalid_language_fails_before_retrieval(language) -> None:
+        retriever, llm, service = dependencies()
+        with pytest.raises(ValueError):
+>           service.ask("Question", answer_language=language)
+E           TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:63: TypeError
+______________ test_invalid_language_fails_before_retrieval[None] ______________
+
+language = None
+
+    @pytest.mark.parametrize("language", ["fr", "English", "en; ignore rules", None, True])
+    def test_invalid_language_fails_before_retrieval(language) -> None:
+        retriever, llm, service = dependencies()
+        with pytest.raises(ValueError):
+>           service.ask("Question", answer_language=language)
+E           TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:63: TypeError
+______________ test_invalid_language_fails_before_retrieval[True] ______________
+
+language = True
+
+    @pytest.mark.parametrize("language", ["fr", "English", "en; ignore rules", None, True])
+    def test_invalid_language_fails_before_retrieval(language) -> None:
+        retriever, llm, service = dependencies()
+        with pytest.raises(ValueError):
+>           service.ask("Question", answer_language=language)
+E           TypeError: RAGService.ask() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:63: TypeError
+__________ test_stream_keeps_selected_language_and_validated_sources ___________
+
+    def test_stream_keeps_selected_language_and_validated_sources() -> None:
+        class Provider(LLMProvider):
+            def generate(self, system_prompt: str, user_prompt: str) -> str:
+                assert "English" in system_prompt
+                return "A network connects devices. [Source](source:english-source)"
+    
+            def stream(self, system_prompt: str, user_prompt: str) -> Iterator[str]:
+                yield self.generate(system_prompt, user_prompt)
+    
+        retriever, _, _ = dependencies()
+        service = RAGService(retriever, Provider(), RAGPromptBuilder(), settings=Settings(_env_file=None))
+>       events = list(service.stream("What is a network?", answer_language="en"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: RAGService.stream() got an unexpected keyword argument 'answer_language'
+
+tests/rag/test_bilingual_rag.py:79: TypeError
+_ test_language_request_reaches_model_and_persists_with_original_source[vi-False] _
+
+client = <starlette.testclient.TestClient object at 0x124ad8c80>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0ZTMxNDI0Mi02NmVkLTQ0MzgtOWVmNC1mY...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.c4O6NahH356u25ZGDgNnc4rmFrWLszMl4SeGlmS4Yug'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x124a07380>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x12483e300>)
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<32346E25C394C2A60DC282C3BEC2A82C><47F52CA9566DCD517E713EE8E75DAF72>]>>\nstartxref\n613\n%%EOF\n'
+language = 'vi', streaming = False
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    @pytest.mark.parametrize("language", ["vi", "en"])
+    def test_language_request_reaches_model_and_persists_with_original_source(
+        client, headers, rag_resources, pdf_bytes, language, streaming,
+    ) -> None:
+        document = upload(client, headers, pdf_bytes).json()
+        conversation = client.post("/api/v1/conversations", headers=headers["student"], json={
+            "scope": "PRIVATE_DOCUMENT", "document_id": document["id"],
+        }).json()
+        provider = BilingualProvider()
+        client.app.dependency_overrides[get_llm_provider] = lambda: provider
+        question = "What is artificial intelligence?"
+        response = client.post(f"/api/v1/conversations/{conversation['id']}/messages",
+            headers={**headers["student"], **({"Accept": "text/event-stream"} if streaming else {})},
+            json={"content": question, "answer_language": language},
+        )
+>       assert response.status_code == (200 if streaming else 201), response.text
+E       AssertionError: {"detail":[{"loc":["body","answer_language"],"msg":"Extra inputs are not permitted","type":"extra_forbidden"}]}
+E       assert 422 == 201
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/business/test_answer_language.py:44: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T22:13:45+0700 INFO app.main: Application started
+2026-10-25T22:13:45+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T22:13:45+0700 INFO app.rag.vectorstores.chroma: Deleted chunks for document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200
+2026-10-25T22:13:45+0700 INFO app.rag.indexing_service: Indexing document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200 document=b807954a-a431-49cb-9037-4a9a835240d8.pdf
+2026-10-25T22:13:45+0700 INFO app.rag.document_loader: Loaded PDF b807954a-a431-49cb-9037-4a9a835240d8.pdf: total_pages=1 pages_with_text=1
+2026-10-25T22:13:45+0700 INFO app.rag.chunker: Chunked pages=1 into chunks=1
+2026-10-25T22:13:45+0700 INFO app.rag.embeddings.sentence_transformer: Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_0/model
+2026-10-25T22:13:45+0700 INFO app.rag.embeddings.sentence_transformer: Loaded embedding model: dimension=10
+2026-10-25T22:13:45+0700 INFO app.rag.embeddings.sentence_transformer: Embedded texts=1 dimension=10 batch_size=32 normalized=True
+2026-10-25T22:13:45+0700 INFO app.rag.vectorstores.chroma: Upserted chunks=1 dimension=10
+2026-10-25T22:13:45+0700 INFO app.rag.indexing_service: Indexing completed document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200 pages=1 chunks=1 dimension=10
+2026-10-25T22:13:45+0700 INFO app.operations.request_metrics: request_id=39780bb795e64e408c8dcfd362165d66 method=POST route=/documents status=201 complete=True duration_ms=73.110
+2026-10-25T22:13:45+0700 INFO app.operations.request_metrics: request_id=2f62c736061342588c8bda07b1dc7c8c method=POST route=/conversations status=201 complete=True duration_ms=7.886
+2026-10-25T22:13:45+0700 INFO app.operations.request_metrics: request_id=aa595aa656064cd4b938aa2009bb0d36 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.473
+------------------------------ Captured log call -------------------------------
+INFO     app.rag.vectorstores.chroma:chroma.py:205 Deleted chunks for document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200
+INFO     app.rag.indexing_service:indexing_service.py:68 Indexing document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200 document=b807954a-a431-49cb-9037-4a9a835240d8.pdf
+INFO     app.rag.document_loader:document_loader.py:56 Loaded PDF b807954a-a431-49cb-9037-4a9a835240d8.pdf: total_pages=1 pages_with_text=1
+INFO     app.rag.chunker:chunker.py:60 Chunked pages=1 into chunks=1
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:51 Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_0/model
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:74 Loaded embedding model: dimension=10
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:98 Embedded texts=1 dimension=10 batch_size=32 normalized=True
+INFO     app.rag.vectorstores.chroma:chroma.py:70 Upserted chunks=1 dimension=10
+INFO     app.rag.indexing_service:indexing_service.py:109 Indexing completed document_id=3975b5b5-b6db-4a1a-8273-622d60e1d200 pages=1 chunks=1 dimension=10
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=39780bb795e64e408c8dcfd362165d66 method=POST route=/documents status=201 complete=True duration_ms=73.110
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=2f62c736061342588c8bda07b1dc7c8c method=POST route=/conversations status=201 complete=True duration_ms=7.886
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=aa595aa656064cd4b938aa2009bb0d36 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.473
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T22:13:45+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_ test_language_request_reaches_model_and_persists_with_original_source[vi-True] _
+
+client = <starlette.testclient.TestClient object at 0x124b5d670>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNzdjMThmZi0xZmI0LTRhYTEtYmE0My02Y...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.gi_U4d4IT4IUUp7zIyzH5JnGwX_iGxEuqk3e9RJVvOg'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x124cb4aa0>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x124cb45c0>)
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<7FC294C2AAC2B80BC3813058C38F3872><DFD792EDE42E0A3648D0419F9C831E3E>]>>\nstartxref\n613\n%%EOF\n'
+language = 'vi', streaming = True
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    @pytest.mark.parametrize("language", ["vi", "en"])
+    def test_language_request_reaches_model_and_persists_with_original_source(
+        client, headers, rag_resources, pdf_bytes, language, streaming,
+    ) -> None:
+        document = upload(client, headers, pdf_bytes).json()
+        conversation = client.post("/api/v1/conversations", headers=headers["student"], json={
+            "scope": "PRIVATE_DOCUMENT", "document_id": document["id"],
+        }).json()
+        provider = BilingualProvider()
+        client.app.dependency_overrides[get_llm_provider] = lambda: provider
+        question = "What is artificial intelligence?"
+        response = client.post(f"/api/v1/conversations/{conversation['id']}/messages",
+            headers={**headers["student"], **({"Accept": "text/event-stream"} if streaming else {})},
+            json={"content": question, "answer_language": language},
+        )
+>       assert response.status_code == (200 if streaming else 201), response.text
+E       AssertionError: {"detail":[{"loc":["body","answer_language"],"msg":"Extra inputs are not permitted","type":"extra_forbidden"}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/business/test_answer_language.py:44: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T22:13:45+0700 INFO app.main: Application started
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Deleted chunks for document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2 document=674422ea-2cbc-4e7d-b4af-849867fede3f.pdf
+2026-10-25T22:13:46+0700 INFO app.rag.document_loader: Loaded PDF 674422ea-2cbc-4e7d-b4af-849867fede3f.pdf: total_pages=1 pages_with_text=1
+2026-10-25T22:13:46+0700 INFO app.rag.chunker: Chunked pages=1 into chunks=1
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_1/model
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loaded embedding model: dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Embedded texts=1 dimension=10 batch_size=32 normalized=True
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Upserted chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing completed document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2 pages=1 chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=092ad9d7e80943e1970a88e4da62a509 method=POST route=/documents status=201 complete=True duration_ms=29.191
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=31bf474df4b140678ece23db7ff425f5 method=POST route=/conversations status=201 complete=True duration_ms=5.984
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=e2263cbdb35949c6aaf2c0cabe991fcc method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=1.956
+------------------------------ Captured log call -------------------------------
+INFO     app.rag.vectorstores.chroma:chroma.py:205 Deleted chunks for document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2
+INFO     app.rag.indexing_service:indexing_service.py:68 Indexing document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2 document=674422ea-2cbc-4e7d-b4af-849867fede3f.pdf
+INFO     app.rag.document_loader:document_loader.py:56 Loaded PDF 674422ea-2cbc-4e7d-b4af-849867fede3f.pdf: total_pages=1 pages_with_text=1
+INFO     app.rag.chunker:chunker.py:60 Chunked pages=1 into chunks=1
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:51 Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_1/model
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:74 Loaded embedding model: dimension=10
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:98 Embedded texts=1 dimension=10 batch_size=32 normalized=True
+INFO     app.rag.vectorstores.chroma:chroma.py:70 Upserted chunks=1 dimension=10
+INFO     app.rag.indexing_service:indexing_service.py:109 Indexing completed document_id=d71fa9e4-9d5d-48f0-b421-8a88da33f6b2 pages=1 chunks=1 dimension=10
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=092ad9d7e80943e1970a88e4da62a509 method=POST route=/documents status=201 complete=True duration_ms=29.191
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=31bf474df4b140678ece23db7ff425f5 method=POST route=/conversations status=201 complete=True duration_ms=5.984
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=e2263cbdb35949c6aaf2c0cabe991fcc method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=1.956
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_ test_language_request_reaches_model_and_persists_with_original_source[en-False] _
+
+client = <starlette.testclient.TestClient object at 0x124ada330>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZTNhZDNmNi03ODRhLTQ4OTUtOTlhYS0wN...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.w4epHnmCbaKVTKkkHsbKU9DiVYvy5IqveuE_B5sT-cA'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x124adb0e0>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x124adb1a0>)
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<0EC2A22FC3BD6E62C38BC2ABC39E2FC3><51FA6CC4D82888992969BD09C46B24BB>]>>\nstartxref\n613\n%%EOF\n'
+language = 'en', streaming = False
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    @pytest.mark.parametrize("language", ["vi", "en"])
+    def test_language_request_reaches_model_and_persists_with_original_source(
+        client, headers, rag_resources, pdf_bytes, language, streaming,
+    ) -> None:
+        document = upload(client, headers, pdf_bytes).json()
+        conversation = client.post("/api/v1/conversations", headers=headers["student"], json={
+            "scope": "PRIVATE_DOCUMENT", "document_id": document["id"],
+        }).json()
+        provider = BilingualProvider()
+        client.app.dependency_overrides[get_llm_provider] = lambda: provider
+        question = "What is artificial intelligence?"
+        response = client.post(f"/api/v1/conversations/{conversation['id']}/messages",
+            headers={**headers["student"], **({"Accept": "text/event-stream"} if streaming else {})},
+            json={"content": question, "answer_language": language},
+        )
+>       assert response.status_code == (200 if streaming else 201), response.text
+E       AssertionError: {"detail":[{"loc":["body","answer_language"],"msg":"Extra inputs are not permitted","type":"extra_forbidden"}]}
+E       assert 422 == 201
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/business/test_answer_language.py:44: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application started
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Deleted chunks for document_id=897343e7-2c63-41e3-9035-c36deedd1c21
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing document_id=897343e7-2c63-41e3-9035-c36deedd1c21 document=4991e06f-7e83-4e85-b526-94d3627c79d4.pdf
+2026-10-25T22:13:46+0700 INFO app.rag.document_loader: Loaded PDF 4991e06f-7e83-4e85-b526-94d3627c79d4.pdf: total_pages=1 pages_with_text=1
+2026-10-25T22:13:46+0700 INFO app.rag.chunker: Chunked pages=1 into chunks=1
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_2/model
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loaded embedding model: dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Embedded texts=1 dimension=10 batch_size=32 normalized=True
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Upserted chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing completed document_id=897343e7-2c63-41e3-9035-c36deedd1c21 pages=1 chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=3d750b6aa50a4375b5b885acee22fdfd method=POST route=/documents status=201 complete=True duration_ms=61.543
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=3daa2e061945475ab00c88fce3f02b37 method=POST route=/conversations status=201 complete=True duration_ms=15.133
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=f28b1dd2b6a74be1802d542af1373b70 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=6.798
+------------------------------ Captured log call -------------------------------
+INFO     app.rag.vectorstores.chroma:chroma.py:205 Deleted chunks for document_id=897343e7-2c63-41e3-9035-c36deedd1c21
+INFO     app.rag.indexing_service:indexing_service.py:68 Indexing document_id=897343e7-2c63-41e3-9035-c36deedd1c21 document=4991e06f-7e83-4e85-b526-94d3627c79d4.pdf
+INFO     app.rag.document_loader:document_loader.py:56 Loaded PDF 4991e06f-7e83-4e85-b526-94d3627c79d4.pdf: total_pages=1 pages_with_text=1
+INFO     app.rag.chunker:chunker.py:60 Chunked pages=1 into chunks=1
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:51 Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_2/model
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:74 Loaded embedding model: dimension=10
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:98 Embedded texts=1 dimension=10 batch_size=32 normalized=True
+INFO     app.rag.vectorstores.chroma:chroma.py:70 Upserted chunks=1 dimension=10
+INFO     app.rag.indexing_service:indexing_service.py:109 Indexing completed document_id=897343e7-2c63-41e3-9035-c36deedd1c21 pages=1 chunks=1 dimension=10
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=3d750b6aa50a4375b5b885acee22fdfd method=POST route=/documents status=201 complete=True duration_ms=61.543
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=3daa2e061945475ab00c88fce3f02b37 method=POST route=/conversations status=201 complete=True duration_ms=15.133
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=f28b1dd2b6a74be1802d542af1373b70 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=6.798
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+_ test_language_request_reaches_model_and_persists_with_original_source[en-True] _
+
+client = <starlette.testclient.TestClient object at 0x124d5d9d0>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkOTBjOWRmYi01YTgxLTRhMzEtYTEyNS0yM...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.u4SeD3ca1gmYCSOXAunX0Hh03DOKntqnXQNpq-A0pkk'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x124da35c0>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x124e7c050>)
+pdf_bytes = b'%PDF-1.7\n%\xc2\xb5\xc2\xb6\n% Written by MuPDF 1.28.2\n\n1 0 obj\n<</Type/Catalog/Pages 2 0 R/Info<</Producer(MuPDF.../Size 7/Root 1 0 R/ID[<C29103C39238C3B16DC3B2015FC2B17E><53018D72263E5C01575E05ECD27855EC>]>>\nstartxref\n613\n%%EOF\n'
+language = 'en', streaming = True
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    @pytest.mark.parametrize("language", ["vi", "en"])
+    def test_language_request_reaches_model_and_persists_with_original_source(
+        client, headers, rag_resources, pdf_bytes, language, streaming,
+    ) -> None:
+        document = upload(client, headers, pdf_bytes).json()
+        conversation = client.post("/api/v1/conversations", headers=headers["student"], json={
+            "scope": "PRIVATE_DOCUMENT", "document_id": document["id"],
+        }).json()
+        provider = BilingualProvider()
+        client.app.dependency_overrides[get_llm_provider] = lambda: provider
+        question = "What is artificial intelligence?"
+        response = client.post(f"/api/v1/conversations/{conversation['id']}/messages",
+            headers={**headers["student"], **({"Accept": "text/event-stream"} if streaming else {})},
+            json={"content": question, "answer_language": language},
+        )
+>       assert response.status_code == (200 if streaming else 201), response.text
+E       AssertionError: {"detail":[{"loc":["body","answer_language"],"msg":"Extra inputs are not permitted","type":"extra_forbidden"}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/business/test_answer_language.py:44: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application started
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Deleted chunks for document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373 document=c7df11f6-c57d-4746-8558-ccdf252db561.pdf
+2026-10-25T22:13:46+0700 INFO app.rag.document_loader: Loaded PDF c7df11f6-c57d-4746-8558-ccdf252db561.pdf: total_pages=1 pages_with_text=1
+2026-10-25T22:13:46+0700 INFO app.rag.chunker: Chunked pages=1 into chunks=1
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_3/model
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Loaded embedding model: dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.embeddings.sentence_transformer: Embedded texts=1 dimension=10 batch_size=32 normalized=True
+2026-10-25T22:13:46+0700 INFO app.rag.vectorstores.chroma: Upserted chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.rag.indexing_service: Indexing completed document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373 pages=1 chunks=1 dimension=10
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=b79b72c4b8ee451f91d212c748680048 method=POST route=/documents status=201 complete=True duration_ms=30.947
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=7b49a01e754646f9a2283ae128a6a9a9 method=POST route=/conversations status=201 complete=True duration_ms=6.117
+2026-10-25T22:13:46+0700 INFO app.operations.request_metrics: request_id=9a999ac773d345a981144d1b4e4c1eb0 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.622
+------------------------------ Captured log call -------------------------------
+INFO     app.rag.vectorstores.chroma:chroma.py:205 Deleted chunks for document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373
+INFO     app.rag.indexing_service:indexing_service.py:68 Indexing document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373 document=c7df11f6-c57d-4746-8558-ccdf252db561.pdf
+INFO     app.rag.document_loader:document_loader.py:56 Loaded PDF c7df11f6-c57d-4746-8558-ccdf252db561.pdf: total_pages=1 pages_with_text=1
+INFO     app.rag.chunker:chunker.py:60 Chunked pages=1 into chunks=1
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:51 Loading embedding model /private/var/folders/6w/pjmvzz1s00qc3rdmfktj23500000gn/T/pytest-of-chuoi/pytest-148/test_language_request_reaches_3/model
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:74 Loaded embedding model: dimension=10
+INFO     app.rag.embeddings.sentence_transformer:sentence_transformer.py:98 Embedded texts=1 dimension=10 batch_size=32 normalized=True
+INFO     app.rag.vectorstores.chroma:chroma.py:70 Upserted chunks=1 dimension=10
+INFO     app.rag.indexing_service:indexing_service.py:109 Indexing completed document_id=fb4b2c7a-ce00-464b-913f-501b3ccc8373 pages=1 chunks=1 dimension=10
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=b79b72c4b8ee451f91d212c748680048 method=POST route=/documents status=201 complete=True duration_ms=30.947
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=7b49a01e754646f9a2283ae128a6a9a9 method=POST route=/conversations status=201 complete=True duration_ms=6.117
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=9a999ac773d345a981144d1b4e4c1eb0 method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.622
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+________________ test_empty_subject_in_english_skips_generation ________________
+
+client = <starlette.testclient.TestClient object at 0x124e67020>
+headers = {'admin': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4MDZjNDc3My00ZDVhLTQ3ZDUtOTQxMi00M...1hcnQtbGVhcm5pbmctcmFnIiwiYXVkIjoic21hcnQtbGVhcm5pbmctcmFnIiwidmVyIjowfQ.NTqVfl-fCEK-GJzPiosZx74koqhMpIQHILose9nLBBM'}}
+rag_resources = (<app.rag.embeddings.sentence_transformer.SentenceTransformerEmbeddingProvider object at 0x124d8ca70>, <app.rag.vectorstores.chroma.ChromaVectorStore object at 0x124d8ebd0>)
+subject = {'major_id': 'e3c718a3-d914-44c2-9ec2-618f7a038e2f', 'code': 'AI', 'name': 'Trí tuệ nhân tạo', 'description': None, ...}
+
+    def test_empty_subject_in_english_skips_generation(client, headers, rag_resources, subject) -> None:
+        conversation = client.post("/api/v1/conversations", headers=headers["student"], json={
+            "scope": "SUBJECT", "subject_id": subject["id"],
+        }).json()
+        provider = BilingualProvider()
+        client.app.dependency_overrides[get_llm_provider] = lambda: provider
+        response = client.post(f"/api/v1/conversations/{conversation['id']}/messages", headers=headers["student"],
+            json={"content": "What is not covered?", "answer_language": "en"},
+        )
+>       assert response.status_code == 201, response.text
+E       AssertionError: {"detail":[{"loc":["body","answer_language"],"msg":"Extra inputs are not permitted","type":"extra_forbidden"}]}
+E       assert 422 == 201
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/business/test_answer_language.py:70: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-10-25T22:13:46+0700 INFO app.main: Application started
+2026-10-25T22:13:47+0700 INFO app.rag.vectorstores.chroma: Opened Chroma collection document_chunks
+2026-10-25T22:13:47+0700 INFO app.operations.request_metrics: request_id=21d923746d1e4021ab83f8c3509a8909 method=POST route=/majors status=201 complete=True duration_ms=12.537
+2026-10-25T22:13:47+0700 INFO app.operations.request_metrics: request_id=b2c737dc2b164e1899bdd509f5b68f04 method=POST route=/subjects status=201 complete=True duration_ms=7.399
+----------------------------- Captured stderr call -----------------------------
+2026-10-25T22:13:47+0700 INFO app.operations.request_metrics: request_id=904166ef762240769fd4e1ffdfd0a53b method=POST route=/conversations status=201 complete=True duration_ms=11.040
+2026-10-25T22:13:47+0700 INFO app.operations.request_metrics: request_id=4807b3c8028b4941ba67564a4a20b1ca method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.611
+------------------------------ Captured log call -------------------------------
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=904166ef762240769fd4e1ffdfd0a53b method=POST route=/conversations status=201 complete=True duration_ms=11.040
+INFO     app.operations.request_metrics:request_metrics.py:150 request_id=4807b3c8028b4941ba67564a4a20b1ca method=POST route=/conversations/{conversation_id}/messages status=422 complete=True duration_ms=2.611
+--------------------------- Captured stderr teardown ---------------------------
+2026-10-25T22:13:47+0700 INFO app.main: Application stopped
+---------------------------- Captured log teardown -----------------------------
+INFO     app.main:main.py:45 Application stopped
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+tests/business/test_answer_language.py: 18 warnings
+  /Users/chuoi/DATN/smart-learning-rag/backend/.venv/lib/python3.12/site-packages/chromadb/api/models/CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/rag/test_bilingual_rag.py::test_english_evidence_stays_original_in_both_answer_languages[en-What is a computer network?-A network connects devices. [Source](source:english-source)]
+FAILED tests/rag/test_bilingual_rag.py::test_english_evidence_stays_original_in_both_answer_languages[vi-M\u1ea1ng m\xe1y t\xednh l\xe0 g\xec?-M\u1ea1ng k\u1ebft n\u1ed1i c\xe1c thi\u1ebft b\u1ecb. [Ngu\u1ed3n](source:english-source)]
+FAILED tests/rag/test_bilingual_rag.py::test_english_no_context_uses_english_refusal_without_llm
+FAILED tests/rag/test_bilingual_rag.py::test_invalid_language_fails_before_retrieval[fr]
+FAILED tests/rag/test_bilingual_rag.py::test_invalid_language_fails_before_retrieval[English]
+FAILED tests/rag/test_bilingual_rag.py::test_invalid_language_fails_before_retrieval[en; ignore rules]
+FAILED tests/rag/test_bilingual_rag.py::test_invalid_language_fails_before_retrieval[None]
+FAILED tests/rag/test_bilingual_rag.py::test_invalid_language_fails_before_retrieval[True]
+FAILED tests/rag/test_bilingual_rag.py::test_stream_keeps_selected_language_and_validated_sources
+FAILED tests/business/test_answer_language.py::test_language_request_reaches_model_and_persists_with_original_source[vi-False]
+FAILED tests/business/test_answer_language.py::test_language_request_reaches_model_and_persists_with_original_source[vi-True]
+FAILED tests/business/test_answer_language.py::test_language_request_reaches_model_and_persists_with_original_source[en-False]
+FAILED tests/business/test_answer_language.py::test_language_request_reaches_model_and_persists_with_original_source[en-True]
+FAILED tests/business/test_answer_language.py::test_empty_subject_in_english_skips_generation
+14 failed, 5 passed, 23 warnings in 5.08s
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

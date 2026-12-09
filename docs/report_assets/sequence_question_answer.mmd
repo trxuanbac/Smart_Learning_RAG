@@ -1,0 +1,46 @@
+sequenceDiagram
+    actor Student
+    participant UI as Frontend
+    participant API as FastAPI
+    participant Chat as ChatService
+    participant Conv as ConversationService
+    participant SQL as PostgreSQL
+    participant RAG as RAGService
+    participant Retriever
+    participant Embed as EmbeddingProvider
+    participant Vector as ChromaVectorStore
+    participant Prompt as RAGPromptBuilder
+    participant Summary as DocumentSummaryService
+    participant LLM as LLMProvider
+    Student->>UI: Ask question
+    UI->>API: POST conversation messages with Bearer
+    API->>Chat: Validated MessageCreate and current user
+    Chat->>SQL: Lock owned conversation
+    Chat->>Conv: Validate ownership and scope
+    Conv-->>Chat: Allowed READY document IDs
+    Chat->>SQL: Flush USER message without commit
+    Chat->>RAG: ask with allowed IDs top_k threshold
+    alt Whole-document summary
+        RAG->>Summary: summarize question and allowed IDs
+        Summary->>Retriever: retrieve all bounded scoped text, threshold=None
+    else Topic-specific QA
+        RAG->>Retriever: retrieve expanded candidate pool with threshold
+    end
+    Retriever->>Embed: embed_query
+    Retriever->>Vector: search constrained by document_ids
+    Vector-->>Retriever: RetrievedChunk scored as similarity
+    Retriever-->>RAG: Filtered and reranked sources
+    alt No qualifying context
+        RAG-->>Chat: Exact fallback with empty sources, no LLM
+    else Context available
+        RAG->>RAG: Select distinct useful QA evidence or validate full-summary capacity
+        RAG->>Prompt: Build grounded prompts
+        RAG->>LLM: generate
+        LLM-->>RAG: Answer text
+        RAG->>RAG: Validate real citation IDs and exact-refusal sources
+        RAG-->>Chat: Answer plus backend sources
+    end
+    Chat->>SQL: Recheck documents and persist ASSISTANT and message_sources
+    Note over Chat,SQL: Commit complete exchange; roll back both messages on error
+    Chat-->>API: ChatResponse
+    API-->>UI: Safe Markdown, canonical page labels and authoritative source cards
