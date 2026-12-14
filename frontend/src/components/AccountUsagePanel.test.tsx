@@ -50,7 +50,8 @@ it("keeps counting details collapsed and exposes the exact reset policy on deman
   expect(details).not.toBeVisible();
   fireEvent.click(screen.getByText("Cách tính lượt và dung lượng"));
   expect(details).toBeVisible();
-  expect(screen.getByText(/00:00 UTC/)).toBeVisible();
+  // Match the policy sentence only: in a UTC time zone the reset time above also reads "00:00 UTC".
+  expect(screen.getByText(/đặt lại mỗi ngày lúc 00:00 UTC/)).toBeVisible();
   expect(screen.getByText(/không đặt lại mỗi ngày/)).toBeVisible();
 });
 

@@ -164,4 +164,4 @@ test("renders an icon-only language trigger that opens a popover and switches bo
   expect(JSON.parse(String(posts[1].body))).toEqual({
     content: "What is Hybrid Search?",
   });
-});
+}, 20_000); // Renders most of the app; slower than the 5 s default on CI runners.
