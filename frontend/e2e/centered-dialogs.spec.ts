@@ -97,7 +97,8 @@ async function fixture(page: Page, role: User["role"] = "ADMIN") {
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:5173") return route.continue();
+    if (["http://127.0.0.1:5173", "http://localhost:5173"].includes(url.origin))
+      return route.continue();
     state.unexpected.push(`External request: ${url.origin}${url.pathname}`);
     return route.abort();
   });
@@ -197,6 +198,15 @@ async function centered(page: Page, surface: Locator) {
   await expect(surface).toBeVisible();
   const viewport = page.viewportSize()!;
   const gutter = 16;
+  // Wait for the open animation to settle before measuring.
+  await expect
+    .poll(async () => {
+      const current = await surface.boundingBox();
+      return current
+        ? Math.abs(current.y + current.height / 2 - viewport.height / 2)
+        : Infinity;
+    })
+    .toBeLessThanOrEqual(2);
   const box = (await surface.boundingBox())!;
   expect(
     Math.abs(box.x + box.width / 2 - viewport.width / 2),
@@ -638,7 +648,8 @@ test("Google password-link confirmation stays centered with an error and cancels
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:5173") return route.continue();
+    if (["http://127.0.0.1:5173", "http://localhost:5173"].includes(url.origin))
+      return route.continue();
     unexpected.push(`External request: ${url.origin}${url.pathname}`);
     return route.abort();
   });
@@ -656,6 +667,9 @@ test("Google password-link confirmation stays centered with an error and cancels
       });
     if (path === "/auth/recovery/config")
       return route.fulfill({ json: { enabled: false } });
+    // The login page asks whether the development role switcher is available.
+    if (path === "/auth/demo/config")
+      return route.fulfill({ json: { enabled: false, accounts: [] } });
     if (path === "/auth/google/login" && request.method() === "POST") {
       const payload = request.postDataJSON() as { password?: string };
       return route.fulfill({
@@ -673,7 +687,8 @@ test("Google password-link confirmation stays centered with an error and cancels
       json: { detail: "Unhandled synthetic request" },
     });
   });
-  await page.goto("/login");
+  // Google OAuth rejects IP origins, so the app hides the button on 127.0.0.1.
+  await page.goto("http://localhost:5173/login");
   await page
     .getByRole("button", { name: "Tiếp tục với Google", exact: true })
     .click();

@@ -184,7 +184,13 @@ for (const { role, width, compact } of scenarios) {
     await expect(
       help.getByRole("link", { name: "Mở thư viện tài liệu", exact: true }),
     ).toHaveAttribute("href", workspace);
-    await help.getByRole("button", { name: "Quay lại menu tài khoản" }).click();
+    // Closing help returns focus to the account trigger; the menu is reopened by the user.
+    await help
+      .getByRole("button", { name: "Đóng trợ giúp", exact: true })
+      .click();
+    await expect(help).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
     await expect(menu).toBeVisible();
     await menu.getByRole("button", { name: "Đăng xuất", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Đăng xuất tài khoản?" });
@@ -205,6 +211,13 @@ for (const { role, width, compact } of scenarios) {
     await expect(cancel).toBeFocused();
     await expect(cancel).toHaveClass(/button-outline/);
     await expect(confirm).toHaveClass(/button-danger/);
+    // Wait for the open animation to finish before measuring the centring.
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox();
+        return box ? Math.abs(box.y + box.height / 2 - 450) : Infinity;
+      })
+      .toBeLessThan(2);
     const panelBox = await dialog.boundingBox();
     expect(panelBox).not.toBeNull();
     expect(panelBox!.width).toBeLessThanOrEqual(460);

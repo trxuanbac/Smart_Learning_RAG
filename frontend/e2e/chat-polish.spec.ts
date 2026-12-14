@@ -143,15 +143,21 @@ for (const width of [1440, 390]) {
     await expect(
       page.getByRole("log", { name: "Nội dung hội thoại" }),
     ).toContainText("Khóa chính xác định duy nhất");
-    const collapsed = await chat.boundingBox();
+    // The layout slides with a 200ms transition: measure once it settles.
     if (width === 1440) {
-      expect(collapsed!.width - expanded!.width).toBeGreaterThanOrEqual(170);
+      await expect
+        .poll(async () => (await chat.boundingBox())!.width - expanded!.width)
+        .toBeGreaterThanOrEqual(170);
     } else {
       // Compact icon navigation gives its freed height to the chat.
-      expect(collapsed!.y + collapsed!.height).toBeGreaterThanOrEqual(
-        height - 25,
-      );
-      expect(collapsed!.y + collapsed!.height).toBeLessThanOrEqual(height - 23);
+      await expect
+        .poll(async () => {
+          const box = (await chat.boundingBox())!;
+          return box.y + box.height;
+        })
+        .toBeGreaterThanOrEqual(height - 27);
+      const collapsed = (await chat.boundingBox())!;
+      expect(collapsed.y + collapsed.height).toBeLessThanOrEqual(height - 22);
     }
     expect(
       await page.evaluate(

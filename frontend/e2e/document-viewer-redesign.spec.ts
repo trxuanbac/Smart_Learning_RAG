@@ -332,10 +332,16 @@ for (const viewport of [
       await input.fill("2");
       await expect(input).toHaveValue("2");
       await closeMenu(page);
-      await (await control(page, surface, `Phóng to ${format}`)).click();
-      await expect(
-        page.getByLabel(`Tỷ lệ ${format}`, { exact: true }),
-      ).toHaveText("125%");
+      const zoomIn = await control(page, surface, `Phóng to ${format}`);
+      const scale = page.getByLabel(`Tỷ lệ ${format}`, { exact: true });
+      const before = parseInt((await scale.textContent()) ?? "0", 10);
+      await zoomIn.click();
+      if (index === 0)
+        // PDFs open fitted to the page, so zooming in grows from that fitted scale.
+        await expect
+          .poll(async () => parseInt((await scale.textContent()) ?? "0", 10))
+          .toBeGreaterThan(before);
+      else await expect(scale).toHaveText("125%");
       await closeMenu(page);
       await (await control(page, surface, `Vừa chiều ngang ${format}`)).click();
       await closeMenu(page);
@@ -358,14 +364,12 @@ for (const viewport of [
         path.endsWith(index === 0 ? "/file" : "/preview"),
       ).length;
       await (await control(page, surface, "Mở rộng khung tài liệu")).click();
-      if (viewport.width <= 600)
-        await expect(
-          page.getByLabel(`Tỷ lệ ${format}`, { exact: true }),
-        ).toHaveText("100%");
-      else
-        await expect(
-          surface.getByLabel(`Tỷ lệ ${format}`, { exact: true }),
-        ).toHaveText("100%");
+      // Expanding re-fits PDFs to the page (scale depends on the frame); Word stays at 100%.
+      const expandedScale =
+        viewport.width <= 600
+          ? page.getByLabel(`Tỷ lệ ${format}`, { exact: true })
+          : surface.getByLabel(`Tỷ lệ ${format}`, { exact: true });
+      await expect(expandedScale).toHaveText(index === 0 ? /^\d+%$/ : "100%");
       await closeMenu(page);
       await headerLayout(page, surface, index);
       expect(

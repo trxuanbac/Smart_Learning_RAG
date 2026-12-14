@@ -168,6 +168,13 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
       await expect(search).toHaveValue("Bản tìm kiếm đang nhập");
       await expectWorkspace("Bản tìm kiếm đang nhập");
 
+      const railWidth = width > 760 ? 72 : 56;
+      // The body slides with a 200ms margin transition: measure once it settles.
+      await expect
+        .poll(() =>
+          body.evaluate((element) => element.getBoundingClientRect().left),
+        )
+        .toBe(railWidth);
       const compactBody = await body.evaluate((element) => {
         const box = element.getBoundingClientRect();
         return {
@@ -176,8 +183,6 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
           top: box.top + window.scrollY,
         };
       });
-      const railWidth = width > 760 ? 72 : 56;
-      expect(compactBody.left).toBe(railWidth);
       expect(compactBody.width).toBe(width - railWidth);
       if (width > 760)
         expect(compactBody.width - expandedBody.width).toBeGreaterThanOrEqual(
@@ -209,8 +214,11 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
       const help = page.getByRole("dialog", { name: "Trợ giúp", exact: true });
       await expect(help).toBeVisible();
       await help
-        .getByRole("button", { name: "Quay lại menu tài khoản" })
+        .getByRole("button", { name: "Đóng trợ giúp", exact: true })
         .click();
+      await expect(help).toHaveCount(0);
+      await expect(profile).toBeFocused();
+      await profile.click();
       await menu.getByRole("link", { name: "Tài khoản", exact: true }).click();
       const settings = page.getByRole("dialog", {
         name: "Cài đặt",

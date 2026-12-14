@@ -146,6 +146,8 @@ for (const width of [1440, 390]) {
     const details = settings.getByText("Cách tính lượt và dung lượng", {
       exact: true,
     });
+    // On small screens the settings body scrolls; the explanation must be reachable.
+    await details.scrollIntoViewIfNeeded();
     await expect(details).toBeInViewport();
     await page.screenshot({
       path: `test-results/account-settings-usage-${width}.png`,

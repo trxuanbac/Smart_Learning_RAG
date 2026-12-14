@@ -329,8 +329,9 @@ for (const width of [1440, 820, 390]) {
     await page.goto("/admin/documents");
     let surface = await openOriginal(page);
     await control(page, surface, "Phóng to PDF");
+    // PDFs open fitted to the whole page, so the percentage depends on the reader size.
     await expect(page.getByLabel("Tỷ lệ PDF", { exact: true })).toHaveText(
-      "100%",
+      /^\d+%$/,
     );
     await closeTools(page);
     await surface.locator(".pdf-page-scroll").focus();
@@ -387,10 +388,16 @@ for (const width of [1440, 820, 390]) {
             .locator(".pdf-search-highlight.is-current")
             .first()
             .boundingBox();
+        if (!area || !hit) return false;
+        // The current hit must be fully visible in the reader and not hidden behind
+        // the floating search panel. (A fitted last page cannot scroll it to the centre.)
+        const panel = await surface
+          .getByRole("searchbox")
+          .locator("xpath=ancestor::*[contains(@class,'search')][1]")
+          .boundingBox();
+        const top = Math.max(area.y, panel ? panel.y + panel.height : area.y);
         return (
-          !!area &&
-          !!hit &&
-          Math.abs(hit.y + hit.height / 2 - area.y - area.height / 2) < 30
+          hit.y >= top - 1 && hit.y + hit.height <= area.y + area.height + 1
         );
       })
       .toBe(true);

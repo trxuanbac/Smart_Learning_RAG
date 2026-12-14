@@ -702,7 +702,7 @@ test("fit page reveals the whole current page after reading partway through a zo
 });
 
 for (const width of [1440, 390]) {
-  test(`opening and expanding use actual 100% without resetting the current page at ${width}px`, async ({
+  test(`opening and expanding fit the whole page without resetting the current page at ${width}px`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
@@ -710,57 +710,41 @@ for (const width of [1440, 390]) {
     await page.goto("/admin/documents");
     let surface = await openOriginal(page);
     const percent = () => page.getByLabel("Tỷ lệ PDF", { exact: true });
-    await expect(percent()).toHaveText("100%");
-    await expect
-      .poll(
-        async () =>
-          (await surface
-            .getByLabel("Nội dung PDF trang 1", { exact: true })
-            .boundingBox())!.width,
-      )
-      .toBe(1000);
+    await fitsPage(surface, 1);
     await page.screenshot({
-      path: testInfo.outputPath(`original-100-percent-${width}.png`),
+      path: testInfo.outputPath(`original-fit-page-${width}.png`),
     });
     await jump(surface, 57);
-    await (await control(surface, "Vừa trang PDF")).click();
-    await fitsPage(surface, 57);
     await (await control(surface, "Mở rộng khung tài liệu")).click();
-    await renderedPage(surface, 57);
-    await expect(percent()).toHaveText("100%");
-    await expect
-      .poll(
-        async () =>
-          (await surface
-            .getByLabel("Nội dung PDF trang 57", { exact: true })
-            .boundingBox())!.width,
-      )
-      .toBe(1000);
+    await fitsPage(surface, 57);
     await expect(pageInput(surface)).toHaveValue("57");
+    // Zooming in grows from the fitted scale; collapsing keeps the current page.
+    const fitted = parseInt((await percent().textContent())!, 10);
     await (await control(surface, "Phóng to PDF")).click();
     await renderedPage(surface, 57);
-    await expect(percent()).toHaveText("125%");
+    await expect
+      .poll(async () => parseInt((await percent().textContent())!, 10))
+      .toBeGreaterThan(fitted);
     await (await control(surface, "Thu gọn khung tài liệu")).click();
-    await expect(percent()).toHaveText("125%");
+    await expect(pageInput(surface)).toHaveValue("57");
+    // Expanding again re-fits the whole current page.
     await (await control(surface, "Mở rộng khung tài liệu")).click();
-    await renderedPage(surface, 57);
-    await expect(percent()).toHaveText("100%");
+    await fitsPage(surface, 57);
     await expect(pageInput(surface)).toHaveValue("57");
     await page.setViewportSize({
       width: width === 1440 ? 1200 : 430,
       height: 850,
     });
-    await renderedPage(surface, 57);
-    await expect(percent()).toHaveText("100%");
+    await fitsPage(surface, 57);
     expect(api.fileRequests).toHaveLength(1);
     await page.screenshot({
-      path: testInfo.outputPath(`expanded-100-percent-${width}.png`),
+      path: testInfo.outputPath(`expanded-fit-page-${width}.png`),
     });
     await surface
       .getByRole("button", { name: "Đóng chi tiết tài liệu", exact: true })
       .click();
     surface = await openOriginal(page);
-    await expect(percent()).toHaveText("100%");
+    await fitsPage(surface, 1);
     expect(api.fileRequests).toHaveLength(2);
   });
 }

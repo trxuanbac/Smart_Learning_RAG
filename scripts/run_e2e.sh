@@ -38,7 +38,10 @@ for _ in $(seq 1 120); do
 done
 
 cd "$ROOT/frontend"
+# The UI keeps calling the same-origin /api/v1 (so fixture specs can read headers
+# such as X-Total-Count); Vite proxies those calls to the test harness.
 RUN_REAL_BACKEND=1 \
 BROWSER_TEST_API_URL="http://127.0.0.1:$HARNESS_PORT/api/v1" \
-VITE_API_BASE_URL="http://127.0.0.1:$HARNESS_PORT/api/v1" \
+VITE_API_BASE_URL="/api/v1" \
+API_PROXY_TARGET="http://127.0.0.1:$HARNESS_PORT" \
   npx playwright test "$@"

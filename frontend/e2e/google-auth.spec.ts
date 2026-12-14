@@ -59,7 +59,8 @@ for (const width of [1440, 390]) {
       if (path.endsWith("/auth/me")) return route.fulfill({ json: user });
       return route.fulfill({ headers: { "X-Total-Count": "0" }, json: [] });
     });
-    await page.goto("/login");
+    // Google OAuth rejects IP origins, so the app hides the button on 127.0.0.1.
+    await page.goto("http://localhost:5173/login");
     await expect(
       page.getByRole("button", { name: "Tiếp tục với Google" }),
     ).toBeEnabled();

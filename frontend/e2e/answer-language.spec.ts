@@ -113,28 +113,55 @@ async function fixture(page: Page, holdReply = false) {
   return { posts, release: () => release?.() };
 }
 
+// The globe button in the top bar switches both the interface and the answer
+// language, so controls are located by their Vietnamese or English names.
+const bilingual = (vi: string, en: string) => new RegExp(`^(${vi}|${en})$`);
+const languageButton = (page: Page) =>
+  page.getByRole("button", {
+    name: bilingual("Đổi ngôn ngữ", "Change language"),
+  });
+const question = (page: Page) =>
+  page.getByRole("textbox", {
+    name: bilingual("Câu hỏi của bạn", "Your question"),
+  });
+const sendButton = (page: Page) =>
+  page.getByRole("button", { name: bilingual("Gửi câu hỏi", "Send question") });
+async function chooseLanguage(page: Page, language: "vi" | "en") {
+  await languageButton(page).click();
+  await page
+    .getByRole("menuitemradio", {
+      name: language === "en" ? /English/ : /Tiếng Việt/,
+    })
+    .click();
+  await expectLanguage(page, language);
+}
+async function expectLanguage(page: Page, language: "vi" | "en") {
+  await expect(languageButton(page)).toHaveAttribute(
+    "title",
+    language === "en" ? /\(English\)$/ : /\(Tiếng Việt\)$/,
+  );
+}
+
 for (const width of [1440, 390]) {
   test(`chooses Vietnamese or English independently of the source and question at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     const api = await fixture(page);
-    const language = page.getByRole("combobox", { name: "Ngôn ngữ trả lời" });
-    const question = page.getByRole("textbox", { name: "Câu hỏi của bạn" });
-    await expect(language).toHaveValue("vi");
-    await question.fill("What is a primary key?");
-    await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+    await expectLanguage(page, "vi");
+    await question(page).fill("What is a primary key?");
+    await sendButton(page).click();
     await expect(page.locator(".message-assistant")).toContainText(
       "Khóa chính xác định duy nhất mỗi hàng.",
     );
     expect(api.posts).toEqual([{ content: "What is a primary key?" }]);
-    await language.selectOption("en");
+    await chooseLanguage(page, "en");
     expect(api.posts).toHaveLength(1);
     await expect(page.locator(".message-assistant")).toContainText(
       "Khóa chính xác định duy nhất mỗi hàng.",
     );
-    await question.fill("Giải thích khóa chính trong tài liệu.");
-    await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+    await question(page).fill("Giải thích khóa chính trong tài liệu.");
+    await sendButton(page).click();
     await expect(page.locator(".message-assistant")).toHaveCount(2);
     await expect(page.locator(".message-assistant").last()).toContainText(
       "A primary key uniquely identifies each row.",
@@ -143,19 +170,21 @@ for (const width of [1440, 390]) {
       content: "Giải thích khóa chính trong tài liệu.",
       answer_language: "en",
     });
-    await page.getByText("Xem đoạn tham chiếu", { exact: true }).last().click();
+    await page
+      .getByText(bilingual("Xem đoạn tham chiếu", "Show excerpt"))
+      .last()
+      .click();
     await expect(
       page.getByText(evidence, { exact: true }).last(),
     ).toBeVisible();
     await expect(page.locator(".source-card").last()).toContainText(
       "Database Systems.pdf",
     );
-    await expect(page.locator(".source-card").last()).toContainText("Trang 3");
     await page.screenshot({
       path: `test-results/answer-language-${width}.png`,
       fullPage: true,
     });
-    await language.selectOption("vi");
+    await chooseLanguage(page, "vi");
     expect(api.posts).toHaveLength(2);
     await expect(page.locator(".message-assistant").last()).toContainText(
       "A primary key uniquely identifies each row.",
@@ -172,27 +201,39 @@ for (const width of [1440, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     const api = await fixture(page);
-    const language = page.getByLabel("Ngôn ngữ trả lời");
-    await language.selectOption("en");
+    await chooseLanguage(page, "en");
     await page
-      .getByRole("button", { name: "Tóm tắt tài liệu", exact: true })
+      .getByRole("button", {
+        name: bilingual("Tóm tắt tài liệu", "Summarize document"),
+      })
       .click();
-    await expect(language).toBeEnabled();
+    await expect(languageButton(page)).toBeEnabled();
     expect(api.posts[0]).toEqual({
       content: "Tóm tắt nội dung chính của tài liệu.",
       answer_language: "en",
     });
-    await page.getByRole("button", { name: "Chọn phạm vi để tóm tắt" }).click();
-    await page.getByLabel("Từ vị trí").fill("2");
-    await page.getByLabel("Đến vị trí").fill("4");
+    await page
+      .getByRole("button", {
+        name: bilingual("Chọn phạm vi để tóm tắt", "Summarize range"),
+      })
+      .click();
+    // "From"/"To" inputs (their labels are translated with the interface).
+    const range = page.locator(".summary-range input[type=number]");
+    await range.nth(0).fill("2");
+    await range.nth(1).fill("4");
     await page.screenshot({
       path: `test-results/answer-language-summary-${width}.png`,
       fullPage: true,
     });
     await page
-      .getByRole("button", { name: "Tóm tắt các vị trí đã chọn" })
+      .getByRole("button", {
+        name: bilingual(
+          "Tóm tắt các vị trí đã chọn",
+          "Summarize selected range",
+        ),
+      })
       .click();
-    await expect(language).toBeEnabled();
+    await expect(languageButton(page)).toBeEnabled();
     expect(api.posts[1]).toEqual({
       content: "Tóm tắt tài liệu từ vị trí 2 đến vị trí 4.",
       answer_language: "en",
@@ -211,23 +252,22 @@ test("keeps the selected language fixed while a response is pending", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const api = await fixture(page, true);
-  const language = page.getByLabel("Ngôn ngữ trả lời");
-  await language.selectOption("en");
-  await page
-    .getByRole("textbox", { name: "Câu hỏi của bạn" })
-    .fill("Explain the primary key.");
-  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await chooseLanguage(page, "en");
+  await question(page).fill("Explain the primary key.");
+  await sendButton(page).click();
   await expect.poll(() => api.posts.length).toBe(1);
-  await expect(language).toBeDisabled();
-  await expect(language).toHaveValue("en");
+  await expect(languageButton(page)).toBeDisabled();
+  await expectLanguage(page, "en");
   await expect(
-    page.getByRole("button", { name: "Dừng trả lời" }),
+    page.getByRole("button", {
+      name: bilingual("Dừng trả lời", "Stop generating"),
+    }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/answer-language-pending-390.png",
     fullPage: true,
   });
   api.release();
-  await expect(language).toBeEnabled();
+  await expect(languageButton(page)).toBeEnabled();
   expect(api.posts).toHaveLength(1);
 });

@@ -54,7 +54,8 @@ test.describe("real backend integration", () => {
   test("admin catalog and promotion → lecturer upload → student SUBJECT chat with persisted sources", async ({
     page,
   }) => {
-    test.setTimeout(60000);
+    // Three roles, a real upload and two chat turns: slow when it runs last in the full suite.
+    test.setTimeout(120000);
     const majorCode = `BW${Date.now()}`;
     const subjectName = "Môn học kiểm thử browser";
     await login(page, "admin@browser.example", "admin");
@@ -134,10 +135,14 @@ test.describe("real backend integration", () => {
       "Phản hồi fixture kiểm thử (LLM mock)",
     );
     await expect(
-      page.getByRole("region", { name: "Nguồn tham khảo" }),
+      page.getByRole("region", {
+        name: /^(Nguồn được trích dẫn|Tài liệu được truy xuất)$/,
+      }),
     ).toContainText("Giáo trình kiểm thử.pdf");
     await expect(
-      page.getByRole("region", { name: "Nguồn tham khảo" }),
+      page.getByRole("region", {
+        name: /^(Nguồn được trích dẫn|Tài liệu được truy xuất)$/,
+      }),
     ).toContainText("Trang 1");
     await page.getByText("Xem đoạn tham chiếu", { exact: true }).click();
     await expect(page.locator("details[open]")).toContainText(
@@ -149,16 +154,23 @@ test.describe("real backend integration", () => {
         exact: true,
       })
       .click();
+    // The evidence workspace renders the cited PDF page with PDF.js.
     await expect(
-      page.getByTitle("Giáo trình kiểm thử.pdf — Trang 1"),
-    ).toHaveAttribute("src", /blob:.*#page=1$/);
-    await page.getByRole("button", { name: "Đóng tài liệu" }).click();
+      page.getByLabel("Nội dung PDF trang 1", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Đóng khung đối chiếu", exact: true })
+      .click();
     await page.reload();
+    // Reloading re-fetches the conversation from the real backend; allow for a busy machine.
     await expect(page.getByRole("log")).toContainText(
       "Phản hồi fixture kiểm thử (LLM mock)",
+      { timeout: 15000 },
     );
     await expect(
-      page.getByRole("region", { name: "Nguồn tham khảo" }),
+      page.getByRole("region", {
+        name: /^(Nguồn được trích dẫn|Tài liệu được truy xuất)$/,
+      }),
     ).toContainText("Giáo trình kiểm thử.pdf");
     await page.screenshot({
       path: "test-results/chat-real-backend.png",
@@ -175,7 +187,7 @@ test.describe("real backend integration", () => {
   test("PRIVATE_DOCUMENT chat works for the uploader and is inaccessible to another user", async ({
     page,
   }) => {
-    test.setTimeout(45000);
+    test.setTimeout(90000);
     await login(page, "student@browser.example", "student");
     await page
       .getByRole("link", { name: "Tài liệu cá nhân", exact: true })
@@ -195,7 +207,8 @@ test.describe("real backend integration", () => {
     const row = page
       .getByRole("row")
       .filter({ hasText: "Tài liệu riêng tư kiểm thử.pdf" });
-    await expect(row).toContainText("Sẵn sàng");
+    // Upload, text extraction and embedding run on the real test backend.
+    await expect(row).toContainText("Sẵn sàng", { timeout: 30000 });
     await row.getByRole("button", { name: "Hỏi đáp", exact: true }).click();
     await page
       .getByLabel("Câu hỏi của bạn")

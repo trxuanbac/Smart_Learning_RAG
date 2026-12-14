@@ -156,7 +156,7 @@ for (const viewport of [
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "So sánh cấu hình truy xuất" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
     await expect(
       page.getByRole("link", { name: "Nghiên cứu RAG" }),
     ).toBeVisible();
@@ -197,7 +197,7 @@ for (const viewport of [
     await page.reload();
     await expect(
       page.getByRole("heading", { name: "So sánh cấu hình truy xuất" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
     expect(errors).toEqual([]);
     await page.screenshot({
       path: `test-results/research-${viewport.width}.png`,

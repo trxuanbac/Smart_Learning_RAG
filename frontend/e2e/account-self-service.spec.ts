@@ -205,10 +205,14 @@ for (const width of [1440, 390]) {
     const settings = page.getByRole("dialog", { name: "Cài đặt", exact: true });
     await expect(settings).toBeVisible();
     await expect(page).toHaveURL(/\/student\/documents$/);
+    // The header shows the (possibly truncated) name with the full name as its title;
+    // the profile tab repeats it, so check the header element itself.
+    const headerName = settings.locator(".settings-user-name");
+    await expect(headerName).toBeVisible();
+    await expect(headerName).toHaveAttribute("title", fullName);
     await expect(
-      settings.getByRole("paragraph").filter({ hasText: fullName }),
+      settings.getByText(email, { exact: true }).first(),
     ).toBeVisible();
-    await expect(settings.getByText(email, { exact: true })).toBeVisible();
     await expect(
       settings.getByRole("tab", { name: "Hồ sơ", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
