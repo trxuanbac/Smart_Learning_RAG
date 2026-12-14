@@ -64,3 +64,6 @@ docs/submission/*.pdf
 docs/submission/*.pptx
 docs/submission/*before*
 
+
+# Local dev leftovers
+.venv.old/

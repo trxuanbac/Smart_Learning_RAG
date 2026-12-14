@@ -27,7 +27,7 @@ TEST_PASSWORD = "Browser-only-test-password-123!"
 DIRECTORY = BACKEND_DIR / "data" / "browser-tests"
 DATABASE_URL = os.environ.get(
     "BROWSER_TEST_DATABASE_URL",
-    "postgresql+psycopg://smart_learning_rag@127.0.0.1:55432/smart_learning_rag_browser_test",
+    "postgresql+psycopg://smart_learning_rag:smart_learning_rag_dev@127.0.0.1:55432/smart_learning_rag_browser_test",
 )
 
 

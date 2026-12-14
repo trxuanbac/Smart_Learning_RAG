@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Fast checks on staged files (bash 3.2 compatible).
+# Enable with `make hooks`; bypass once with `git commit --no-verify`.
+set -eo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+STAGED="$(git diff --cached --name-only --diff-filter=ACMR)"
+[ -z "$STAGED" ] && exit 0
+
+# 1. Never commit env files or obvious credentials.
+while IFS= read -r f; do
+  case "$f" in
+    *.example) ;;
+    .env|*/.env|.env.*|*/.env.*) echo "pre-commit: refusing to commit $f" >&2; exit 1 ;;
+  esac
+done <<< "$STAGED"
+if git diff --cached -U0 | grep -E '^\+' | grep -qE 'AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{32,}|GOCSPX-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+  echo "pre-commit: staged changes look like they contain an API key or private key." >&2
+  exit 1
+fi
+
+# 2. Backend: ruff on staged Python files.
+PY="$(grep -E '^backend/.*\.py$' <<< "$STAGED" | sed 's#^backend/##' || true)"
+if [ -n "$PY" ]; then
+  (cd backend && echo "$PY" | xargs .venv/bin/ruff check)
+fi
+
+# 3. Frontend: prettier on staged TS/TSX/CSS, eslint on staged TS/TSX.
+FE="$(grep -E '^frontend/(src|e2e)/.*\.(ts|tsx|css)$' <<< "$STAGED" | sed 's#^frontend/##' || true)"
+TS="$(grep -E '\.(ts|tsx)$' <<< "$FE" || true)"
+if [ -n "$FE" ]; then
+  (cd frontend && echo "$FE" | xargs npx --no-install prettier --check)
+fi
+if [ -n "$TS" ]; then
+  (cd frontend && echo "$TS" | xargs npx --no-install eslint)
+fi
