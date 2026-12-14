@@ -353,7 +353,7 @@ def test_guard_rejects_visible_application_pid(tmp_path, source):
     import sys
 
     try:
-        visible = recovery.subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True)
+        visible = recovery.subprocess.run(["ps", "-axwwo", "pid=,command="], capture_output=True)
     except OSError:
         pytest.skip("OS sandbox denies process inspection; PID checks are best effort")
     if visible.returncode != 0:

@@ -180,8 +180,11 @@ def _safe_real_directory(path: Path) -> Path:
 def _active_service_pids(application_root: Path) -> list[int]:
     """Best effort process check: never print potentially sensitive process arguments."""
     try:
+        # "ww" = unlimited width. Without it Linux procps truncates each command to
+        # ~80 columns when it has no terminal (cron, CI, ssh without -t), which
+        # drops the application path and lets an active uvicorn go unnoticed.
         result = subprocess.run(
-            ["ps", "-axo", "pid=,command="], capture_output=True, text=True, check=True
+            ["ps", "-axwwo", "pid=,command="], capture_output=True, text=True, check=True
         )
     except (OSError, subprocess.SubprocessError):
         # Platform process visibility can be restricted. Locks and explicit operator
