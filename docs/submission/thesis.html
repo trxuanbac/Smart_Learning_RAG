@@ -2363,6 +2363,17 @@ dịch vụ đã được quan sát ở trạng thái healthy trong cấu hình 
 embedding thay thế và không có khóa LLM; cấu hình này kiểm chứng khả
 năng khởi động và luồng HTTP, chưa kiểm chứng model nghiên cứu hay LLM
 thật chạy trong container.</p>
+<p>Quy trình triển khai liên tục (CD) được tự động hóa bằng workflow
+<code>cd.yml</code>. Sau khi CI trên nhánh <code>main</code> đạt, GitHub
+Actions build hai image backend và frontend, gắn nhãn theo mã commit và
+đẩy lên GitHub Container Registry. Khi được bật, workflow kết nối SSH
+tới máy chủ và chạy <code>scripts/deploy_production.sh</code>: checkout
+đúng commit, kéo image, chạy kiểm tra cấu hình production bên trong
+image mới, khởi động lại dịch vụ và chờ tất cả ở trạng thái khỏe; nếu
+phiên bản mới không khỏe, script tự quay về phiên bản trước. Cơ chế này
+đã được diễn tập trên một máy chủ giả lập với registry cục bộ, gồm cả
+trường hợp image lỗi và tự động quay về; hệ thống chưa được triển khai
+lên máy chủ công khai.</p>
 <p>Sao lưu và phục hồi được cung cấp dưới dạng công cụ dòng lệnh. Bản
 sao lưu gồm dump PostgreSQL, tệp tải lên, Chroma, dữ liệu nghiên cứu và
 manifest hash; mọi tiến trình ghi phải dừng trước khi sao lưu. Phục hồi

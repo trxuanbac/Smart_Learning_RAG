@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "archive_prefix": "smart-learning-rag/",
-  "file_count": 1290,
+  "file_count": 1292,
   "files": {
     ".editorconfig": {
       "sha256": "9749819ccdab74251bb7dc07520f50a8b775765b09d23003c7190eacd1308199",
@@ -18,6 +18,10 @@
     ".gitattributes": {
       "sha256": "f8447081834e3e1aa616c6a77d10549b83a69ecd8e44fc4eb92742650603ec65",
       "size_bytes": 287
+    },
+    ".github/workflows/cd.yml": {
+      "sha256": "6ac5a5c20a856b7cdbdf2893d6a6583299c3423faa0ade5b69f344152d4d1958",
+      "size_bytes": 6191
     },
     ".github/workflows/ci.yml": {
       "sha256": "660b6b3b80d5c5fb7bad480fa98b3377557e35de9f070c0d8c761a4252544f24",
@@ -36,8 +40,8 @@
       "size_bytes": 7156
     },
     "README.md": {
-      "sha256": "0d394ab46f9437512265b3d51533e838a43a0b40053cfb964200d89621763ab9",
-      "size_bytes": 9132
+      "sha256": "5dd17c1c9a206286906dc93e7fa222f217818669a748391bbd5d420dd445a887",
+      "size_bytes": 9404
     },
     "backend/.dockerignore": {
       "sha256": "754cb98474ce4b2bbed51b2c30e5899cfcbdc0109aacf92cf1233d07763c0061",
@@ -1796,8 +1800,8 @@
       "size_bytes": 2315
     },
     "docker-compose.production.yml": {
-      "sha256": "70f8875ac3d16133726ba319c8835721d916d92c258a3c186ef18c651d5c04a4",
-      "size_bytes": 9603
+      "sha256": "b48c5569d49ccec6551bef9379738a45acbf6726d27e08e347e16beaf98f32da",
+      "size_bytes": 10145
     },
     "docker-compose.yml": {
       "sha256": "682033249e4c3cfafa3dbdbfa855a1c208f03cb870d3995ec7f1faa996539375",
@@ -1828,8 +1832,8 @@
       "size_bytes": 5194
     },
     "docs/DEPLOYMENT_GUIDE.md": {
-      "sha256": "86cdee0a346db9712884251995e3138a0f373d1f3c54d2d81e8d1fc225264330",
-      "size_bytes": 16297
+      "sha256": "52f64ef17849ee9de8e6c1af397fbc8cd998ad4dfc6154ae75a1f02d099bbff9",
+      "size_bytes": 20446
     },
     "docs/DOCUMENT_PROCESSING.md": {
       "sha256": "b98a5c40b10d93d94f0b421285741dc9ba1ca331c67d392aae9a9a5e6665409f",
@@ -2456,8 +2460,8 @@
       "size_bytes": 44005
     },
     "docs/thesis/chapters/03_implementation_testing.md": {
-      "sha256": "40d46a171bece0b125499062c538ee4f25b4268233297be372fb1d05e10dd41f",
-      "size_bytes": 31655
+      "sha256": "83d7d9a8ca5e8cf1e0fd7f8e7736de6d7ebd793992b23cd9308f45acd0702696",
+      "size_bytes": 32524
     },
     "docs/thesis/chapters/04_evaluation.md": {
       "sha256": "9463c775d0b60ecaf3bafe53134780154a3c1aff0bf8ca790d14dcae7fa3e5f0",
@@ -2508,8 +2512,8 @@
       "size_bytes": 568
     },
     "docs/thesis/manuscript.md": {
-      "sha256": "cf938e2c2dac6f8e34b47a70cfcedcd104bee6708ed3c686b31e4000445d5a57",
-      "size_bytes": 160195
+      "sha256": "1a7b0c77c02893be21abb0c76e21da8d4ed3020aed2507f409da903c8df910bd",
+      "size_bytes": 161064
     },
     "docs/thesis/print.css": {
       "sha256": "066ab940a50cd170e618da59eea494817e26a5fdda1065e7f9478b839b878baf",
@@ -5159,6 +5163,10 @@
       "sha256": "e7a5504e10ec00b98abb1b3935be170110c8f13ef2fe67e77e656f205f320c9e",
       "size_bytes": 2117
     },
+    "scripts/deploy_production.sh": {
+      "sha256": "dae66f186e21650100e31b6436e93ce8837aa05217fbfbce30a0f08d46e5f901",
+      "size_bytes": 3706
+    },
     "scripts/run_e2e.sh": {
       "sha256": "1a6ef2ce69e075a89131d281242141495557920e3688720309310887ecca7ba9",
       "size_bytes": 1886
@@ -5171,10 +5179,10 @@
     "Installed dependencies, caches, builds, browser artifacts and test outputs.",
     "Generated submission documents, archives and docs/submission itself."
   ],
-  "built_at_utc": "2026-12-14T10:30:43.792117+00:00",
+  "built_at_utc": "2026-12-14T11:55:12.560383+00:00",
   "archive": {
     "path": "docs/submission/smart-learning-rag-source.zip",
-    "sha256": "17e26f6e4395f98db4d061d710b6012629823c3e2d289ad9719dbd53c8b2964a",
-    "size_bytes": 33599151
+    "sha256": "81a983a9d87c31978abaff7966db3194e35d1cd341fe30e2c5033940af6f3697",
+    "size_bytes": 33605852
   }
 }

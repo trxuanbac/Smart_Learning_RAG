@@ -92,6 +92,8 @@ make test-e2e         # toàn bộ E2E với backend test riêng ở :8123 (cầ
 make format           # tự sửa lint và định dạng
 ```
 
+CI (`.github/workflows/ci.yml`) chạy lại các kiểm tra trên mỗi lần push; CD (`cd.yml`) build image lên GHCR sau khi CI xanh trên `main` và có thể tự triển khai lên VPS, xem [DEPLOYMENT_GUIDE](docs/DEPLOYMENT_GUIDE.md#tự-động-triển-khai-cd).
+
 Git hook `pre-commit` (bật bởi `make setup`) chặn commit tệp `.env`/khóa bí mật và chạy ruff, Prettier, ESLint trên tệp đã stage. Sau khi sửa `backend/requirements*.txt`, chạy `make lock` rồi `make backend-install`.
 
 Kết quả kiểm chứng ngày 14/12/2026: backend 1982 passed / 1 skipped; business trên PostgreSQL 647 passed; frontend Vitest 549 passed; Playwright E2E 214 passed.
