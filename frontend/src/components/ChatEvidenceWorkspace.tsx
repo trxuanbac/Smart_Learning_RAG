@@ -88,28 +88,31 @@ export function ChatEvidenceWorkspace({
     !!preview.source &&
     (!!preview.url || isWordDocument(preview.source.document_name));
 
-  const startResize = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-    const container = layoutRef.current;
-    if (!container) return;
-    event.preventDefault();
-    setDragging(true);
-
-    function onMove(moveEvent: PointerEvent) {
+  const startResize = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const container = layoutRef.current;
       if (!container) return;
-      const rect = container.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const rightPercent =
-        ((rect.right - moveEvent.clientX) / rect.width) * 100;
-      setPanelWidth(clampWidth(rightPercent));
-    }
-    function onUp() {
-      setDragging(false);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    }
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  }, []);
+      event.preventDefault();
+      setDragging(true);
+
+      function onMove(moveEvent: PointerEvent) {
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const rightPercent =
+          ((rect.right - moveEvent.clientX) / rect.width) * 100;
+        setPanelWidth(clampWidth(rightPercent));
+      }
+      function onUp() {
+        setDragging(false);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      }
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    },
+    [],
+  );
 
   function onSeparatorKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowLeft") {
@@ -225,60 +228,60 @@ export function ChatEvidenceWorkspace({
                   })}
                 </div>
               )}
-            <p className="sr-only">
-              {sourceLocation(
-                preview.source.document_name,
-                preview.source.page_number,
-              )}{" "}
-              nguồn
-            </p>
-            {isWordDocument(preview.source.document_name) && (
-              <WordSourceViewer
-                documentId={preview.source.document_id}
-                documentName={preview.source.document_name}
-                content={preview.content}
-                initialSegment={preview.source.page_number}
-                onDownload={() =>
-                  preview.source && void preview.open(preview.source, true)
-                }
-                pending={preview.pending}
-                error={preview.error}
-                onLoadContent={() => void preview.loadContent()}
-                contentPending={preview.contentPending}
-                contentError={preview.contentError}
-                toolbarContainer={toolbarContainer}
-              />
-            )}
-            {preview.url && !isWordDocument(preview.source.document_name) && (
-              <Suspense
-                fallback={
-                  <p role="status" className="p-4 muted text-sm">
-                    Đang tải trình đọc PDF…
-                  </p>
-                }
-              >
-                <PdfDocumentViewer
-                  url={preview.url}
-                  initialPage={preview.source.page_number}
+              <p className="sr-only">
+                {sourceLocation(
+                  preview.source.document_name,
+                  preview.source.page_number,
+                )}{" "}
+                nguồn
+              </p>
+              {isWordDocument(preview.source.document_name) && (
+                <WordSourceViewer
                   documentId={preview.source.document_id}
-                  readerUserId={effectiveReaderUserId}
-                  readingIntent="CITATION"
-                  excerpt={preview.source.text ?? ""}
+                  documentName={preview.source.document_name}
+                  content={preview.content}
+                  initialSegment={preview.source.page_number}
+                  onDownload={() =>
+                    preview.source && void preview.open(preview.source, true)
+                  }
+                  pending={preview.pending}
+                  error={preview.error}
+                  onLoadContent={() => void preview.loadContent()}
+                  contentPending={preview.contentPending}
+                  contentError={preview.contentError}
                   toolbarContainer={toolbarContainer}
                 />
-              </Suspense>
-            )}
-            {preview.source.text && (
-              <details className="pdf-source-excerpt" open>
-                <summary>
-                  {isWordDocument(preview.source.document_name)
-                    ? "Đoạn trích tham chiếu"
-                    : "Đoạn tham chiếu"}
-                </summary>
-                <p>{preview.source.text}</p>
-              </details>
-            )}
-          </aside>
+              )}
+              {preview.url && !isWordDocument(preview.source.document_name) && (
+                <Suspense
+                  fallback={
+                    <p role="status" className="p-4 muted text-sm">
+                      Đang tải trình đọc PDF…
+                    </p>
+                  }
+                >
+                  <PdfDocumentViewer
+                    url={preview.url}
+                    initialPage={preview.source.page_number}
+                    documentId={preview.source.document_id}
+                    readerUserId={effectiveReaderUserId}
+                    readingIntent="CITATION"
+                    excerpt={preview.source.text ?? ""}
+                    toolbarContainer={toolbarContainer}
+                  />
+                </Suspense>
+              )}
+              {preview.source.text && (
+                <details className="pdf-source-excerpt" open>
+                  <summary>
+                    {isWordDocument(preview.source.document_name)
+                      ? "Đoạn trích tham chiếu"
+                      : "Đoạn tham chiếu"}
+                  </summary>
+                  <p>{preview.source.text}</p>
+                </details>
+              )}
+            </aside>
           </>
         )}
       </div>

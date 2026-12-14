@@ -63,9 +63,10 @@ test("PDF search indexes beyond the visible page, navigates real matches, warns 
     expect(screen.getByRole("button", { name: "Phóng to PDF" })).toBeEnabled(),
   );
   expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent("90%");
-  expect(
-    screen.getByRole("button", { name: "Vừa trang PDF" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Vừa trang PDF" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await userEvent.click(
     screen.getByRole("button", { name: "Tìm trong tài liệu" }),
   );

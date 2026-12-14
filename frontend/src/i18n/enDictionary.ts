@@ -69,7 +69,7 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "· Đã khóa": "· Locked",
   "· Bạn": "· You",
   "· Của bạn": "· Yours",
-  "Bạn": "You",
+  Bạn: "You",
   "Trợ lý": "Assistant",
 
   // Account Popover & Settings Dialog
@@ -80,7 +80,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Trợ giúp": "Help",
   "Đăng xuất": "Sign out",
   "Đăng xuất tài khoản?": "Sign out of your account?",
-  "Bạn sẽ cần đăng nhập lại để tiếp tục.": "You will need to sign in again to continue.",
+  "Bạn sẽ cần đăng nhập lại để tiếp tục.":
+    "You will need to sign in again to continue.",
   "Hướng dẫn sử dụng": "Quick Guide",
   "Chọn học liệu.": "Select study materials.",
   "Mở môn học hoặc thư viện để xem các PDF bạn có quyền truy cập.":
@@ -104,7 +105,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đóng cài đặt": "Close settings",
   "Hồ sơ": "Profile",
   "Hồ sơ cá nhân": "Personal Profile",
-  "Thông tin của bạn trong không gian học tập.": "Your identity within the learning workspace.",
+  "Thông tin của bạn trong không gian học tập.":
+    "Your identity within the learning workspace.",
   "Tên hiển thị": "Display name",
   "Họ và tên": "Full name",
   "Chỉnh sửa": "Edit",
@@ -119,7 +121,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Do quản trị viên quản lý.": "Managed by administrator.",
   "Bảo mật": "Security",
   "Đăng nhập và bảo mật": "Sign-in & Security",
-  "Quản lý phương thức đăng nhập của bạn.": "Manage your authentication methods.",
+  "Quản lý phương thức đăng nhập của bạn.":
+    "Manage your authentication methods.",
   "Quản lý tài khoản Google": "Manage Google account",
   "Bạn đang đăng nhập bằng Google.": "You are signed in with Google.",
   "Đã thiết lập": "Configured",
@@ -137,13 +140,15 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Use 10 to 128 characters. After changing, you will be signed out on all devices.",
   "Khôi phục mật khẩu": "Password recovery",
   "Khôi phục qua email": "Email recovery",
-  "Khôi phục qua email chưa được bật.": "Email password recovery is not enabled.",
+  "Khôi phục qua email chưa được bật.":
+    "Email password recovery is not enabled.",
   "Liên hệ quản trị viên nếu bạn không thể đăng nhập.":
     "Contact an administrator if you cannot sign in.",
   "Chưa có phương thức đăng nhập khả dụng. Liên hệ quản trị viên để được hỗ trợ.":
     "No sign-in method available. Contact an administrator for assistance.",
   "Mức sử dụng": "Usage & Quotas",
-  "Theo dõi lượt hỏi và tài liệu của bạn.": "Monitor your daily Q&A usage and document storage.",
+  "Theo dõi lượt hỏi và tài liệu của bạn.":
+    "Monitor your daily Q&A usage and document storage.",
   "Hoạt động hôm nay": "Today's Activity",
   "Lượt hỏi hôm nay": "Questions today",
   "Trong đó tóm tắt": "Summaries included",
@@ -153,7 +158,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Cách tính lượt và dung lượng": "How quotas & storage work",
   "Lượt hỏi và tóm tắt đặt lại mỗi ngày lúc 00:00 UTC. Thời gian phía trên được hiển thị theo múi giờ trên thiết bị.":
     "Question and summary quotas reset daily at 00:00 UTC (shown in your local timezone).",
-  "Lượt tóm tắt cũng được tính vào lượt hỏi.": "Document summaries also count toward daily questions.",
+  "Lượt tóm tắt cũng được tính vào lượt hỏi.":
+    "Document summaries also count toward daily questions.",
   "Giới hạn tài liệu và dung lượng không đặt lại mỗi ngày. Dung lượng tính theo tệp PDF hoặc Word gốc lưu trên máy chủ.":
     "Document count and storage limits do not reset daily and reflect original uploaded files.",
   "Yêu cầu đã được tiếp nhận vẫn tính lượt nếu thất bại hoặc bị dừng. Mỗi tài khoản xử lý một câu hỏi tại một thời điểm.":
@@ -232,28 +238,35 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Tài liệu truy cập được": "Accessible documents",
   "Trong phạm vi bạn có thể truy cập": "Within your authorized scope",
   "Tài liệu sẵn sàng": "Ready documents",
-  "Tài liệu đã được xử lý và sẵn sàng để hỏi đáp.": "Processed and indexed for Q&A.",
+  "Tài liệu đã được xử lý và sẵn sàng để hỏi đáp.":
+    "Processed and indexed for Q&A.",
   "Tài liệu riêng tư không gắn môn học": "Unassigned personal study files",
-  "Tài liệu cá nhân không gắn với môn học.": "Personal files not linked to a subject.",
+  "Tài liệu cá nhân không gắn với môn học.":
+    "Personal files not linked to a subject.",
   "Tài liệu gần đây": "Recent Documents",
   "Xem tất cả": "View all",
   "Mở thư viện tài liệu": "Open document library",
   "Thêm tài liệu PDF hoặc Word": "Add PDF or Word document",
-  "Thêm": "Add",
+  Thêm: "Add",
   "Chưa có tài liệu": "No documents yet",
   "Tải PDF hoặc Word cá nhân lên hoặc xem tài liệu được chia sẻ theo môn học.":
     "Upload personal PDF/Word files or browse shared course materials.",
   "Lối tắt học tập": "Learning Shortcuts",
   "Tiếp tục học tập": "Continue Learning",
   "Tải lên và hỏi từ tài liệu của bạn": "Upload & ask from your own files",
-  "Đặt câu hỏi hoặc yêu cầu tóm tắt có nguồn": "Ask questions or request cited summaries",
+  "Đặt câu hỏi hoặc yêu cầu tóm tắt có nguồn":
+    "Ask questions or request cited summaries",
   "Lịch sử hỏi đáp": "Q&A History",
-  "Đọc lại câu trả lời và nguồn đã lưu": "Review saved answers and source citations",
+  "Đọc lại câu trả lời và nguồn đã lưu":
+    "Review saved answers and source citations",
   "Khám phá môn học": "Explore Subjects",
   "Xem tài liệu được chia sẻ theo môn": "Browse course-shared materials",
-  "Học từ câu trả lời, kiểm chứng từ nguồn": "Learn from answers, verify from sources",
-  "Chọn môn học hoặc tài liệu PDF / Word": "Choose a subject or PDF / Word document",
-  "Bấm trích dẫn để mở đúng trang đối chiếu": "Click citations to open the exact source page",
+  "Học từ câu trả lời, kiểm chứng từ nguồn":
+    "Learn from answers, verify from sources",
+  "Chọn môn học hoặc tài liệu PDF / Word":
+    "Choose a subject or PDF / Word document",
+  "Bấm trích dẫn để mở đúng trang đối chiếu":
+    "Click citations to open the exact source page",
   "Mở tài liệu và vị trí được trích dẫn để đối chiếu những nội dung quan trọng.":
     "Open the cited document location directly to verify key academic concepts.",
 
@@ -315,9 +328,12 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Tìm tài khoản phân quyền": "Search accounts",
   "Tìm giảng viên hoặc sinh viên theo tên, email…":
     "Search lecturers or students by name or email…",
-  "Không có tài khoản giảng viên khớp tìm kiếm.": "No matching lecturer accounts.",
-  "Không có tài khoản sinh viên khớp tìm kiếm.": "No matching student accounts.",
-  "Đang tải danh sách giảng viên và sinh viên…": "Loading lecturers and students…",
+  "Không có tài khoản giảng viên khớp tìm kiếm.":
+    "No matching lecturer accounts.",
+  "Không có tài khoản sinh viên khớp tìm kiếm.":
+    "No matching student accounts.",
+  "Đang tải danh sách giảng viên và sinh viên…":
+    "Loading lecturers and students…",
 
   // Documents Library & Upload Form
   "THƯ VIỆN": "LIBRARY",
@@ -404,7 +420,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đóng tài liệu": "Close document",
   "Mở rộng khung tài liệu": "Expand evidence panel",
   "Thu gọn khung tài liệu": "Restore evidence panel width",
-  "Kéo để co giãn · Nhấp đúp để đặt lại": "Drag to resize · Double-click to reset",
+  "Kéo để co giãn · Nhấp đúp để đặt lại":
+    "Drag to resize · Double-click to reset",
   "Kéo để thay đổi kích thước khung đối chiếu": "Resize evidence split panel",
   "Đối chiếu nguồn": "Source Verification",
   "Đối chiếu nguồn PDF": "PDF Source Verification",
@@ -432,7 +449,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Trang Word tiếp theo": "Next Word page",
   "Vị trí đọc": "Reading position",
   "Tiếp tục đọc": "Resume reading",
-  "Ghi nhớ vị trí đọc trên thiết bị này": "Remember reading position on this device",
+  "Ghi nhớ vị trí đọc trên thiết bị này":
+    "Remember reading position on this device",
   "Xóa vị trí đã lưu": "Clear saved position",
   "Bản xem Word": "Word Preview",
   "Thông tin bản xem Word": "Word Preview Info",
@@ -459,7 +477,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Tìm theo tên hội thoại…": "Search by conversation title…",
   "Lọc phạm vi hội thoại": "Filter conversation scope",
   "Không có hội thoại phù hợp": "No matching conversations",
-  "Thử tên khác hoặc bỏ bộ lọc phạm vi.": "Try another title or clear the scope filter.",
+  "Thử tên khác hoặc bỏ bộ lọc phạm vi.":
+    "Try another title or clear the scope filter.",
   "Bắt đầu cuộc trò chuyện đầu tiên": "Start your first conversation",
   "Tạo một hội thoại để hỏi đáp dựa trên tài liệu cá nhân hoặc tài liệu môn học.":
     "Create a conversation to ask grounded questions on personal or course documents.",
@@ -509,9 +528,12 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đặt câu hỏi cụ thể về nội dung tài liệu. Mở các nguồn được cung cấp để đọc và kiểm chứng câu trả lời.":
     "Ask a specific question about your study materials. Open the cited sources to read and verify every claim.",
   "Giải thích các khái niệm quan trọng.": "Explain the core concepts.",
-  "So sánh hai khái niệm trong phạm vi đã chọn.": "Compare two key concepts in the selected scope.",
-  "Lập dàn ý ôn tập từ nội dung đã chọn.": "Create a structured study outline from this material.",
-  "Chọn gợi ý để sửa trong ô nhập trước khi gửi.": "Click a suggestion to edit in the composer before sending.",
+  "So sánh hai khái niệm trong phạm vi đã chọn.":
+    "Compare two key concepts in the selected scope.",
+  "Lập dàn ý ôn tập từ nội dung đã chọn.":
+    "Create a structured study outline from this material.",
+  "Chọn gợi ý để sửa trong ô nhập trước khi gửi.":
+    "Click a suggestion to edit in the composer before sending.",
   "Tóm tắt tài liệu": "Summarize document",
   "Chọn phạm vi để tóm tắt": "Summarize range",
   "Tóm tắt phạm vi": "Range summary",
@@ -524,13 +546,15 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   ". Tóm tắt chỉ bao gồm văn bản đã được lập chỉ mục. Nội dung ảnh chưa nhận dạng có thể còn thiếu.":
     ". Summaries cover indexed text only; unindexed image content may be omitted.",
   "Câu hỏi của bạn": "Your question",
-  "Đặt câu hỏi cụ thể về nội dung tài liệu…": "Ask a specific question about your study material…",
+  "Đặt câu hỏi cụ thể về nội dung tài liệu…":
+    "Ask a specific question about your study material…",
   "Gửi câu hỏi": "Send question",
   "Dừng trả lời": "Stop generating",
   "Enter để gửi · Shift + Enter để xuống dòng · Kiểm chứng câu trả lời qua nguồn tham khảo":
     "Enter to send · Shift + Enter for new line · Always verify answers via cited sources",
   "Nội dung hội thoại": "Conversation messages",
-  "Đang gửi câu hỏi và chờ câu trả lời…": "Sending question and generating grounded answer…",
+  "Đang gửi câu hỏi và chờ câu trả lời…":
+    "Sending question and generating grounded answer…",
   "Đang tổng hợp nội dung tài liệu trong phạm vi hội thoại…":
     "Synthesizing document content in conversation scope…",
   "Đang kiểm tra hội thoại đã lưu…": "Checking saved conversation…",
@@ -558,7 +582,7 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Nguồn trích dẫn chưa phù hợp": "Citation does not match claim",
   "Diễn đạt khó hiểu": "Unclear explanation",
   "Vấn đề khác": "Other issue",
-  "Khác": "Other",
+  Khác: "Other",
   "Góp ý thêm (không bắt buộc)": "Additional notes (optional)",
   "Chia sẻ điều bạn muốn cải thiện…": "Share what could be improved…",
   "Gửi phản hồi": "Submit feedback",
@@ -596,7 +620,7 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đang trích xuất học liệu, thiết kế câu hỏi và kiểm chứng chunk_id nguồn…":
     "Extracting evidence chunks, crafting questions, and verifying source chunk_ids…",
   "Sẵn sàng kiểm tra mức độ hiểu bài": "Ready to test your understanding",
-  "Bấm": "Click",
+  Bấm: "Click",
   "để hệ thống sinh câu hỏi trắc nghiệm 4 đáp án và bộ thẻ ghi nhớ lật 3D. Mỗi đáp án đều được kiểm chứng với đoạn trích gốc để bạn mở xem trực tiếp bên khung đối chiếu.":
     "to generate 4-option multiple-choice questions and 3D flip flashcards, each verified against original source chunks.",
   "Chế độ ôn tập": "Study mode",
@@ -628,12 +652,14 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Manage user access, academic catalog, and document indexing health.",
   "Số liệu quản trị": "Admin Metrics",
   "Tình trạng xử lý tài liệu": "Document Indexing Status",
-  "Trạng thái hiện tại của các PDF trong hệ thống": "Current status of documents across the system",
+  "Trạng thái hiện tại của các PDF trong hệ thống":
+    "Current status of documents across the system",
   "Tỷ lệ học liệu sẵn sàng truy xuất": "Retrieval readiness rate",
   "Tài liệu xử lý thất bại": "Failed documents",
   "Tài liệu cần ở trạng thái Sẵn sàng để được truy xuất. Mở thư viện để xem tiến trình hoặc xử lý tài liệu thất bại.":
     "Documents must be Ready to be retrieved. Open Documents to monitor or retry failed items.",
-  "Quản lý vai trò và quyền truy cập của tài khoản.": "Manage user roles and account access.",
+  "Quản lý vai trò và quyền truy cập của tài khoản.":
+    "Manage user roles and account access.",
   "Quản lý vai trò và trạng thái tài khoản. Tài khoản đăng ký công khai luôn là sinh viên.":
     "Manage user roles and account status. Public sign-ups always start as Student.",
   "Tìm người dùng": "Search users",
@@ -641,13 +667,14 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Không có tài khoản phù hợp": "No matching accounts",
   "Không tìm thấy người dùng": "No users found",
   "Thử tên hoặc địa chỉ email khác.": "Try another name or email address.",
-  "Khóa": "Lock",
+  Khóa: "Lock",
   "Mở khóa": "Unlock",
   "Khóa tài khoản?": "Lock account?",
   "Mở khóa tài khoản?": "Unlock account?",
   "Thay đổi vai trò?": "Change user role?",
   "Tổ chức ngành học": "Manage Majors",
-  "Tạo ngành và tổ chức danh mục đào tạo.": "Create majors and structure the academic catalog.",
+  "Tạo ngành và tổ chức danh mục đào tạo.":
+    "Create majors and structure the academic catalog.",
   "Tổ chức các môn học theo ngành. Mã ngành không được trùng nhau.":
     "Group subjects by major. Major codes must be unique.",
   "Thêm ngành học": "Add major",
@@ -660,7 +687,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Mô tả": "Description",
   "Mô tả (không bắt buộc)": "Description (optional)",
   "Quản lý môn học": "Manage Subjects",
-  "Bổ sung môn học và liên kết với ngành.": "Create subjects and link them to majors.",
+  "Bổ sung môn học và liên kết với ngành.":
+    "Create subjects and link them to majors.",
   "Quản lý danh mục môn học theo ngành, phân công giảng viên phụ trách và kiểm soát đăng ký lớp học phần.":
     "Manage subjects by major, assign lecturers, and control course enrollment policies.",
   "Thêm môn học": "Add subject",
@@ -686,7 +714,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Theo dõi vận hành": "Operations Monitoring",
   "Theo dõi lượt HTTP, thời gian phản hồi và lỗi trong tiến trình backend hiện tại.":
     "Monitor HTTP requests, latency percentiles, and errors in the active backend worker.",
-  "Kiểm tra yêu cầu, lỗi và độ trễ API": "Inspect API requests, errors, and latency",
+  "Kiểm tra yêu cầu, lỗi và độ trễ API":
+    "Inspect API requests, errors, and latency",
   "Hoạt động từ lần khởi động hiện tại": "Activity Since Current Startup",
   "Làm mới thống kê": "Refresh metrics",
   "Thống kê API theo route": "API Metrics by Route",
@@ -704,7 +733,8 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Từ ngày (UTC)": "From date (UTC)",
   "Đến hết ngày (UTC)": "To date (UTC)",
   "Áp dụng": "Apply",
-  "Duyệt bộ câu hỏi và xem kết quả thực nghiệm": "Review datasets and inspect evaluation runs",
+  "Duyệt bộ câu hỏi và xem kết quả thực nghiệm":
+    "Review datasets and inspect evaluation runs",
   "Chuẩn bị câu hỏi, so sánh truy xuất và kiểm chứng câu trả lời trên bản chụp dữ liệu riêng cho từng thử nghiệm.":
     "Curate benchmark questions, compare retrieval strategies, and evaluate answers on immutable snapshots.",
   "1. Bộ dữ liệu & tài liệu nguồn": "1. Dataset & Source Corpus",
@@ -722,22 +752,22 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đánh giá chất lượng câu trả lời": "Answer Quality Evaluation",
 
   // Common Buttons, Pagination & States
-  "Lưu": "Save",
+  Lưu: "Save",
   "Đã lưu": "Saved",
   "Đang lưu…": "Saving…",
-  "Hủy": "Cancel",
-  "Đóng": "Close",
+  Hủy: "Cancel",
+  Đóng: "Close",
   "Xác nhận": "Confirm",
-  "Sửa": "Edit",
-  "Xóa": "Delete",
-  "Mở": "Open",
-  "Chọn": "Select",
-  "Đổi": "Change",
+  Sửa: "Edit",
+  Xóa: "Delete",
+  Mở: "Open",
+  Chọn: "Select",
+  Đổi: "Change",
   "Làm mới": "Refresh",
   "Thử lại": "Retry",
   "Thử tải lại": "Retry loading",
-  "Trước": "Previous",
-  "Tiếp": "Next",
+  Trước: "Previous",
+  Tiếp: "Next",
   "Điều hướng trang": "Pagination",
   "Đang tải…": "Loading…",
   "Đang tải trang…": "Loading page…",
@@ -747,11 +777,13 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đang tạo…": "Creating…",
   "Chưa tải được số kết quả": "Unable to load result count",
   "Chưa đo": "Not measured",
-  "Có": "Yes",
-  "Không": "No",
+  Có: "Yes",
+  Không: "No",
 };
 
-const VI_TO_EN_PATTERNS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
+const VI_TO_EN_PATTERNS: Array<
+  [RegExp, string | ((...args: string[]) => string)]
+> = [
   [/^Xin chào,\s*(.+)$/u, "Welcome, $1"],
   [
     /^(.+)\s*·\s*Câu trả lời dựa trên tài liệu trong phạm vi đã chọn\s*·\s*Trả lời bằng tiếng Anh \(English\)$/u,
@@ -815,8 +847,14 @@ const VI_TO_EN_PATTERNS: Array<[RegExp, string | ((...args: string[]) => string)
   [/^Còn\s+(.+)$/u, "$1 remaining"],
   [/^(.+)\s*·\s*Không giới hạn$/u, "$1 · Unlimited"],
   [/^·\s*Điểm tương đồng\s*(.+)$/u, "· Similarity $1"],
-  [/^Chưa đúng \(Đáp án chuẩn:\s*([A-D])\)\.$/u, "Incorrect (Correct answer: $1)."],
-  [/^Kết quả:\s*(\d+)\s*\/\s*(\d+)\s*câu đúng(.*)$/u, "Score: $1 / $2 correct$3"],
+  [
+    /^Chưa đúng \(Đáp án chuẩn:\s*([A-D])\)\.$/u,
+    "Incorrect (Correct answer: $1).",
+  ],
+  [
+    /^Kết quả:\s*(\d+)\s*\/\s*(\d+)\s*câu đúng(.*)$/u,
+    "Score: $1 / $2 correct$3",
+  ],
   [/^Đã làm\s+(\d+)\s*\/\s*(\d+)\s*câu$/u, "Answered $1 / $2"],
   [/^Đã thuộc\s+(\d+)\s*\/\s*(\d+)\s*thẻ$/u, "Mastered $1 / $2 cards"],
   [/^Đối chiếu nguồn\s*·\s*(.+)$/u, "Source Verification · $1"],

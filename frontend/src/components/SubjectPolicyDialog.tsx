@@ -115,10 +115,7 @@ export function SubjectPolicyDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
-        <Dialog.Content
-          className="dialog-content max-w-2xl"
-          aria-modal="true"
-        >
+        <Dialog.Content className="dialog-content max-w-2xl" aria-modal="true">
           <div className="flex items-start gap-3">
             <div className="subject-icon shrink-0">
               <ShieldCheck size={20} />

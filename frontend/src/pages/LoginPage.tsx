@@ -98,7 +98,9 @@ export function LoginPage({ register = false }: { register?: boolean }) {
           </span>
           <span>
             Smart Learning RAG
-            <span className="brand-subtitle">Không gian học tập có dẫn chứng</span>
+            <span className="brand-subtitle">
+              Không gian học tập có dẫn chứng
+            </span>
           </span>
         </Link>
 
@@ -121,7 +123,11 @@ export function LoginPage({ register = false }: { register?: boolean }) {
           >
             <div className="auth-showcase-header">
               <span className="flex items-center gap-1.5">
-                <Sparkles size={13} className="text-primary" aria-hidden="true" />
+                <Sparkles
+                  size={13}
+                  className="text-primary"
+                  aria-hidden="true"
+                />
                 Minh họa trả lời bám nguồn
               </span>
               <span className="auth-showcase-badge">
@@ -133,9 +139,9 @@ export function LoginPage({ register = false }: { register?: boolean }) {
               Cơ chế cấp phát IP động của DHCP hoạt động qua mấy bước?
             </div>
             <p className="auth-showcase-answer">
-              Tiến trình cấp phát gồm 4 bản tin tuần tự{" "}
-              <strong>DORA</strong>: Discover, Offer, Request và Acknowledge
-              giữa máy trạm với máy chủ DHCP
+              Tiến trình cấp phát gồm 4 bản tin tuần tự <strong>DORA</strong>:
+              Discover, Offer, Request và Acknowledge giữa máy trạm với máy chủ
+              DHCP
               <span className="auth-showcase-cite">
                 <FileText size={11} aria-hidden="true" />
                 Trang 18
@@ -329,9 +335,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
                   <button
                     type="button"
                     className="password-toggle"
-                    aria-label={
-                      showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-                    }
+                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     onClick={() => setShowPassword((visible) => !visible)}
                   >
@@ -345,10 +349,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
 
                 {register && (
                   <div className="password-strength">
-                    <div
-                      className="password-strength-bars"
-                      aria-hidden="true"
-                    >
+                    <div className="password-strength-bars" aria-hidden="true">
                       {[1, 2, 3, 4].map((step) => (
                         <span
                           key={step}
@@ -396,4 +397,3 @@ export function LoginPage({ register = false }: { register?: boolean }) {
     </main>
   );
 }
-

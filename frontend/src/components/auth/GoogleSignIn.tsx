@@ -142,8 +142,8 @@ export function GoogleSignIn({
     <div className="google-sign-in" aria-busy={busy || status === "loading"}>
       {isLoopbackIp && status === "ready" && (
         <div className="account-note text-xs">
-          Google OAuth không chấp nhận địa chỉ IP <code>127.0.0.1</code> (gây lỗi{" "}
-          <code>origin_mismatch</code>).{" "}
+          Google OAuth không chấp nhận địa chỉ IP <code>127.0.0.1</code> (gây
+          lỗi <code>origin_mismatch</code>).{" "}
           <a className="text-link" href={localhostHref}>
             Chuyển sang localhost:{window.location.port || "5173"}
           </a>

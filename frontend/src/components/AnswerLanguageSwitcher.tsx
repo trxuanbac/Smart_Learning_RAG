@@ -18,8 +18,7 @@ export function AnswerLanguageSwitcher({
     useWorkspaceAnswerLanguage();
   const [open, setOpen] = useState(false);
 
-  const label =
-    answerLanguage === "en" ? "Change language" : "Đổi ngôn ngữ";
+  const label = answerLanguage === "en" ? "Change language" : "Đổi ngôn ngữ";
 
   function choose(code: AnswerLanguage) {
     setAnswerLanguage(code);

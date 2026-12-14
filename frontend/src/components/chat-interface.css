@@ -865,7 +865,9 @@
   }
 
   .chat-workspace .question-suggestions .button {
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
   }
 
   .chat-workspace .question-suggestions .button svg {

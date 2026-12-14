@@ -76,6 +76,7 @@ test("JSON export allowlists readable fields and never serializes extra private 
 test("export filenames remove path syntax, controls and reserved names", () => {
   expect(
     safeExportFilename('../../ CON<>:"/\\|?*\u0000  ', "json"),
+    // eslint-disable-next-line no-control-regex -- asserts the NUL control character was stripped
   ).not.toMatch(/[/\\<>:"|?*\u0000]/);
   expect(safeExportFilename("CON", "markdown")).toBe("hoi-thoai.md");
   expect(safeExportFilename(" ", "json")).toBe("hoi-thoai.json");

@@ -42,7 +42,10 @@ export function formatStudyQuizMarkdown(
   ];
 
   items.forEach((item, index) => {
-    const loc = sourceLocation(item.source.document_name, item.source.page_number);
+    const loc = sourceLocation(
+      item.source.document_name,
+      item.source.page_number,
+    );
     lines.push(
       `### ${isEn ? "Question" : "Câu"} ${index + 1}. ${item.question}`,
     );
@@ -67,7 +70,10 @@ export function formatStudyQuizMarkdown(
   lines.push("");
 
   items.forEach((item, index) => {
-    const loc = sourceLocation(item.source.document_name, item.source.page_number);
+    const loc = sourceLocation(
+      item.source.document_name,
+      item.source.page_number,
+    );
     const letter = LETTERS[item.correct_index] ?? "A";
     lines.push(
       `**${isEn ? "Question" : "Câu"} ${index + 1}: ${letter}** — ${item.explanation} _(${item.source.document_name}, ${loc})_`,
@@ -197,14 +203,18 @@ export const quizHistoryStore = {
   list(conversationId: string): QuizAttemptRecord[] {
     return readAllHistory().filter((r) => r.conversationId === conversationId);
   },
-  add(record: Omit<QuizAttemptRecord, "id" | "completedAt">): QuizAttemptRecord[] {
+  add(
+    record: Omit<QuizAttemptRecord, "id" | "completedAt">,
+  ): QuizAttemptRecord[] {
     const entry: QuizAttemptRecord = {
       ...record,
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       completedAt: new Date().toISOString(),
     };
     const all = readAllHistory();
-    const others = all.filter((r) => r.conversationId !== record.conversationId);
+    const others = all.filter(
+      (r) => r.conversationId !== record.conversationId,
+    );
     const forConv = [
       entry,
       ...all.filter((r) => r.conversationId === record.conversationId),

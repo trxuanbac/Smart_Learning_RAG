@@ -16,10 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  studyQuizApi,
-  type QuizQuestionItem,
-} from "../api/studyQuizApi";
+import { studyQuizApi, type QuizQuestionItem } from "../api/studyQuizApi";
 import { EvidencePreviewContext } from "../contexts/EvidencePreviewContext";
 import type { AnswerLanguage, MessageSource } from "../types/domain";
 import { sourceLocation } from "../utils/documentFormat";
@@ -141,18 +138,14 @@ export function StudyQuizStudio({
           <div>
             <h2>Ôn tập chủ động bám nguồn</h2>
             <p className="muted text-xs">
-              Trắc nghiệm &amp; Thẻ nhớ 3D sinh trực tiếp từ học liệu kèm định vị
-              trang đối chiếu
+              Trắc nghiệm &amp; Thẻ nhớ 3D sinh trực tiếp từ học liệu kèm định
+              vị trang đối chiếu
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {items.length > 0 && (
-            <div
-              className="segmented"
-              role="group"
-              aria-label="Chế độ ôn tập"
-            >
+            <div className="segmented" role="group" aria-label="Chế độ ôn tập">
               <button
                 type="button"
                 aria-pressed={mode === "quiz"}
@@ -251,14 +244,19 @@ export function StudyQuizStudio({
                       setHistory(quizHistoryStore.clear(conversationId))
                     }
                   >
-                    <Trash2 size={12} className="inline mr-1" aria-hidden="true" />
+                    <Trash2
+                      size={12}
+                      className="inline mr-1"
+                      aria-hidden="true"
+                    />
                     Xóa lịch sử
                   </button>
                 </div>
                 <ul className="study-history-list">
                   {history.slice(0, 4).map((entry) => {
                     const pct = Math.round(
-                      (entry.correctCount / Math.max(1, entry.totalCount)) * 100,
+                      (entry.correctCount / Math.max(1, entry.totalCount)) *
+                        100,
                     );
                     return (
                       <li key={entry.id} className="study-history-row">
@@ -508,10 +506,7 @@ export function StudyQuizStudio({
                   Trước
                 </Button>
 
-                <Button
-                  variant="ghost"
-                  onClick={() => setFlipped((f) => !f)}
-                >
+                <Button variant="ghost" onClick={() => setFlipped((f) => !f)}>
                   <RotateCcw size={14} />
                   Lật thẻ
                 </Button>
@@ -526,7 +521,9 @@ export function StudyQuizStudio({
                   }
                 >
                   <CheckCircle2 size={14} />
-                  {mastered[activeCard.id] ? "Đã nắm vững" : "Đánh dấu đã thuộc"}
+                  {mastered[activeCard.id]
+                    ? "Đã nắm vững"
+                    : "Đánh dấu đã thuộc"}
                 </Button>
 
                 <Button

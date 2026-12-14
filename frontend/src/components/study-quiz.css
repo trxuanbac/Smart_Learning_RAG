@@ -553,6 +553,8 @@
 }
 
 :root[data-theme="dark"] .evidence-split-resizer:hover .evidence-split-grip,
-:root[data-theme="dark"] .chat-evidence-layout.is-resizing .evidence-split-grip {
+:root[data-theme="dark"]
+  .chat-evidence-layout.is-resizing
+  .evidence-split-grip {
   background: #14b8a6;
 }

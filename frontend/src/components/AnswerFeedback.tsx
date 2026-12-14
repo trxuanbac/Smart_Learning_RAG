@@ -44,7 +44,7 @@ export function AnswerFeedback({ message }: { message: Message }) {
     message.feedback_reason,
     message.feedback_note,
     message.feedback_updated_at,
-  ]); // eslint-disable-line react-hooks/exhaustive-deps
+  ]);
 
   const rating = saved.feedback_rating;
   function changeOpen(value: boolean) {

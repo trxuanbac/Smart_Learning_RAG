@@ -417,7 +417,11 @@
   padding: 56px 20px;
   background-color: #f4f8f6;
   background-image:
-    radial-gradient(circle at 20% 15%, rgba(15, 118, 110, 0.09), transparent 45%),
+    radial-gradient(
+      circle at 20% 15%,
+      rgba(15, 118, 110, 0.09),
+      transparent 45%
+    ),
     radial-gradient(#0f766e1c 1px, transparent 1px);
   background-size:
     100% 100%,

@@ -109,106 +109,108 @@ export function WorkspaceLayout() {
       <div
         className={`workspace${sidebarExpanded ? "" : " workspace-sidebar-collapsed"}`}
       >
-      <a href="#main-content" className="skip-link">
-        Đến nội dung chính
-      </a>
-      <aside className="workspace-sidebar">
-        <div className="workspace-sidebar-header">
-          <Link
-            to={base}
-            className="brand"
-            aria-label="Smart Learning RAG — Tổng quan"
-          >
-            <span className="brand-mark" aria-hidden="true">
-              <BookOpen size={21} />
-            </span>
-            <span className="workspace-brand-copy" hidden={!sidebarExpanded}>
-              <span className="workspace-brand-name">Smart Learning RAG</span>
-              <span className="brand-subtitle">Không gian học tập</span>
-            </span>
-          </Link>
-          <Button
-            variant="ghost"
-            className="workspace-sidebar-toggle"
-            aria-label={
-              sidebarExpanded ? "Thu gọn thanh bên" : "Mở rộng thanh bên"
-            }
-            title={sidebarExpanded ? "Thu gọn thanh bên" : "Mở rộng thanh bên"}
-            aria-expanded={sidebarExpanded}
-            aria-controls={navigationId}
-            onClick={() => setSidebarExpanded((expanded) => !expanded)}
-          >
-            {sidebarExpanded ? (
-              <PanelLeftClose size={20} aria-hidden="true" />
-            ) : (
-              <PanelLeftOpen size={20} aria-hidden="true" />
-            )}
-          </Button>
-        </div>
-        <nav
-          id={navigationId}
-          className="workspace-navigation"
-          aria-label="Điều hướng chính"
-        >
-          {groups.map((group) => (
-            <div className="workspace-nav-group" key={group.label}>
-              <p className="nav-caption" hidden={!sidebarExpanded}>
-                {group.label}
-              </p>
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={`${base}${item.path}`}
-                  end={item.path === ""}
-                  aria-label={item.label}
-                  title={sidebarExpanded ? undefined : item.label}
-                  className={({ isActive }) =>
-                    `nav-item ${isActive ? "active" : ""}`
-                  }
-                >
-                  <item.icon size={18} aria-hidden="true" />
-                  <span hidden={!sidebarExpanded}>{item.label}</span>
-                </NavLink>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div
-          className="sidebar-bottom"
-          title={
-            sidebarExpanded
-              ? undefined
-              : `${currentUser.full_name} · ${roleLabel[currentUser.role]}`
-          }
-        >
-          <LogoutPopover user={currentUser} onLogout={logout} />
-        </div>
-      </aside>
-      <div className="workspace-body">
-        <div className="workspace-topbar">
-          <nav className="workspace-breadcrumb" aria-label="Vị trí hiện tại">
-            <Link to={base}>{workspaceLabel}</Link>
-            <ChevronRight size={14} aria-hidden="true" />
-            <span aria-current="page" title={currentTitle}>
-              {currentTitle}
-            </span>
-          </nav>
-          <div className="workspace-topbar-actions">
-            <AnswerLanguageSwitcher />
-            <ThemeToggle />
-            <span
-              className="workspace-role-label"
-              data-role={currentUser.role}
+        <a href="#main-content" className="skip-link">
+          Đến nội dung chính
+        </a>
+        <aside className="workspace-sidebar">
+          <div className="workspace-sidebar-header">
+            <Link
+              to={base}
+              className="brand"
+              aria-label="Smart Learning RAG — Tổng quan"
             >
-              {roleLabel[currentUser.role]}
-            </span>
+              <span className="brand-mark" aria-hidden="true">
+                <BookOpen size={21} />
+              </span>
+              <span className="workspace-brand-copy" hidden={!sidebarExpanded}>
+                <span className="workspace-brand-name">Smart Learning RAG</span>
+                <span className="brand-subtitle">Không gian học tập</span>
+              </span>
+            </Link>
+            <Button
+              variant="ghost"
+              className="workspace-sidebar-toggle"
+              aria-label={
+                sidebarExpanded ? "Thu gọn thanh bên" : "Mở rộng thanh bên"
+              }
+              title={
+                sidebarExpanded ? "Thu gọn thanh bên" : "Mở rộng thanh bên"
+              }
+              aria-expanded={sidebarExpanded}
+              aria-controls={navigationId}
+              onClick={() => setSidebarExpanded((expanded) => !expanded)}
+            >
+              {sidebarExpanded ? (
+                <PanelLeftClose size={20} aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen size={20} aria-hidden="true" />
+              )}
+            </Button>
           </div>
+          <nav
+            id={navigationId}
+            className="workspace-navigation"
+            aria-label="Điều hướng chính"
+          >
+            {groups.map((group) => (
+              <div className="workspace-nav-group" key={group.label}>
+                <p className="nav-caption" hidden={!sidebarExpanded}>
+                  {group.label}
+                </p>
+                {group.items.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={`${base}${item.path}`}
+                    end={item.path === ""}
+                    aria-label={item.label}
+                    title={sidebarExpanded ? undefined : item.label}
+                    className={({ isActive }) =>
+                      `nav-item ${isActive ? "active" : ""}`
+                    }
+                  >
+                    <item.icon size={18} aria-hidden="true" />
+                    <span hidden={!sidebarExpanded}>{item.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div
+            className="sidebar-bottom"
+            title={
+              sidebarExpanded
+                ? undefined
+                : `${currentUser.full_name} · ${roleLabel[currentUser.role]}`
+            }
+          >
+            <LogoutPopover user={currentUser} onLogout={logout} />
+          </div>
+        </aside>
+        <div className="workspace-body">
+          <div className="workspace-topbar">
+            <nav className="workspace-breadcrumb" aria-label="Vị trí hiện tại">
+              <Link to={base}>{workspaceLabel}</Link>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span aria-current="page" title={currentTitle}>
+                {currentTitle}
+              </span>
+            </nav>
+            <div className="workspace-topbar-actions">
+              <AnswerLanguageSwitcher />
+              <ThemeToggle />
+              <span
+                className="workspace-role-label"
+                data-role={currentUser.role}
+              >
+                {roleLabel[currentUser.role]}
+              </span>
+            </div>
+          </div>
+          <main id="main-content" className="page-content">
+            <Outlet />
+          </main>
         </div>
-        <main id="main-content" className="page-content">
-          <Outlet />
-        </main>
       </div>
-    </div>
     </AnswerLanguageProvider>
   );
 }

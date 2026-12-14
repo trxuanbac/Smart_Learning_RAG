@@ -7,8 +7,10 @@
   --dialog-backdrop: rgba(15, 34, 28, 0.48);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-xs: 0 1px 2px rgba(15, 38, 31, 0.045);
-  --shadow-sm: 0 2px 8px -2px rgba(15, 38, 31, 0.06), 0 1px 2px rgba(15, 38, 31, 0.04);
-  --shadow-md: 0 12px 32px -10px rgba(15, 38, 31, 0.09), 0 2px 6px rgba(15, 38, 31, 0.04);
+  --shadow-sm:
+    0 2px 8px -2px rgba(15, 38, 31, 0.06), 0 1px 2px rgba(15, 38, 31, 0.04);
+  --shadow-md:
+    0 12px 32px -10px rgba(15, 38, 31, 0.09), 0 2px 6px rgba(15, 38, 31, 0.04);
   font-family:
     Inter,
     ui-sans-serif,
@@ -227,12 +229,16 @@ textarea {
     box-shadow 150ms ease,
     background-color 150ms ease;
 }
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover:not(:disabled),
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover:not(
+    :disabled
+  ),
 select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
   border-color: #b7c9c4;
 }
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+input:not([type="checkbox"]):not([type="radio"]):not(
+    [type="file"]
+  ):focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: none;
@@ -364,8 +370,16 @@ fieldset:disabled {
   gap: 36px;
   background-color: #ecf4f1;
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(15, 118, 110, 0.11), transparent 46%),
-    radial-gradient(circle at 88% 85%, rgba(15, 118, 110, 0.08), transparent 42%),
+    radial-gradient(
+      circle at 12% 14%,
+      rgba(15, 118, 110, 0.11),
+      transparent 46%
+    ),
+    radial-gradient(
+      circle at 88% 85%,
+      rgba(15, 118, 110, 0.08),
+      transparent 42%
+    ),
     radial-gradient(#0f766e22 1px, transparent 1px);
   background-size:
     100% 100%,

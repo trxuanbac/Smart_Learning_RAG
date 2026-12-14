@@ -68,7 +68,10 @@ function translateSubtreeToEnglish(
     applyEnglishToText(root as Text, setApplying);
     return;
   }
-  if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) {
+  if (
+    root.nodeType !== Node.ELEMENT_NODE &&
+    root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE
+  ) {
     return;
   }
   if (root.nodeType === Node.ELEMENT_NODE) {

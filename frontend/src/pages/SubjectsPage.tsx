@@ -259,9 +259,8 @@ export function SubjectsPage() {
                   </div>
                   <h3 className="mt-1">{subject.name}</h3>
                   <p className="muted text-xs mt-1.5">
-                    {majors.data?.find(
-                      (major) => major.id === subject.major_id,
-                    )?.name ?? "Ngành học"}
+                    {majors.data?.find((major) => major.id === subject.major_id)
+                      ?.name ?? "Ngành học"}
                     {subject.description && ` · ${subject.description}`}
                   </p>
                   {(lecturers.length > 0 ||

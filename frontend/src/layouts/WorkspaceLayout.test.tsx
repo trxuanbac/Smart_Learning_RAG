@@ -244,9 +244,7 @@ test("help opens the 2-column Help Center modal with search, tabs, shortcuts, an
   ).toHaveAttribute("href", "/student/documents");
 
   // Switch to Keyboard Shortcuts tab inside the Help Center modal
-  await userEvent.click(
-    within(help).getByRole("tab", { name: "Phím tắt" }),
-  );
+  await userEvent.click(within(help).getByRole("tab", { name: "Phím tắt" }));
   expect(
     within(help).getByRole("heading", { name: "Phím tắt bàn phím" }),
   ).toBeInTheDocument();

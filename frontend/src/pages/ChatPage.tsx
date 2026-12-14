@@ -61,12 +61,13 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
     return () => setLanguageLocked(false);
   }, [reply.pending, setLanguageLocked]);
   const quickSources = useMemo(() => {
-    const pool = quizOpen && quizSources.length
-      ? quizSources
-      : [...messages]
-          .reverse()
-          .find((m) => m.role === "ASSISTANT" && m.sources.length > 0)
-          ?.sources ?? [];
+    const pool =
+      quizOpen && quizSources.length
+        ? quizSources
+        : ([...messages]
+            .reverse()
+            .find((m) => m.role === "ASSISTANT" && m.sources.length > 0)
+            ?.sources ?? []);
     const seen = new Set<string>();
     return pool.filter((item) => {
       const key = `${item.document_id}:${item.page_number}:${item.chunk_id ?? ""}`;
@@ -226,92 +227,92 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                   />
                 ) : (
                   <>
-                {messages.length || pendingQuestion ? (
-                  <MessageList
-                    messages={messages}
-                    pendingQuestion={pendingQuestion}
-                    pendingSummary={
-                      pendingQuestion === DOCUMENT_SUMMARY_QUESTION ||
-                      /^Tóm tắt nội dung chính của tài liệu từ trang \d+ đến trang \d+\.$/u.test(
-                        pendingQuestion,
-                      ) ||
-                      /^Tóm tắt tài liệu từ vị trí \d+ đến vị trí \d+\.$/u.test(
-                        pendingQuestion,
-                      )
-                    }
-                    pendingText={pendingText}
-                    pendingStatus={pendingStatus}
-                  />
-                ) : (
-                  <div className="chat-empty">
-                    <div className="chat-empty-content">
-                      <div className="chat-empty-intro">
-                        <h2>Bạn muốn tìm hiểu điều gì?</h2>
-                        <p>
-                          Hỏi về tài liệu đã chọn và mở trích dẫn để kiểm chứng
-                          câu trả lời.
-                        </p>
+                    {messages.length || pendingQuestion ? (
+                      <MessageList
+                        messages={messages}
+                        pendingQuestion={pendingQuestion}
+                        pendingSummary={
+                          pendingQuestion === DOCUMENT_SUMMARY_QUESTION ||
+                          /^Tóm tắt nội dung chính của tài liệu từ trang \d+ đến trang \d+\.$/u.test(
+                            pendingQuestion,
+                          ) ||
+                          /^Tóm tắt tài liệu từ vị trí \d+ đến vị trí \d+\.$/u.test(
+                            pendingQuestion,
+                          )
+                        }
+                        pendingText={pendingText}
+                        pendingStatus={pendingStatus}
+                      />
+                    ) : (
+                      <div className="chat-empty">
+                        <div className="chat-empty-content">
+                          <div className="chat-empty-intro">
+                            <h2>Bạn muốn tìm hiểu điều gì?</h2>
+                            <p>
+                              Hỏi về tài liệu đã chọn và mở trích dẫn để kiểm
+                              chứng câu trả lời.
+                            </p>
+                          </div>
+                          <div className="question-suggestions">
+                            {[
+                              "Giải thích các khái niệm quan trọng.",
+                              "So sánh hai khái niệm trong phạm vi đã chọn.",
+                              "Lập dàn ý ôn tập từ nội dung đã chọn.",
+                            ].map((question) => (
+                              <Button
+                                variant="outline"
+                                key={question}
+                                disabled={reply.pending}
+                                onClick={() => {
+                                  const current = draft.value.trimEnd();
+                                  if (!current.endsWith(question)) {
+                                    draft.setValue(
+                                      current
+                                        ? `${current}\n\n${question}`
+                                        : question,
+                                    );
+                                  }
+                                  composerInput.current?.focus();
+                                }}
+                              >
+                                <span>{question}</span>
+                                <ArrowDownLeft size={15} aria-hidden="true" />
+                              </Button>
+                            ))}
+                          </div>
+                          <p className="chat-suggestion-note">
+                            Chọn gợi ý để sửa trong ô nhập trước khi gửi.
+                          </p>
+                        </div>
                       </div>
-                      <div className="question-suggestions">
-                        {[
-                          "Giải thích các khái niệm quan trọng.",
-                          "So sánh hai khái niệm trong phạm vi đã chọn.",
-                          "Lập dàn ý ôn tập từ nội dung đã chọn.",
-                        ].map((question) => (
-                          <Button
-                            variant="outline"
-                            key={question}
-                            disabled={reply.pending}
-                            onClick={() => {
-                              const current = draft.value.trimEnd();
-                              if (!current.endsWith(question)) {
-                                draft.setValue(
-                                  current
-                                    ? `${current}\n\n${question}`
-                                    : question,
-                                );
-                              }
-                              composerInput.current?.focus();
-                            }}
-                          >
-                            <span>{question}</span>
-                            <ArrowDownLeft size={15} aria-hidden="true" />
-                          </Button>
-                        ))}
+                    )}
+                    {error && (
+                      <div className="px-5 pb-3">
+                        <ErrorNotice
+                          message={error}
+                          retry={
+                            reply.needsHistory && !reply.checkingHistory
+                              ? () => void reply.retryHistory()
+                              : undefined
+                          }
+                        />
                       </div>
-                      <p className="chat-suggestion-note">
-                        Chọn gợi ý để sửa trong ô nhập trước khi gửi.
+                    )}
+                    {reply.checkingHistory && !pendingQuestion && (
+                      <p className="muted text-sm px-5 pb-3" role="status">
+                        Đang kiểm tra hội thoại đã lưu…
                       </p>
-                    </div>
-                  </div>
-                )}
-                {error && (
-                  <div className="px-5 pb-3">
-                    <ErrorNotice
-                      message={error}
-                      retry={
-                        reply.needsHistory && !reply.checkingHistory
-                          ? () => void reply.retryHistory()
-                          : undefined
-                      }
+                    )}
+                    <MessageComposer
+                      pending={reply.pending}
+                      onSend={reply.send}
+                      onStop={reply.canStop ? reply.stop : undefined}
+                      retryQuestion={reply.retryQuestion}
+                      value={draft.value}
+                      onChange={draft.setValue}
+                      inputRef={composerInput}
+                      scopeLabel={scopeLabel[conversation.data.scope]}
                     />
-                  </div>
-                )}
-                {reply.checkingHistory && !pendingQuestion && (
-                  <p className="muted text-sm px-5 pb-3" role="status">
-                    Đang kiểm tra hội thoại đã lưu…
-                  </p>
-                )}
-                <MessageComposer
-                  pending={reply.pending}
-                  onSend={reply.send}
-                  onStop={reply.canStop ? reply.stop : undefined}
-                  retryQuestion={reply.retryQuestion}
-                  value={draft.value}
-                  onChange={draft.setValue}
-                  inputRef={composerInput}
-                  scopeLabel={scopeLabel[conversation.data.scope]}
-                />
                   </>
                 )}
               </>

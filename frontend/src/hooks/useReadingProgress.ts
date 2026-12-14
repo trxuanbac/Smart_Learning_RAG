@@ -80,7 +80,6 @@ export function useReadingProgress(
       }
     };
     // The stable key contains all identity fields; callbacks are kept in live.current.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, maximum]);
   function record(position: ReadingPosition | null) {
     const current = live.current;

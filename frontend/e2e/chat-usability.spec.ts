@@ -701,7 +701,9 @@ test("tablet chat keeps conversation context and switching available in a narrow
   const selector = page.getByLabel("Chuyển hội thoại");
   await expect(selector).toHaveValue(firstId);
   await selector.selectOption(secondId);
-  await expect(header.getByRole("heading")).toHaveText("Ôn tập mạng — kiểm thử");
+  await expect(header.getByRole("heading")).toHaveText(
+    "Ôn tập mạng — kiểm thử",
+  );
   await noHorizontalOverflow(page);
   expect(api.messagePosts).toEqual([]);
 });

@@ -106,8 +106,7 @@ export function HelpCenterDialog({
             id: "faq" as const,
             label: isEn ? "FAQ" : "Câu hỏi thường gặp",
             icon: HelpCircle,
-            keywords:
-              "faq help error oauth failed ocr cau hoi thuong gap loi",
+            keywords: "faq help error oauth failed ocr cau hoi thuong gap loi",
           },
         ],
       },
@@ -173,7 +172,11 @@ export function HelpCenterDialog({
           {/* Left Navigation Rail (Antigravity / ChatGPT Settings Style) */}
           <aside className="help-sidebar">
             <div className="help-search-wrap">
-              <Search size={14} className="help-search-icon" aria-hidden="true" />
+              <Search
+                size={14}
+                className="help-search-icon"
+                aria-hidden="true"
+              />
               <input
                 ref={searchInputRef}
                 type="search"
@@ -181,7 +184,9 @@ export function HelpCenterDialog({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={isEn ? "Search help…" : "Tìm kiếm trợ giúp…"}
-                aria-label={isEn ? "Search help topics" : "Tìm kiếm mục trợ giúp"}
+                aria-label={
+                  isEn ? "Search help topics" : "Tìm kiếm mục trợ giúp"
+                }
               />
             </div>
 
@@ -230,7 +235,11 @@ export function HelpCenterDialog({
                 <span>
                   {isEn ? "Open document library" : "Mở thư viện tài liệu"}
                 </span>
-                <ChevronRight size={14} className="help-footer-chevron" aria-hidden="true" />
+                <ChevronRight
+                  size={14}
+                  className="help-footer-chevron"
+                  aria-hidden="true"
+                />
               </Link>
               <div className="help-user-chip">
                 <span className="help-user-avatar" aria-hidden="true">
@@ -340,7 +349,9 @@ export function HelpCenterDialog({
                           <div className="help-row">
                             <div>
                               <strong>
-                                {isEn ? "1. Choose study materials" : "1. Chọn học liệu"}
+                                {isEn
+                                  ? "1. Choose study materials"
+                                  : "1. Chọn học liệu"}
                               </strong>
                               <p>
                                 {isEn
@@ -380,7 +391,9 @@ export function HelpCenterDialog({
                           <div className="help-row">
                             <div>
                               <strong>
-                                {isEn ? "3. Verify citations" : "3. Kiểm chứng trang nguồn"}
+                                {isEn
+                                  ? "3. Verify citations"
+                                  : "3. Kiểm chứng trang nguồn"}
                               </strong>
                               <p>
                                 {isEn
@@ -398,7 +411,9 @@ export function HelpCenterDialog({
                           <div className="help-row">
                             <div>
                               <strong>
-                                {isEn ? "1. Pick topic & count" : "1. Chọn chủ đề & số câu"}
+                                {isEn
+                                  ? "1. Pick topic & count"
+                                  : "1. Chọn chủ đề & số câu"}
                               </strong>
                               <p>
                                 {isEn
@@ -411,7 +426,9 @@ export function HelpCenterDialog({
                           <div className="help-row">
                             <div>
                               <strong>
-                                {isEn ? "2. Practice & flip 3D cards" : "2. Làm bài & lật thẻ 3D"}
+                                {isEn
+                                  ? "2. Practice & flip 3D cards"
+                                  : "2. Làm bài & lật thẻ 3D"}
                               </strong>
                               <p>
                                 {isEn
@@ -424,7 +441,9 @@ export function HelpCenterDialog({
                           <div className="help-row">
                             <div>
                               <strong>
-                                {isEn ? "3. Jump to source page" : "3. Đối chiếu lời giải"}
+                                {isEn
+                                  ? "3. Jump to source page"
+                                  : "3. Đối chiếu lời giải"}
                               </strong>
                               <p>
                                 {isEn
@@ -458,7 +477,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Bilingual Interface & AI" : "Song ngữ Việt – Anh tức thì"}
+                            {isEn
+                              ? "Bilingual Interface & AI"
+                              : "Song ngữ Việt – Anh tức thì"}
                           </strong>
                           <p>
                             {isEn
@@ -471,7 +492,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Whole & Page-Range Summaries" : "Tóm tắt toàn văn & theo khoảng trang"}
+                            {isEn
+                              ? "Whole & Page-Range Summaries"
+                              : "Tóm tắt toàn văn & theo khoảng trang"}
                           </strong>
                           <p>
                             {isEn
@@ -486,7 +509,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Two-Stage Hybrid Retrieval" : "Truy xuất lai 2 giai đoạn"}
+                            {isEn
+                              ? "Two-Stage Hybrid Retrieval"
+                              : "Truy xuất lai 2 giai đoạn"}
                           </strong>
                           <p>
                             {isEn
@@ -499,7 +524,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Resizable Split-Screen Evidence" : "Khung đối chiếu song song kéo giãn"}
+                            {isEn
+                              ? "Resizable Split-Screen Evidence"
+                              : "Khung đối chiếu song song kéo giãn"}
                           </strong>
                           <p>
                             {isEn
@@ -518,7 +545,9 @@ export function HelpCenterDialog({
                 <section className="help-section">
                   <header className="help-section-header">
                     <h2>
-                      {isEn ? "Documents & Course Access" : "Tài liệu & Lớp học phần"}
+                      {isEn
+                        ? "Documents & Course Access"
+                        : "Tài liệu & Lớp học phần"}
                     </h2>
                     <p>
                       {isEn
@@ -544,7 +573,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Private vs. Subject Scope" : "Phạm vi Riêng tư & Môn học"}
+                            {isEn
+                              ? "Private vs. Subject Scope"
+                              : "Phạm vi Riêng tư & Môn học"}
                           </strong>
                           <p>
                             {isEn
@@ -557,7 +588,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Indexing Status" : "Trạng thái lập chỉ mục"}
+                            {isEn
+                              ? "Indexing Status"
+                              : "Trạng thái lập chỉ mục"}
                           </strong>
                           <p>
                             {isEn
@@ -590,7 +623,9 @@ export function HelpCenterDialog({
                     <div className="help-card-list">
                       <div className="help-row">
                         <div>
-                          <strong>{isEn ? "Send question" : "Gửi câu hỏi"}</strong>
+                          <strong>
+                            {isEn ? "Send question" : "Gửi câu hỏi"}
+                          </strong>
                           <p>
                             {isEn
                               ? "Submit the current message immediately."
@@ -603,7 +638,11 @@ export function HelpCenterDialog({
                       </div>
                       <div className="help-row">
                         <div>
-                          <strong>{isEn ? "Insert new line" : "Xuống dòng trong câu hỏi"}</strong>
+                          <strong>
+                            {isEn
+                              ? "Insert new line"
+                              : "Xuống dòng trong câu hỏi"}
+                          </strong>
                           <p>
                             {isEn
                               ? "Add a line break without sending."
@@ -621,12 +660,18 @@ export function HelpCenterDialog({
 
                   <div className="help-block">
                     <h3 className="help-block-title">
-                      {isEn ? "Document Viewer & 3D Flashcards" : "Trình đọc tài liệu & Thẻ nhớ 3D"}
+                      {isEn
+                        ? "Document Viewer & 3D Flashcards"
+                        : "Trình đọc tài liệu & Thẻ nhớ 3D"}
                     </h3>
                     <div className="help-card-list">
                       <div className="help-row">
                         <div>
-                          <strong>{isEn ? "Search inside PDF / Word" : "Tìm từ khóa trong PDF / Word"}</strong>
+                          <strong>
+                            {isEn
+                              ? "Search inside PDF / Word"
+                              : "Tìm từ khóa trong PDF / Word"}
+                          </strong>
                           <p>
                             {isEn
                               ? "Open in-document keyword search while focused in the viewer."
@@ -641,7 +686,9 @@ export function HelpCenterDialog({
                       </div>
                       <div className="help-row">
                         <div>
-                          <strong>{isEn ? "Flip 3D Flashcard" : "Lật thẻ nhớ 3D"}</strong>
+                          <strong>
+                            {isEn ? "Flip 3D Flashcard" : "Lật thẻ nhớ 3D"}
+                          </strong>
                           <p>
                             {isEn
                               ? "Reveal the verified answer and source page in Flashcard mode."
@@ -654,7 +701,11 @@ export function HelpCenterDialog({
                       </div>
                       <div className="help-row">
                         <div>
-                          <strong>{isEn ? "Close dialog or search bar" : "Đóng hộp thoại hoặc thanh tìm kiếm"}</strong>
+                          <strong>
+                            {isEn
+                              ? "Close dialog or search bar"
+                              : "Đóng hộp thoại hoặc thanh tìm kiếm"}
+                          </strong>
                           <p>
                             {isEn
                               ? "Dismiss active modals, menus, or document search."
@@ -736,7 +787,9 @@ export function HelpCenterDialog({
                 <section className="help-section">
                   <header className="help-section-header">
                     <h2>
-                      {isEn ? "Grounding & Privacy Policies" : "Nguyên tắc trích dẫn & Bảo mật"}
+                      {isEn
+                        ? "Grounding & Privacy Policies"
+                        : "Nguyên tắc trích dẫn & Bảo mật"}
                     </h2>
                     <p>
                       {isEn
@@ -749,7 +802,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Zero Outside Knowledge" : "Tuyệt đối bám sát tài liệu nguồn"}
+                            {isEn
+                              ? "Zero Outside Knowledge"
+                              : "Tuyệt đối bám sát tài liệu nguồn"}
                           </strong>
                           <p>
                             {isEn
@@ -762,7 +817,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Strict Scope Isolation" : "Cô lập quyền truy cập theo vai trò"}
+                            {isEn
+                              ? "Strict Scope Isolation"
+                              : "Cô lập quyền truy cập theo vai trò"}
                           </strong>
                           <p>
                             {isEn
@@ -775,7 +832,9 @@ export function HelpCenterDialog({
                       <div className="help-row">
                         <div>
                           <strong>
-                            {isEn ? "Manage Account & Quotas" : "Quản lý tài khoản & hạn mức"}
+                            {isEn
+                              ? "Manage Account & Quotas"
+                              : "Quản lý tài khoản & hạn mức"}
                           </strong>
                           <p>
                             {isEn
@@ -796,7 +855,9 @@ export function HelpCenterDialog({
                 <section className="help-section">
                   <header className="help-section-header">
                     <h2>
-                      {isEn ? "Frequently Asked Questions" : "Câu hỏi thường gặp"}
+                      {isEn
+                        ? "Frequently Asked Questions"
+                        : "Câu hỏi thường gặp"}
                     </h2>
                     <p>
                       {isEn
