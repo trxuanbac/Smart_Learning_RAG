@@ -110,6 +110,8 @@ Thực nghiệm nghiên cứu trường hợp trên corpus 2 giáo trình/slide 
   - `Hybrid` (`Vector + BM25 + RRF`): `Hit@1 = 83,33%` (`20/24`), `Hit@3 = 95,83%` (`23/24`), **`Hit@5 = 100,00%` (`24/24`)**, `MRR@5 = 0,8972` — khôi phục toàn bộ các trang nguồn chuẩn từng bị lọt ngoài Top 5 ở truy xuất vector thuần.
   - **`Hybrid + Reranker` (`HybridAcademicReranker`):** **`Hit@1 = 95,83%` (`23/24`)**, `Hit@3 = 95,83%` (`23/24`), **`Hit@5 = 100,00%` (`24/24`)**, **`MRR@5 = 0,9667`**.
 
+Mục lục toàn bộ tài liệu: [docs/README.md](docs/README.md).
+
 Chi tiết số liệu, giới hạn học thuật và quy trình tái lập được trình bày đầy đủ tại:
 - [Kết quả nghiên cứu tổng hợp](docs/RESEARCH_RESULTS.md)
 - [Thực nghiệm đối chứng Vector, BM25 và Hybrid](docs/HYBRID_SEARCH_EXPERIMENT.md)

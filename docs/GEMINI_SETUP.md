@@ -72,7 +72,7 @@ lịch sử của lượt retrieval. Nếu đổi model embedding hoặc nhãn, 
 mới theo quy tắc của hệ thống.
 
 Key Gemini đã được cấu hình tại backend; kết nối và câu trả lời thực tế trên hai
-PDF đã kiểm tra thành công trong đợt [nghiệm thu chất lượng trả lời](ANSWER_QUALITY_ACCEPTANCE.md).
+PDF đã kiểm tra thành công trong đợt nghiệm thu chất lượng trả lời.
 Chưa chạy generation/OOS của bộ nghiên cứu; các câu nghiệm thu không phải điểm
 chất lượng nghiên cứu. Test HTTP dùng response kiểm thử cũng không được coi là
 kết quả nghiên cứu. Trạng thái đo thật nằm ở

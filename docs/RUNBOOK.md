@@ -9,7 +9,7 @@ lại frontend để dùng **Tóm tắt tài liệu**; không cần upload/reind
 prompt hoặc giao diện. Local Gemini dùng `LLM_MAX_OUTPUT_TOKENS=8192` và
 `GEMINI_THINKING_LEVEL=low`; xem [GEMINI_SETUP](GEMINI_SETUP.md). Mở hội thoại
 bằng tài khoản sở hữu: UI chat hiện dành cho STUDENT/LECTURER, ADMIN dùng trang
-quản trị/nghiên cứu. [Nghiệm thu trả lời](ANSWER_QUALITY_ACCEPTANCE.md) ghi kiểm
+quản trị/nghiên cứu. Nghiệm thu trả lời ghi kiểm
 tra thực tế và giới hạn hiện tại.
 
 ```bash
@@ -114,7 +114,7 @@ ADMIN mở `http://127.0.0.1:5173/admin/research`, chọn PDF READY, nhập CSV 
 
 `RESEARCH_STORAGE_PATH` mặc định `backend/data/research/runtime`, phải tách khỏi uploads và Chroma ứng dụng; chỉ chạy một backend coordinator. Giữ thư mục này khi restart/backup. Generation/OOS yêu cầu key backend và người dùng chọn rõ lượt retrieval nguồn cùng cấu hình. Không tự đổi config chat.
 
-Hướng dẫn thao tác, chấm thật và export: [USER_GUIDE](USER_GUIDE.md). Bằng chứng đã chạy/giới hạn: [RESEARCH_WEB_ACCEPTANCE](RESEARCH_WEB_ACCEPTANCE.md) và [RESEARCH_RESULTS](RESEARCH_RESULTS.md).
+Hướng dẫn thao tác, chấm thật và export: [USER_GUIDE](USER_GUIDE.md). Bằng chứng đã chạy/giới hạn: RESEARCH_WEB_ACCEPTANCE và [RESEARCH_RESULTS](RESEARCH_RESULTS.md).
 
 Kiểm tra UI browser riêng, chỉ dùng HTTP fixtures và không sửa dữ liệu người dùng:
 

@@ -1,6 +1,6 @@
 # Rà soát bảo mật
 
-Cập nhật: **2026-11-09**. Đây là rà soát source và test có phạm vi, không phải penetration test độc lập hoặc chứng nhận an toàn public deployment. [SECURITY_CHECKLIST](SECURITY_CHECKLIST.md) giữ checklist vận hành trước đó.
+Cập nhật: **2026-11-09**. Đây là rà soát source và test có phạm vi, không phải penetration test độc lập hoặc chứng nhận an toàn public deployment. SECURITY_CHECKLIST giữ checklist vận hành trước đó.
 
 ## Định danh và phiên
 

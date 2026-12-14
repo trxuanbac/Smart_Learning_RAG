@@ -1,6 +1,6 @@
 # Local OCR setup
 
-The 26/10 extension also reads raster images embedded in original DOCX files, in document order, using the same local resources and `OCR_ENABLED`. It does not render Word as PDF. Native DOC text remains available through LibreOffice; embedded-image OCR in binary DOC is not supported. DOCX image limits: 20 MB/40 million pixels per image, `OCR_MAX_PAGES` image references, total 2 million Word text characters; `WORD_CONVERSION_TIMEOUT_SECONDS` is the total image-OCR deadline. New indexed Word documents retain their exact source segments for preview, so changing OCR settings later cannot shift saved citations. Existing READY files are not automatically reindexed. See [current behavior](GRADUATION_COMPLETION.md).
+The 26/10 extension also reads raster images embedded in original DOCX files, in document order, using the same local resources and `OCR_ENABLED`. It does not render Word as PDF. Native DOC text remains available through LibreOffice; embedded-image OCR in binary DOC is not supported. DOCX image limits: 20 MB/40 million pixels per image, `OCR_MAX_PAGES` image references, total 2 million Word text characters; `WORD_CONVERSION_TIMEOUT_SECONDS` is the total image-OCR deadline. New indexed Word documents retain their exact source segments for preview, so changing OCR settings later cannot shift saved citations. Existing READY files are not automatically reindexed. See current behavior.
 
 OCR recovers Vietnamese and English text from scanned PDF pages and images
 embedded in pages that also contain native text. It runs locally through

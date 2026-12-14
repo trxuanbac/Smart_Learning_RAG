@@ -74,7 +74,7 @@ Không đặt business logic trong router.
 RAGService giữ interface cũ và chuyển yêu cầu tóm tắt toàn tài liệu sang
 DocumentSummaryService. Nguồn trích dẫn dùng chunk ID có thật trong context.
 Xem [RAG_PIPELINE](../docs/RAG_PIPELINE.md) và
-[nghiệm thu nâng cấp](../docs/ANSWER_QUALITY_ACCEPTANCE.md).
+nghiệm thu nâng cấp.
 
 Logger ứng dụng ghi stderr; logger con theo namespace `app.*` kế thừa cấu hình.
 Log khởi động không chứa nội dung Settings. Log truy cập của Uvicorn do Uvicorn
@@ -781,14 +781,14 @@ Chroma và HTTP mock cho LLM. Không cần key ngoài. Migration phải kiểm t
 trên PostgreSQL bằng alembic upgrade head/alembic check; có thể kiểm tra vòng
 upgrade/downgrade trên DB test trống. Không downgrade database có dữ liệu thật.
 
-Xem [validation.md](../docs/validation.md) để chạy business suite và browser test
+Xem validation.md để chạy business suite và browser test
 với PostgreSQL cục bộ; các test này dùng DB/storage riêng và mock LLM rõ ràng.
 
 ## Audit, nghiên cứu và triển khai
 
 Lệnh vận hành hiện tại: [RUNBOOK](../docs/RUNBOOK.md). Đã bổ sung env RAG_CHUNK_SIZE, RAG_CHUNK_OVERLAP, RAG_TOP_K, RAG_SCORE_THRESHOLD, RAG_MAX_CONTEXT_CHARACTERS, RAG_MAX_QUESTION_CHARACTERS và LLM_MAX_OUTPUT_TOKENS; xem .env.example. Defaults chỉ là cấu hình vận hành, chưa được chọn bằng corpus thật. API upload/chat truyền cấu hình này vào pipeline, không đổi public RAG interfaces.
 
-[Research guide](data/research/README.md), [evaluation](../docs/EVALUATION.md), [performance](../docs/PERFORMANCE.md), [security](../docs/SECURITY_CHECKLIST.md), [deployment](../docs/DEPLOYMENT.md), [final acceptance](../docs/FINAL_ACCEPTANCE_REPORT.md). plot_experiment_results.py không tạo chart từ CSV rỗng; measure_performance.py dùng index tạm, chỉ gọi LLM với --with-llm. Hai thư mục data/evaluation và data/research/evaluation cùng dùng format reference_answer; truyền đúng dataset cho đợt nghiên cứu, không giả định tự đồng bộ.
+[Research guide](data/research/README.md), [evaluation](../docs/EVALUATION.md), performance, security, deployment, final acceptance. plot_experiment_results.py không tạo chart từ CSV rỗng; measure_performance.py dùng index tạm, chỉ gọi LLM với --with-llm. Hai thư mục data/evaluation và data/research/evaluation cùng dùng format reference_answer; truyền đúng dataset cho đợt nghiên cứu, không giả định tự đồng bộ.
 
 ## Nghiên cứu RAG trên web
 
@@ -832,7 +832,7 @@ rule. Hit@5 với Top K = 3 là chưa đo và không tham gia ranking chính. Ch
 có khi dữ liệu tương ứng đã đo/chấm. Download CSV/JSON summary/PNG qua API
 ADMIN allowlist, không public static storage hay export đường dẫn vật lý/audit
 fulltext tùy ý. Xem [API](../docs/API.md),
-[hướng dẫn sử dụng](../docs/USER_GUIDE.md) và [demo](../docs/FINAL_DEMO_GUIDE.md).
+[hướng dẫn sử dụng](../docs/USER_GUIDE.md) và demo.
 
 ## Research phase — CLI legacy
 

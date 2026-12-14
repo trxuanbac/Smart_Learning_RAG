@@ -39,4 +39,4 @@ PDF giữ số trang từ 1, trang không có text không bị đánh lại số
 
 Word preview dùng LibreOffice tạo ảnh PNG có manifest/version; đây là bản dựng, chưa xác minh giống Microsoft Word. Original Word vẫn là file tải xuống. Search native Word dùng toàn bộ authorized extracted segments và snippet; không biến SEGMENT thành số trang PNG phỏng đoán. Bản xem HTML gần đúng chỉ mở khi người dùng chọn sau lỗi native preview.
 
-Chưa có số đo extraction/citation accuracy trên nghiên cứu Word mới: **CHƯA CÓ DỮ LIỆU**. Unit/integration fixtures kiểm tra tính đúng của cơ chế; không thay thế đo trên tài liệu thực. Xem [CITATION_MECHANISM](CITATION_MECHANISM.md), [OCR_SETUP](OCR_SETUP.md), [WORD_PREVIEW_FIDELITY_DIAGNOSIS](WORD_PREVIEW_FIDELITY_DIAGNOSIS.md).
+Chưa có số đo extraction/citation accuracy trên nghiên cứu Word mới: **CHƯA CÓ DỮ LIỆU**. Unit/integration fixtures kiểm tra tính đúng của cơ chế; không thay thế đo trên tài liệu thực. Xem [CITATION_MECHANISM](RAG_PIPELINE.md), [OCR_SETUP](OCR_SETUP.md), WORD_PREVIEW_FIDELITY_DIAGNOSIS.

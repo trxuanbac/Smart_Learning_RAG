@@ -364,7 +364,7 @@ Theo yêu cầu nâng cấp ứng dụng, bổ sung khả năng tùy chọn quan
 - `evidence_status` là thuộc tính response tính từ trích dẫn thật, không thêm bảng/cột hoặc thay schema RAG. Nó mô tả nguồn được dẫn, không xác nhận độ đúng ngữ nghĩa.
 - Cấu hình nghiên cứu mới ghi mode, giới hạn và policy v1/v2, phục hồi từ snapshot khi chạy job. Bản cũ không bị sửa hoặc gắn lại điểm cho tính năng mới. Thí nghiệm vẫn đọc text gốc và ghi rõ không OCR.
 
-Nghiệm thu và giới hạn: [GRADUATION_FEATURE_UPGRADE_ACCEPTANCE](GRADUATION_FEATURE_UPGRADE_ACCEPTANCE.md). Việc gọi Gemini nghiên cứu vẫn hoãn theo lựa chọn trước của người dùng.
+Giới hạn: xem [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md).
 
 ## Bổ sung tương thích ngày 22–23/10/2026
 
@@ -372,11 +372,11 @@ Giữ tám bảng, mọi enum và domain schema. Migration `67ad48c12ef0` chỉ 
 
 ## Bổ sung ngôn ngữ theo yêu cầu chủ dự án ngày 25/10/2026
 
-Chủ dự án yêu cầu đọc tài liệu tiếng Anh và chọn trả lời bằng tiếng Anh hoặc tiếng Việt. Bổ sung `answer_language: Literal["vi", "en"] = "vi"` dạng keyword-only vào `RAGService.ask`/`stream`, cùng trường tùy chọn của `MessageCreate`; giữ nguyên bốn tham số positional của `ask`, tên class/domain object, bảng và đường dẫn API. Client cũ tiếp tục trả lời tiếng Việt. PromptBuilder, phục hồi citation và tóm tắt nhận cùng lựa chọn; không có context thì không gọi LLM và dùng câu từ chối theo ngôn ngữ đã chọn. Hằng từ chối tiếng Việt và quy tắc chấm OOS cũ giữ nguyên. Đây là phần mở rộng tương thích được yêu cầu, không đổi hoặc bổ sung số liệu thực nghiệm. Xem [ANSWER_LANGUAGE](ANSWER_LANGUAGE.md).
+Chủ dự án yêu cầu đọc tài liệu tiếng Anh và chọn trả lời bằng tiếng Anh hoặc tiếng Việt. Bổ sung `answer_language: Literal["vi", "en"] = "vi"` dạng keyword-only vào `RAGService.ask`/`stream`, cùng trường tùy chọn của `MessageCreate`; giữ nguyên bốn tham số positional của `ask`, tên class/domain object, bảng và đường dẫn API. Client cũ tiếp tục trả lời tiếng Việt. PromptBuilder, phục hồi citation và tóm tắt nhận cùng lựa chọn; không có context thì không gọi LLM và dùng câu từ chối theo ngôn ngữ đã chọn. Hằng từ chối tiếng Việt và quy tắc chấm OOS cũ giữ nguyên. Đây là phần mở rộng tương thích được yêu cầu, không đổi hoặc bổ sung số liệu thực nghiệm. Xem ANSWER_LANGUAGE.
 
 ## Mốc tải nhiều tệp và Word ngày 25/10/2026 — được thay thế về cách lưu Word
 
-Chủ dự án cho phép tải nhiều tài liệu cùng lúc và thêm Word. UI chọn PDF/DOC/DOCX, gửi từng tệp tuần tự qua `POST /api/v1/documents` hiện có. DocumentService chuyển Word cục bộ sang PDF trước khi lưu; file_name chuẩn đổi sang đuôi `.pdf`, mime_type là application/pdf và file_size tính bản PDF. PDFDocumentLoader.load và DocumentIndexingService.index_pdf vẫn chỉ nhận PDF, không đổi tên/chữ ký hoặc domain schema. Trích dẫn theo trang PDF sau chuyển đổi; không suy ra trang Word gốc. Giữ tám bảng và các enum, không có migration. Xem [MULTI_FILE_WORD_UPLOAD](MULTI_FILE_WORD_UPLOAD.md).
+Chủ dự án cho phép tải nhiều tài liệu cùng lúc và thêm Word. UI chọn PDF/DOC/DOCX, gửi từng tệp tuần tự qua `POST /api/v1/documents` hiện có. DocumentService chuyển Word cục bộ sang PDF trước khi lưu; file_name chuẩn đổi sang đuôi `.pdf`, mime_type là application/pdf và file_size tính bản PDF. PDFDocumentLoader.load và DocumentIndexingService.index_pdf vẫn chỉ nhận PDF, không đổi tên/chữ ký hoặc domain schema. Trích dẫn theo trang PDF sau chuyển đổi; không suy ra trang Word gốc. Giữ tám bảng và các enum, không có migration. Xem MULTI_FILE_WORD_UPLOAD.
 
 ## Sửa theo yêu cầu chủ dự án: đọc nguyên bản Word trực tiếp
 

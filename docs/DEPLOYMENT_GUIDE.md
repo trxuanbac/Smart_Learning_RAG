@@ -1,12 +1,12 @@
 # Hướng dẫn triển khai và nghiệm thu môi trường
 
-Cập nhật: **2026-11-09**. Source có cấu hình host/Compose và backup tooling; **chưa xác minh public deployment, domain/TLS hoặc khả năng chịu tải của bản nâng cấp**. Chuỗi migration đã được diễn tập trên PostgreSQL 18.6 riêng; kiểm tra chỉ đọc database ứng dụng trả `connection refused`, nên chưa áp dụng vào dữ liệu thật. Các kết quả local/Docker lịch sử trong [DEPLOYMENT](DEPLOYMENT.md) giữ ngày/protocol gốc.
+Cập nhật: **2026-11-09**. Source có cấu hình host/Compose và backup tooling; **chưa xác minh public deployment, domain/TLS hoặc khả năng chịu tải của bản nâng cấp**. Chuỗi migration đã được diễn tập trên PostgreSQL 18.6 riêng; kiểm tra chỉ đọc database ứng dụng trả `connection refused`, nên chưa áp dụng vào dữ liệu thật. Các kết quả local/Docker lịch sử trong DEPLOYMENT giữ ngày/protocol gốc.
 
 ## Chuẩn bị
 
 Backend yêu cầu Python 3.12; frontend theo [package.json](../frontend/package.json) và lockfile. PostgreSQL, persistent uploads/Chroma/research/model cache, công cụ Word preview và OCR tùy chọn là các dependency riêng. Python 3.12 local đã được khôi phục; PostgreSQL 18.6 và LibreOffice đã chạy với dữ liệu thử riêng ngày 09/11. Availability/configuration của database ứng dụng và máy đích vẫn cần kiểm tra riêng.
 
-Đọc [backend README](../backend/README.md), [RUNBOOK](RUNBOOK.md), [PRODUCTION_CONFIGURATION](PRODUCTION_CONFIGURATION.md), [PUBLIC_DEPLOYMENT](PUBLIC_DEPLOYMENT.md). Cài dependency từ [requirements](../backend/requirements.txt) và kiểm bộ lock bằng [check_dependency_locks.py](../backend/scripts/check_dependency_locks.py) nếu môi trường dùng lock đã chuẩn bị; không mặc định một khoảng version tương đương lock bắc cầu.
+Đọc [backend README](../backend/README.md), [RUNBOOK](RUNBOOK.md), [PRODUCTION_CONFIGURATION](DEPLOYMENT_GUIDE.md), PUBLIC_DEPLOYMENT. Cài dependency từ [requirements](../backend/requirements.txt) và kiểm bộ lock bằng [check_dependency_locks.py](../backend/scripts/check_dependency_locks.py) nếu môi trường dùng lock đã chuẩn bị; không mặc định một khoảng version tương đương lock bắc cầu.
 
 ## Cấu hình và khởi động
 
@@ -33,10 +33,117 @@ Head hiện tại là `d3f71a2c9b60`. Ba migration sau `a92d7ef403b1` bổ sung 
 
 ## Backup và kiểm chứng
 
-Backup đồng bộ PostgreSQL, uploads, Chroma và research runtime khi mọi writer đã dừng; model cache/credentials quản lý riêng. [BACKUP_RESTORE](BACKUP_RESTORE.md), [COMPOSE_BACKUP](COMPOSE_BACKUP.md), [backup CLI](../backend/scripts/backup_data.py) và [restore CLI](../backend/scripts/restore_data.py) yêu cầu restore vào DB/storage cô lập trước khi chuyển traffic. Không coi backup file tồn tại là restore thành công.
+Backup đồng bộ PostgreSQL, uploads, Chroma và research runtime khi mọi writer đã dừng; model cache/credentials quản lý riêng. [BACKUP_RESTORE](BACKUP_RESTORE.md), COMPOSE_BACKUP, [backup CLI](../backend/scripts/backup_data.py) và [restore CLI](../backend/scripts/restore_data.py) yêu cầu restore vào DB/storage cô lập trước khi chuyển traffic. Không coi backup file tồn tại là restore thành công.
 
 Kiểm `/health` chỉ liveness; xác minh DB/migration, auth logout, upload→READY, original download, PDF/Word content, citation, token permission và reader. Test SMTP cần thư nhận thật; LLM cần explicit scope và key của provider đã chọn. Ghi phần không đo là BLOCKED, không tạo generation hoặc receipt giả. [measure_performance](../backend/scripts/measure_performance.py) và [local load probe](../backend/scripts/measure_local_load.py) có timing scope riêng; chưa có benchmark mới thì không tuyên bố capacity.
 
 ## Điều kiện trước public release
 
 TLS/domain thực, proxy trust, per-user/edge abuse limits, secret management, private filesystem permissions, dependency scan, Office sandbox, backup restore và load/quality/UAT cần chứng cứ tại môi trường đích. [SECURITY_REVIEW](SECURITY_REVIEW.md) và [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md) ghi các khoảng trống hiện tại.
+
+---
+
+## Production configuration
+
+`docker-compose.production.yml` is a standalone deployment definition with project name `smart-learning-rag-production`. The existing `docker-compose.yml` remains the localhost deployment. Always select the production file and environment file explicitly. Combining both files can retain the development frontend port because Compose merges port lists. See [Docker's Compose merge rules](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/).
+
+This preparation does not start a public server, request a certificate, provision infrastructure, or call an LLM. A real domain, a server, provider credentials, and a separate deployment action are still needed.
+
+### Prepare private settings locally
+
+Run from the repository root using the existing backend virtual environment:
+
+```sh
+backend/.venv/bin/python backend/scripts/prepare_production.py \
+  --domain YOUR_REAL_DOMAIN --email YOUR_OPERATOR_EMAIL
+```
+
+The generator creates a fresh private `.env.production` with new database and JWT secrets. It does not overwrite an existing file. Importing selected existing backend settings and provider credentials requires an explicit option:
+
+```sh
+backend/.venv/bin/python backend/scripts/prepare_production.py \
+  --domain YOUR_REAL_DOMAIN --email YOUR_OPERATOR_EMAIL \
+  --from-backend-env backend/.env
+```
+
+The source environment file must also have private permissions. Review `.env.production` privately and set the chosen model and Gemini API key if they were not imported. Do not paste its contents into logs or issue reports. `.env.production.example` contains placeholders and empty secrets, so it is a template rather than a usable production configuration.
+
+The checker requires literal single-line assignments without dollar signs or backslashes to avoid different expansion/escape semantics between Python dotenv and Compose. Its Compose subprocess removes shell overrides of all variables referenced in the deployment file. Raw Compose commands outside the checker still honor shell precedence; unset conflicting exported settings before running them. See [Docker interpolation precedence](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/).
+
+Validate without starting services:
+
+```sh
+backend/.venv/bin/python backend/scripts/check_production.py --env-file .env.production
+docker compose --env-file .env.production -f docker-compose.production.yml config --quiet
+```
+
+The application checker validates values as well as Compose syntax; `docker compose config` alone does not verify secret strength, the model/API-key pairing, or exact domain/CORS matching. `--skip-docker` on the checker explicitly limits the check to local settings. Avoid a plain `docker compose config` when sharing output because rendered configuration contains secrets.
+
+### Environment contract
+
+| Variable | Contract |
+| --- | --- |
+| `PUBLIC_DOMAIN` | One real bare DNS hostname, such as a subdomain you control. No scheme, path, port, wildcard, IP address, or example placeholder. |
+| `ACME_EMAIL` | Real operator email for certificate account registration. |
+| `POSTGRES_PASSWORD` | Fresh hexadecimal string of at least 48 characters; the password is inserted directly into `DATABASE_URL`. |
+| `JWT_SECRET_KEY` | Fresh secret of at least 32 characters. Rotating it invalidates existing access tokens. |
+| `CORS_ORIGINS` | JSON containing exactly `["https://PUBLIC_DOMAIN"]`, with the hostname substituted literally. No wildcard or localhost entries. |
+| `LLM_PROVIDER` | Defaults to `gemini`; if changed to `openai`, set the matching explicit model and `OPENAI_API_KEY`. |
+| `LLM_MODEL_NAME` | Required explicit model identifier that your provider account can use. No guessed deployment model default. |
+| `GEMINI_API_KEY` | Required when `LLM_PROVIDER=gemini`; stored only in the backend runtime environment. |
+| `GEMINI_THINKING_LEVEL` | Optional `low`, `medium`, or `high` only for a compatible model; empty uses the provider default. |
+| `GOOGLE_CLIENT_ID` | Optional Web OAuth client ID ending in `.apps.googleusercontent.com`. Authorize the exact HTTPS origin in Google Cloud before enabling sign-in. |
+
+`APP_ENV=production`, `DEV_SEED_PASSWORD` empty, `/api/v1`, one Uvicorn worker, and persistent storage paths are fixed by the production Compose file. The frontend receives only the relative API base URL during its build. Provider keys and JWT/database secrets are not frontend build arguments. Existing database names, tables, routes, and response interfaces are preserved.
+
+Optional processing, embedding, RAG, OCR, token, and log settings use the defaults shown in the production Compose file. Changing `POSTGRES_PASSWORD` in an environment file does not change credentials inside an existing PostgreSQL data volume: perform an explicit database password rotation and update the backend together. Check and back up persistent data before any migration or credential change.
+
+### Network and trust contract
+
+Only `gateway` publishes host ports: TCP 80 for redirects/certificate challenges and TCP 443 for HTTPS. HTTP/3 is disabled, so there is no UDP publication. Backend port 8000, Nginx port 8080, and PostgreSQL port 5432 have no host mappings.
+
+| Network | Members | Purpose |
+| --- | --- | --- |
+| `ingress`, internal `172.30.250.0/29` | Caddy `172.30.250.2`, Nginx `172.30.250.3` | The only incoming proxy path. |
+| `application`, internal `172.30.251.0/29` | Nginx `172.30.251.2`, backend `172.30.251.3` | Nginx-to-backend traffic. |
+| `database`, internal, Docker-assigned subnet | Backend, PostgreSQL | Database traffic; gateway and frontend are absent. |
+| `gateway_egress` | Caddy | Certificate authority/DNS access. |
+| `backend_egress` | Backend | Provider API access and explicitly requested model/resource downloads. |
+
+Docker's `internal: true` creates an externally isolated network. Separate network membership prevents the gateway and frontend from sharing the database network. See [Docker's network reference](https://docs.docker.com/reference/compose-file/networks/).
+
+Nginx trusts only `172.30.250.2/32` for `X-Forwarded-For`. Its rate-limit keys use the resulting client IP. The HTTPS mapping additionally checks `$realip_remote_addr`, which retains the original TCP peer, so a direct caller cannot assert HTTPS by sending its own header. Nginx replaces forwarding headers before sending them to the backend. Uvicorn accepts proxy headers only from frontend address `172.30.251.2`. The original-peer and recursive-address semantics are documented in [Nginx's real-IP module](https://nginx.org/en/docs/http/ngx_http_realip_module.html).
+
+Caddy uses its default handling of `X-Forwarded-*`, ignoring untrusted incoming forwarding values, and removes `Forwarded`. Do not add a CDN/load balancer's trusted ranges or publish the frontend port without updating and retesting this boundary. See [Caddy's proxy header behavior](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers).
+
+Before deployment, check for subnet overlap with existing Docker networks and host/VPN routes. If either fixed subnet conflicts, change its Compose IPAM subnet, all affected service addresses, the corresponding Nginx `/32` and HTTPS map, and Uvicorn's `--forwarded-allow-ips` together. Rerun all proxy checks. Never broaden trust to an entire private range as a workaround.
+
+### HTTPS, streaming, and logs
+
+Caddy obtains and renews certificates and redirects HTTP to HTTPS for `PUBLIC_DOMAIN`. Its `/data` and `/config` paths use named persistent volumes. Public DNS must point to the eventual server and TCP ports 80/443 must reach Caddy before a separately authorized deployment. Local validation uses `caddy validate` with networking disabled; it never runs Caddy's public server. See [Caddy's automatic HTTPS requirements](https://caddyserver.com/docs/automatic-https).
+
+Caddy flushes upstream responses immediately. Nginx disables proxy buffering and caching and uses 180-second send/read timeouts for `/api/v1/`, preserving streamed answers and SSE. The proxy timeout is an inactivity timeout, not an overall completion deadline. See [Nginx proxy buffering and timeouts](https://nginx.org/en/docs/http/ngx_http_proxy_module.html).
+
+Nginx applies separate write/read quotas per resolved client IP and returns HTTP 429 on excess requests. It sends `Cross-Origin-Opener-Policy: same-origin-allow-popups` for Google sign-in popups, plus MIME-sniffing, referrer, and frame protection headers. Caddy adds HSTS to HTTPS responses. Security headers are independent of log rotation: each service uses Docker JSON logs limited to three 10 MB files, while Caddy's access logs are JSON on stdout. Monitor and export logs separately if longer retention is required.
+
+### Persistent data and local verification
+
+Production volumes are scoped to the production project. They do not reuse or migrate localhost volumes automatically. Keep PostgreSQL, uploads, Chroma, and research runtime together in the backup/recovery workflow. Embedding and OCR models also persist. Caddy certificate keys in `caddy_data` are private operational data. Avoid `down --volumes` on a deployment containing data.
+
+| Volume | Container path |
+| --- | --- |
+| `postgres_data` | `/var/lib/postgresql` with PostgreSQL 18's versioned layout |
+| `upload_data` | `/app/data/uploads` |
+| `chroma_data` | `/app/data/chroma` |
+| `research_data` | `/app/data/research/runtime` |
+| `embedding_cache` | `/app/data/embedding_models` |
+| `ocr_models` | `/app/data/ocr` |
+| `caddy_data`, `caddy_config` | `/data`, `/config` |
+
+Run the production boundary checks locally:
+
+```sh
+backend/.venv/bin/python -m pytest backend/tests/operations/test_production_compose.py -q
+```
+
+The tests parse security settings and render Compose with synthetic credentials. When the Docker daemon and local images are available, they also run offline Caddy validation, `nginx -t`, and real private-network requests that check trusted forwarding, forged forwarding headers, and per-client quotas. The Nginx test uses disposable containers with no published ports and removes only its own uniquely named resources. It skips if the fixed ingress subnet is already in use. Missing daemon/image checks are reported as skips and do not prove runtime behavior; review the test summary. Tests never pull images or call the configured LLM.

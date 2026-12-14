@@ -30,12 +30,12 @@ flowchart LR
 
 ## Tình trạng nghiệm thu
 
-Search PDF toàn text trong giới hạn an toàn, Word theo đoạn, nhớ vị trí cục bộ có opt-in, quality sidecar, công cụ vector/BM25/hybrid V2 và bảo mật phiên đã có code. Viewer được kiểm tra bằng **85 targeted Vitest tests và 7 synthetic Playwright tests** ngày 2026-11-04. Kết quả toàn dự án cần lấy từ [TEST_REPORT](TEST_REPORT.md) và [IMPLEMENTATION_STATUS](IMPLEMENTATION_STATUS.md), không cộng các đợt chạy lại thành một full suite mới.
+Search PDF toàn text trong giới hạn an toàn, Word theo đoạn, nhớ vị trí cục bộ có opt-in, quality sidecar, công cụ vector/BM25/hybrid V2 và bảo mật phiên đã có code. Viewer được kiểm tra bằng **85 targeted Vitest tests và 7 synthetic Playwright tests** ngày 2026-11-04. Kết quả toàn dự án cần lấy từ [TEST_REPORT](TEST_REPORT.md) và IMPLEMENTATION_STATUS, không cộng các đợt chạy lại thành một full suite mới.
 
 **CHƯA CÓ DỮ LIỆU** cho mức cải thiện chất lượng của đợt nâng cấp, so sánh hybrid mới trên corpus nghiên cứu thực và UAT có người tham gia. Generation/judge thật chưa chạy trong đợt này; SMTP nhận thư thật chưa kiểm chứng. Xem [giới hạn](KNOWN_LIMITATIONS.md).
 
 ## Bộ tài liệu bảo vệ
 
-- Thiết kế: [kiến trúc](SYSTEM_ARCHITECTURE.md), [database](DATABASE_DESIGN.md), [RAG](RAG_PIPELINE.md), [xử lý tài liệu](DOCUMENT_PROCESSING.md), [citation](CITATION_MECHANISM.md).
-- Đánh giá: [retrieval comparison](HYBRID_SEARCH_EXPERIMENT.md), [AI evaluation](AI_EVALUATION.md), [UAT](UAT_REPORT.md), [test report](TEST_REPORT.md).
+- Thiết kế: [kiến trúc](SYSTEM_ARCHITECTURE.md), [database](DATABASE_DESIGN.md), [RAG](RAG_PIPELINE.md), [xử lý tài liệu](DOCUMENT_PROCESSING.md), [citation](RAG_PIPELINE.md).
+- Đánh giá: [retrieval comparison](HYBRID_SEARCH_EXPERIMENT.md), [AI evaluation](EVALUATION.md), UAT, [test report](TEST_REPORT.md).
 - Vận hành: [security](SECURITY_REVIEW.md), [deployment](DEPLOYMENT_GUIDE.md), [known limitations](KNOWN_LIMITATIONS.md).

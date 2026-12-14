@@ -2,9 +2,9 @@
 
 Ứng dụng dùng tại địa chỉ frontend do người vận hành cung cấp; môi trường local mặc định là `http://127.0.0.1:5173`. Cách cài đặt và chạy dịch vụ ở [RUNBOOK](RUNBOOK.md); người vận hành xem [sao lưu và khôi phục](BACKUP_RESTORE.md) để bảo vệ dữ liệu. Không đưa API key vào trình duyệt hoặc file CSV.
 
-Các công cụ mới: [duyệt nhãn, so sánh retrieval, hạn mức và vận hành](RESEARCH_OPERATIONS_UPGRADE.md). ADMIN có mục **Vận hành**; mọi tài khoản có phần **Hạn mức sử dụng**. Phần duyệt và báo cáo so sánh nằm trong **Nghiên cứu RAG**.
+Các công cụ mới: duyệt nhãn, so sánh retrieval, hạn mức và vận hành. ADMIN có mục **Vận hành**; mọi tài khoản có phần **Hạn mức sử dụng**. Phần duyệt và báo cáo so sánh nằm trong **Nghiên cứu RAG**.
 
-Giao diện [không gian học tập](WORKSPACE_INTERFACE_UPGRADE.md) nhóm điều hướng theo vai trò và hiển thị vị trí hiện tại ở thanh trên. Từ **Tổng quan**, **Bắt đầu hỏi đáp** mở ngay phần chọn nguồn; thư viện và lịch sử gom tìm kiếm/bộ lọc với danh sách. Trên điện thoại, vuốt thanh điều hướng ngang để xem thêm mục; PDF chuyển thành các hàng dọc dễ đọc và thao tác.
+Giao diện không gian học tập nhóm điều hướng theo vai trò và hiển thị vị trí hiện tại ở thanh trên. Từ **Tổng quan**, **Bắt đầu hỏi đáp** mở ngay phần chọn nguồn; thư viện và lịch sử gom tìm kiếm/bộ lọc với danh sách. Trên điện thoại, vuốt thanh điều hướng ngang để xem thêm mục; PDF chuyển thành các hàng dọc dễ đọc và thao tác.
 
 Bấm **Thu gọn thanh bên** cạnh chữ **RAG** ở đầu thanh điều hướng để dành thêm chỗ cho nội dung. Khi thu gọn, các biểu tượng mục vẫn hiện và chuyển trang được; di chuột lên biểu tượng để xem tên. Avatar vẫn mở menu tài khoản, trợ giúp và đăng xuất. Bấm **Mở rộng thanh bên** ngay dưới logo để hiện lại tên các mục. Thao tác giữ nguyên trang và nội dung đang nhập; trạng thái thu gọn được giữ khi chuyển trang trong cùng không gian, và trở về mở rộng khi tải lại ứng dụng.
 
@@ -12,7 +12,7 @@ Trong màn hình hỏi đáp trên điện thoại, khung chat tự tăng chiề
 
 ## Tài khoản và tài liệu
 
-Các chức năng mới được mô tả tại [nâng cấp không gian học tập](LEARNING_WORKSPACE_UPGRADE.md): **Tài khoản** để sửa họ tên/đổi mật khẩu, tìm kiếm và phân trang tài liệu/hội thoại, menu đổi tên/xuất lịch sử, sao chép câu trả lời, khung PDF đối chiếu và chọn khoảng trang để tóm tắt. **Quên mật khẩu** hiện chưa gửi được thư vì chủ dự án chưa có SMTP; [hướng dẫn cấu hình riêng](ACCOUNT_RECOVERY_SETUP.md).
+Các chức năng mới được mô tả tại nâng cấp không gian học tập: **Tài khoản** để sửa họ tên/đổi mật khẩu, tìm kiếm và phân trang tài liệu/hội thoại, menu đổi tên/xuất lịch sử, sao chép câu trả lời, khung PDF đối chiếu và chọn khoảng trang để tóm tắt. **Quên mật khẩu** hiện chưa gửi được thư vì chủ dự án chưa có SMTP; [hướng dẫn cấu hình riêng](ACCOUNT_RECOVERY_SETUP.md).
 
 Đăng nhập bằng tài khoản đã được cấp. Đăng ký công khai tạo tài khoản `STUDENT`; `ADMIN` quản lý vai trò và trạng thái tài khoản. Tài khoản development do seed tạo dùng mật khẩu `DEV_SEED_PASSWORD` đã cấu hình, không có mật khẩu mặc định chung.
 
@@ -31,11 +31,11 @@ chọn **Lưu tài liệu**. Mặc định máy chủ lưu PDF trước, sau đ�
 Thông báo đã lưu PDF xác nhận tệp đã được nhận; cần chờ trạng thái `READY` trước
 khi hỏi đáp hoặc chọn tài liệu làm nguồn nghiên cứu.
 
-Có thể chọn nhiều PDF, DOC, DOCX (tối đa 20 tệp mỗi đợt), thêm/bỏ tệp rồi tải tuần tự bằng một lần bấm **Lưu … tài liệu**. Kết quả hiển thị riêng; chỉ thử lại tệp bị từ chối, không gửi lại tệp đã lưu. Word giữ nguyên tệp gốc, đọc trực tiếp văn bản/bảng và trích dẫn theo Đoạn; tải xuống trả DOC/DOCX ban đầu. Word đã được bản trước chuyển thành PDF cần tải lại tệp Word gốc. Nếu hàng ghi **Chưa xác nhận**, kiểm tra/làm mới thư viện trước khi chọn lại để tránh trùng. Xem [hướng dẫn và cấu hình](MULTI_FILE_WORD_UPLOAD.md).
+Có thể chọn nhiều PDF, DOC, DOCX (tối đa 20 tệp mỗi đợt), thêm/bỏ tệp rồi tải tuần tự bằng một lần bấm **Lưu … tài liệu**. Kết quả hiển thị riêng; chỉ thử lại tệp bị từ chối, không gửi lại tệp đã lưu. Word giữ nguyên tệp gốc, đọc trực tiếp văn bản/bảng và trích dẫn theo Đoạn; tải xuống trả DOC/DOCX ban đầu. Word đã được bản trước chuyển thành PDF cần tải lại tệp Word gốc. Nếu hàng ghi **Chưa xác nhận**, kiểm tra/làm mới thư viện trước khi chọn lại để tránh trùng. Xem hướng dẫn và cấu hình.
 
 Nếu cùng tên tệp và nội dung đã có trong chính tài khoản/phạm vi đang chọn, hệ thống hiển thị **Đã có trong thư viện**, giữ ID, tên gốc, trạng thái và hạn mức. Tài liệu đang lỗi vẫn cần bấm Thử lại riêng. Khi bật OCR, chữ trong ảnh raster DOCX có thể được đọc; ảnh trong DOC chưa được hỗ trợ. Word mới lưu snapshot đoạn khi lập chỉ mục để trích dẫn mở đúng vị trí sau nâng cấp; Word cũ giữ cách đọc native-only ban đầu.
 
-Dưới câu trả lời đã lưu, dùng 👍/👎 để gửi phản hồi. Với 👎, có thể chọn lý do, thêm ghi chú tối đa1.000 ký tự rồi gửi; mở lại để sửa hoặc gỡ. Trạng thái lỗi không có nghĩa đã lưu. Đây là ý kiến của bạn, không tự xác nhận câu trả lời đúng/sai theo chuyên môn và không sửa đáp án chuẩn trong bộ nghiên cứu. Xem [hướng dẫn hoàn thiện](GRADUATION_COMPLETION.md).
+Dưới câu trả lời đã lưu, dùng 👍/👎 để gửi phản hồi. Với 👎, có thể chọn lý do, thêm ghi chú tối đa1.000 ký tự rồi gửi; mở lại để sửa hoặc gỡ. Trạng thái lỗi không có nghĩa đã lưu. Đây là ý kiến của bạn, không tự xác nhận câu trả lời đúng/sai theo chuyên môn và không sửa đáp án chuẩn trong bộ nghiên cứu. Xem hướng dẫn hoàn thiện.
 
 | Trạng thái | Ý nghĩa và thao tác |
 | --- | --- |
@@ -82,7 +82,7 @@ Khi hỏi đáp, chọn tài liệu hoặc môn phù hợp rồi gửi câu hỏ
 
 Trong **Hội thoại mới**, dùng **Tìm nguồn hỏi đáp** để lọc tên hoặc mã môn học, tên PDF; có thể gõ không dấu. Các PDF cùng tên được phân biệt bằng thông tin môn học/phạm vi có sẵn. Tìm kiếm giữ nguyên nguồn và tên hội thoại đã chọn; nếu nguồn đã chọn nằm ngoài bộ lọc, giao diện giải thích rõ và vẫn dùng đúng nguồn đó khi tạo. Nhấn Enter trong ô tìm kiếm chỉ phục vụ tìm nguồn, không tạo hội thoại.
 
-PDF tiếng Anh có thể dùng trực tiếp. Chọn **Ngôn ngữ trả lời → Tiếng Việt / English** trước khi gửi để yêu cầu diễn đạt bằng ngôn ngữ mong muốn; câu hỏi có thể bằng Việt hoặc Anh. Lựa chọn cũng áp dụng cho nút tóm tắt và tóm tắt theo trang, không sửa tên PDF, đoạn trích hay trang nguồn. Đổi lựa chọn không tự dịch câu trả lời cũ; chọn tiếng Việt rồi gửi lại câu hỏi nếu muốn nhận bản trả lời tiếng Việt. Mỗi lần gửi dùng hạn mức thông thường. Mặc định tiếng Việt, đặt lại khi mở hội thoại khác hoặc tải lại trang. Xem [hướng dẫn chi tiết](ANSWER_LANGUAGE.md).
+PDF tiếng Anh có thể dùng trực tiếp. Chọn **Ngôn ngữ trả lời → Tiếng Việt / English** trước khi gửi để yêu cầu diễn đạt bằng ngôn ngữ mong muốn; câu hỏi có thể bằng Việt hoặc Anh. Lựa chọn cũng áp dụng cho nút tóm tắt và tóm tắt theo trang, không sửa tên PDF, đoạn trích hay trang nguồn. Đổi lựa chọn không tự dịch câu trả lời cũ; chọn tiếng Việt rồi gửi lại câu hỏi nếu muốn nhận bản trả lời tiếng Việt. Mỗi lần gửi dùng hạn mức thông thường. Mặc định tiếng Việt, đặt lại khi mở hội thoại khác hoặc tải lại trang. Xem hướng dẫn chi tiết.
 
 Các nút gợi ý trong hội thoại trống chỉ điền câu hỏi vào ô soạn và đưa con trỏ tới đó. Bạn có thể thêm chủ đề hoặc chỉnh lại trước khi bấm **Gửi câu hỏi**. Nếu đã có bản nháp, gợi ý được thêm ở dòng mới thay vì thay thế nội dung đang nhập.
 
@@ -121,7 +121,7 @@ dung mà thiếu citation rõ sẽ bị từ chối; mặc định tùy chọn n
 luồng cũ. Thẻ nguồn sắp theo cosine để đối chiếu, kể cả khi retrieval đã bật
 kết hợp vector/BM25; thứ tự thẻ không phải thứ tự retrieval gốc.
 
-Khả năng bổ sung ngày 21/10/2026 được ghi tại [nghiệm thu nâng cấp](GRADUATION_FEATURE_UPGRADE_ACCEPTANCE.md).
+Chi tiết kỹ thuật xem tại [RAG_PIPELINE](RAG_PIPELINE.md) và [OCR_SETUP](OCR_SETUP.md).
 Kết quả retrieval V1 đã công bố thuộc phiên bản trước nâng cấp trên corpus chưa
 OCR. V2 chưa đo và chưa được con người duyệt độc lập; các tính năng mới chưa có
 số liệu chứng minh cải thiện nghiên cứu. Đợt nâng cấp không chạy thêm Gemini
@@ -213,7 +213,7 @@ Trong **Tải dữ liệu và biểu đồ**, chọn file được liệt kê: C
 
 ## Bản gốc và bản trích xuất Word
 
-Nguồn Word mở phần **Tệp Word gốc** với nút **Tải Word gốc**. Tên/đuôi/nội dung tệp tải xuống giữ nguyên; mở bằng ứng dụng soạn thảo để đối chiếu bố cục. Web chưa xác minh trang vật lý Word và không đánh số đoạn thành trang. Văn bản trích xuất chỉ tải khi mở mục riêng; lỗi trích xuất không khóa tải bản gốc. Cùng nội dung nhưng khác tên được lưu thành tài liệu riêng để giữ tên mới, có tính quota. Tệp không khớp checksum/kích thước bị chặn409 thay vì tự sửa. Xem [quy tắc chi tiết](ORIGINAL_DOCUMENT_FIDELITY.md).
+Nguồn Word mở phần **Tệp Word gốc** với nút **Tải Word gốc**. Tên/đuôi/nội dung tệp tải xuống giữ nguyên; mở bằng ứng dụng soạn thảo để đối chiếu bố cục. Web chưa xác minh trang vật lý Word và không đánh số đoạn thành trang. Văn bản trích xuất chỉ tải khi mở mục riêng; lỗi trích xuất không khóa tải bản gốc. Cùng nội dung nhưng khác tên được lưu thành tài liệu riêng để giữ tên mới, có tính quota. Tệp không khớp checksum/kích thước bị chặn409 thay vì tự sửa. Xem quy tắc chi tiết.
 
 ## Quản lý tài liệu theo người tải — ADMIN
 
@@ -223,4 +223,4 @@ Tên/email người tải hiển thị trong danh sách; bấm tên tệp để 
 
 Bộ lọc và trang nằm trong URL; có thể reload hoặc Back để quay lại. Ngày tải lọc theo ngày lịch Việt Nam UTC+7, gồm cả ngày đầu/cuối. Số PRIVATE/dung lượng ở header là tổng của người đó; số tài liệu phù hợp bên dưới là kết quả sau bộ lọc. Tài liệu được retry sẽ rời bộ lọc lỗi và tiếp tục được theo dõi ở ngăn chi tiết.
 
-Xem [hướng dẫn chi tiết và giới hạn](ADMIN_DOCUMENT_MANAGEMENT.md). Giao diện Student/Lecturer, quyền PRIVATE, tệp gốc và quy tắc trang PDF/đoạn Word tiếp tục giữ nguyên.
+Xem hướng dẫn chi tiết và giới hạn. Giao diện Student/Lecturer, quyền PRIVATE, tệp gốc và quy tắc trang PDF/đoạn Word tiếp tục giữ nguyên.

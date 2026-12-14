@@ -6,12 +6,12 @@ Cập nhật: **2026-11-04**. Phân loại: **IMPLEMENTED** = có code; **TESTED
 
 | Đợt chạy                         | Phạm vi / kết quả                                          | Giới hạn                                                                                     |
 | -------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Baseline 2026-11-01              | Backend 1.687 passed / 5 failed / 6 skipped trong sandbox  | Theo [audit](PROJECT_AUDIT.md); lỗi runtime/Office cần tách môi trường                       |
+| Baseline 2026-11-01              | Backend 1.687 passed / 5 failed / 6 skipped trong sandbox  | Theo audit; lỗi runtime/Office cần tách môi trường                       |
 | Recheck runtime lịch sử          | 6/6 case liên quan pass ngoài sandbox                      | Bao phủ 5 lỗi sandbox; không cộng vào full suite thành số pass mới                           |
 | Viewer 2026-11-04                | 20 Vitest files / **85 tests passed**                      | Unit/component/source isolation và synthetic fixtures                                        |
 | Viewer browser 2026-11-04        | **7 Playwright tests passed**, 1440/820/390px              | Real PDF.js/PNG renderer nhưng API bị intercept read-only; không provider/DB/người dùng thật |
 | Auth targeted 2026-11-04         | **72 tests passed** theo kết quả targeted của đợt auth     | Không thay thế full backend suite hoặc SMTP receipt thật                                     |
-| Global regression/build cuối đợt | **Đang tổng hợp; chưa có kết quả cuối trong tài liệu này** | Lấy log/chỉ số mới từ [IMPLEMENTATION_STATUS](IMPLEMENTATION_STATUS.md) khi root hoàn tất    |
+| Global regression/build cuối đợt | **Đang tổng hợp; chưa có kết quả cuối trong tài liệu này** | Lấy log/chỉ số mới từ IMPLEMENTATION_STATUS khi root hoàn tất    |
 
 Viewer typecheck từng pass khi source frontend ổn định. Lần cuối của worker viewer gặp imports AdminQuality đang được tạo bởi task song song; không ghi thành lỗi viewer hoặc tuyên bố global typecheck đã đạt. Root phải ghi kết quả fresh global typecheck/build sau khi các file mới hoàn tất. Prettier check của năm file sửa trong viewer handoff đã pass.
 
@@ -35,3 +35,46 @@ Hai regression mới đã thấy đỏ trước sửa: end-of-document clamp đ�
 ## Chưa được chứng minh
 
 **CHƯA CÓ DỮ LIỆU** generation/judge thật của nâng cấp, hybrid comparison corpus thật, semantic quality do chuyên gia chấm, SMTP nhận thư, UAT participant và benchmark throughput mới. Không tính latency synthetic browser/unit test thành hiệu năng production. [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md) theo dõi các giới hạn đó.
+
+---
+
+## Chiến lược kiểm thử và nghiệm thu
+
+### Nguyên tắc
+
+1. Tests dùng SQLite/tmp Chroma và corpus tổng hợp; PostgreSQL chỉ dùng DB riêng có hậu tố _test. Không reset DB thật.
+2. Gemini/SMTP transport được giả lập chỉ trong test kỹ thuật; runtime dùng adapter thật, chưa có dữ liệu thì null/empty, không giả điểm nghiên cứu.
+3. Quan sát test đỏ cho behavior mới, triển khai, chạy xanh rồi hồi quy theo phụ thuộc. Không nới validation để test qua.
+4. Browser chạy tuần tự; backup/khôi phục PNG lịch sử trước/sau. Ảnh tài liệu riêng tư giữ ngoài hồ sơ công khai.
+5. Unit/build thành công không chứng minh chính xác học thuật; học thuật cần nhãn/người chấm/đầu ra thật riêng.
+
+### Lệnh baseline
+
+```sh
+cd backend
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/audit_project_contract.py
+cd ../frontend
+npm test
+npm run build
+npx playwright test --workers=1 --output=/private/tmp/smart-learning-rag-master-e2e
+```
+
+Full backend sandbox hiện1687pass/5fail/6skip; các runtime Office/font cần kiểm tra riêng ngoài sandbox. Kết quả chi tiết ghi trong report của phase; không biến skipped thành passed.
+
+### Ma trận tối thiểu theo phase
+
+| Phase | Unit/integration | E2E/regression |
+| --- | --- | --- |
+| 1 | Strict judge JSON, unsupported evidence, claim offsets, null denominators, actor/revision/history, role/frozen run | Research quality empty/error/review, citation/source, existing score contracts |
+| 2 | BM25/vector/hybrid samecorpus, Unicode/technical terms, dedup, exactgold metrics, oldbundles | Existingcomparison import UI and frozenbenchmark integrity |
+| 3 | Heading/table/list/order/sourcehash, stableSEGMENT, imageOCR limits | Wordsource/auth/nativepreview unchanged |
+| 4 | Fulltext matches/cancellation/progress version+user isolation | 1440/900/390,CtrlF,nextprev,restoreposition,citationpriority,zoom100 behavior |
+| 5 | RealSQL aggregates, correctdenominators,nullunmeasured, safeerrors,tokens unknown | Adminonly/dashboardempty+populated, no privatecontent leakage |
+| 6 | Reset/verifytokenhash+expiry+replay,revocation,loginabuse | Googleonly/login/logout/password/recovery regressions; realSMTP separately |
+| 7 | UAT record validation/anonymization/export | Realparticipants only; no automatic completion/satisfaction |
+| 8/9 | Performance measurements isolated,dependency/config checks | Fullregression,build,contract,artifacthashes,health checks |
+
+### Bằng chứng
+
+Mỗi phase ghi command, exit code, passed/failed/skipped, giới hạn fixture/service. Các log chứa secret hoặc nội dung riêng không được đưa vào docs. Bản nghiên cứu đã khóa giữ nguyên; mỗi lần đo dùng thư mục mới.

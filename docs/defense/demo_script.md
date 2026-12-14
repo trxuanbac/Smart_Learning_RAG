@@ -4,7 +4,7 @@ Kịch bản sử dụng dữ liệu và các lượt đã lưu trong ứng dụ
 
 Cập nhật ngày 21/10/2026: runtime đã có OCR tùy chọn cho upload mới, follow-up
 theo USER cùng hội thoại, trạng thái citation, Gemini streaming và hybrid tùy
-chọn. Chỉ giới thiệu qua thiết kế/[nghiệm thu](../GRADUATION_FEATURE_UPGRADE_ACCEPTANCE.md),
+chọn. Chỉ giới thiệu qua thiết kế,
 không upload lại corpus hoặc tạo lượt sinh để demo. V1 đã đo thuộc phiên bản
 trước nâng cấp trên corpus chưa OCR; V2 chưa đo và chưa có duyệt nhãn độc lập.
 
@@ -31,13 +31,13 @@ vector 384 chiều. Docker ngày 22 và 23/10 có ba container Healthy trong pro
 cô lập dùng embedding fixture BoW, không có key LLM. HTTP smoke ngày 23/10 đã đạt cho upload nền, retry, tải PDF và xóa; 50 GET có
 điều tiết đều trả 200 sau tách ngân sách đọc/ghi Nginx. Không giới thiệu smoke
 metadata như bằng chứng tải cực đại, chất lượng LLM hoặc production. Xem
-[BACKUP_RESTORE](../BACKUP_RESTORE.md) và [DEPLOYMENT](../DEPLOYMENT.md).
+[BACKUP_RESTORE](../BACKUP_RESTORE.md) và DEPLOYMENT.
 
 ## Chuẩn bị trước khi bắt đầu tính giờ
 
 - Chạy ứng dụng theo [RUNBOOK](../RUNBOOK.md). Local frontend là `http://127.0.0.1:5173`, backend health là `http://127.0.0.1:8000/health`. Dùng dịch vụ đã chuẩn bị, không reset database, seed lại hoặc thay `.env` trong buổi bảo vệ.
 - Mở hai hồ sơ trình duyệt riêng: một tài khoản `STUDENT` sở hữu hội thoại nghiệm thu, một tài khoản `ADMIN` được cấp. Nhập thông tin đăng nhập trực tiếp; không đặt mật khẩu, JWT hoặc API key trong slide hay terminal chiếu lên màn hình.
-- Trong tài khoản STUDENT, xác nhận có hội thoại **Kiểm chứng tóm tắt tài liệu — 19/10/2026**. Đây là lịch sử thật đã được ghi trong [biên bản nghiệm thu](../ANSWER_QUALITY_ACCEPTANCE.md). Nếu hội thoại không còn trong dữ liệu máy demo, bỏ phần xem lịch sử và dùng biên bản có nhãn “bằng chứng đã lưu”; không tạo hội thoại giả cùng tên.
+- Trong tài khoản STUDENT, xác nhận có hội thoại **Kiểm chứng tóm tắt tài liệu — 19/10/2026**. Đây là lịch sử thật đã được ghi trong biên bản nghiệm thu. Nếu hội thoại không còn trong dữ liệu máy demo, bỏ phần xem lịch sử và dùng biên bản có nhãn “bằng chứng đã lưu”; không tạo hội thoại giả cùng tên.
 - Trong ADMIN, mở sẵn [retrieval bộ kiểm định 30 câu](http://127.0.0.1:5173/admin/research?dataset=54946755-527b-4a6b-b39f-95d8cc86d467&run=412ef1dd-92af-4ff8-81a6-8cd63c792b79). Dataset là `54946755-527b-4a6b-b39f-95d8cc86d467`; run là `412ef1dd-92af-4ff8-81a6-8cd63c792b79`, trạng thái `COMPLETED`.
 - Chuẩn bị các tab [biên bản nguồn bộ mới](../HOLDOUT_QUESTION_REVIEW.md), [bản đóng băng](../research/holdout_freeze.json), bảng kết quả trong Chương 5 và [câu hỏi bảo vệ](questions_and_answers.md). Kiểm tra mọi bảng/ảnh thuộc đúng run.
 - Thử mở một trích dẫn PDF trước buổi trình bày. Giữ hai PDF hiện có ở trạng thái `READY`; không upload hoặc xóa lại corpus chính để minh họa.
@@ -108,3 +108,21 @@ Nếu hash không khớp, dừng lời khẳng định bộ dữ liệu chưa th
 Kiểm tra health bằng `curl --fail --silent --show-error http://127.0.0.1:8000/health`. Nếu dịch vụ chưa sẵn sàng, dùng tài liệu, CSV và ảnh đã lưu có ghi run tương ứng, nói rõ chưa có tương tác live trong buổi này. Không chạy script reset database hoặc harness kiểm thử trình duyệt trên dữ liệu demo. Nếu mạng ngoài lỗi nhưng local còn hoạt động, phần PDF, lịch sử và retrieval đã lưu vẫn có thể trình bày.
 
 Sau buổi, ghi lại dataset/revision, run đã mở, không có lượt sinh mới theo phạm vi hiện tại, và lỗi thực sự quan sát. Chỉ bổ sung điểm thủ công khi người chấm đã đọc câu trả lời, reference và evidence; ô chưa chấm tiếp tục để trống.
+
+---
+
+## Kịch bản demo 5–7 phút
+
+Chuẩn bị: backend/frontend/PostgreSQL chạy, embedding đã warm, key thật hợp lệ và có quota, ít nhất hai PDF có text do bạn cung cấp trong một môn. Chuẩn bị một PRIVATE PDF khác, 2–3 câu có nguồn đã đối chiếu và một câu ngoài phạm vi. Không dùng fixtures kiểm thử hoặc câu trả lời lưu giả như kết quả thật. Dùng tài khoản development theo seed, password env cục bộ.
+
+| Thời gian | Thao tác | Điểm giải thích |
+| --- | --- | --- |
+| 0:00–1:00 | Admin đăng nhập; mở người dùng, ngành/môn, đổi STUDENT sang LECTURER với xác nhận | Public register không được tự chọn role, backend là authority |
+| 1:00–2:00 | Lecturer upload PDF SUBJECT, chọn môn; đợi trạng thái cuối READY | Loader/clean/chunk/embed/Chroma, tên gốc và trang giữ nguyên |
+| 2:00–3:30 | Student mở môn → Hỏi đáp; gửi câu đã chuẩn bị | SUBJECT chỉ tìm PDF READY đúng môn, answer từ LLM trên context |
+| 3:30–4:30 | Mở nguồn, đối chiếu trang và mở đoạn tham chiếu; reload history | Citation do backend lưu, không bóc tên file từ lời LLM |
+| 4:30–5:15 | Gửi câu OOS đã kiểm tra trên corpus | Nếu không chunk vượt threshold thì fallback không gọi LLM; không hứa ngưỡng chưa tune nhận diện mọi OOS |
+| 5:15–6:15 | Upload PRIVATE, chat riêng; dùng tài khoản khác thử direct API hoặc danh sách | Người khác không được đọc PDF/hội thoại riêng |
+| 6:15–7:00 | Mở docs/EVALUATION.md, dataset và config thật nếu đã điền | Trình bày metric thực đo; nếu chưa có thì ghi đang chờ dữ liệu |
+
+Nếu mạng/LLM lỗi: thông báo rõ dịch vụ đang không khả dụng, cho xem retrieval thật bằng search_documents.py và PDF nguồn; backend rollback exchange lỗi. Có thể demo offline quyền/catalog/upload/retrieval nhưng generation đánh dấu chưa thực hiện, không thay bằng câu trả lời mẫu. Rút gọn3 phút: một upload READY → một câu có nguồn thật → mở trang → kiểm tra quyền PRIVATE. Không nhúng API key vào slide, không hiển thị .env/JWT/password.

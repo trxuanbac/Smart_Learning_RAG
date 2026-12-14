@@ -52,7 +52,7 @@ npm run test:e2e
 
 Playwright tự bật Vite. Các browser test mặc định có HTTP fixture được ghi rõ là
 kiểm thử, không phải dữ liệu luận văn. Browser test nối PostgreSQL/backend thật
-được hướng dẫn riêng tại [kiểm chứng](../docs/validation.md).
+được hướng dẫn riêng tại kiểm chứng.
 
 ## Luồng demo
 
@@ -65,4 +65,4 @@ similarity từ backend. Đăng nhập user khác không thấy tài liệu priv
 
 SourceCard chỉ hiện metadata/text do backend cung cấp. “Xem nguồn” fetch PDF với Bearer, mở dialog tại #page, revoke blob URL khi đóng; “Xem đoạn tham chiếu” dùng chunk text SQL nếu có. Điểm hiển thị cosine hai chữ số, không phải xác suất đúng. Client dịch lỗi nghiệp vụ sang tiếng Việt, không render HTML LLM.
 
-Docker build dùng VITE_API_BASE_URL=/api/v1, Nginx proxy backend cùng origin; không có backend secret trong bundle. Xem [RUNBOOK](../docs/RUNBOOK.md), [UI design](../docs/frontend-design.md) và [acceptance](../docs/E2E_ACCEPTANCE_TEST.md). Frontend chưa có lint script riêng; typecheck/build/Prettier và tests được kiểm tra, không báo đã chạy npm lint.
+Docker build dùng VITE_API_BASE_URL=/api/v1, Nginx proxy backend cùng origin; không có backend secret trong bundle. Xem [RUNBOOK](../docs/RUNBOOK.md), UI design và acceptance. Frontend chưa có lint script riêng; typecheck/build/Prettier và tests được kiểm tra, không báo đã chạy npm lint.
