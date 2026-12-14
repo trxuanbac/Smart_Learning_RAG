@@ -10,7 +10,6 @@ from markdown_it import MarkdownIt
 from app.core.exceptions import LLMError, MissingSourceCitationsError, VectorStoreError
 from app.rag.language import (
     AnswerLanguage,
-    insufficient_context_answer,
     is_insufficient_context_refusal,
 )
 from app.rag.schemas import RetrievedChunk

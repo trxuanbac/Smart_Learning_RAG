@@ -6,7 +6,7 @@ from pydantic import SecretStr
 
 from app.core.config import Settings
 from app.core.enums import UserRole
-from app.core.exceptions import ForbiddenError, LLMError
+from app.core.exceptions import LLMError
 from app.rag.llms.base import LLMProvider
 from app.rag.quiz_generator import generate_grounded_quiz
 from app.rag.schemas import RetrievedChunk

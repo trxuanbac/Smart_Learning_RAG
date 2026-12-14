@@ -33,7 +33,6 @@ from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.schemas.conversation import MessageCreate, ChatResponse
 from app.services.conversation_service import ConversationService
 from app.services.conversation_context import is_followup_question, resolve_followup_question
-from app.services.document_service import DocumentService
 from app.services.usage_service import UsageService
 from app.services.usage_stream import GuardedUsageStream
 from app.rag.summary_service import is_document_summary_question
