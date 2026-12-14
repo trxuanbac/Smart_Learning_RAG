@@ -18,7 +18,7 @@
   grid-template-columns: 248px minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-modal);
   background: #ffffff;
   color: #09090b;
   box-shadow: var(--shadow-md);
@@ -46,7 +46,7 @@
 .help-search-icon {
   position: absolute;
   left: 11px;
-  color: #64748b;
+  color: #71717a;
   pointer-events: none;
 }
 
@@ -55,7 +55,7 @@
   min-height: 34px !important;
   padding: 5px 10px 5px 32px !important;
   border-radius: 999px !important;
-  border: 1px solid #dde3ec !important;
+  border: 1px solid #e4e4e7 !important;
   background: #ffffff !important;
   font-size: 12.5px !important;
 }
@@ -81,7 +81,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-nav-item {
@@ -92,9 +92,9 @@
   min-height: 34px;
   padding: 6px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: #475569;
+  color: #52525b;
   font-size: 12.8px;
   font-weight: 500;
   text-align: left;
@@ -104,13 +104,13 @@
 }
 
 .help-nav-item svg {
-  color: #64748b;
+  color: #71717a;
   flex-shrink: 0;
 }
 
 .help-nav-item:hover {
   background: rgba(15, 23, 42, 0.055);
-  color: #0f172a;
+  color: #18181b;
 }
 
 .help-nav-item.active {
@@ -127,13 +127,13 @@
 .help-nav-empty {
   padding: 12px 10px;
   font-size: 12px;
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-sidebar-footer {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #e4e4e7;
   display: grid;
   gap: 8px;
 }
@@ -143,10 +143,10 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   font-size: 12.5px;
   font-weight: 550;
-  color: #334155;
+  color: #3f3f46;
   transition:
     background 130ms ease,
     color 130ms ease;
@@ -154,12 +154,12 @@
 
 .help-footer-link:hover {
   background: rgba(79, 70, 229, 0.08);
-  color: #4f46e5;
+  color: var(--color-accent);
 }
 
 .help-footer-chevron {
   margin-left: auto;
-  color: #94a3b8;
+  color: #a1a1aa;
 }
 
 .help-user-chip {
@@ -167,7 +167,7 @@
   align-items: center;
   gap: 9px;
   padding: 6px 8px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
 }
 
 .help-user-avatar {
@@ -190,7 +190,7 @@
 .help-user-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #0f172a;
+  color: #18181b;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -198,7 +198,7 @@
 
 .help-user-role {
   font-size: 11px;
-  color: #64748b;
+  color: #71717a;
 }
 
 /* Right Detail Surface */
@@ -247,7 +247,7 @@
 
 .help-section-header p {
   font-size: 13px;
-  color: #64748b;
+  color: #71717a;
   line-height: 1.55;
 }
 
@@ -259,12 +259,12 @@
 .help-block-title {
   font-size: 13.5px;
   font-weight: 650;
-  color: #0f172a;
+  color: #18181b;
 }
 
 .help-block-subtitle {
   font-size: 12.5px;
-  color: #64748b;
+  color: #71717a;
   margin-top: -4px;
 }
 
@@ -280,10 +280,10 @@
   gap: 7px;
   align-content: start;
   padding: 15px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 11px;
-  background: #f8fafc;
-  color: #0f172a;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--radius-card);
+  background: #fafafa;
+  color: #18181b;
   text-align: left;
   transition:
     border-color 150ms ease,
@@ -292,7 +292,7 @@
 }
 
 .help-mode-card svg {
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-mode-card strong {
@@ -303,11 +303,11 @@
 .help-mode-card span {
   font-size: 12px;
   line-height: 1.55;
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-mode-card:hover {
-  border-color: #cbd5e1;
+  border-color: #d4d4d8;
   background: #ffffff;
 }
 
@@ -323,8 +323,8 @@
 
 /* Grouped Setting/Guide Rows */
 .help-card-list {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--radius-card);
   background: #ffffff;
   overflow: hidden;
 }
@@ -335,7 +335,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f4f4f5;
 }
 
 .help-row:last-child {
@@ -346,23 +346,23 @@
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: #18181b;
 }
 
 .help-row p {
   margin-top: 3px;
   font-size: 12px;
   line-height: 1.55;
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-pill {
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #334155;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  color: #3f3f46;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -381,7 +381,7 @@
   gap: 5px;
   flex-shrink: 0;
   font-size: 11px;
-  color: #64748b;
+  color: #71717a;
 }
 
 .help-kbd {
@@ -391,19 +391,19 @@
   min-width: 26px;
   height: 24px;
   padding: 0 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #f8fafc;
-  color: #1e293b;
+  border: 1px solid #d4d4d8;
+  border-radius: var(--radius-control);
+  background: #fafafa;
+  color: #27272a;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  box-shadow: 0 1px 0 #cbd5e1;
+  box-shadow: 0 1px 0 #d4d4d8;
 }
 
 /* FAQ Accordion */
 .help-faq-item {
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f4f4f5;
 }
 
 .help-faq-item:last-child {
@@ -414,7 +414,7 @@
   padding: 14px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: #18181b;
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -426,20 +426,20 @@
 .help-faq-item summary::after {
   content: "+";
   font-size: 15px;
-  color: #64748b;
+  color: #71717a;
   font-weight: 500;
 }
 
 .help-faq-item[open] summary::after {
   content: "−";
-  color: #4f46e5;
+  color: var(--color-accent);
 }
 
 .help-faq-item p {
   padding: 0 16px 14px;
   font-size: 12.5px;
   line-height: 1.65;
-  color: #475569;
+  color: #52525b;
 }
 
 /* Dark Mode — Obsidian Carbon (Exact Reference Screenshot Vibe) */
@@ -502,10 +502,10 @@
 }
 
 :root[data-theme="dark"] .help-kbd {
-  background: #171b28;
-  border-color: #2b3248;
-  color: #e2e8f0;
-  box-shadow: 0 1px 0 #2b3248;
+  background: #18181b;
+  border-color: #27272a;
+  color: #e4e4e7;
+  box-shadow: 0 1px 0 #27272a;
 }
 
 @media (max-width: 720px) {

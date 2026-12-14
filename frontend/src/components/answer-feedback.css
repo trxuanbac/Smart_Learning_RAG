@@ -32,7 +32,7 @@
   max-height: min(560px, var(--radix-popover-content-available-height));
   overflow-y: auto;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--color-background);
   padding: 18px;
   box-shadow: 0 8px 28px rgb(19 40 35 / 12%);

@@ -1,6 +1,6 @@
 .new-conversation .new-conversation-subtitle {
   margin: 6px 0 0;
-  color: var(--muted-foreground, #64716f);
+  color: var(--muted-foreground, #71717a);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -43,32 +43,32 @@
 
 .new-conversation-source-count {
   margin: 7px 0 0;
-  color: var(--muted-foreground, #64716f);
+  color: var(--muted-foreground, #71717a);
   font-size: 12px;
 }
 
 .new-conversation-selected {
   margin: 10px 0 0;
   padding: 10px 12px;
-  border-left: 2px solid var(--primary, #0f766e);
-  background: var(--muted, #f4f7f5);
-  color: var(--muted-foreground, #64716f);
+  border-left: 2px solid var(--primary, var(--color-accent));
+  background: var(--muted, #f4f4f5);
+  color: var(--muted-foreground, #71717a);
   font-size: 12px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
 .new-conversation-selected strong {
-  color: var(--foreground, #192724);
+  color: var(--foreground, #27272a);
   font-weight: 500;
 }
 
 .new-conversation-empty {
   margin-top: 12px;
   padding: 14px;
-  border: 1px solid var(--border, #dce5df);
-  border-radius: 7px;
-  background: var(--muted, #f4f7f5);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--radius-control);
+  background: var(--muted, #f4f4f5);
   font-size: 13px;
 }
 
@@ -78,7 +78,7 @@
 
 .new-conversation-empty p {
   margin: 5px 0 10px;
-  color: var(--muted-foreground, #64716f);
+  color: var(--muted-foreground, #71717a);
   line-height: 1.65;
 }
 

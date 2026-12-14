@@ -15,7 +15,7 @@
 }
 .account-usage-heading p {
   margin-top: 6px;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -29,7 +29,7 @@
 .account-usage-group + .account-usage-group {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid var(--color-border, #e3e8e7);
+  border-top: 1px solid var(--color-border, #e4e4e7);
 }
 .account-usage-group h3 {
   font-size: 13px;
@@ -37,7 +37,7 @@
 }
 .account-usage-description {
   margin-top: 5px;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -55,28 +55,28 @@
   line-height: 1.5;
 }
 .account-usage-label {
-  color: var(--color-foreground, #182423);
+  color: var(--color-foreground, #27272a);
 }
 .account-usage-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 550;
-  color: var(--color-foreground, #182423);
+  color: var(--color-foreground, #27272a);
 }
 .account-usage-track {
   height: 4px;
   overflow: hidden;
-  background: var(--color-muted, #f1f5f4);
-  border-radius: 3px;
+  background: var(--color-muted, #f4f4f5);
+  border-radius: var(--radius-inline);
 }
 .account-usage-track > span {
   display: block;
   height: 100%;
-  background: var(--color-primary, #0f766e);
+  background: var(--color-primary, var(--color-accent));
   border-radius: inherit;
 }
 .account-usage-remaining {
   margin-top: 4px;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -88,26 +88,26 @@
 }
 .account-usage-reset {
   margin-top: 14px;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   font-size: 12px;
   line-height: 1.5;
 }
 .account-usage-details {
   margin-top: 16px;
-  border-top: 1px solid var(--color-border, #e3e8e7);
+  border-top: 1px solid var(--color-border, #e4e4e7);
   padding-top: 12px;
   font-size: 12px;
   line-height: 1.65;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .account-usage-details summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--color-foreground, #182423);
+  color: var(--color-foreground, #27272a);
   padding: 3px 0;
 }
 .account-usage-details summary:hover {
-  color: var(--color-primary, #0f766e);
+  color: var(--color-primary, var(--color-accent));
 }
 .account-usage-details > div {
   margin-top: 10px;
@@ -115,7 +115,7 @@
   gap: 8px;
 }
 .account-usage-empty {
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   font-size: 13px;
   line-height: 1.65;
 }

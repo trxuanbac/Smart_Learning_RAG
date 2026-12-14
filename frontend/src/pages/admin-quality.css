@@ -94,7 +94,7 @@
 .quality-chart-track span {
   display: block;
   height: 0.4rem;
-  border-radius: 2px;
+  border-radius: var(--radius-inline);
 }
 .quality-chart-answer {
   background: var(--color-primary);

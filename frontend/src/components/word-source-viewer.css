@@ -15,7 +15,7 @@
 .word-original-heading > svg {
   flex-shrink: 0;
   margin-top: 0.15rem;
-  color: var(--color-primary, #0f766e);
+  color: var(--color-primary, var(--color-accent));
 }
 .word-original-heading > div {
   flex: 1;
@@ -28,10 +28,10 @@
   margin-top: 0.2rem;
   overflow-wrap: anywhere;
   font-size: 0.8rem;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .word-original-format {
-  border: 1px solid var(--color-border, #e3e8e7);
+  border: 1px solid var(--color-border, #e4e4e7);
   border-radius: 0.3rem;
   padding: 0.15rem 0.35rem;
   font-size: 0.65rem;
@@ -41,7 +41,7 @@
   margin-block: 0.75rem;
   font-size: 0.8rem;
   line-height: 1.65;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .word-original-file .button {
   min-height: 2.75rem;
@@ -49,7 +49,7 @@
 .word-original-pagination {
   margin-top: 0.65rem;
   font-size: 0.75rem;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .word-original-error {
   margin-top: 0.65rem;
@@ -65,7 +65,7 @@
   margin-top: 0.65rem;
 }
 .word-extracted-text {
-  border-top: 1px solid var(--color-border, #e3e8e7);
+  border-top: 1px solid var(--color-border, #e4e4e7);
 }
 .word-extracted-text > summary {
   cursor: pointer;
@@ -74,10 +74,10 @@
   font-weight: 500;
 }
 .word-extracted-text > summary:hover {
-  background: var(--color-muted, #f1f5f4);
+  background: var(--color-muted, #f4f4f5);
 }
 .word-extracted-text > summary:focus-visible {
-  outline: 2px solid var(--color-primary, #0f766e);
+  outline: 2px solid var(--color-primary, var(--color-accent));
   outline-offset: -3px;
 }
 .word-source-toolbar {
@@ -87,7 +87,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
   font-size: 0.8rem;
 }
 .word-source-toolbar label {
@@ -102,7 +102,7 @@
 .word-source-note {
   padding: 0.75rem 1rem;
   font-size: 0.75rem;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   line-height: 1.6;
 }
 .word-source-segments {
@@ -115,13 +115,13 @@
 .word-source-segment {
   margin-bottom: 0.75rem;
   padding: 0.85rem;
-  border: 1px solid var(--color-border, #e3e8e7);
+  border: 1px solid var(--color-border, #e4e4e7);
   border-radius: 0.5rem;
   scroll-margin: 0.75rem;
 }
 .word-source-segment h3 {
   font-size: 0.75rem;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
   margin-bottom: 0.5rem;
 }
 .word-source-segment p {
@@ -131,8 +131,8 @@
   line-height: 1.7;
 }
 .word-source-segment.is-cited {
-  border-color: var(--color-primary, #0f766e);
-  background: var(--color-muted, #f1f5f4);
+  border-color: var(--color-primary, var(--color-accent));
+  background: var(--color-muted, #f4f4f5);
 }
 .source-preview .word-source-viewer {
   max-height: 65dvh;

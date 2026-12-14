@@ -21,13 +21,13 @@
   justify-content: center;
   cursor: col-resize;
   touch-action: none;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
 }
 .evidence-split-grip {
   width: 4px;
   height: 44px;
   border-radius: 999px;
-  background: #d5e2dd;
+  background: #e4e4e7;
   transition:
     background 150ms ease,
     height 150ms ease;
@@ -36,7 +36,7 @@
 .evidence-split-resizer:focus-visible .evidence-split-grip,
 .chat-evidence-layout.is-resizing .evidence-split-grip {
   height: 64px;
-  background: #0f766e;
+  background: var(--color-accent);
 }
 .evidence-quick-switcher {
   display: flex;
@@ -44,8 +44,8 @@
   gap: 6px;
   overflow-x: auto;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border, #e3e8e7);
-  background: #f8fbfa;
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
+  background: #fafafa;
   scrollbar-width: thin;
 }
 .evidence-quick-chip {
@@ -55,10 +55,10 @@
   flex-shrink: 0;
   min-height: 27px;
   padding: 3px 9px;
-  border: 1px solid #d7e4df;
+  border: 1px solid #e4e4e7;
   border-radius: 999px;
   background: #ffffff;
-  color: #365049;
+  color: #52525b;
   font-size: 11px;
   font-weight: 550;
   transition:
@@ -68,11 +68,11 @@
 }
 .evidence-quick-chip:hover:not(:disabled) {
   background: #edf7f3;
-  border-color: #9ec8bb;
+  border-color: #d4d4d8;
 }
 .evidence-quick-chip.active {
-  background: #0f766e;
-  border-color: #0d665f;
+  background: var(--color-accent);
+  border-color: var(--color-accent-border);
   color: #ffffff;
   font-weight: 600;
 }
@@ -90,8 +90,8 @@
   height: calc(100dvh - 126px);
   min-height: 500px;
   overflow: auto;
-  border: 1px solid var(--color-border, #e3e8e7);
-  border-radius: 9px;
+  border: 1px solid var(--color-border, #e4e4e7);
+  border-radius: var(--radius-control);
   background: var(--color-card, #fff);
 }
 .pdf-evidence-header {
@@ -99,7 +99,7 @@
   top: 0;
   z-index: 2;
   background: var(--color-card, #fff);
-  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
   padding: 12px;
   display: flex;
   align-items: center;
@@ -120,7 +120,7 @@
   align-items: center;
   gap: 2px;
   padding: 8px;
-  border-bottom: 1px solid var(--color-border, #e3e8e7);
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
 }
 .pdf-toolbar .button {
   padding: 6px;
@@ -163,16 +163,16 @@
 .pdf-match-note {
   line-height: 1.6;
   padding: 8px 12px;
-  border-top: 1px solid var(--color-border, #e3e8e7);
+  border-top: 1px solid var(--color-border, #e4e4e7);
 }
 .pdf-source-excerpt {
   padding: 12px;
-  border-top: 1px solid var(--color-border, #e3e8e7);
+  border-top: 1px solid var(--color-border, #e4e4e7);
   font-size: 12px;
 }
 .pdf-source-excerpt summary {
   cursor: pointer;
-  color: var(--color-primary, #0f766e);
+  color: var(--color-primary, var(--color-accent));
   font-weight: 600;
 }
 .pdf-source-excerpt p {
@@ -206,7 +206,7 @@
 }
 .summary-range label {
   font-size: 11px;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .summary-range .button {
   min-height: 32px;
@@ -253,7 +253,7 @@
   touch-action: pan-x pan-y;
 }
 .pdf-page-scroll:focus-visible {
-  outline: 2px solid var(--color-primary, #0f766e);
+  outline: 2px solid var(--color-primary, var(--color-accent));
   outline-offset: -2px;
 }
 .pdf-fit-page:not(.pdf-continuous) .pdf-page-scroll {
@@ -266,8 +266,8 @@
   bottom: 12px;
   left: 12px;
   padding: 6px 9px;
-  border: 1px solid var(--color-border, #e3e8e7);
-  border-radius: 4px;
+  border: 1px solid var(--color-border, #e4e4e7);
+  border-radius: var(--radius-inline);
   background: var(--color-card, #fff);
   pointer-events: none;
 }
@@ -275,16 +275,16 @@
   height: 18px;
   width: 1px;
   margin-inline: 4px;
-  background: var(--color-border, #e3e8e7);
+  background: var(--color-border, #e4e4e7);
 }
 .pdf-zoom-value {
   min-width: 44px;
   text-align: center;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--color-muted-foreground, #64716f);
+  color: var(--color-muted-foreground, #71717a);
 }
 .pdf-toolbar [aria-pressed="true"] {
-  background: var(--color-muted, #eff4f3);
-  color: var(--color-foreground, #18302b);
+  background: var(--color-muted, #f4f4f5);
+  color: var(--color-foreground, #27272a);
 }

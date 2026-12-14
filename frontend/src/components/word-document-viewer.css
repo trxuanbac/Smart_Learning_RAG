@@ -6,7 +6,7 @@
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--color-card);
 }
 .word-document-toolbar {
@@ -54,7 +54,7 @@
   padding: 12px 14px;
   overflow-y: auto;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--color-card);
   box-shadow: 0 8px 24px #10261e24;
   font-size: 12px;
