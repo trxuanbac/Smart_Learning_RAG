@@ -91,6 +91,8 @@ jobs:
           cache-dependency-path: smart-learning-rag/frontend/package-lock.json
       - name: Install exact frontend lock
         run: npm ci
+      - name: Lint and format check
+        run: npm run lint && npm run format:check
       - name: Unit tests
         run: npm test
       - name: Type check and build
