@@ -79,7 +79,10 @@ def _inside(root: Path, target: Path | str, label: str) -> Path:
 
 def _selected(relative: Path, *, directory: bool = False) -> bool:
     parts = relative.parts
-    if not parts or any(part in EXCLUDED_COMPONENTS or part.startswith(".graduation-build-") for part in parts):
+    # ".venv*" also covers renamed or backup virtualenvs such as ".venv.old".
+    if not parts or any(
+        part in EXCLUDED_COMPONENTS or part.startswith((".graduation-build-", ".venv")) for part in parts
+    ):
         return False
     if parts[:2] == ("docs", "submission"):
         return False

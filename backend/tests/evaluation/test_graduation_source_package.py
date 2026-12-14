@@ -88,7 +88,7 @@ def test_excludes_secrets_uploads_dependencies_caches_and_generated_archives(pro
         "backend/data/uploads/course.pdf", "backend/data/uploads/innocent.csv",
         "backend/data/research/runtime/run.json", "backend/data/research/results/private.csv",
         "backend/data/research/evaluation/not-approved.csv", "backend/data/chroma/index.bin",
-        "backend/.venv/lib/site.py", "backend/.runtime/python/bin/python3.12", "frontend/node_modules/library/index.js", "frontend/dist/index.html",
+        "backend/.venv/lib/site.py", "backend/.venv.old/lib/site.py", "backend/.runtime/python/bin/python3.12", "frontend/node_modules/library/index.js", "frontend/dist/index.html",
         "frontend/test-results/state.json", "frontend/playwright-report/index.html", "backend/.pytest_cache/state",
         "backend/app/__pycache__/main.pyc", ".git/config", "docs/submission/thesis.docx",
         "docs/submission/defense.pptx", "docs/submission/thesis.pdf", "docs/submission/previous-source.zip",
