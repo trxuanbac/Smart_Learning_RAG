@@ -30,13 +30,13 @@ Gói mã nguồn **không** chứa `.env`, khoá API, mật khẩu, PDF người
 
 ## 3. Dựng lại luận văn, slide và gói mã nguồn
 
-Yêu cầu Pandoc và Chromium, xem chi tiết tại [thesis/BUILD.md](thesis/BUILD.md). Chạy từ gốc repository:
+Chạy từ gốc repository (chi tiết tại [thesis/BUILD.md](thesis/BUILD.md)):
 
 ```bash
-backend/.venv/bin/python backend/scripts/render_thesis_figures.py
-backend/.venv/bin/python backend/scripts/assemble_graduation_manuscript.py
-backend/.venv/bin/python backend/scripts/build_graduation_documents.py --pdf
-backend/.venv/bin/python backend/scripts/package_graduation_source.py
+make pandoc       # một lần, nếu máy chưa có pandoc trên PATH
+make e2e-install  # một lần, Chromium dùng để in PDF
+make thesis       # hình, bản thảo gộp, DOCX/HTML/PDF và slide vào docs/submission/
+make package      # gói mã nguồn
 ```
 
 Lệnh cuối tạo lại `smart-learning-rag-source.zip` và `source_manifest.json`. Chạy lại mỗi khi mã nguồn hoặc tài liệu thay đổi để manifest khớp với bản nộp.
@@ -46,7 +46,7 @@ Lệnh cuối tạo lại `smart-learning-rag-source.zip` và `source_manifest.j
 1. **Khớp cấu trúc với đề cương.** Đề cương đã duyệt có 4 chương; bản thảo hiện có 6 chương (`thesis/chapters/01`–`06`). Gộp lại theo đúng mục 1.1–4.4 của đề cương.
 2. **Chấm điểm câu trả lời (mục 4.3 đề cương).** Các cột `correctness_score`, `faithfulness_score`, `citation_score` trong [holdout_v2/answer_evaluation.csv](research/results-study-v2/holdout_v2/answer_evaluation.csv) còn trống. Chấm 24 câu trong phạm vi theo thang 0–2, nên có người chấm thứ hai để tính độ đồng thuận.
 3. **Duyệt bộ câu hỏi.** Nhờ người có chuyên môn duyệt phiếu ở mục 2; ghi rõ người duyệt và ngày.
-4. **Dựng lại tài liệu** bằng lệnh ở mục 3, sau đó mở Word cập nhật mục lục (F9), kiểm tra hình, bảng, số trang; mở PowerPoint chạy thử trình chiếu.
+4. **Dựng lại tài liệu** bằng `make thesis` và `make package`, sau đó mở Word cập nhật mục lục (F9), kiểm tra hình, bảng, số trang; mở PowerPoint chạy thử trình chiếu.
 5. **Diễn tập bảo vệ** theo [kịch bản demo](defense/demo_script.md).
 
 ## 5. Chạy ứng dụng

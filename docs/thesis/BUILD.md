@@ -18,12 +18,13 @@ backend/.venv/bin/python backend/scripts/assemble_graduation_manuscript.py
 ```
 
 Bản ghép giữ nguyên chương gốc và thay sơ đồ Mermaid bằng ảnh đã render.
-Trên máy hiện tại, Pandoc có tại `/opt/anaconda3/bin/pandoc`. Có thể chỉ định rõ
-đường dẫn và tạo thêm PDF:
+Script tìm Pandoc theo thứ tự: tham số `--pandoc`, `pandoc` trên PATH, rồi
+`backend/.runtime/pandoc` (tải bằng `make pandoc`). Tạo DOCX/HTML/PDF và slide:
 
 ```bash
-backend/.venv/bin/python backend/scripts/build_graduation_documents.py \
-  --pandoc /opt/anaconda3/bin/pandoc --pdf
+make thesis
+# tương đương lệnh trên cộng:
+backend/.venv/bin/python backend/scripts/build_graduation_documents.py --pdf
 ```
 
 Kết quả mặc định trong `docs/submission/`:

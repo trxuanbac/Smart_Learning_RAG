@@ -13,7 +13,7 @@ PW_PATH  := $(CURDIR)/backend/data/playwright
         db-up db-down db-logs db-shell migrate seed \
         dev backend frontend \
         lint format typecheck test test-backend test-backend-db test-frontend test-e2e e2e-install check \
-        audit-contract lock thesis package clean
+        audit-contract lock pandoc thesis package clean
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -119,6 +119,27 @@ lock: ## Re-resolve backend/requirements-dev.lock after editing requirements*.tx
 	$(UV) pip sync --python $(PY) backend/requirements-dev.lock
 
 # ---------------------------------------------------------------- thesis
+
+PANDOC_VERSION := 3.6.4
+PANDOC_DIR     := backend/.runtime/pandoc
+
+pandoc: ## Download Pandoc into backend/.runtime/pandoc (for 'make thesis' when pandoc is not on PATH)
+	@if command -v pandoc >/dev/null || find $(PANDOC_DIR) -path '*/bin/pandoc' 2>/dev/null | grep -q .; then \
+	  echo "Pandoc already available."; exit 0; fi; \
+	case "$$(uname -s)-$$(uname -m)" in \
+	  Darwin-arm64)  asset=pandoc-$(PANDOC_VERSION)-arm64-macOS.zip ;; \
+	  Darwin-x86_64) asset=pandoc-$(PANDOC_VERSION)-x86_64-macOS.zip ;; \
+	  Linux-x86_64)  asset=pandoc-$(PANDOC_VERSION)-linux-amd64.tar.gz ;; \
+	  Linux-aarch64) asset=pandoc-$(PANDOC_VERSION)-linux-arm64.tar.gz ;; \
+	  *) echo "Unsupported platform: install pandoc from https://pandoc.org/installing.html"; exit 1 ;; \
+	esac; \
+	mkdir -p $(PANDOC_DIR)/.download && \
+	curl -fsSL -o "$(PANDOC_DIR)/.download/$$asset" "https://github.com/jgm/pandoc/releases/download/$(PANDOC_VERSION)/$$asset" && \
+	case "$$asset" in \
+	  *.zip) unzip -qo "$(PANDOC_DIR)/.download/$$asset" -d $(PANDOC_DIR) ;; \
+	  *) tar -xzf "$(PANDOC_DIR)/.download/$$asset" -C $(PANDOC_DIR) ;; \
+	esac && \
+	find $(PANDOC_DIR) -path '*/bin/pandoc' -exec {} --version \; | head -1
 
 thesis: ## Rebuild thesis (DOCX/PDF/HTML) and defense slides into docs/submission/
 	$(PY) backend/scripts/render_thesis_figures.py
