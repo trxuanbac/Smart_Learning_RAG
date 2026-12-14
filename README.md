@@ -50,54 +50,51 @@ flowchart LR
 
 ---
 
-## 4. Hướng dẫn cài đặt và chạy nhanh (Local Development)
+## 4. Cài đặt và chạy (Local Development)
 
-### Yêu cầu môi trường
-- Python `3.12+`
-- PostgreSQL `16+` (hoặc PostgreSQL 18 cục bộ)
-- Node.js `22.13+` hoặc `24+`
+### Yêu cầu
+| Công cụ | Phiên bản | Ghi chú |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/) | 0.13+ | Tự tải Python 3.12 và cài thư viện theo `backend/requirements-dev.lock` |
+| Node.js / npm | 24 (xem `.nvmrc`) | |
+| Docker Desktop | 29+ | Chạy PostgreSQL 18 qua `docker-compose.dev.yml` |
+| GNU Make | có sẵn trên macOS/Linux | `make help` liệt kê mọi lệnh |
 
-### Bước 1: Khởi tạo Backend & Cơ sở dữ liệu
+Cài uv nếu chưa có: `curl -LsSf https://astral.sh/uv/install.sh | sh` (cài vào `~/.local/bin`; Makefile tự tìm ở đó).
+
+### Lần đầu
 ```bash
-cd backend
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-
-# Chỉ sao chép nếu chưa có tệp .env
-cp -n .env.example .env
-# Điền DATABASE_URL, JWT_SECRET_KEY và GEMINI_API_KEY (hoặc OPENAI_API_KEY) trong backend/.env
-
-.venv/bin/alembic upgrade head
-.venv/bin/python scripts/seed_dev_data.py
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+make setup   # tạo .env, cài backend/.venv + node_modules, bật git hooks, chạy PostgreSQL, migrate
+make seed    # tạo tài khoản demo admin/lecturer/student@example.com
+make dev     # backend :8000 + frontend :5173, Ctrl+C dừng cả hai
 ```
 
-### Bước 2: Khởi động Frontend
-> **Lưu ý Google OAuth:** Truy cập giao diện qua `http://localhost:5173` (không dùng `127.0.0.1:5173` khi đăng nhập Google để khớp Authorized JavaScript Origins).
+- `make setup` tạo `backend/.env` từ `.env.example` với `JWT_SECRET_KEY` và `DEV_SEED_PASSWORD` ngẫu nhiên (mode 600) và **không bao giờ ghi đè** tệp đã có. Mật khẩu tài khoản demo là giá trị `DEV_SEED_PASSWORD` trong tệp này.
+- Muốn có câu trả lời từ LLM: điền `GEMINI_API_KEY` (hoặc `LLM_PROVIDER=openai` + `OPENAI_API_KEY`) vào `backend/.env`, xem [GEMINI_SETUP](docs/GEMINI_SETUP.md). Truy xuất tài liệu vẫn chạy khi chưa có key.
+- PostgreSQL chạy trong Docker ở `127.0.0.1:55432`, dữ liệu nằm trong volume `smart-learning-rag-dev_dev_postgres_data`. `make db-down` dừng nhưng giữ dữ liệu; `make db-shell` mở psql.
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
+### Địa chỉ
+| | URL |
+|---|---|
+| Giao diện | http://localhost:5173 (dùng `localhost`, không dùng `127.0.0.1`, khi đăng nhập Google) |
+| API health | http://127.0.0.1:8000/health |
+| Swagger | http://127.0.0.1:8000/api/v1/docs |
 
 ---
 
-## 5. Kiểm thử & Kiểm định hợp đồng dự án
+## 5. Kiểm thử và chất lượng mã
 
 ```bash
-# Kiểm định 63 mục kiến trúc & đặt tên theo PROJECT_CONTRACT.md
-backend/.venv/bin/python backend/scripts/audit_project_contract.py
-
-# Chạy kiểm thử Backend (RAG, Nghiệp vụ, Phân quyền học phần, Đánh giá)
-backend/.venv/bin/pytest backend/tests -q
-
-# Chạy kiểm thử Frontend & kiểm tra kiểu TypeScript + Build sản phẩm
-cd frontend
-npx tsc --noEmit
-npm test -- --run
-npm run build
+make check            # lint (ruff, ESLint, Prettier) + typecheck + audit hợp đồng 63 mục + unit test
+make test-backend-db  # test nghiệp vụ trên PostgreSQL thật (DB smart_learning_rag_test)
+make e2e-install      # một lần: tải Chromium cho Playwright
+make test-e2e         # toàn bộ E2E với backend test riêng ở :8123 (cần cổng 5173 trống)
+make format           # tự sửa lint và định dạng
 ```
+
+Git hook `pre-commit` (bật bởi `make setup`) chặn commit tệp `.env`/khóa bí mật và chạy ruff, Prettier, ESLint trên tệp đã stage. Sau khi sửa `backend/requirements*.txt`, chạy `make lock` rồi `make backend-install`.
+
+Kết quả kiểm chứng ngày 14/12/2026: backend 1982 passed / 1 skipped; business trên PostgreSQL 647 passed; frontend Vitest 549 passed; Playwright E2E 214 passed.
 
 ---
 

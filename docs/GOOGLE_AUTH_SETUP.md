@@ -35,12 +35,13 @@ Giữ nguyên JWT_SECRET_KEY, DATABASE_URL và API key hiện tại. Giá trị 
 Từ thư mục project:
 
 ```bash
-cd backend
-.venv/bin/python -m pip install -r requirements.txt
+make backend-install
 # Dừng backend và sao lưu trước migration trên database đang có dữ liệu.
-.venv/bin/python -m alembic upgrade head
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+make migrate
+make dev
 ```
+
+Mở giao diện bằng http://localhost:5173 (origin đã khai báo trong Google Cloud Console).
 
 Migration `8b13f6a29c40` thêm `users.google_subject`, cho phép `password_hash` null ở tài khoản chỉ dùng Google và bắt buộc có ít nhất một phương thức đăng nhập. Không thay ID/email/hash/quyền của tài khoản hiện tại, không tạo bảng thứ chín. Downgrade bị chặn nếu đã có tài khoản liên kết Google, tránh xóa phương thức đăng nhập. Xem [sao lưu](BACKUP_RESTORE.md) trước khi thao tác database thật.
 

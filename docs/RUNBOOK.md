@@ -1,50 +1,22 @@
 # Exact commands — local, tests, research, Docker
 
-Chạy từ repo `smart-learning-rag`. Cần Python3.12, Node24/npm và PostgreSQL. Workspace hiện dùng PostgreSQL riêng127.0.0.1:55432; backend/.env hiện hữu giữ nguyên, không overwrite bằng ví dụ5432. Không hiển thị .env hoặc secrets trong slide/log.
+Chạy từ thư mục gốc repo. Cần uv, Node 24/npm và Docker (xem README mục 4). Không hiển thị `.env` hoặc secrets trong slide/log.
 
-## Backend setup — terminal1
-
-Đợt nâng cấp trả lời giữ nguyên PDF/index hiện có. Khởi động backend mới rồi mở
-lại frontend để dùng **Tóm tắt tài liệu**; không cần upload/reindex chỉ vì thay
-prompt hoặc giao diện. Local Gemini dùng `LLM_MAX_OUTPUT_TOKENS=8192` và
-`GEMINI_THINKING_LEVEL=low`; xem [GEMINI_SETUP](GEMINI_SETUP.md). Mở hội thoại
-bằng tài khoản sở hữu: UI chat hiện dành cho STUDENT/LECTURER, ADMIN dùng trang
-quản trị/nghiên cứu. Nghiệm thu trả lời ghi kiểm
-tra thực tế và giới hạn hiện tại.
+## Chạy local
 
 ```bash
-cd /Users/chuoi/DATN/smart-learning-rag/backend
-# Chỉ tạo nếu chưa có venv.
-test -d .venv || python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-# Optional lint tools:
-python -m pip install -r requirements-dev.txt
-test -f .env || cp .env.example .env
-# Sửa backend/.env: DATABASE_URL, JWT_SECRET_KEY; key/model LLM theo GEMINI_SETUP.md.
-alembic upgrade head
-# Chỉ development: đặt DEV_SEED_PASSWORD trong .env trước lệnh này.
-python scripts/seed_dev_data.py
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+make setup   # một lần: .env, backend/.venv (uv, Python 3.12), node_modules, git hooks, PostgreSQL Docker :55432, migrate
+make seed    # tài khoản demo; mật khẩu = DEV_SEED_PASSWORD trong backend/.env
+make dev     # backend :8000 (reload) + frontend :5173
 ```
 
-Sinh JWT cục bộ bằng `python -c "import secrets; print(secrets.token_urlsafe(48))"`, dán vào backend/.env và giữ kín. Không dùng key ví dụ/test fixture. Seed tạo admin@example.com, lecturer@example.com, student@example.com và catalog development, không tự đổi password/role account hiện hữu, không chạy production. Password lấy DEV_SEED_PASSWORD, không có password mặc định trong source. Nếu cần khởi động lại cluster riêng workspace sau reboot: `pg_ctl -D data/postgres -l data/postgres/server.log -o '-h 127.0.0.1 -p 55432 -k /tmp' start` từ backend, chỉ khi `pg_ctl -D data/postgres status` xác nhận chưa chạy. Không initdb/reset cluster đã có.
+Chạy riêng từng phần: `make db-up`, `make migrate`, `make backend`, `make frontend`. Sau khi máy khởi động lại chỉ cần `make dev` (tự `db-up`).
 
-Để dùng Google Gemini, sửa `.env` hiện có với `LLM_PROVIDER=gemini`,
-`GEMINI_API_KEY` và `LLM_MODEL_NAME`, rồi khởi động lại backend. Không cần
-`OPENAI_API_KEY` cho provider này. Xem [GEMINI_SETUP](GEMINI_SETUP.md) để chọn ID
-model và xử lý cấu hình; retrieval không gọi LLM.
+Mở http://localhost:5173; Swagger http://127.0.0.1:8000/api/v1/docs; health http://127.0.0.1:8000/health.
 
-Frontend terminal2:
+`make setup` sinh `JWT_SECRET_KEY` và `DEV_SEED_PASSWORD` ngẫu nhiên, không ghi đè `.env` đã có. Seed tạo admin@example.com, lecturer@example.com, student@example.com và catalog development, không đổi password/role tài khoản hiện hữu, không dùng cho production.
 
-```bash
-cd /Users/chuoi/DATN/smart-learning-rag/frontend
-npm ci
-test -f .env || cp .env.example .env
-npm run dev
-```
-
-Mở http://127.0.0.1:5173; Swagger http://127.0.0.1:8000/docs; health http://127.0.0.1:8000/health. Cần PostgreSQL chạy (terminal/service riêng nếu không Compose).
+Để dùng Google Gemini, sửa `backend/.env` với `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` và `LLM_MODEL_NAME`, rồi khởi động lại backend. Local dùng `LLM_MAX_OUTPUT_TOKENS=8192` và `GEMINI_THINKING_LEVEL=low`; xem [GEMINI_SETUP](GEMINI_SETUP.md). Retrieval không gọi LLM. UI chat dành cho STUDENT/LECTURER; ADMIN dùng trang quản trị/nghiên cứu.
 
 ## Upload PDF nền, migration và phục hồi hàng đợi
 
@@ -77,36 +49,17 @@ backend/.venv/bin/python backend/scripts/restore_data.py \
 
 Tên archive trong lệnh restore phải được thay bằng tệp backup đã tạo thực tế. `pg_dump`/`pg_restore` phải có trên PATH. Backup gồm PostgreSQL custom dump, uploads, Chroma, research runtime và manifest SHA-256; tệp mode 0600 ở `backend/data/backups`, không đưa vào source package. Restore chỉ chấp nhận directory cô lập rỗng và database chuyên dụng rỗng có tên `*_restore` hoặc `*_test`; từ chối live DB/storage, kiểm tra toàn archive trước khi ghi đích và remap `documents.file_path` sang uploads mới. Không đổi traffic hoặc config live. Xem [BACKUP_RESTORE](BACKUP_RESTORE.md) cho giới hạn, URL file, xác thực archive, kiểm chứng sau restore và xử lý lỗi.
 
-## Tests — terminal3
+## Tests
 
 ```bash
-cd /Users/chuoi/DATN/smart-learning-rag/backend
-.venv/bin/python -m pytest -q
-.venv/bin/python -m ruff check app scripts
-.venv/bin/python -m pip check
-.venv/bin/python scripts/audit_project_contract.py --write-reports
-# Chỉ DB *_test riêng đã tạo; fixtures tạo/drop schema tạm, không main DB.
-BUSINESS_TEST_DATABASE_URL=postgresql+psycopg://smart_learning_rag@127.0.0.1:55432/smart_learning_rag_test .venv/bin/python -m pytest tests/business -q
-cd ../frontend
-npm test
-npm run build
+make check            # ruff, ESLint, Prettier, tsc, audit hợp đồng, pytest, Vitest
+make test-backend-db  # tests/business trên DB smart_learning_rag_test (fixtures tạo/drop schema tạm)
+make e2e-install      # một lần: Chromium vào backend/data/playwright
+make test-e2e         # Playwright đầy đủ, gồm hai ca real backend
+make test-e2e ARGS=e2e/backend.spec.ts   # chỉ một spec
 ```
 
-Browser đầy đủ cần harness TEST-ONLY ở terminal riêng, không thay server app và không trỏ vào main DB:
-
-```bash
-cd /Users/chuoi/DATN/smart-learning-rag/backend
-# Database browser_test phải tồn tại và được migrate; không đổi tên này thành main DB.
-DATABASE_URL=postgresql+psycopg://smart_learning_rag@127.0.0.1:55432/smart_learning_rag_browser_test .venv/bin/alembic upgrade head
-.venv/bin/python -m tests.browser_server
-```
-
-```bash
-cd /Users/chuoi/DATN/smart-learning-rag/frontend
-RUN_REAL_BACKEND=1 BROWSER_TEST_API_URL=http://127.0.0.1:8123/api/v1 VITE_API_BASE_URL=http://127.0.0.1:8123/api/v1 PLAYWRIGHT_BROWSERS_PATH=../backend/data/playwright npm run test:e2e
-```
-
-Workspace đã cài browser ở đường dẫn trên. Máy mới cài bằng `PLAYWRIGHT_BROWSERS_PATH=../backend/data/playwright npx playwright install chromium` từ frontend. Dừng frontend dev5173 trước browser suite để Playwright tạo đúng server với VITE_API_BASE_URL test. Harness reset **chỉ browser_test**, fixture LLM mock có nhãn. Restart harness trước chạy lại cả suite để reset candidate role/catalog; Ctrl+C dừng sau test. Chạy `npm run test:e2e` không RUN_REAL_BACKEND chỉ chạy ca fixture HTTP và bỏ qua hai ca real backend; không báo “full E2E pass” từ lượt đó.
+`make test-e2e` (script `scripts/run_e2e.sh`) migrate DB `smart_learning_rag_browser_test`, khởi động harness TEST-ONLY `tests.browser_server` ở :8123 (fixture LLM mock có nhãn), rồi chạy Playwright với Vite proxy `/api/v1` tới harness để trình duyệt đọc được header `X-Total-Count`. Script yêu cầu cổng 5173 trống (dừng `make dev` trước), tự dừng harness và khôi phục ảnh `docs/verification` sau khi chạy. Hai database test được tạo tự động lần đầu container khởi động (`deploy/dev-postgres-init`).
 
 ## Research Web — PDF đã upload
 

@@ -105,8 +105,8 @@ test-frontend: ## Frontend unit tests (Vitest)
 e2e-install: ## Download the Playwright Chromium browser (once)
 	cd frontend && PLAYWRIGHT_BROWSERS_PATH=$(PW_PATH) npx playwright install chromium
 
-test-e2e: ## Full browser E2E suite against an isolated test backend (port 8123)
-	@scripts/run_e2e.sh
+test-e2e: ## Full browser E2E suite against an isolated test backend (port 8123); ARGS=<spec> to filter
+	@scripts/run_e2e.sh $(ARGS)
 
 audit-contract: ## Verify the fixed project contract (63 items)
 	$(PY) backend/scripts/audit_project_contract.py
