@@ -1,5 +1,6 @@
 /** Native-first Word coverage; real PNGs contain only synthetic test paragraphs. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import type {
@@ -318,7 +319,7 @@ async function contained(page: Page, dialog: Locator) {
   ).toBeGreaterThan(250);
 }
 async function screenshot(page: Page, name: string) {
-  const directory = "/private/tmp/smart-learning-rag-native-word-browser";
+  const directory = `${tmpdir()}/smart-learning-rag-native-word-browser`;
   await mkdir(directory, { recursive: true });
   await page.screenshot({ path: `${directory}/${name}.png` });
 }

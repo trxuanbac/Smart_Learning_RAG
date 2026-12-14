@@ -6,6 +6,8 @@ export default defineConfig({
   // GitHub annotations so each failing test is visible on the run page.
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["line"]] : "list",
+  // Shared runners render the first PDF/DOCX of a worker slowly under load.
+  expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   use: {
     baseURL: "http://127.0.0.1:5173",
     headless: true,

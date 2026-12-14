@@ -1,5 +1,6 @@
 /** Compact controls in the explicit approximate Word renderer; synthetic OOXML and intercepted APIs only. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { tmpdir } from "node:os";
 import { mkdir } from "node:fs/promises";
 import type { Document, User } from "../src/types/domain";
 import { learningDocx, wordFixtureTitle } from "./wordFixture";
@@ -35,7 +36,7 @@ const document: Document = {
 };
 const notice =
   "Bố cục xem trước có thể khác ứng dụng Word. Số trang vật lý chưa được xác minh.";
-const evidence = "/private/tmp/smart-learning-rag-word-toolbar-layout";
+const evidence = `${tmpdir()}/smart-learning-rag-word-toolbar-layout`;
 
 type State = { reads: string[]; unexpected: string[]; mutations: string[] };
 const fixtures = new WeakMap<Page, State>();

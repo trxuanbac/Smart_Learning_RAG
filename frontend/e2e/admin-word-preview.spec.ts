@@ -1,5 +1,6 @@
 /** Explicit approximate Word renderer coverage after native-preview failure and user opt-in. All files/APIs are synthetic. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { tmpdir } from "node:os";
 import { mkdir, readFile } from "node:fs/promises";
 import type { Document, User } from "../src/types/domain";
 import pagination from "../src/test/fixtures/word-pagination-docx.json" with { type: "json" };
@@ -309,7 +310,7 @@ async function noOverflow(page: Page, surface: Locator) {
 }
 
 async function screenshot(page: Page, name: string) {
-  const directory = "/private/tmp/smart-learning-rag-word-preview";
+  const directory = `${tmpdir()}/smart-learning-rag-word-preview`;
   await mkdir(directory, { recursive: true });
   await page.screenshot({ path: `${directory}/${name}.png` });
 }
@@ -399,7 +400,7 @@ async function nativePaperGeometry(sheet: Locator, landscape = false) {
 }
 
 async function paginationScreenshot(page: Page, name: string) {
-  const directory = "/private/tmp/smart-learning-rag-word-breaks";
+  const directory = `${tmpdir()}/smart-learning-rag-word-breaks`;
   await mkdir(directory, { recursive: true });
   await page.screenshot({ path: `${directory}/${name}.png` });
 }

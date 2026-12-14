@@ -1,5 +1,6 @@
 /** Unified viewer acceptance: real synthetic PDF, DOCX and native PNG files; intercepted read-only APIs. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { tmpdir } from "node:os";
 import { mkdir, readFile } from "node:fs/promises";
 import type { Document, NativeWordPage, User } from "../src/types/domain";
 import { textPdf } from "./pdfFixture";
@@ -383,11 +384,11 @@ for (const viewport of [
       await expect
         .poll(() => scroller.evaluate((element) => element.scrollTop))
         .toBeGreaterThan(0);
-      await mkdir("/private/tmp/smart-learning-rag-document-viewer-redesign", {
+      await mkdir(`${tmpdir()}/smart-learning-rag-document-viewer-redesign`, {
         recursive: true,
       });
       await page.screenshot({
-        path: `/private/tmp/smart-learning-rag-document-viewer-redesign/${format.toLowerCase()}-${viewport.width}.png`,
+        path: `${tmpdir()}/smart-learning-rag-document-viewer-redesign/${format.toLowerCase()}-${viewport.width}.png`,
       });
       const downloadPromise = page.waitForEvent("download");
       await surface

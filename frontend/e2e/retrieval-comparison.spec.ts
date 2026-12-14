@@ -1,5 +1,6 @@
 /** UI fixtures only: all APIs intercepted; no model calls or research writes. */
 import { expect, test } from "@playwright/test";
+import { tmpdir } from "node:os";
 
 const strategy = {
   hit_at_1: 0,
@@ -149,7 +150,7 @@ for (const viewport of [
     ).toBeFocused();
     expect(imports).toBe(1);
     await page.screenshot({
-      path: `/tmp/smart-learning-rag-comparison-${viewport.width}.png`,
+      path: `${tmpdir()}/smart-learning-rag-comparison-${viewport.width}.png`,
       fullPage: true,
     });
     await panel
