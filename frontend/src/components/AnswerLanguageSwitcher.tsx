@@ -1,42 +1,95 @@
-import { Globe } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
+import { Check, Globe } from "lucide-react";
+import { useState } from "react";
 import { useWorkspaceAnswerLanguage } from "../contexts/AnswerLanguageContext";
+import type { AnswerLanguage } from "../types/domain";
 
-export function AnswerLanguageSwitcher() {
+const OPTIONS: Array<{ code: AnswerLanguage; label: string; badge: string }> = [
+  { code: "vi", label: "Tiếng Việt", badge: "VI" },
+  { code: "en", label: "English", badge: "EN" },
+];
+
+export function AnswerLanguageSwitcher({
+  className = "",
+}: {
+  className?: string;
+}) {
   const { answerLanguage, setAnswerLanguage, languageLocked } =
     useWorkspaceAnswerLanguage();
+  const [open, setOpen] = useState(false);
+
+  const label =
+    answerLanguage === "en" ? "Change language" : "Đổi ngôn ngữ";
+
+  function choose(code: AnswerLanguage) {
+    setAnswerLanguage(code);
+    setOpen(false);
+  }
 
   return (
-    <div
-      className="topbar-lang-switcher"
-      role="group"
-      aria-label="Đổi ngôn ngữ trả lời"
-      title={
-        answerLanguage === "en"
-          ? "Ngôn ngữ trả lời hiện tại: Tiếng Anh (English)"
-          : "Ngôn ngữ trả lời hiện tại: Tiếng Việt"
-      }
+    <Popover.Root
+      open={languageLocked ? false : open}
+      onOpenChange={(next) => {
+        if (!languageLocked) setOpen(next);
+      }}
     >
-      <Globe size={14} className="topbar-lang-icon" aria-hidden="true" />
-      <div className="topbar-lang-options">
+      <Popover.Trigger asChild>
         <button
           type="button"
-          className={`topbar-lang-btn${answerLanguage === "vi" ? " active" : ""}`}
-          aria-pressed={answerLanguage === "vi"}
+          data-no-translate="true"
+          className={`theme-toggle-button lang-icon-trigger ${className}`.trim()}
           disabled={languageLocked}
-          onClick={() => setAnswerLanguage("vi")}
+          aria-label={label}
+          title={`${label} (${answerLanguage === "en" ? "English" : "Tiếng Việt"})`}
         >
-          Tiếng Việt
+          <Globe size={15} aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className={`topbar-lang-btn${answerLanguage === "en" ? " active" : ""}`}
-          aria-pressed={answerLanguage === "en"}
-          disabled={languageLocked}
-          onClick={() => setAnswerLanguage("en")}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          data-no-translate="true"
+          className="lang-popover"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          aria-label={
+            answerLanguage === "en" ? "Select language" : "Chọn ngôn ngữ"
+          }
         >
-          English
-        </button>
-      </div>
-    </div>
+          <p className="lang-popover-caption">
+            {answerLanguage === "en"
+              ? "Language · Interface & AI"
+              : "Ngôn ngữ · Giao diện & AI"}
+          </p>
+          <div className="lang-popover-list" role="menu">
+            {OPTIONS.map((option) => {
+              const active = answerLanguage === option.code;
+              return (
+                <button
+                  key={option.code}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  disabled={languageLocked}
+                  className={`lang-popover-item${active ? " active" : ""}`}
+                  onClick={() => choose(option.code)}
+                >
+                  <span className="lang-popover-badge">{option.badge}</span>
+                  <span className="lang-popover-label">{option.label}</span>
+                  {active && (
+                    <Check
+                      size={14}
+                      className="lang-popover-check"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

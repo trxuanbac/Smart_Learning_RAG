@@ -287,7 +287,7 @@ export function SubjectsPage() {
                 <div className="row-actions">
                   {role === "STUDENT" && (
                     <Button
-                      variant={enrolled ? "outline" : "secondary"}
+                      variant={enrolled ? "outline" : "primary"}
                       disabled={
                         enrollPending === subject.id ||
                         (!enrolled &&

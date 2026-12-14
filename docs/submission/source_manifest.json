@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "archive_prefix": "smart-learning-rag/",
-  "file_count": 1336,
+  "file_count": 1342,
   "files": {
     ".env.docker.example": {
       "sha256": "40b39d21d13c81ad743de8766dcc208aa45c3ae9b155951f223b29a7e7e25787",
@@ -4260,8 +4260,8 @@
       "size_bytes": 7978
     },
     "frontend/index.html": {
-      "sha256": "830e4ec719890b3ada9c45cebc0752c8e4a1422863c1a2ebaaafd4570324a525",
-      "size_bytes": 595
+      "sha256": "4a5199621f9f3eae256717d0fb2d8a36e387f90857277785520d6f65f3f34d2e",
+      "size_bytes": 921
     },
     "frontend/nginx.conf": {
       "sha256": "7e0f1dd562a76c0dcdf6378d13052630861c3a7d0c051263b7d86290a0c5a435",
@@ -4280,16 +4280,16 @@
       "size_bytes": 418
     },
     "frontend/public/favicon.svg": {
-      "sha256": "77ab519603502b96ebd363e37af7ebcf68ae299098eec680c89097656becd625",
-      "size_bytes": 479
+      "sha256": "05f5ea32d698c573d61867bd42338c2e83ca6cb711b2fba758d4e65c669102cc",
+      "size_bytes": 482
     },
     "frontend/scripts/render_graduation_pdf.mjs": {
       "sha256": "837c36df2a41529625565b60c6643d710d768fbb06a22292628be10c304431ea",
       "size_bytes": 5915
     },
     "frontend/src/App.tsx": {
-      "sha256": "e6712fe97468ffea72fafefc0639124c2b3506fdb9a9e43f2854f1306a1543c3",
-      "size_bytes": 301
+      "sha256": "a8f719c1aba4e653d157b1c686c5b3db9f38bf6c1810a835f573ec4e45591e18",
+      "size_bytes": 445
     },
     "frontend/src/api/adminDocuments.test.ts": {
       "sha256": "82cfdcc3404121eab7dffa5ad5949491600514efa5c55f62b2fadc6f92f1694a",
@@ -4416,12 +4416,12 @@
       "size_bytes": 8069
     },
     "frontend/src/components/AnswerLanguageSwitcher.test.tsx": {
-      "sha256": "9c9b49ae7dd89dfe8dc9da0f60fdfc6b98977a058686ecd3cf331b281899bd22",
-      "size_bytes": 4978
+      "sha256": "54bd7596c4839a33562a4dc89a80d90934063066787e7ac9171aa96be8ceb05e",
+      "size_bytes": 5487
     },
     "frontend/src/components/AnswerLanguageSwitcher.tsx": {
-      "sha256": "bdbdfdcc9672a1a1993daf7e522d0820f2254896252432ce882f92e9a06271c5",
-      "size_bytes": 1354
+      "sha256": "18c3ece9b6e532134d8d3b710dac4f0271b7572d136cb2afcd2c75c480ba8f1a",
+      "size_bytes": 3103
     },
     "frontend/src/components/CatalogForms.test.tsx": {
       "sha256": "e1a00299e542055a915688d4de0159f8847182d04ae6bde619662a5ee09f3118",
@@ -4500,16 +4500,16 @@
       "size_bytes": 1667
     },
     "frontend/src/components/PdfDocumentSearch.test.tsx": {
-      "sha256": "6e21e49ea6e206bbcec733e38dcba3046109cec355b70c896b29380f71d06c39",
-      "size_bytes": 3288
+      "sha256": "6fe4504fe176149f525c10b7b007e154f7a9b50ad430bb05d75d31d58acfbcd0",
+      "size_bytes": 3403
     },
     "frontend/src/components/PdfDocumentViewer.test.tsx": {
-      "sha256": "e3e6d6d9ebf94120e0f84401bb58e6b6964ba80919c243ce04d0d4deae0fae94",
-      "size_bytes": 19271
+      "sha256": "b02d6bd265fb7ff44d474d7ca5115d3ae9b93a9e712907c62b56de2611cb605e",
+      "size_bytes": 19399
     },
     "frontend/src/components/PdfDocumentViewer.tsx": {
-      "sha256": "9215fee09b716045f3968d7c21f983b107dcbc972663533eefa40fb84e03462c",
-      "size_bytes": 18784
+      "sha256": "9711fcaf879ec7545270f2a735e95c7b6b815049fff157b48ef21116df23f6ff",
+      "size_bytes": 19139
     },
     "frontend/src/components/PdfPageCanvas.tsx": {
       "sha256": "d33bfcb7b2b797669dcdf835bffb134e76cccfe6ecf234c912d75196dfae81ce",
@@ -4540,12 +4540,12 @@
       "size_bytes": 4860
     },
     "frontend/src/components/StudyQuizStudio.test.tsx": {
-      "sha256": "7fcc59923b5db41c200fbdb8fe945be852a9e86d8b1c57e6e2a592917fd26dcd",
-      "size_bytes": 3535
+      "sha256": "f5cd2a12ed74110a0affe3d47bdbd207e8d3ffbb035a0e782e6ff6585792e328",
+      "size_bytes": 3732
     },
     "frontend/src/components/StudyQuizStudio.tsx": {
-      "sha256": "d35eebd8fdcbd28567faeb1a3186739d92d6828da087c0d9afb5c85bfabb2cf9",
-      "size_bytes": 16610
+      "sha256": "d9ade6fa36d54b7a253f5d72d21e4088533a2c0d1b52fb949ace77e2c77b50fa",
+      "size_bytes": 20140
     },
     "frontend/src/components/SubjectPolicyDialog.tsx": {
       "sha256": "21798e10d717422883897defb39a11e36385bed43e979b1908267e9f4931a1ca",
@@ -4624,8 +4624,8 @@
       "size_bytes": 6266
     },
     "frontend/src/components/account/AccountSettingsDialog.tsx": {
-      "sha256": "8cbb5306e76b6fb1946c64345dfb98fcdc4f51392d2f4a69cc7184a21128619a",
-      "size_bytes": 1875
+      "sha256": "7ffe26da9921b3ba0db4402e982b5386b7bd7d2a9d2cdd70c727aee9c5008371",
+      "size_bytes": 1812
     },
     "frontend/src/components/account/EmailVerificationRow.tsx": {
       "sha256": "f0bc07e978d56aeff589589d2305aaa275069a7e4c0bcd5aaa532271b93e073d",
@@ -4696,8 +4696,8 @@
       "size_bytes": 6394
     },
     "frontend/src/components/auth/LogoutPopover.tsx": {
-      "sha256": "2284a0f271c3807b873c12ffce291bdf284e88ecdc512bfffe96d964cf88e5c1",
-      "size_bytes": 9331
+      "sha256": "c9eb02a8359888da6264dc1d3e662352e17b3a76680ebe612922e8d3aa98accf",
+      "size_bytes": 6470
     },
     "frontend/src/components/auth/RecoveryLayout.tsx": {
       "sha256": "a6d919661772969559638503e9d3781b124fb4e109c3b797377f44f4a6f3af82",
@@ -4742,6 +4742,14 @@
     "frontend/src/components/document-viewer/document-viewer.css": {
       "sha256": "6eef2535d826d71f7dafd8142ce141d0ba80d3a38477ca7375581ec35ce47ce3",
       "size_bytes": 11629
+    },
+    "frontend/src/components/help/HelpCenterDialog.tsx": {
+      "sha256": "29d36af8a6dfba03df7dcb7dafe9fd002fe30e785626568e77cd61c661d2abd3",
+      "size_bytes": 41276
+    },
+    "frontend/src/components/help/help-center.css": {
+      "sha256": "c5980a646a92b228a98df32ba1dc681d1665623d4912bd3a58955495c3d35ecd",
+      "size_bytes": 9476
     },
     "frontend/src/components/message-scroll.css": {
       "sha256": "d6c9433f178f4330198525ac2b25f6475eb90f7e37997e71d544fbd407db7318",
@@ -4860,8 +4868,8 @@
       "size_bytes": 2909
     },
     "frontend/src/components/study-quiz.css": {
-      "sha256": "e99e10af09eaa2f12aafe325d13345367c6eda8371a6e671def2cc1be2a180ed",
-      "size_bytes": 9602
+      "sha256": "c0644484078d2903b74a07789e5cd9b78c62cdbd879469bc3402410933cbb599",
+      "size_bytes": 10448
     },
     "frontend/src/components/ui/Button.tsx": {
       "sha256": "1dc4383eaa6cbbf7038960c147343c138d0b939cb1c5efae2c665f58d76a37ac",
@@ -4888,8 +4896,8 @@
       "size_bytes": 3261
     },
     "frontend/src/contexts/AnswerLanguageContext.tsx": {
-      "sha256": "e06e087080ab97c0c63002e4f1182dc95e35f0ec5bdb5c944a11169027419fb2",
-      "size_bytes": 1633
+      "sha256": "fcf562c33674061ba7dac4f309ee0c6de097f04d447cce4136028dd3be82ceae",
+      "size_bytes": 1912
     },
     "frontend/src/contexts/AuthContext.test.tsx": {
       "sha256": "42665dbfeb96eb63c71328deb59b81dfad3749597ab75f4b4b87c7efb996e43a",
@@ -5007,9 +5015,17 @@
       "sha256": "a8001d7d12fc006297c4610578078655e3ee351587a2cfd38e4e74e9e3e2a0e8",
       "size_bytes": 1799
     },
+    "frontend/src/i18n/enDictionary.ts": {
+      "sha256": "88817c8a79fe017aefde5874f78737be309e904c4118dde8bfb1e6eba78e7557",
+      "size_bytes": 49644
+    },
+    "frontend/src/i18n/uiDomTranslator.ts": {
+      "sha256": "53e772d75a503c784cc70c6f66d233622f10ec7b6f7df25b3b842e3fe34dceeb",
+      "size_bytes": 5722
+    },
     "frontend/src/layouts/WorkspaceLayout.test.tsx": {
-      "sha256": "f45f938c87ab7ca1055747c90b6383e93b36afed9288c5bcc6910c86c06362cf",
-      "size_bytes": 14172
+      "sha256": "ac4687400d9d7c93a84d9fce312d9cd9cd0bdb9ba2ad7f8be4ceaef15b51657f",
+      "size_bytes": 14700
     },
     "frontend/src/layouts/WorkspaceLayout.tsx": {
       "sha256": "1031bf5ef11b02786dd8334494a41d797fa390e6b1022f2842497f95f96d35fa",
@@ -5024,16 +5040,16 @@
       "size_bytes": 1952
     },
     "frontend/src/main.tsx": {
-      "sha256": "71f6ae5a04e60639b9b75d2e4584306d6255f17661c93dfe4714424ac77e621a",
-      "size_bytes": 305
+      "sha256": "15f4aee4b46f6f35d2ec3eada39183c642d6e00d5936451c8c31927c16fa4714",
+      "size_bytes": 341
     },
     "frontend/src/pages/AccountPage.test.tsx": {
       "sha256": "b054cda81bf1aa737b533c6e4eef67ea4e4f14cbf4821f0fe9a50388a45eb237",
       "size_bytes": 7848
     },
     "frontend/src/pages/AccountPage.tsx": {
-      "sha256": "f9b37ed56f60b758e243eeea8829c14975f78d8d606c0404606fe650c074b4af",
-      "size_bytes": 4831
+      "sha256": "7319e1212259c3b8499d043731a80168a26515e5e317cf6b7d9dfda9bc2c9ad4",
+      "size_bytes": 5737
     },
     "frontend/src/pages/AdminDashboardPage.tsx": {
       "sha256": "405379219f0b4b52e62ecaed4f22c9c7e545879c7dc476cb5226db712f959f5e",
@@ -5052,8 +5068,8 @@
       "size_bytes": 16225
     },
     "frontend/src/pages/ChatPage.test.tsx": {
-      "sha256": "501e979cb01b58a1d4f8cb70c7b9fece4adfccb96a1239cf5d5bba97e23e5917",
-      "size_bytes": 14962
+      "sha256": "af9afb961031a5c541163848c1496bb6b147f3e4ef841f3d369b16795ad5452c",
+      "size_bytes": 15069
     },
     "frontend/src/pages/ChatPage.tsx": {
       "sha256": "8e32f163eecadf1ab43723e60cf228e052d62b67b889501411ffe59a1d0bc3a6",
@@ -5100,8 +5116,8 @@
       "size_bytes": 7109
     },
     "frontend/src/pages/LoginPage.tsx": {
-      "sha256": "7164e224c8448a703923cee4827635623d4a6258fcf7631b968facea2e20a42b",
-      "size_bytes": 14024
+      "sha256": "6195fa086aa88c1288fbc596b071555dc6ad162d66a1b6969190ad86ac156f23",
+      "size_bytes": 14138
     },
     "frontend/src/pages/MajorsBrowserPage.test.tsx": {
       "sha256": "65d088080acdf151715544774553be380be61c3858681a5044ddb1b573bcd774",
@@ -5188,16 +5204,20 @@
       "size_bytes": 884
     },
     "frontend/src/styles.css": {
-      "sha256": "acab037cf97ba28ea48e17cfe7b9e7177769d75e74f3c9541d6a388535d371e0",
-      "size_bytes": 48845
+      "sha256": "1a75ba7e2155d7ed6743f54f892922fe854d51aac5718c7022d16b178867d8b2",
+      "size_bytes": 49368
     },
     "frontend/src/styles/account.css": {
-      "sha256": "0984a129337b1e1c81e6b64d054a9f4c6993563bb86ca9ebb5a84bfcbc4f1eea",
-      "size_bytes": 7385
+      "sha256": "c8ac290a2fd7b03d6b23a30be9dd0772505fbba865bb8b354b7ee3f3ad547cd4",
+      "size_bytes": 10184
     },
     "frontend/src/styles/dark-theme.css": {
-      "sha256": "c6a111c988f2544ce3351b7a08b7aa8731c1202764599a8fc59e8fca76ecd137",
-      "size_bytes": 17745
+      "sha256": "28fa71fbc874e2787905864f726330be265c55a992a0c821ac860277eb134cc0",
+      "size_bytes": 18068
+    },
+    "frontend/src/styles/product-theme.css": {
+      "sha256": "c98b478be9fb015c4ed7d9684359cfb8b95db361977e7afa5f77bef757bc4b0f",
+      "size_bytes": 35929
     },
     "frontend/src/test-setup.ts": {
       "sha256": "33129b7b3c343e12aeb8becf84516e8ccfcb2ed72c022b24751f7defd4b82cb0",
@@ -5315,6 +5335,10 @@
       "sha256": "29d40522dab5310694afbe2fa58b77df42abea25221079ca784cd843a3ed0f0c",
       "size_bytes": 312
     },
+    "frontend/src/utils/studyQuizExport.ts": {
+      "sha256": "97d688bc50b581acd0d3f4b2b2809bc7af460c6e09d33b3c1daf0033a5e4effc",
+      "size_bytes": 7438
+    },
     "frontend/src/utils/themeStore.ts": {
       "sha256": "84630350d4dee8cc4f49416beca9987396e620c9abe7aaa69644457abe95358f",
       "size_bytes": 1640
@@ -5355,10 +5379,10 @@
     "Installed dependencies, caches, builds, browser artifacts and test outputs.",
     "Generated submission documents, archives and docs/submission itself."
   ],
-  "built_at_utc": "2026-12-09T03:00:29.709334+00:00",
+  "built_at_utc": "2026-12-10T12:48:13.372576+00:00",
   "archive": {
     "path": "docs/submission/smart-learning-rag-source.zip",
-    "sha256": "9fd1bd96915900f57eec140fc652d65dfc208ff148e84a8c329ded261be1d524",
-    "size_bytes": 33722500
+    "sha256": "64143b08c30c05be22e7ad0d498c2fcb3d5f637d4df7567548dc39b26be0e2c0",
+    "size_bytes": 33763125
   }
 }

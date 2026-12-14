@@ -682,3 +682,26 @@ test("empty phone chat can reach its heading, every suggestion and help text wit
   expect(api.creations).toEqual([]);
   expect(api.unexpectedMutations).toEqual([]);
 });
+
+test("tablet chat keeps conversation context and switching available in a narrow workspace", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  const api = await fixture(page);
+  await page.goto(`/student/conversations/${firstId}`);
+
+  const header = page.locator(".chat-header");
+  await expect(header.getByRole("heading")).toHaveText("Ôn tập AI — kiểm thử");
+  await expect(
+    header.getByRole("button", { name: "Trắc nghiệm & Thẻ nhớ" }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("navigation", { name: "Danh sách hội thoại" }),
+  ).toBeHidden();
+  const selector = page.getByLabel("Chuyển hội thoại");
+  await expect(selector).toHaveValue(firstId);
+  await selector.selectOption(secondId);
+  await expect(header.getByRole("heading")).toHaveText("Ôn tập mạng — kiểm thử");
+  await noHorizontalOverflow(page);
+  expect(api.messagePosts).toEqual([]);
+});

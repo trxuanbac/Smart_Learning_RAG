@@ -1,6 +1,12 @@
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, GraduationCap, Plus } from "lucide-react";
+import {
+  ArrowDownLeft,
+  BookOpen,
+  ChevronLeft,
+  GraduationCap,
+  Plus,
+} from "lucide-react";
 import { conversationApi } from "../api/conversationApi";
 import { useAuth } from "../contexts/AuthContext";
 import { useWorkspaceAnswerLanguage } from "../contexts/AnswerLanguageContext";
@@ -15,7 +21,7 @@ import {
 } from "../components/MessageComposer";
 import { MessageList } from "../components/MessageList";
 import { Button } from "../components/ui/Button";
-import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
+import { ErrorNotice, Loading } from "../components/ui/Feedback";
 import { ChatEvidenceWorkspace } from "../components/ChatEvidenceWorkspace";
 import { ConversationActions } from "../components/ConversationActions";
 import { StudyQuizStudio } from "../components/StudyQuizStudio";
@@ -35,6 +41,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
   const composerInput = useRef<HTMLTextAreaElement>(null);
   const { answerLanguage, setLanguageLocked } = useWorkspaceAnswerLanguage();
   const [quizOpen, setQuizOpen] = useState(false);
+  const quizLabel = quizOpen ? "Quay lại hỏi đáp" : "Trắc nghiệm & Thẻ nhớ";
   const [quizSources, setQuizSources] = useState<MessageSource[]>([]);
   const conversation = useAsync(
     () => conversationApi.get(conversationId),
@@ -138,8 +145,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                       {conversation.data.title}
                     </h1>
                     <p className="muted text-xs mt-1">
-                      {scopeLabel[conversation.data.scope]} · Câu trả lời dựa
-                      trên tài liệu trong phạm vi đã chọn ·{" "}
+                      {scopeLabel[conversation.data.scope]} ·{" "}
                       {answerLanguage === "en"
                         ? "Trả lời bằng tiếng Anh (English)"
                         : "Trả lời bằng tiếng Việt"}
@@ -149,13 +155,12 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                     variant={quizOpen ? "primary" : "outline"}
                     className="chat-quiz-toggle"
                     disabled={reply.pending}
+                    aria-label={quizLabel}
                     aria-pressed={quizOpen}
                     onClick={() => setQuizOpen((open) => !open)}
                   >
                     <GraduationCap size={14} aria-hidden="true" />
-                    <span className="hidden sm:inline">
-                      {quizOpen ? "Quay lại hỏi đáp" : "Trắc nghiệm & Thẻ nhớ"}
-                    </span>
+                    <span className="chat-quiz-label">{quizLabel}</span>
                   </Button>
                   {!reply.pending && (
                     <ConversationActions
@@ -239,42 +244,45 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                   />
                 ) : (
                   <div className="chat-empty">
-                    <span className="chat-empty-icon">
-                      <BookOpen size={27} />
-                    </span>
-                    <EmptyState
-                      title="Bạn muốn tìm hiểu điều gì?"
-                      description="Đặt câu hỏi cụ thể về nội dung tài liệu. Mở các nguồn được cung cấp để đọc và kiểm chứng câu trả lời."
-                    />
-                    <div className="question-suggestions">
-                      {[
-                        "Giải thích các khái niệm quan trọng.",
-                        "So sánh hai khái niệm trong phạm vi đã chọn.",
-                        "Lập dàn ý ôn tập từ nội dung đã chọn.",
-                      ].map((question) => (
-                        <Button
-                          variant="outline"
-                          key={question}
-                          disabled={reply.pending}
-                          onClick={() => {
-                            const current = draft.value.trimEnd();
-                            if (!current.endsWith(question)) {
-                              draft.setValue(
-                                current
-                                  ? `${current}\n\n${question}`
-                                  : question,
-                              );
-                            }
-                            composerInput.current?.focus();
-                          }}
-                        >
-                          {question}
-                        </Button>
-                      ))}
+                    <div className="chat-empty-content">
+                      <div className="chat-empty-intro">
+                        <h2>Bạn muốn tìm hiểu điều gì?</h2>
+                        <p>
+                          Hỏi về tài liệu đã chọn và mở trích dẫn để kiểm chứng
+                          câu trả lời.
+                        </p>
+                      </div>
+                      <div className="question-suggestions">
+                        {[
+                          "Giải thích các khái niệm quan trọng.",
+                          "So sánh hai khái niệm trong phạm vi đã chọn.",
+                          "Lập dàn ý ôn tập từ nội dung đã chọn.",
+                        ].map((question) => (
+                          <Button
+                            variant="outline"
+                            key={question}
+                            disabled={reply.pending}
+                            onClick={() => {
+                              const current = draft.value.trimEnd();
+                              if (!current.endsWith(question)) {
+                                draft.setValue(
+                                  current
+                                    ? `${current}\n\n${question}`
+                                    : question,
+                                );
+                              }
+                              composerInput.current?.focus();
+                            }}
+                          >
+                            <span>{question}</span>
+                            <ArrowDownLeft size={15} aria-hidden="true" />
+                          </Button>
+                        ))}
+                      </div>
+                      <p className="chat-suggestion-note">
+                        Chọn gợi ý để sửa trong ô nhập trước khi gửi.
+                      </p>
                     </div>
-                    <p className="muted text-xs mt-3">
-                      Chọn gợi ý để sửa trong ô nhập trước khi gửi.
-                    </p>
                   </div>
                 )}
                 {error && (

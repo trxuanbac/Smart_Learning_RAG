@@ -127,9 +127,23 @@ function renderChat() {
   );
 }
 async function ask() {
-  await screen.findByRole("textbox", { name: "Câu hỏi của bạn" });
+  await screen.findByRole("textbox", {
+    name: /Câu hỏi của bạn|Your question/i,
+  });
   await userEvent.type(screen.getByRole("textbox"), "Câu hỏi thử?");
-  await userEvent.click(screen.getByRole("button", { name: "Gửi câu hỏi" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: /Gửi câu hỏi|Send question/i }),
+  );
+}
+async function selectTopbarLanguage(target: "Tiếng Việt" | "English") {
+  const trigger = await screen.findByRole("button", {
+    name: /Đổi ngôn ngữ|Change language/i,
+  });
+  await userEvent.click(trigger);
+  const item = await screen.findByRole("menuitemradio", {
+    name: new RegExp(target, "i"),
+  });
+  await userEvent.click(item);
 }
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -139,24 +153,20 @@ afterEach(() => {
 test("sends the chosen answer language without translating or reposting existing answers", async () => {
   const fixtureApi = fixture();
   renderChat();
-  const switcher = await screen.findByRole("group", {
-    name: "Đổi ngôn ngữ trả lời",
-  });
-  const viBtn = within(switcher).getByRole("button", { name: "Tiếng Việt" });
-  const enBtn = within(switcher).getByRole("button", { name: "English" });
-  expect(viBtn).toHaveAttribute("aria-pressed", "true");
-  await userEvent.click(enBtn);
+  await selectTopbarLanguage("English");
   expect(fixtureApi.posts).toHaveLength(0);
   await ask();
   expect(JSON.parse(String(fixtureApi.posts[0].body))).toEqual({
     content: "Câu hỏi thử?",
     answer_language: "en",
   });
-  expect(enBtn).toBeDisabled();
-  expect(viBtn).toBeDisabled();
+  const trigger = screen.getByRole("button", {
+    name: /Đổi ngôn ngữ|Change language/i,
+  });
+  expect(trigger).toBeDisabled();
   fixtureApi.emit(`event: complete\ndata: ${JSON.stringify(exchange)}\n\n`);
-  await waitFor(() => expect(viBtn).toBeEnabled());
-  await userEvent.click(viBtn);
+  await waitFor(() => expect(trigger).toBeEnabled());
+  await selectTopbarLanguage("Tiếng Việt");
   expect(fixtureApi.posts).toHaveLength(1);
   expect(
     screen.getByRole("heading", { name: "Đã kiểm tra" }),
@@ -168,22 +178,22 @@ test.each(["whole document", "selected pages"])(
   async (summary) => {
     const fixtureApi = fixture();
     renderChat();
-    const switcher = await screen.findByRole("group", {
-      name: "Đổi ngôn ngữ trả lời",
+    await selectTopbarLanguage("English");
+    const sumBtn = await screen.findByRole("button", {
+      name: /Tóm tắt tài liệu|Summarize document/i,
     });
-    const enBtn = within(switcher).getByRole("button", { name: "English" });
-    await userEvent.click(enBtn);
-    await screen.findByRole("button", { name: "Tóm tắt tài liệu" });
     if (summary === "whole document") {
-      await userEvent.click(
-        screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
-      );
+      await userEvent.click(sumBtn);
     } else {
       await userEvent.click(
-        screen.getByRole("button", { name: "Chọn phạm vi để tóm tắt" }),
+        screen.getByRole("button", {
+          name: /Chọn phạm vi để tóm tắt|Summarize range/i,
+        }),
       );
       await userEvent.click(
-        screen.getByRole("button", { name: "Tóm tắt các vị trí đã chọn" }),
+        screen.getByRole("button", {
+          name: /Tóm tắt các vị trí đã chọn|Summarize selected range/i,
+        }),
       );
     }
     expect(JSON.parse(String(fixtureApi.posts[0].body))).toEqual({
@@ -193,39 +203,44 @@ test.each(["whole document", "selected pages"])(
           : "Tóm tắt tài liệu từ vị trí 1 đến vị trí 5.",
       answer_language: "en",
     });
+    const trigger = screen.getByRole("button", {
+      name: /Đổi ngôn ngữ|Change language/i,
+    });
     fixtureApi.emit(`event: complete\ndata: ${JSON.stringify(exchange)}\n\n`);
-    await waitFor(() => expect(enBtn).toBeEnabled());
+    await waitFor(() => expect(trigger).toBeEnabled());
   },
 );
 
 test("preserves the requested language and question during failed-history recovery without reposting", async () => {
   const fixtureApi = fixture();
   renderChat();
-  const switcher = await screen.findByRole("group", {
-    name: "Đổi ngôn ngữ trả lời",
-  });
-  const enBtn = within(switcher).getByRole("button", { name: "English" });
-  await userEvent.click(enBtn);
+  await selectTopbarLanguage("English");
   await ask();
   fixtureApi.failReload();
   fixtureApi.close();
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    /Chưa tải lại được hội thoại/,
+    /Chưa tải lại được hội thoại|Unable to reload/i,
   );
-  expect(enBtn).toHaveAttribute("aria-pressed", "true");
-  expect(enBtn).toBeDisabled();
+  const trigger = screen.getByRole("button", {
+    name: /Đổi ngôn ngữ|Change language/i,
+  });
+  expect(trigger).toBeDisabled();
   expect(screen.getByRole("textbox")).toHaveValue("Câu hỏi thử?");
   fixtureApi.recoverReload();
-  await userEvent.click(screen.getByRole("button", { name: "Thử lại" }));
-  await waitFor(() => expect(enBtn).toBeEnabled());
+  await userEvent.click(
+    screen.getByRole("button", { name: /^Thử lại$|^Retry$/i }),
+  );
+  await waitFor(() => expect(trigger).toBeEnabled());
   expect(fixtureApi.posts).toHaveLength(1);
-  await userEvent.click(screen.getByRole("button", { name: "Gửi câu hỏi" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: /Gửi câu hỏi|Send question/i }),
+  );
   expect(JSON.parse(String(fixtureApi.posts[1].body))).toEqual({
     content: "Câu hỏi thử?",
     answer_language: "en",
   });
   fixtureApi.emit(`event: complete\ndata: ${JSON.stringify(exchange)}\n\n`);
-  await waitFor(() => expect(enBtn).toBeEnabled());
+  await waitFor(() => expect(trigger).toBeEnabled());
 });
 
 test("shows incremental plain text then replaces it with only the validated persisted exchange", async () => {

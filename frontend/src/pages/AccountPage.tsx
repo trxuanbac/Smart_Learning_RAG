@@ -9,6 +9,7 @@ import { AccountProfilePanel } from "../components/account/AccountProfilePanel";
 import { AccountSecurityPanel } from "../components/account/AccountSecurityPanel";
 import { AccountUsagePanel } from "../components/AccountUsagePanel";
 import type { User } from "../types/domain";
+import { roleLabel } from "../utils/roles";
 import "../styles/account.css";
 
 const sections = [
@@ -77,63 +78,83 @@ function AccountSettingsContent({ user }: { user: User }) {
     buttons.current[next]?.focus();
   }
 
+  const initial = user.full_name.slice(0, 1).toUpperCase();
+
   return (
     <div className="settings-layout">
-      <div
-        className="settings-navigation"
-        role="tablist"
-        aria-label="Nhóm cài đặt"
-        aria-orientation={compact ? "horizontal" : "vertical"}
-      >
-        {sections.map((section, index) => (
-          <button
-            key={section.id}
-            ref={(element) => {
-              buttons.current[index] = element;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-${section.id}-tab`}
-            aria-controls={`${id}-${section.id}-panel`}
-            aria-selected={active === section.id}
-            tabIndex={active === section.id ? 0 : -1}
-            className="settings-tab"
-            onClick={() => select(section.id)}
-            onKeyDown={(event) => navigateTabs(event, index)}
-          >
-            <section.icon size={17} aria-hidden="true" />
-            <span>{section.label}</span>
-          </button>
-        ))}
-      </div>
+      <aside className="settings-sidebar">
+        <p className="settings-nav-caption">Cài đặt</p>
+        <div
+          className="settings-navigation"
+          role="tablist"
+          aria-label="Nhóm cài đặt"
+          aria-orientation={compact ? "horizontal" : "vertical"}
+        >
+          {sections.map((section, index) => (
+            <button
+              key={section.id}
+              ref={(element) => {
+                buttons.current[index] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-${section.id}-tab`}
+              aria-controls={`${id}-${section.id}-panel`}
+              aria-selected={active === section.id}
+              tabIndex={active === section.id ? 0 : -1}
+              className="settings-tab"
+              onClick={() => select(section.id)}
+              onKeyDown={(event) => navigateTabs(event, index)}
+            >
+              <section.icon size={15} aria-hidden="true" />
+              <span>{section.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="settings-sidebar-footer">
+          <div className="settings-user-chip">
+            <span className="settings-user-avatar" aria-hidden="true">
+              {initial}
+            </span>
+            <div className="settings-user-meta">
+              <p className="settings-user-name" title={user.full_name}>
+                {user.full_name}
+              </p>
+              <p className="settings-user-role">{roleLabel[user.role]}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
       <div className="settings-content">
-        <section
-          className="settings-panel"
-          role="tabpanel"
-          id={`${id}-profile-panel`}
-          aria-labelledby={`${id}-profile-tab`}
-          hidden={active !== "profile"}
-        >
-          <AccountProfilePanel user={user} />
-        </section>
-        <section
-          className="settings-panel"
-          role="tabpanel"
-          id={`${id}-security-panel`}
-          aria-labelledby={`${id}-security-tab`}
-          hidden={active !== "security"}
-        >
-          {visited.has("security") && <AccountSecurityPanel />}
-        </section>
-        <section
-          className="settings-panel"
-          role="tabpanel"
-          id={`${id}-usage-panel`}
-          aria-labelledby={`${id}-usage-tab`}
-          hidden={active !== "usage"}
-        >
-          {visited.has("usage") && <AccountUsagePanel accountId={user.id} />}
-        </section>
+        <div className="settings-content-inner">
+          <section
+            className="settings-panel"
+            role="tabpanel"
+            id={`${id}-profile-panel`}
+            aria-labelledby={`${id}-profile-tab`}
+            hidden={active !== "profile"}
+          >
+            <AccountProfilePanel user={user} />
+          </section>
+          <section
+            className="settings-panel"
+            role="tabpanel"
+            id={`${id}-security-panel`}
+            aria-labelledby={`${id}-security-tab`}
+            hidden={active !== "security"}
+          >
+            {visited.has("security") && <AccountSecurityPanel />}
+          </section>
+          <section
+            className="settings-panel"
+            role="tabpanel"
+            id={`${id}-usage-panel`}
+            aria-labelledby={`${id}-usage-tab`}
+            hidden={active !== "usage"}
+          >
+            {visited.has("usage") && <AccountUsagePanel accountId={user.id} />}
+          </section>
+        </div>
       </div>
     </div>
   );

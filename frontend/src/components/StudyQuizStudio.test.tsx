@@ -87,6 +87,12 @@ test("generates grounded quiz, grades answers, flips 3D flashcards, and opens ci
   );
   expect(screen.getByText("Kết quả: 1/1 câu đúng")).toBeInTheDocument();
   expect(screen.getByText(/Giáo trình trang 18/)).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: /Xuất đề \(\.md\)/ }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: /In \/ Lưu PDF/ }),
+  ).toBeInTheDocument();
 
   await userEvent.click(
     screen.getByRole("button", { name: /Đối chiếu nguồn · Trang 18/ }),

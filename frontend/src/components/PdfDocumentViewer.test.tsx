@@ -147,7 +147,7 @@ describe("PDF reading controls", () => {
       fireEvent.click(
         within(header).getByRole("button", { name: "Phóng to PDF" }),
       );
-      await waitFor(() => expect(size(57).width).toBe(625));
+      await waitFor(() => expect(size(57).width).toBe(375));
       const originalCanvas = canvas(57);
       rerender(
         <PdfDocumentViewer
@@ -163,7 +163,7 @@ describe("PDF reading controls", () => {
       ).toHaveValue(57);
       expect(
         within(expandedHeader).getByLabelText("Tỷ lệ PDF"),
-      ).toHaveTextContent("125%");
+      ).toHaveTextContent("75%");
       expect(canvas(57)).toBe(originalCanvas);
       expect(pdfMock.getDocument).toHaveBeenCalledOnce();
       expect(fetch).toHaveBeenCalledOnce();
@@ -176,30 +176,33 @@ describe("PDF reading controls", () => {
     }
   });
 
-  it("opens at actual 100% on both page orientations and keeps it through viewport resize", async () => {
+  it("opens in Fit PDF Page mode by default on both page orientations and reflows through viewport resize", async () => {
     const { rerender } = render(
       <PdfDocumentViewer url="blob:document" initialPage={1} />,
     );
     await ready();
-    await waitFor(() => expect(size(1)).toEqual({ width: 1000, height: 500 }));
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^100%$/);
+    await waitFor(() => expect(size(1)).toEqual({ width: 800, height: 400 }));
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^80%$/);
+    expect(
+      screen.getByRole("button", { name: "Vừa trang PDF" }),
+    ).toHaveAttribute("aria-pressed", "true");
     viewport = { width: 360, height: 520 };
     act(() => resize());
-    await waitFor(() => expect(size(1)).toEqual({ width: 1000, height: 500 }));
+    await waitFor(() => expect(size(1)).toEqual({ width: 340, height: 170 }));
     fireEvent.change(screen.getByRole("spinbutton", { name: "Trang PDF" }), {
       target: { value: "2" },
     });
-    await waitFor(() => expect(size(2)).toEqual({ width: 500, height: 1000 }));
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^100%$/);
+    await waitFor(() => expect(size(2)).toEqual({ width: 250, height: 500 }));
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^50%$/);
     fireEvent.click(screen.getByRole("button", { name: "Phóng to PDF" }));
-    await waitFor(() => expect(size(2).width).toBe(625));
+    await waitFor(() => expect(size(2).width).toBe(312.5));
     rerender(<PdfDocumentViewer url="blob:next-document" initialPage={2} />);
     await ready();
-    await waitFor(() => expect(size(2)).toEqual({ width: 500, height: 1000 }));
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^100%$/);
+    await waitFor(() => expect(size(2)).toEqual({ width: 250, height: 500 }));
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^50%$/);
   });
 
-  it("resets actual zoom on every expansion while retaining the page, reading offset and source session", async () => {
+  it("resets to Fit PDF Page on every expansion while retaining the page, reading offset and source session", async () => {
     const { rerender } = render(
       <PdfDocumentViewer
         url="blob:document"
@@ -212,11 +215,11 @@ describe("PDF reading controls", () => {
     fireEvent.change(screen.getByRole("spinbutton", { name: "Trang PDF" }), {
       target: { value: "57" },
     });
-    await waitFor(() => expect(size(57).height).toBe(1000));
-    fireEvent.click(screen.getByRole("button", { name: "Vừa trang PDF" }));
     await waitFor(() => expect(size(57).height).toBe(600));
+    fireEvent.click(screen.getByRole("button", { name: "Phóng to PDF" }));
+    await waitFor(() => expect(size(57).height).toBe(750));
     const pageTop = scrollArea().scrollTop;
-    fireEvent.scroll(scrollArea(), { target: { scrollTop: pageTop + 120 } });
+    fireEvent.scroll(scrollArea(), { target: { scrollTop: pageTop + 150 } });
     rerender(
       <PdfDocumentViewer
         url="blob:document"
@@ -226,13 +229,13 @@ describe("PDF reading controls", () => {
       />,
     );
     await ready();
-    await waitFor(() => expect(size(57)).toEqual({ width: 500, height: 1000 }));
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^100%$/);
+    await waitFor(() => expect(size(57)).toEqual({ width: 300, height: 600 }));
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^60%$/);
     expect(screen.getByRole("spinbutton", { name: "Trang PDF" })).toHaveValue(
       57,
     );
     const slot = document.querySelector<HTMLElement>('[data-pdf-page="57"]')!;
-    // 120px into a fitted 600px page is 200px into the native 1000px page.
+    // 150px into a zoomed 750px page is 120px into the fitted 600px page.
     const slots = Array.from(
       document.querySelectorAll<HTMLElement>(".pdf-page-slot"),
     );
@@ -242,9 +245,9 @@ describe("PDF reading controls", () => {
         (sum, page) => sum + Number.parseFloat(page.style.height) + 16,
         0,
       );
-    expect(scrollArea().scrollTop).toBeCloseTo(top + 200);
+    expect(scrollArea().scrollTop).toBeCloseTo(top + 120);
     fireEvent.click(screen.getByRole("button", { name: "Phóng to PDF" }));
-    await waitFor(() => expect(size(57).width).toBe(625));
+    await waitFor(() => expect(size(57).width).toBe(375));
     rerender(
       <PdfDocumentViewer
         url="blob:document"
@@ -254,7 +257,7 @@ describe("PDF reading controls", () => {
       />,
     );
     await ready();
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^125%$/);
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^75%$/);
     rerender(
       <PdfDocumentViewer
         url="blob:document"
@@ -264,8 +267,8 @@ describe("PDF reading controls", () => {
       />,
     );
     await ready();
-    await waitFor(() => expect(size(57).width).toBe(500));
-    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^100%$/);
+    await waitFor(() => expect(size(57).width).toBe(300));
+    expect(screen.getByLabelText("Tỷ lệ PDF")).toHaveTextContent(/^60%$/);
     expect(screen.getByRole("spinbutton", { name: "Trang PDF" })).toHaveValue(
       57,
     );
@@ -308,7 +311,7 @@ describe("PDF reading controls", () => {
     expect(screen.getByTestId("pdf-evidence-highlight")).toBeVisible();
     expect(screen.getByRole("button", { name: "Expand test" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Phóng to PDF" }));
-    await waitFor(() => expect(size(1).width).toBe(1250));
+    await waitFor(() => expect(size(1).width).toBe(1000));
     fireEvent.click(screen.getByRole("button", { name: "Trang PDF tiếp" }));
     await waitFor(() => expect(canvas(2)).toBeVisible());
     await waitFor(() =>

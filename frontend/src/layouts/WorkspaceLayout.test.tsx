@@ -228,7 +228,7 @@ test.each(["STUDENT", "LECTURER", "ADMIN"] as const)(
   },
 );
 
-test("help stays in the popover with a return action and working library link", async () => {
+test("help opens the 2-column Help Center modal with search, tabs, shortcuts, and working library link", async () => {
   show();
   const menu = await openMenu();
   await userEvent.click(within(menu).getByRole("button", { name: "Trợ giúp" }));
@@ -242,20 +242,34 @@ test("help stays in the popover with a return action and working library link", 
   expect(
     within(help).getByRole("link", { name: "Mở thư viện tài liệu" }),
   ).toHaveAttribute("href", "/student/documents");
+
+  // Switch to Keyboard Shortcuts tab inside the Help Center modal
   await userEvent.click(
-    within(help).getByRole("button", { name: "Quay lại menu tài khoản" }),
+    within(help).getByRole("tab", { name: "Phím tắt" }),
   );
-  const reopened = await screen.findByRole("dialog", {
-    name: "Menu tài khoản",
-  });
   expect(
-    within(reopened).getByRole("button", { name: "Trợ giúp" }),
+    within(help).getByRole("heading", { name: "Phím tắt bàn phím" }),
+  ).toBeInTheDocument();
+
+  // Close restores focus to profile menu trigger
+  await userEvent.click(
+    within(help).getByRole("button", { name: "Đóng trợ giúp" }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(
+    screen.getByRole("button", { name: "Mở menu tài khoản" }),
   ).toHaveFocus();
+
+  // Reopen Help Center and navigate via Open document library
+  const reopened = await openMenu();
   await userEvent.click(
     within(reopened).getByRole("button", { name: "Trợ giúp" }),
   );
+  const helpAgain = await screen.findByRole("dialog", { name: "Trợ giúp" });
   await userEvent.click(
-    screen.getByRole("link", { name: "Mở thư viện tài liệu" }),
+    within(helpAgain).getByRole("link", { name: "Mở thư viện tài liệu" }),
   );
   expect(await screen.findByText("Thư viện của tôi")).toBeInTheDocument();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

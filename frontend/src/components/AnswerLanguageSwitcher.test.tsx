@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -55,15 +55,15 @@ const makeExchange = (answer: string) => ({
 
 beforeEach(() => {
   window.localStorage.removeItem("smart-learning-rag.answer-language");
-  languageStore.set("vi");
+  act(() => languageStore.set("vi"));
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  languageStore.set("vi");
+  act(() => languageStore.set("vi"));
 });
 
-test("replaces Quick Search on the topbar with a bidirectional Tiếng Việt / English answer language switcher", async () => {
+test("renders an icon-only language trigger that opens a popover and switches both UI chrome and AI response language", async () => {
   const posts: RequestInit[] = [];
   vi.stubGlobal(
     "fetch",
@@ -97,33 +97,38 @@ test("replaces Quick Search on the topbar with a bidirectional Tiếng Việt / 
     </MemoryRouter>,
   );
 
-  // Quick Search ("Tìm kiếm nhanh") is completely removed from the topbar.
-  expect(screen.queryByText(/Tìm kiếm nhanh/i)).not.toBeInTheDocument();
-
-  const switcher = await screen.findByRole("group", {
-    name: "Đổi ngôn ngữ trả lời",
-  });
-  const viBtn = within(switcher).getByRole("button", { name: "Tiếng Việt" });
-  const enBtn = within(switcher).getByRole("button", { name: "English" });
-
-  expect(viBtn).toHaveAttribute("aria-pressed", "true");
-  expect(enBtn).toHaveAttribute("aria-pressed", "false");
-
-  // No duplicate answer-language dropdown is rendered inside MessageComposer.
+  // Icon-only trigger: menu options are not visible until the icon is clicked.
+  expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
+  expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
   expect(
-    screen.queryByRole("combobox", { name: "Ngôn ngữ trả lời" }),
-  ).not.toBeInTheDocument();
+    await screen.findByRole("button", { name: "Tóm tắt tài liệu" }),
+  ).toBeInTheDocument();
 
-  // Switch topbar language to English -> AI request sends answer_language: "en"
-  await userEvent.click(enBtn);
-  expect(enBtn).toHaveAttribute("aria-pressed", "true");
-  expect(viBtn).toHaveAttribute("aria-pressed", "false");
+  const langTrigger = screen.getByRole("button", { name: "Đổi ngôn ngữ" });
+  expect(langTrigger.textContent).toBe("");
 
+  // Click icon -> popover opens -> choose English
+  await userEvent.click(langTrigger);
+  const enOption = await screen.findByRole("menuitemradio", {
+    name: /English/i,
+  });
+  await userEvent.click(enOption);
+
+  // Entire UI chrome switches to English
+  expect(await screen.findByText("Overview")).toBeInTheDocument();
+  expect(screen.getByText("Subjects")).toBeInTheDocument();
+  expect(screen.getByText("Documents")).toBeInTheDocument();
+  expect(screen.getAllByText("Student").length).toBeGreaterThanOrEqual(2);
+  expect(
+    screen.getByRole("button", { name: "Summarize document" }),
+  ).toBeInTheDocument();
+
+  // Sending a question also sends answer_language: "en"
   const input = await screen.findByRole("textbox", {
-    name: "Câu hỏi của bạn",
+    name: "Your question",
   });
   await userEvent.type(input, "Giải thích kiến trúc RAG?");
-  await userEvent.click(screen.getByRole("button", { name: "Gửi câu hỏi" }));
+  await userEvent.click(screen.getByRole("button", { name: "Send question" }));
 
   await waitFor(() => expect(posts).toHaveLength(1));
   expect(JSON.parse(String(posts[0].body))).toEqual({
@@ -134,10 +139,20 @@ test("replaces Quick Search on the topbar with a bidirectional Tiếng Việt / 
     await screen.findByRole("heading", { name: "Grounded Answer" }),
   ).toBeInTheDocument();
 
-  // Switch topbar language back to Tiếng Việt -> AI request answers in Vietnamese
-  await userEvent.click(viBtn);
-  expect(viBtn).toHaveAttribute("aria-pressed", "true");
-  expect(enBtn).toHaveAttribute("aria-pressed", "false");
+  // Click icon again -> choose Tiếng Việt -> UI and AI responses return to Vietnamese
+  await userEvent.click(
+    screen.getByRole("button", { name: "Change language" }),
+  );
+  const viOption = await screen.findByRole("menuitemradio", {
+    name: /Tiếng Việt/i,
+  });
+  await userEvent.click(viOption);
+
+  expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
+  expect(screen.getByText("Môn học")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
+  ).toBeInTheDocument();
 
   await userEvent.type(
     screen.getByRole("textbox", { name: "Câu hỏi của bạn" }),

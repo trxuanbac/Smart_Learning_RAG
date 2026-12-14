@@ -3,15 +3,19 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   FileText,
   GraduationCap,
+  History,
   Layers,
+  Printer,
   RotateCcw,
   Sparkles,
+  Trash2,
   X,
   XCircle,
 } from "lucide-react";
-import { useContext, useState, type FormEvent } from "react";
+import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   studyQuizApi,
   type QuizQuestionItem,
@@ -19,6 +23,12 @@ import {
 import { EvidencePreviewContext } from "../contexts/EvidencePreviewContext";
 import type { AnswerLanguage, MessageSource } from "../types/domain";
 import { sourceLocation } from "../utils/documentFormat";
+import {
+  exportStudyQuizMarkdown,
+  printStudyQuizSheet,
+  quizHistoryStore,
+  type QuizAttemptRecord,
+} from "../utils/studyQuizExport";
 import { Button } from "./ui/Button";
 import { ErrorNotice, Loading } from "./ui/Feedback";
 import "./study-quiz.css";
@@ -47,6 +57,14 @@ export function StudyQuizStudio({
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [mastered, setMastered] = useState<Record<string, boolean>>({});
+  const [history, setHistory] = useState<QuizAttemptRecord[]>(() =>
+    quizHistoryStore.list(conversationId),
+  );
+  const recordedCurrentSet = useRef(false);
+
+  useEffect(() => {
+    setHistory(quizHistoryStore.list(conversationId));
+  }, [conversationId]);
 
   async function handleGenerate(event: FormEvent) {
     event.preventDefault();
@@ -64,6 +82,7 @@ export function StudyQuizStudio({
       setCardIndex(0);
       setFlipped(false);
       setMastered({});
+      recordedCurrentSet.current = false;
       onSourcesGenerated?.(response.items.map((item) => item.source));
     } catch (failure) {
       setError(
@@ -82,6 +101,32 @@ export function StudyQuizStudio({
   ).length;
   const masteredCount = items.filter((item) => mastered[item.id]).length;
   const activeCard = items[cardIndex];
+
+  useEffect(() => {
+    if (
+      items.length > 0 &&
+      answeredCount === items.length &&
+      !recordedCurrentSet.current
+    ) {
+      recordedCurrentSet.current = true;
+      setHistory(
+        quizHistoryStore.add({
+          conversationId,
+          topic: topic.trim(),
+          correctCount,
+          totalCount: items.length,
+          answerLanguage,
+        }),
+      );
+    }
+  }, [
+    answeredCount,
+    answerLanguage,
+    conversationId,
+    correctCount,
+    items.length,
+    topic,
+  ]);
 
   return (
     <section
@@ -192,6 +237,43 @@ export function StudyQuizStudio({
               chứng với đoạn trích gốc để bạn mở xem trực tiếp bên khung đối
               chiếu.
             </p>
+            {history.length > 0 && (
+              <div className="study-history-box">
+                <div className="study-history-header">
+                  <span>
+                    <History size={13} aria-hidden="true" />
+                    Lịch sử ôn tập gần đây
+                  </span>
+                  <button
+                    type="button"
+                    className="text-link text-xs"
+                    onClick={() =>
+                      setHistory(quizHistoryStore.clear(conversationId))
+                    }
+                  >
+                    <Trash2 size={12} className="inline mr-1" aria-hidden="true" />
+                    Xóa lịch sử
+                  </button>
+                </div>
+                <ul className="study-history-list">
+                  {history.slice(0, 4).map((entry) => {
+                    const pct = Math.round(
+                      (entry.correctCount / Math.max(1, entry.totalCount)) * 100,
+                    );
+                    return (
+                      <li key={entry.id} className="study-history-row">
+                        <span className="truncate">
+                          {entry.topic || "Toàn bộ phạm vi"}
+                        </span>
+                        <span className="badge status-ready">
+                          {entry.correctCount}/{entry.totalCount} ({pct}%)
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         ) : mode === "quiz" ? (
           <div className="study-quiz-view">
@@ -211,16 +293,41 @@ export function StudyQuizStudio({
                   }}
                 />
               </div>
-              {answeredCount > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <Button
-                  variant="ghost"
-                  onClick={() => setAnswers({})}
+                  variant="outline"
+                  onClick={() =>
+                    exportStudyQuizMarkdown(items, { topic, answerLanguage })
+                  }
                   className="study-reset-btn"
                 >
-                  <RotateCcw size={13} />
-                  Làm lại
+                  <Download size={13} aria-hidden="true" />
+                  Xuất đề (.md)
                 </Button>
-              )}
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    printStudyQuizSheet(items, { topic, answerLanguage })
+                  }
+                  className="study-reset-btn"
+                >
+                  <Printer size={13} aria-hidden="true" />
+                  In / Lưu PDF
+                </Button>
+                {answeredCount > 0 && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAnswers({});
+                      recordedCurrentSet.current = false;
+                    }}
+                    className="study-reset-btn"
+                  >
+                    <RotateCcw size={13} />
+                    Làm lại
+                  </Button>
+                )}
+              </div>
             </div>
 
             <div className="study-question-list">

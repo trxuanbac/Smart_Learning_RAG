@@ -73,7 +73,7 @@ function PdfReaderSession({
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(initialPage);
   const [zoom, setZoom] = useState(1);
-  const [fit, setFit] = useState<PdfFitMode>("actual");
+  const [fit, setFit] = useState<PdfFitMode>("page");
   const [available, setAvailable] = useState<PdfDimensions>({
     width: 620,
     height: 720,
@@ -151,37 +151,45 @@ function PdfReaderSession({
     anchorRef.current = { page: initialPage, fraction: 0, leftFraction: 0 };
     setPageNumber(initialPage);
     setZoom(1);
-    setFit("actual");
+    setFit("page");
   }, [initialPage]);
 
-  // Expanding starts at native 100%, without replacing the PDF or reading anchor.
+  // Expanding re-fits to the whole page, without replacing the PDF or reading anchor.
   useEffect(() => {
     if (!expanded) return;
-    setFit("actual");
+    setFit("page");
     setZoom(1);
   }, [expanded]);
+
+  const measureViewport = useCallback(() => {
+    const element = scrollRef.current;
+    if (!element || !element.clientWidth || !element.clientHeight) return;
+    const next = {
+      width: Math.max(1, element.clientWidth - PAGE_PADDING * 2),
+      height: Math.max(1, element.clientHeight - PAGE_PADDING * 2),
+    };
+    setAvailable((previous) =>
+      previous.width === next.width && previous.height === next.height
+        ? previous
+        : next,
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!loading && pdf && !loadFailed) {
+      measureViewport();
+    }
+  }, [loading, pdf, loadFailed, fit, expanded, measureViewport]);
 
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
-    const measure = () => {
-      if (!element.clientWidth || !element.clientHeight) return;
-      const next = {
-        width: Math.max(1, element.clientWidth - PAGE_PADDING * 2),
-        height: Math.max(1, element.clientHeight - PAGE_PADDING * 2),
-      };
-      setAvailable((previous) =>
-        previous.width === next.width && previous.height === next.height
-          ? previous
-          : next,
-      );
-    };
-    measure();
+    measureViewport();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(measureViewport);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [measureViewport]);
 
   const onDimensions = useCallback((page: number, native: PdfDimensions) => {
     setDimensions((previous) =>
@@ -349,7 +357,7 @@ function PdfReaderSession({
         fraction: position.fraction,
         leftFraction: position.leftFraction,
       };
-      setFit(position.fit ?? "actual");
+      setFit(position.fit ?? "page");
       setZoom(position.zoom);
       const layout = layouts.find((item) => item.page === position.page);
       if (layout && scrollRef.current) {
@@ -509,10 +517,13 @@ function PdfReaderSession({
           <div
             className="pdf-page-list"
             style={{
-              width: Math.max(
-                available.width,
-                ...layouts.map((layout) => layout.width),
-              ),
+              width:
+                fit === "page" && zoom <= 1
+                  ? "100%"
+                  : Math.max(
+                      available.width,
+                      ...layouts.map((layout) => layout.width),
+                    ),
             }}
           >
             {layouts.map((layout) => (

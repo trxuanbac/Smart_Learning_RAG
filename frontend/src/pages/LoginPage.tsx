@@ -24,6 +24,7 @@ import { ApiError } from "../api/http";
 import { DemoRoleBar } from "../components/auth/DemoRoleBar";
 import { GoogleSignIn } from "../components/auth/GoogleSignIn";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { AnswerLanguageSwitcher } from "../components/AnswerLanguageSwitcher";
 
 export function LoginPage({ register = false }: { register?: boolean }) {
   const auth = useAuth();
@@ -87,6 +88,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
   return (
     <main className="auth-page">
       <div className="auth-floating-toolbar">
+        <AnswerLanguageSwitcher />
         <ThemeToggle />
       </div>
       <section className="auth-intro">
