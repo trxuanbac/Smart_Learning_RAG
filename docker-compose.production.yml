@@ -29,6 +29,8 @@ services:
     security_opt:
     - no-new-privileges:true
   backend:
+    # CD sets BACKEND_IMAGE to a prebuilt GHCR image; without it Compose builds locally.
+    image: ${BACKEND_IMAGE:-smart-learning-rag-backend:local}
     build: ./backend
     environment:
       APP_ENV: production
@@ -165,6 +167,7 @@ services:
     cap_drop:
     - ALL
   frontend:
+    image: ${FRONTEND_IMAGE:-smart-learning-rag-frontend:local}
     build:
       context: ./frontend
       args:
@@ -240,7 +243,18 @@ networks:
     ipam:
       config:
       - subnet: 172.30.251.0/29
+  # Fixed subnets for every network: an auto-assigned pool (e.g. 172.30.0.0/16 on a
+  # host with many Docker networks) would overlap the fixed /29s above and fail.
   database:
     internal: true
-  backend_egress: {}
-  gateway_egress: {}
+    ipam:
+      config:
+      - subnet: 172.30.252.0/29
+  backend_egress:
+    ipam:
+      config:
+      - subnet: 172.30.253.0/29
+  gateway_egress:
+    ipam:
+      config:
+      - subnet: 172.30.254.0/29

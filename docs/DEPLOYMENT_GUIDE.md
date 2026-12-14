@@ -43,6 +43,61 @@ TLS/domain thực, proxy trust, per-user/edge abuse limits, secret management, p
 
 ---
 
+## Tự động triển khai (CD)
+
+Repository có hai workflow GitHub Actions:
+
+| Workflow | Khi nào chạy | Việc làm |
+| --- | --- | --- |
+| `ci.yml` (Verify) | Mỗi lần push hoặc pull request | Lint, kiểm tra hợp đồng, kiểm thử backend/frontend, build, E2E fixture |
+| `cd.yml` (Deliver) | Sau khi CI trên `main` xanh, hoặc chạy tay | Build image backend/frontend, đẩy lên GHCR `ghcr.io/<owner>/<repo>-backend|frontend:<sha>` và `:latest`; nếu đã bật thì SSH vào máy chủ để cập nhật |
+
+Bước build image luôn chạy, nên mỗi commit xanh trên `main` đều có image sẵn sàng. Bước deploy **tắt** cho tới khi bạn bật `DEPLOY_ENABLED`.
+
+### Chuẩn bị máy chủ (một lần)
+
+1. VPS Linux x86_64 (khuyến nghị từ 4 GB RAM), cài Docker Engine + Compose plugin, có tên miền trỏ về IP, mở cổng 80/443.
+2. Tạo user vận hành thuộc nhóm `docker`, clone repository vào `/opt/smart-learning-rag` (repo riêng tư thì thêm deploy key chỉ-đọc cho máy chủ).
+3. Tạo `.env.production` trên máy dev (đã chạy `make setup`), rồi chép lên máy chủ; không bao giờ commit tệp này:
+
+   ```bash
+   backend/.venv/bin/python backend/scripts/prepare_production.py \
+     --domain rag.ten-mien.vn --email ban@ten-mien.vn --output .env.production
+   scp .env.production user@may-chu:/opt/smart-learning-rag/.env.production
+   ssh user@may-chu chmod 600 /opt/smart-learning-rag/.env.production
+   ```
+
+   Điền thêm `LLM_PROVIDER`, `LLM_MODEL_NAME` và khóa API tương ứng. Script triển khai chạy `check_production.py` bên trong image backend và dừng nếu còn mục FAIL.
+4. Tạo SSH key riêng cho CD: `ssh-keygen -t ed25519 -f cd_key -N ""`, thêm `cd_key.pub` vào `~/.ssh/authorized_keys` của user vận hành, lấy known_hosts bằng `ssh-keyscan -p 22 <host>`.
+
+### Cấu hình trên GitHub (Settings → Secrets and variables → Actions)
+
+| Loại | Tên | Giá trị |
+| --- | --- | --- |
+| Secret | `DEPLOY_HOST` | IP hoặc tên máy chủ |
+| Secret | `DEPLOY_USER` | User vận hành |
+| Secret | `DEPLOY_SSH_KEY` | Nội dung khóa riêng `cd_key` |
+| Secret | `DEPLOY_KNOWN_HOSTS` | Kết quả `ssh-keyscan` |
+| Variable | `DEPLOY_ENABLED` | `true` để bật deploy |
+| Variable | `PUBLIC_DOMAIN` | Ví dụ `rag.ten-mien.vn` (dùng cho kiểm tra sau deploy) |
+| Variable | `DEPLOY_PATH` | Tùy chọn, mặc định `/opt/smart-learning-rag` |
+| Variable | `DEPLOY_PORT` | Tùy chọn, mặc định `22` |
+| Variable | `BACKUP_BEFORE_DEPLOY` | Tùy chọn, `1` để sao lưu offline trước mỗi lần deploy |
+
+Nên tạo environment `production` (Settings → Environments) và thêm *Required reviewers* để mỗi lần deploy phải bấm duyệt.
+
+### Một lần deploy diễn ra thế nào
+
+`scripts/deploy_production.sh` chạy trên máy chủ: checkout đúng commit, kéo hai image theo SHA, chạy preflight `check_production.py` trong image, (tùy chọn) sao lưu, `docker compose -f docker-compose.production.yml up -d --no-build`, rồi chờ `postgres`, `backend`, `frontend`, `gateway` khỏe. Backend tự chạy `alembic upgrade head` khi khởi động. Nếu phiên bản mới không khỏe trong 5 phút, script quay về commit và image của lần deploy thành công trước (ghi ở `.deploy/current.env`). Lưu ý: migration đã chạy không được tự hoàn tác, nên với migration không tương thích ngược hãy bật `BACKUP_BEFORE_DEPLOY`. Cuối cùng workflow gọi `https://PUBLIC_DOMAIN/api/v1/auth/google/config` để xác nhận site trả lời.
+
+Có thể deploy tay một phiên bản bất kỳ bằng *Actions → Deliver smart-learning-rag → Run workflow*, hoặc trên máy chủ:
+
+```bash
+scripts/deploy_production.sh <sha> ghcr.io/<owner>/<repo>-backend:<sha> ghcr.io/<owner>/<repo>-frontend:<sha>
+```
+
+Không có CD thì vẫn triển khai tay được bằng `docker compose --env-file .env.production -f docker-compose.production.yml up -d --build` (Compose tự build image khi không đặt `BACKEND_IMAGE`/`FRONTEND_IMAGE`).
+
 ## Production configuration
 
 `docker-compose.production.yml` is a standalone deployment definition with project name `smart-learning-rag-production`. The existing `docker-compose.yml` remains the localhost deployment. Always select the production file and environment file explicitly. Combining both files can retain the development frontend port because Compose merges port lists. See [Docker's Compose merge rules](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/).

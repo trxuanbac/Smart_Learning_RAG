@@ -1,0 +1,146 @@
+name: Deliver smart-learning-rag
+
+# Builds production images after CI ("Verify smart-learning-rag") succeeds on main,
+# pushes them to GitHub Container Registry, and (when enabled) deploys to a server.
+#
+# Deployment is OFF until the repository variable DEPLOY_ENABLED is "true".
+# Setup: docs/DEPLOYMENT_GUIDE.md, section "Tự động triển khai (CD)".
+on:
+  workflow_run:
+    workflows: [Verify smart-learning-rag]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy after building (needs DEPLOY_ENABLED and the production secrets)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deliver-production
+  cancel-in-progress: false
+
+jobs:
+  images:
+    # Manual runs build the selected branch; automatic runs only follow a green CI on main.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      backend: ${{ steps.meta.outputs.backend }}
+      frontend: ${{ steps.meta.outputs.frontend }}
+    steps:
+      - name: Check out the verified commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Image names
+        id: meta
+        run: |
+          sha=$(git rev-parse HEAD)
+          base="ghcr.io/${GITHUB_REPOSITORY,,}"
+          {
+            echo "sha=$sha"
+            echo "backend=$base-backend:$sha"
+            echo "frontend=$base-frontend:$sha"
+            echo "base=$base"
+          } >> "$GITHUB_OUTPUT"
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build backend image
+        run: >-
+          docker build backend
+          --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          --label org.opencontainers.image.revision=${{ steps.meta.outputs.sha }}
+          -t ${{ steps.meta.outputs.backend }} -t ${{ steps.meta.outputs.base }}-backend:latest
+      - name: Build frontend image
+        run: >-
+          docker build frontend --build-arg VITE_API_BASE_URL=/api/v1
+          --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          --label org.opencontainers.image.revision=${{ steps.meta.outputs.sha }}
+          -t ${{ steps.meta.outputs.frontend }} -t ${{ steps.meta.outputs.base }}-frontend:latest
+      - name: Push images
+        run: |
+          for image in "${{ steps.meta.outputs.backend }}" "${{ steps.meta.outputs.base }}-backend:latest" \
+                       "${{ steps.meta.outputs.frontend }}" "${{ steps.meta.outputs.base }}-frontend:latest"; do
+            docker push --quiet "$image"
+          done
+      - name: Summary
+        run: |
+          {
+            echo "### Images"
+            echo "- \`${{ steps.meta.outputs.backend }}\`"
+            echo "- \`${{ steps.meta.outputs.frontend }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: images
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || inputs.deploy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    # Add required reviewers to this environment in GitHub to approve each release.
+    environment:
+      name: production
+      url: https://${{ vars.PUBLIC_DOMAIN }}
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/smart-learning-rag' }}
+    steps:
+      - name: Check out deploy script
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.images.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/deploy_production.sh
+          sparse-checkout-cone-mode: false
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER SSH_KEY KNOWN_HOSTS; do
+            [ -n "${!name}" ] || { echo "::error::Missing secret for $name"; exit 1; }
+          done
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+      - name: Deploy on server
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          BACKUP: ${{ vars.BACKUP_BEFORE_DEPLOY || '0' }}
+          SHA: ${{ needs.images.outputs.sha }}
+          BACKEND_IMAGE: ${{ needs.images.outputs.backend }}
+          FRONTEND_IMAGE: ${{ needs.images.outputs.frontend }}
+        run: |
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          opts=(-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          scp "${opts[@]}" -P "$DEPLOY_PORT" scripts/deploy_production.sh "$target:$DEPLOY_PATH/.deploy-run.sh"
+          # The registry token goes through stdin, never the remote command line.
+          printf '%s\n' "$REGISTRY_TOKEN" | ssh "${opts[@]}" -p "$DEPLOY_PORT" "$target" \
+            "cd '$DEPLOY_PATH' && REGISTRY_USER='$GITHUB_ACTOR' BACKUP_BEFORE_DEPLOY='$BACKUP' \
+             bash .deploy-run.sh '$SHA' '$BACKEND_IMAGE' '$FRONTEND_IMAGE'; status=\$?; rm -f .deploy-run.sh; exit \$status"
+      - name: Public check
+        if: vars.PUBLIC_DOMAIN != ''
+        env:
+          URL: https://${{ vars.PUBLIC_DOMAIN }}/api/v1/auth/google/config
+        run: |
+          for attempt in $(seq 1 20); do
+            curl -fsS --max-time 10 -o /dev/null "$URL" && { echo "OK: $URL"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$URL did not respond with 2xx"
+          exit 1
