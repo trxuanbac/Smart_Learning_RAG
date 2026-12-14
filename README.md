@@ -98,7 +98,7 @@ Kết quả kiểm chứng ngày 14/12/2026: backend 1982 passed / 1 skipped; bu
 
 ---
 
-## 6. Tóm tắt kết quả thực nghiệm (Chương 5)
+## 6. Tóm tắt kết quả thực nghiệm (Chương 4)
 
 Thực nghiệm nghiên cứu trường hợp trên corpus 2 giáo trình/slide PDF môn Máy chủ mạng (`117` trang vật lý, `104` trang có lớp văn bản, `115` đoạn với cấu hình cố định `500/100/Top-K=5`), gồm bộ phát triển `15` câu (`12` trong phạm vi, `3` ngoài phạm vi) và bộ kiểm định `30` câu (`24` trong phạm vi, `6` ngoài phạm vi):
 

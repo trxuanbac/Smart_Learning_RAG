@@ -4,12 +4,12 @@ Bốn hình dưới đây thay thế đúng bốn khối Mermaid trong Chương 
 
 | Hình | Nguồn trong chương | PNG | SVG |
 | --- | --- | --- | --- |
-| 2.1 — Luồng RAG ở mức khái niệm | `chapters/02_background.md`, Mermaid thứ 1 | [PNG](figures/hinh-2-1-rag-concept.png) | [SVG](figures/hinh-2-1-rag-concept.svg) |
-| 3.1 — Kiến trúc thành phần và trách nhiệm lưu trữ | `chapters/03_design.md`, Mermaid thứ 1 | [PNG](figures/hinh-3-1-system-architecture.png) | [SVG](figures/hinh-3-1-system-architecture.svg) |
-| 3.2 — Quan hệ giữa tám bảng nghiệp vụ | `chapters/03_design.md`, Mermaid thứ 2 | [PNG](figures/hinh-3-2-database-erd.png) | [SVG](figures/hinh-3-2-database-erd.svg) |
-| 3.3 — Trình tự hỏi đáp | `chapters/03_design.md`, Mermaid thứ 3 | [PNG](figures/hinh-3-3-question-answer-sequence.png) | [SVG](figures/hinh-3-3-question-answer-sequence.svg) |
+| 1.1 — Luồng RAG ở mức khái niệm | `chapters/01_overview_theory.md`, Mermaid thứ 1 | [PNG](figures/hinh-1-1-rag-concept.png) | [SVG](figures/hinh-1-1-rag-concept.svg) |
+| 2.1 — Kiến trúc thành phần và trách nhiệm lưu trữ | `chapters/02_analysis_design.md`, Mermaid thứ 1 | [PNG](figures/hinh-2-1-system-architecture.png) | [SVG](figures/hinh-2-1-system-architecture.svg) |
+| 2.2 — Quan hệ giữa tám bảng nghiệp vụ | `chapters/02_analysis_design.md`, Mermaid thứ 2 | [PNG](figures/hinh-2-2-database-erd.png) | [SVG](figures/hinh-2-2-database-erd.svg) |
+| 2.3 — Trình tự hỏi đáp | `chapters/02_analysis_design.md`, Mermaid thứ 3 | [PNG](figures/hinh-2-3-question-answer-sequence.png) | [SVG](figures/hinh-2-3-question-answer-sequence.svg) |
 
-Giữ chú thích Hình 2.1 và Hình 3.1–3.3 đang có trong chương khi chèn hình. Dùng PNG cho DOCX và PDF qua HTML; bản SVG dành cho nhu cầu phóng lớn hoặc dàn trang vector. [manifest.json](figures/manifest.json) ghi ánh xạ chương, số thứ tự khối Mermaid, chú thích, kích thước và cỡ chữ nhỏ nhất.
+Giữ chú thích Hình 1.1 và Hình 2.1–2.3 đang có trong chương khi chèn hình. Dùng PNG cho DOCX và PDF qua HTML; bản SVG dành cho nhu cầu phóng lớn hoặc dàn trang vector. [manifest.json](figures/manifest.json) ghi ánh xạ chương, số thứ tự khối Mermaid, chú thích, kích thước và cỡ chữ nhỏ nhất.
 
 Tạo lại từ thư mục gốc repository:
 

@@ -43,7 +43,7 @@ Lệnh cuối tạo lại `smart-learning-rag-source.zip` và `source_manifest.j
 
 ## 4. Việc cần làm trước khi nộp
 
-1. **Khớp cấu trúc với đề cương.** Đề cương đã duyệt có 4 chương; bản thảo hiện có 6 chương (`thesis/chapters/01`–`06`). Gộp lại theo đúng mục 1.1–4.4 của đề cương.
+1. **Đọc duyệt bản thảo.** Các chương trong `thesis/chapters/01`–`04` đã khớp mục 1.1–4.4 của đề cương; chủ đề tài cần đọc lại toàn bộ văn phong và số liệu.
 2. **Chấm điểm câu trả lời (mục 4.3 đề cương).** Các cột `correctness_score`, `faithfulness_score`, `citation_score` trong [holdout_v2/answer_evaluation.csv](research/results-study-v2/holdout_v2/answer_evaluation.csv) còn trống. Chấm 24 câu trong phạm vi theo thang 0–2, nên có người chấm thứ hai để tính độ đồng thuận.
 3. **Duyệt bộ câu hỏi.** Nhờ người có chuyên môn duyệt phiếu ở mục 2; ghi rõ người duyệt và ngày.
 4. **Dựng lại tài liệu** bằng `make thesis` và `make package`, sau đó mở Word cập nhật mục lục (F9), kiểm tra hình, bảng, số trang; mở PowerPoint chạy thử trình chiếu.

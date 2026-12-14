@@ -28,7 +28,7 @@ Giới thiệu đầy đủ tên đề tài, ngành Hệ thống thông tin, Kho
 
 ## Kiến trúc hệ thống
 
-![React — FastAPI — PostgreSQL — Chroma — LLM](docs/thesis/figures/hinh-3-1-system-architecture.png)
+![React — FastAPI — PostgreSQL — Chroma — LLM](docs/thesis/figures/hinh-2-1-system-architecture.png)
 
 ::: notes
 Giải thích ba tầng: Giao diện React 19 / TypeScript; Tầng nghiệp vụ FastAPI + PostgreSQL 18 (đúng 8 bảng chuẩn hóa) kiểm tra quyền trước khi gọi RAG; Lõi RAG + ChromaDB (vector 384 chiều) + Gemini/OpenAI qua adapter độc lập.
@@ -67,7 +67,7 @@ Nhấn mạnh RetrievedChunk.score luôn giữ giá trị tương đồng cosine
 Trình bày trải nghiệm người học: bấm vào trích dẫn hoặc thẻ Flashcard sẽ lật ngay tới đúng trang PDF hoặc đoạn Word tương ứng để tự kiểm chứng lời giải thích.
 :::
 
-## Thiết kế thực nghiệm Chương 5
+## Thiết kế thực nghiệm Chương 4
 
 - Corpus: 2 PDF môn Máy chủ mạng (117 trang vật lý, 104 trang có văn bản).
 - Cấu hình cố định trước kiểm định: 500 ký tự, overlap 100, Top K = 5 (115 đoạn).
@@ -138,7 +138,7 @@ Chạy trực tiếp trên gemini-3.5-flash-lite với Hybrid + Reranker: khớp
 - Đóng gói tự động: khóa luận DOCX/PDF/HTML, slide PPTX và ZIP mã nguồn sạch.
 
 ::: notes
-Phân biệt rõ số bài kiểm thử phần mềm tự động đảm bảo tính đúng đắn kỹ thuật và phân quyền, tách bạch với bộ câu hỏi thực nghiệm học thuật ở Chương 5.
+Phân biệt rõ số bài kiểm thử phần mềm tự động đảm bảo tính đúng đắn kỹ thuật và phân quyền, tách bạch với bộ câu hỏi thực nghiệm học thuật ở Chương 4.
 :::
 
 ## Giới hạn và hướng phát triển

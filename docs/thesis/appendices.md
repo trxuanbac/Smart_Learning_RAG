@@ -71,4 +71,4 @@ V2 nằm tại `backend/data/research/evaluation/questions_holdout_v2.csv`, cùn
 
 Ba nhóm trợ lý rà 30 câu theo PDF, không được cấp bảng điểm khi đối chiếu; người điều phối đã biết kết quả V1. Kết luận giữ 28, hiệu chỉnh 2, không loại câu. Đây là chốt rà soát kỹ thuật bằng AI, chưa có phê duyệt của người độc lập. Không tự điền người duyệt, ngày duyệt hoặc điểm nội dung.
 
-V1 vẫn là nguồn của các bảng baseline lịch sử (mục 5.4–5.6). Trên bộ câu hỏi V2, đợt thực nghiệm mở rộng (mục 5.10) đã thực hiện đầy đủ các lượt đo độc lập tại `docs/research/results-comparison-v2/` và `docs/research/results-study-v2/` mà không sửa đổi snapshot hoặc gán lại kết quả lịch sử V1. Các ô người duyệt độc lập và điểm chấm rubric ngữ nghĩa thủ công vẫn được giữ trống trung thực.
+V1 vẫn là nguồn của các bảng baseline lịch sử (mục 4.2.1–4.2.2). Trên bộ câu hỏi V2, đợt thực nghiệm mở rộng (mục 4.2.3 và 4.3) đã thực hiện các lượt đo riêng tại `docs/research/results-comparison-v2/` và `docs/research/results-study-v2/` mà không sửa đổi snapshot hoặc gán lại kết quả lịch sử V1. Các ô người duyệt độc lập và điểm chấm rubric ngữ nghĩa thủ công vẫn được giữ trống trung thực.

@@ -43,14 +43,14 @@ def pandoc_deck(tmp_path: Path) -> Path:
     png = base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3ioAAAAASUVORK5CYII="
     )
-    (tmp_path / "hinh-3-1-system-architecture.png").write_bytes(png)
+    (tmp_path / "hinh-2-1-system-architecture.png").write_bytes(png)
     (tmp_path / "other.png").write_bytes(png)
     source = tmp_path / "slides.md"
     source.write_text(
         "---\ntitle: Hệ thống hỏi đáp trên học liệu\nsubtitle: Ứng dụng LLM và RAG\nlang: vi\n---\n\n"
         "## Mục tiêu\n\n- Tìm tài liệu tiếng Việt.\n- Giữ trang nguồn để đối chiếu.\n\n"
         "::: notes\nGhi chú gốc: chưa chấm nội dung độc lập.\n:::\n\n"
-        "## Kiến trúc hệ thống\n\n![Sơ đồ chi tiết](hinh-3-1-system-architecture.png)\n\n"
+        "## Kiến trúc hệ thống\n\n![Sơ đồ chi tiết](hinh-2-1-system-architecture.png)\n\n"
         "## Kết quả truy xuất — cấu hình cố định\n\n"
         "| Chỉ số | Phát triển | Kiểm định |\n|---|---:|---:|\n"
         "| Hit@1 | 1/3 | 2/4 |\n| Hit@3 | 2/3 | 3/4 |\n| Hit@5 | 2/3 | 3/4 |\n"

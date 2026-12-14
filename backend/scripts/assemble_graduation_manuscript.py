@@ -7,20 +7,18 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 PARTS = (
     "front_matter.md",
-    "chapters/01_introduction.md",
-    "chapters/02_background.md",
-    "chapters/03_design.md",
-    "chapters/04_implementation.md",
-    "chapters/05_experiments.md",
-    "chapters/06_conclusion.md",
+    "chapters/01_overview_theory.md",
+    "chapters/02_analysis_design.md",
+    "chapters/03_implementation_testing.md",
+    "chapters/04_evaluation.md",
     "references.md",
     "appendices.md",
 )
 DIAGRAMS = (
-    ("Hình 2.1. Nguyên lý RAG", "hinh-2-1-rag-concept.png"),
-    ("Hình 3.1. Kiến trúc hệ thống", "hinh-3-1-system-architecture.png"),
-    ("Hình 3.2. Tám bảng nghiệp vụ", "hinh-3-2-database-erd.png"),
-    ("Hình 3.3. Trình tự hỏi đáp và tóm tắt", "hinh-3-3-question-answer-sequence.png"),
+    ("Hình 1.1. Nguyên lý RAG", "hinh-1-1-rag-concept.png"),
+    ("Hình 2.1. Kiến trúc hệ thống", "hinh-2-1-system-architecture.png"),
+    ("Hình 2.2. Tám bảng nghiệp vụ", "hinh-2-2-database-erd.png"),
+    ("Hình 2.3. Trình tự hỏi đáp và tóm tắt", "hinh-2-3-question-answer-sequence.png"),
 )
 
 
@@ -52,7 +50,7 @@ def assemble() -> Path:
     text = re.sub(pattern, image, text, flags=re.M | re.S)
     title = (
         '---\ntitle: "Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG"\n'
-        'subtitle: "Luận văn đồ án tốt nghiệp — bản thảo theo cấu trúc sáu chương"\n'
+        'subtitle: "Luận văn đồ án tốt nghiệp — bản thảo theo cấu trúc bốn chương"\n'
         'lang: vi\n---\n\n'
     )
     output = thesis / "manuscript.md"

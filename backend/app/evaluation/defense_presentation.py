@@ -149,7 +149,7 @@ def _line(tree: ET.Element, x1: float, y1: float, x2: float, y2: float) -> None:
 
 def _architecture(tree: ET.Element) -> bool:
     pictures = tree.findall("p:pic", N)
-    if not any("hinh-3-1-system-architecture" in pic.find("p:nvPicPr/p:cNvPr", N).get("descr", "") for pic in pictures):
+    if not any("hinh-2-1-system-architecture" in pic.find("p:nvPicPr/p:cNvPr", N).get("descr", "") for pic in pictures):
         return False
     # Only this known, dense portrait diagram is substituted. Unrelated authored
     # images continue to be embedded and shown with their original aspect ratio.

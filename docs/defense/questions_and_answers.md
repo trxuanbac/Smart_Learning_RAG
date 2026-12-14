@@ -1,6 +1,6 @@
 # Câu hỏi và gợi ý trả lời khi bảo vệ
 
-Các câu trả lời dưới đây bám triển khai hiện có. Khi trình bày số liệu, mở bảng và manifest của đúng lượt ở Chương 5; không đọc giá trị kỳ vọng. Tại thời điểm soạn, retrieval của bộ kiểm định đã hoàn tất, còn các lượt generation nghiên cứu đang thất bại với Google HTTP 429. Nhãn là `ASSISTANT_SOURCE_REVIEWED`, chưa có duyệt độc lập của con người. Tài liệu tham khảo [1]–[12] giữ số theo [danh mục luận văn](../thesis/references.md).
+Các câu trả lời dưới đây bám triển khai hiện có. Khi trình bày số liệu, mở bảng và manifest của đúng lượt ở Chương 4; không đọc giá trị kỳ vọng. Tại thời điểm soạn, retrieval của bộ kiểm định đã hoàn tất, còn các lượt generation nghiên cứu đang thất bại với Google HTTP 429. Nhãn là `ASSISTANT_SOURCE_REVIEWED`, chưa có duyệt độc lập của con người. Tài liệu tham khảo [1]–[12] giữ số theo [danh mục luận văn](../thesis/references.md).
 
 ## 1. Đóng góp chính của đề tài là gì nếu không huấn luyện mô hình mới?
 
