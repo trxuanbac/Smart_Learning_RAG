@@ -156,6 +156,9 @@ for (const width of [1440, 390]) {
     // Chromium exposes a native <summary> as generic, not as an ARIA button.
     await details.click();
     await expect(settings.getByText(/thất bại hoặc bị dừng/)).toBeVisible();
-    await expect(settings.getByText(/00:00 UTC/)).toBeVisible();
+    // The policy sentence only: in UTC the reset time also reads "00:00 UTC".
+    await expect(
+      settings.getByText(/đặt lại mỗi ngày lúc 00:00 UTC/),
+    ).toBeVisible();
   });
 }

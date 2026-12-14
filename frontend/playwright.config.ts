@@ -2,6 +2,10 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
+  // CI: one retry for shared-runner timing (still reported as flaky), and
+  // GitHub annotations so each failing test is visible on the run page.
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["line"]] : "list",
   use: {
     baseURL: "http://127.0.0.1:5173",
     headless: true,
@@ -9,7 +13,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run dev -- --port 5173 --strictPort",
+    // Bind IPv4 explicitly: on Linux "localhost" resolves to ::1 first, so the
+    // dev script's --host localhost never answers on 127.0.0.1 (CI timeout).
+    command: "npm run dev -- --port 5173 --strictPort --host 127.0.0.1",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: !process.env.CI,
   },
