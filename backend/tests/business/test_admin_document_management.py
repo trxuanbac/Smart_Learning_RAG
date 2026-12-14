@@ -1,6 +1,7 @@
 """Admin metadata, SQL filtering and owner summaries without RAG providers."""
 
 from datetime import datetime, timezone
+import re
 from uuid import UUID, uuid4
 
 import pytest
@@ -134,7 +135,9 @@ def test_admin_uploader_enrichment_is_batched_and_never_persisted(
         }
         assert "uploader" not in document.__dict__
     # Authentication may issue one user lookup; all document owners use one IN query.
-    assert len([sql for sql in statements if "from users" in sql and " in (" in sql]) == 1
+    # PostgreSQL test runs qualify tables with a per-test schema ("from test_<id>.users").
+    users_in = re.compile(r"from (?:\w+\.)?users\b.* in \(", re.DOTALL)
+    assert len([sql for sql in statements if users_in.search(sql)]) == 1
     detail = client.get(f"/api/v1/documents/{documents[0].id}", headers=headers["admin"])
     assert detail.json()["uploader"]["email"] == accounts["student"].email
 
