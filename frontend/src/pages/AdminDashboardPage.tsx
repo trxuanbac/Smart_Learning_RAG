@@ -15,7 +15,7 @@ import { subjectApi } from "../api/subjectApi";
 import { documentApi } from "../api/documentApi";
 import { useAsync } from "../hooks/useAsync";
 import { PageHeader } from "../components/PageHeader";
-import { ErrorNotice, Loading } from "../components/ui/Feedback";
+import { DashboardSkeleton, ErrorNotice } from "../components/ui/Feedback";
 import { DocumentStatus } from "../components/DocumentStatus";
 import { buttonClass } from "../components/ui/Button";
 import "./dashboard.css";
@@ -47,9 +47,7 @@ export function AdminDashboardPage() {
         }
       />
       {data.loading ? (
-        <div className="dashboard-loading">
-          <Loading label="Đang tải tổng quan hệ thống…" />
-        </div>
+        <DashboardSkeleton stats={4} label="Đang tải tổng quan hệ thống…" />
       ) : data.error ? (
         <ErrorNotice message={data.error} retry={data.reload} />
       ) : (

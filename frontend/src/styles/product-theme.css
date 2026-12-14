@@ -21,7 +21,8 @@
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
 
-  /* Shape Lock */
+  /* Shape Lock (inline = tiny marks: progress bars, kbd, highlights) */
+  --radius-inline: 4px;
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-modal: 14px;
@@ -235,6 +236,22 @@
   font-size: 13px;
   box-shadow: none;
   caret-color: var(--color-accent);
+}
+
+/* Inputs with an absolutely positioned leading icon. The generic input rule
+   above out-specifies each wrapper's own padding, so restate it here. */
+:root
+  body
+  :is(.collection-search, .auth-input-wrap)
+  > svg
+  ~ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  padding-left: 36px;
+}
+:root
+  body
+  .auth-input-wrap.has-trailing
+  > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  padding-right: 40px;
 }
 
 :root body select {
@@ -781,6 +798,28 @@
   color: #dc2626;
 }
 
+/* Dark status badges: restate at the light rules' specificity so they apply. */
+:root[data-theme="dark"] body .badge.status-ready {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.28);
+  color: #86efac;
+}
+:root[data-theme="dark"] body .badge.status-processing,
+:root[data-theme="dark"] body .badge.status-uploaded {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+}
+:root[data-theme="dark"] body .badge.status-failed {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+:root[data-theme="dark"] body .dashboard-stats {
+  background: transparent;
+  border: 0;
+}
+
 /* ==========================================================================
    Chat Workspace, Composer, Evidence PDF Fit-Page & Study Studio
    (Clean ChatGPT / Claude Neutral Prose + Locked Cobalt Citations)
@@ -858,6 +897,117 @@
   background: #ffffff;
   border-color: var(--color-border-strong);
   box-shadow: none;
+}
+
+/* Sources: one compact row per source instead of an uneven two-column grid. */
+:root body .source-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+:root body .source-card {
+  padding: 10px 12px;
+  transition:
+    border-color 140ms var(--ease-ui),
+    background-color 140ms var(--ease-ui);
+}
+:root body .source-card-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+:root body .source-card-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+:root body .source-card-body {
+  min-width: 0;
+}
+:root body .source-card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+}
+:root body .source-card-title .source-rank {
+  flex: none;
+  margin: 0;
+  font-size: 11px;
+}
+:root body .source-card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+:root body .source-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+:root body .source-card-meta > p {
+  margin: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+:root body .source-card-meta .source-cosine-meter {
+  flex: 0 1 96px;
+  margin: 0;
+}
+:root body .source-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+:root body .source-card-actions .source-open {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+:root body .source-excerpt {
+  margin: 8px 0 0 38px;
+  font-size: 12px;
+}
+:root body .source-excerpt > p {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  :root body .source-card-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  :root body .source-card-title {
+    flex-direction: column;
+    gap: 2px;
+  }
+  :root body .source-card-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root body .source-card-actions {
+    margin-left: -10px;
+  }
+  :root body .source-card-icon {
+    display: none;
+  }
+  :root body .source-card-meta .source-cosine-meter {
+    display: none;
+  }
+  :root body .source-excerpt {
+    margin-left: 0;
+  }
 }
 
 :root body .chat-workspace .source-cosine-meter {
@@ -1453,15 +1603,575 @@
 }
 
 @media (max-width: 760px) {
-  :root body .dashboard-stats,
   :root body .stat-row {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+  /* Keep the counts on one compact row instead of three full-height cards. */
+  :root body .dashboard-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  :root body .dashboard-stats-admin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root body .dashboard-stat {
+    padding: 12px;
+  }
+  :root body .dashboard-stat-icon,
+  :root body .dashboard-stat-arrow {
+    display: none;
+  }
+  :root body .dashboard-stat strong {
+    font-size: 22px;
   }
   :root body .page-content {
     padding: 20px 16px 36px;
   }
   :root body .workspace-topbar {
     padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   Motion layer — purposeful, short, ease-out; collapses under reduced motion
+   (see the prefers-reduced-motion rule in styles.css).
+   ========================================================================== */
+:root {
+  --motion-press: 110ms;
+  --motion-enter: 200ms;
+  --motion-special: 420ms;
+}
+
+/* Reply pipeline stepper: advances only on server-reported stages. */
+:root body .reply-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+:root body .reply-progress-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted-foreground);
+  transition: color var(--motion-enter) var(--ease-ui);
+}
+:root body .reply-progress-step + .reply-progress-step::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  margin-right: 4px;
+  background: var(--color-border-strong);
+  transition: background-color var(--motion-enter) var(--ease-ui);
+}
+:root body .reply-progress-marker {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border-strong);
+  color: #ffffff;
+  transition:
+    background-color var(--motion-enter) var(--ease-ui),
+    border-color var(--motion-enter) var(--ease-ui);
+}
+:root body .reply-progress-step[data-state="active"] {
+  color: var(--color-foreground);
+  font-weight: 500;
+}
+:root body .reply-progress-step[data-state="active"] .reply-progress-marker {
+  border-color: var(--color-accent);
+  background: radial-gradient(
+    circle,
+    var(--color-accent) 0 3px,
+    transparent 3.5px
+  );
+  animation: reply-progress-pulse 1.4s var(--ease-ui) infinite;
+}
+:root body .reply-progress-step[data-state="done"] {
+  color: var(--color-secondary-text);
+}
+:root body .reply-progress-step[data-state="done"] .reply-progress-marker {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  animation: reply-progress-check var(--motion-enter) var(--ease-ui);
+}
+:root
+  body
+  .reply-progress-step:is([data-state="done"], [data-state="active"])::before {
+  background: var(--color-accent);
+}
+@keyframes reply-progress-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+@keyframes reply-progress-check {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (max-width: 640px) {
+  :root body .reply-progress-step + .reply-progress-step::before {
+    width: 8px;
+  }
+  :root
+    body
+    .reply-progress-step:not([data-state="active"])
+    .reply-progress-label {
+    display: none;
+  }
+}
+
+/* A just-received message settles in once; loaded history never animates. */
+:root body .message-fresh {
+  animation: message-settle var(--motion-enter) var(--ease-ui);
+}
+@keyframes message-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Citation <-> source link: the pair lights up together on hover or focus. */
+:root body .answer-citation,
+:root body .source-card {
+  transition:
+    background-color var(--motion-enter) var(--ease-ui),
+    border-color var(--motion-enter) var(--ease-ui),
+    box-shadow var(--motion-enter) var(--ease-ui);
+}
+:root body .answer-citation.is-evidence-linked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+:root body .chat-workspace .source-card.is-evidence-linked {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* Evidence panel arrives from the side it occupies (spatial continuity). */
+:root body .pdf-evidence-panel {
+  animation: evidence-panel-enter 240ms var(--ease-ui);
+}
+@keyframes evidence-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The cited Word passage is swept once so the eye lands on it. */
+:root body .word-source-segment.is-cited {
+  border-color: var(--color-accent);
+  background-color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-accent-soft),
+    var(--color-accent-soft)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: cited-sweep 600ms var(--ease-ui) 120ms backwards;
+}
+@keyframes cited-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/* Theme switch: the new theme spreads from the toggle (View Transitions). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.theme-transition::view-transition-new(root) {
+  animation: theme-reveal var(--motion-special) var(--ease-ui);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(
+      var(--reveal-r, 150vmax) at var(--reveal-x, 100%) var(--reveal-y, 0)
+    );
+  }
+}
+
+/* Skeletons mirror the final layout so content does not jump on arrival. */
+:root body .skeleton {
+  display: block;
+  border-radius: var(--radius-inline);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--color-card) 70%, transparent) 50%,
+        transparent 100%
+      )
+      no-repeat,
+    var(--color-muted);
+  background-size:
+    200% 100%,
+    auto;
+  animation: skeleton-shimmer 1.3s linear infinite;
+}
+@keyframes skeleton-shimmer {
+  from {
+    background-position:
+      150% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+}
+:root body .skeleton-rows {
+  display: grid;
+}
+:root body .skeleton-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--color-border);
+}
+:root body .skeleton-row:first-of-type {
+  border-top: 0;
+}
+:root body .skeleton-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+}
+:root body .skeleton-lines {
+  display: grid;
+  gap: 8px;
+}
+:root body .skeleton-line {
+  height: 10px;
+  width: 70%;
+}
+:root body .skeleton-line.short {
+  width: 35%;
+}
+:root body .skeleton-pill {
+  height: 20px;
+  border-radius: var(--radius-pill);
+}
+:root body .dashboard-skeleton-stats {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+:root body .skeleton-stat {
+  height: 108px;
+  border-radius: var(--radius-card);
+}
+:root body .dashboard-skeleton-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  :root body .skeleton-stat {
+    height: 72px;
+  }
+  :root body .skeleton-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+  :root body .skeleton-pill {
+    display: none;
+  }
+}
+
+/* Press feedback lands on press-in: controls and tappable cards scale
+   slightly; list rows only change background (never scale). */
+:root body :is(.button, .icon-button, .theme-toggle-button, .answer-citation) {
+  transition-property:
+    background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--ease-ui);
+}
+:root
+  body
+  :is(.button, .icon-button, .theme-toggle-button, .answer-citation):active:not(
+    :disabled
+  ) {
+  transform: scale(0.97);
+}
+:root body :is(.dashboard-stat, .dashboard-action):active {
+  transform: scale(0.99);
+}
+
+/* ==========================================================================
+   Login showcase: replays one grounded answer on a 10 s loop —
+   question → pipeline → answer → citation → source lights up.
+   Every keyframe list ends on the fully shown state, so reduced motion
+   (and any browser without animations) shows the complete illustration.
+   ========================================================================== */
+:root body .auth-showcase-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 2px;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--color-muted-foreground);
+}
+:root body .auth-showcase-progress > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:root body .auth-showcase-progress > li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+:root body .auth-showcase-live {
+  --showcase-cycle: 10s;
+}
+:root
+  body
+  .auth-showcase-live
+  :is(
+    .auth-showcase-question,
+    .auth-showcase-progress,
+    .auth-showcase-progress > li::before,
+    .auth-showcase-answer,
+    .auth-showcase-cite,
+    .auth-showcase-source,
+    .auth-showcase-badge
+  ) {
+  animation-duration: var(--showcase-cycle);
+  animation-iteration-count: infinite;
+  animation-timing-function: var(--ease-ui);
+  animation-fill-mode: both;
+}
+:root body .auth-showcase-live[data-playing="false"] *,
+:root body .auth-showcase-live[data-playing="false"] *::before {
+  animation-play-state: paused;
+}
+:root body .auth-showcase-live .auth-showcase-question {
+  animation-name: showcase-question;
+}
+:root body .auth-showcase-live .auth-showcase-progress {
+  animation-name: showcase-progress;
+}
+:root body .auth-showcase-live .auth-showcase-progress > li::before {
+  animation-name: showcase-step;
+}
+:root
+  body
+  .auth-showcase-live
+  .auth-showcase-progress
+  > li:nth-child(2)::before {
+  animation-name: showcase-step-2;
+}
+:root
+  body
+  .auth-showcase-live
+  .auth-showcase-progress
+  > li:nth-child(3)::before {
+  animation-name: showcase-step-3;
+}
+:root body .auth-showcase-live .auth-showcase-answer {
+  animation-name: showcase-answer;
+}
+:root body .auth-showcase-live .auth-showcase-cite {
+  animation-name: showcase-cite;
+}
+:root body .auth-showcase-live .auth-showcase-source {
+  animation-name: showcase-source;
+}
+:root body .auth-showcase-live .auth-showcase-badge {
+  animation-name: showcase-badge;
+}
+/* 0–4 %: previous replay fades; each element then re-enters on cue. */
+@keyframes showcase-question {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  4% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+  6% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  18%,
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes showcase-progress {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  19% {
+    opacity: 0;
+  }
+  22%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes showcase-step {
+  0% {
+    background: var(--color-accent);
+  }
+  4%,
+  23% {
+    background: var(--color-border-strong);
+  }
+  26%,
+  100% {
+    background: var(--color-accent);
+  }
+}
+@keyframes showcase-step-2 {
+  0% {
+    background: var(--color-accent);
+  }
+  4%,
+  31% {
+    background: var(--color-border-strong);
+  }
+  34%,
+  100% {
+    background: var(--color-accent);
+  }
+}
+@keyframes showcase-step-3 {
+  0% {
+    background: var(--color-accent);
+  }
+  4%,
+  39% {
+    background: var(--color-border-strong);
+  }
+  42%,
+  100% {
+    background: var(--color-accent);
+  }
+}
+@keyframes showcase-answer {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  4%,
+  42% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  48%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes showcase-cite {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  4%,
+  50% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  54% {
+    opacity: 1;
+    transform: none;
+  }
+  60%,
+  72% {
+    opacity: 1;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes showcase-source {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  52% {
+    opacity: 0;
+  }
+  56% {
+    opacity: 1;
+  }
+  60%,
+  72% {
+    opacity: 1;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes showcase-badge {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  62% {
+    opacity: 0;
+  }
+  66%,
+  100% {
+    opacity: 1;
   }
 }

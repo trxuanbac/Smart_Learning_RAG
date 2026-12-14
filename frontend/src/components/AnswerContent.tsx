@@ -55,6 +55,7 @@ const markdownComponents: Components = {
         <button
           type="button"
           className="answer-citation"
+          data-chunk-id={source.chunk_id ?? undefined}
           disabled={citation.pending}
           onClick={() => void citation.open(source)}
           title={`${source.document_name} · ${sourceLocation(source.document_name, source.page_number)}`}

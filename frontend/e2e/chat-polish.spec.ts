@@ -116,6 +116,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height });
     const { mutations } = await mockChat(page, false, true);
     await page.goto("/student/conversations/chat-fixture");
+    // Phones open on the icon rail: expand first so the toggle is measured.
+    if (width <= 1024)
+      await page
+        .getByRole("button", { name: "Mở rộng thanh bên", exact: true })
+        .click();
     const composer = page.getByRole("textbox", { name: "Câu hỏi của bạn" });
     await composer.fill("Giữ câu hỏi đang soạn\nVà dòng thứ hai.");
     const excerpt = page.locator(".source-card details");

@@ -54,8 +54,15 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
     list.reload,
     answerLanguage,
   );
-  const { messages, pendingQuestion, pendingText, pendingStatus, error } =
-    reply;
+  const {
+    messages,
+    pendingQuestion,
+    pendingText,
+    pendingStatus,
+    pendingStage,
+    freshMessageIds,
+    error,
+  } = reply;
   useEffect(() => {
     setLanguageLocked(reply.pending);
     return () => setLanguageLocked(false);
@@ -242,6 +249,8 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                         }
                         pendingText={pendingText}
                         pendingStatus={pendingStatus}
+                        pendingStage={pendingStage}
+                        freshIds={freshMessageIds}
                       />
                     ) : (
                       <div className="chat-empty">

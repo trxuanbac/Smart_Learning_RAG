@@ -15,7 +15,7 @@ import { documentApi } from "../api/documentApi";
 import { conversationApi } from "../api/conversationApi";
 import { roleHome } from "../utils/roles";
 import { PageHeader } from "../components/PageHeader";
-import { ErrorNotice, Loading } from "../components/ui/Feedback";
+import { DashboardSkeleton, ErrorNotice } from "../components/ui/Feedback";
 import { buttonClass } from "../components/ui/Button";
 import { DocumentStatus } from "../components/DocumentStatus";
 import { formatDate } from "../utils/format";
@@ -47,9 +47,7 @@ export function DashboardPage() {
       {result.error ? (
         <ErrorNotice message={result.error} retry={result.reload} />
       ) : result.loading ? (
-        <div className="dashboard-loading">
-          <Loading label="Đang tải không gian học tập…" />
-        </div>
+        <DashboardSkeleton label="Đang tải không gian học tập…" />
       ) : (
         result.data && (
           <>

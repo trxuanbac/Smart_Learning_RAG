@@ -114,6 +114,14 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
       });
       const search = page.getByLabel("Tìm tài liệu", { exact: true });
       await expect(sidebar).toBeVisible();
+      // Phones and tablets open on the icon rail; desktop opens expanded.
+      if (width <= 1024) {
+        await expect(expand).toHaveAttribute("aria-expanded", "false");
+        await expect(
+          navigation.getByRole("link", { name: "Tài liệu", exact: true }),
+        ).toBeVisible();
+        await expand.click();
+      }
       await expect(collapse).toHaveAttribute("aria-expanded", "true");
       await expect(
         page.locator(".workspace-topbar").getByRole("button", {

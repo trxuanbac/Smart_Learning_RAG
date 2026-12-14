@@ -115,10 +115,18 @@ for (const { role, width, compact } of scenarios) {
           url.searchParams.get("q") === draft,
       );
     }
-    if (compact)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+    // Phones and tablets open compact, desktop expanded: reach the wanted size.
+    const toggle = page.getByRole("button", {
+      name: compact ? "Thu gọn thanh bên" : "Mở rộng thanh bên",
+      exact: true,
+    });
+    if (await toggle.isVisible()) await toggle.click();
+    await expect(
+      page.getByRole("button", {
+        name: compact ? "Mở rộng thanh bên" : "Thu gọn thanh bên",
+        exact: true,
+      }),
+    ).toBeVisible();
 
     const trigger = page.getByRole("button", {
       name: "Mở menu tài khoản",

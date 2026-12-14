@@ -15,7 +15,11 @@ import { PageHeader } from "../components/PageHeader";
 import { NewConversationForm } from "../components/NewConversationForm";
 import { scopeLabel } from "../components/DocumentStatus";
 import { Button } from "../components/ui/Button";
-import { Loading, EmptyState, ErrorNotice } from "../components/ui/Feedback";
+import {
+  EmptyState,
+  ErrorNotice,
+  SkeletonRows,
+} from "../components/ui/Feedback";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ConversationActions } from "../components/ConversationActions";
 import { PaginationControls } from "../components/PaginationControls";
@@ -124,7 +128,7 @@ export function ConversationsPage({
           />
         )}
         {conversations.loading && !conversations.data ? (
-          <Loading />
+          <SkeletonRows label="Đang tải hội thoại…" />
         ) : conversations.error && !conversations.data ? (
           <ErrorNotice
             message={conversations.error}

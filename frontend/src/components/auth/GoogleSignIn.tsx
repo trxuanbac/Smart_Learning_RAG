@@ -109,7 +109,15 @@ export function GoogleSignIn({
           size: "large",
           text: "continue_with",
           locale: "vi",
-          width: Math.min(380, Math.max(200, element.clientWidth || 320)),
+          // The empty host can measure 0 before Google renders into it; fall
+          // back to the form column so the button never exceeds the card.
+          width: Math.min(
+            380,
+            Math.max(
+              200,
+              element.clientWidth || element.parentElement?.clientWidth || 300,
+            ),
+          ),
         });
         setStatus("ready");
       } catch (failure) {

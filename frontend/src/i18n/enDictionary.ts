@@ -598,6 +598,10 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Similarity score reflects query-chunk closeness, not answer probability. Verify against the source.",
   "Xem nguồn": "Open source",
   "Xem đoạn tham chiếu": "Show excerpt",
+  "Tìm nguồn": "Find sources",
+  "Viết câu trả lời": "Write answer",
+  "Kiểm chứng trích dẫn": "Verify citations",
+  "Lưu hội thoại": "Save conversation",
   "Thu gọn nguồn": "Collapse sources",
   "(Nguồn không còn khả dụng)": "(Source no longer available)",
 

@@ -331,10 +331,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const api = await fixture(page);
     await page.goto(`/student/conversations/${firstId}`);
+    // Phones open on the compact icon rail by default.
     if (width === 390)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
+      ).toBeVisible();
     const composer = page.getByRole("textbox", { name: "Câu hỏi của bạn" });
     await expect(composer).toHaveValue("");
     await page
@@ -368,10 +369,11 @@ for (const width of [1440, 390]) {
     await expect(composer).toHaveValue(combined);
     await page.reload();
     await expect(composer).toHaveValue(combined);
+    // Phones open on the compact icon rail by default.
     if (width === 390)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
+      ).toBeVisible();
     await expect.poll(async () => (await savedDrafts(page)).length).toBe(2);
     const drafts = await savedDrafts(page);
     expect(drafts.every(([key]) => key.includes("student"))).toBe(true);
@@ -416,10 +418,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const api = await fixture(page);
     await page.goto("/student/ask");
+    // Phones open on the compact icon rail by default.
     if (width === 390)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
+      ).toBeVisible();
     const scope = page.getByRole("combobox", {
       name: "Phạm vi hỏi đáp",
       exact: true,
@@ -494,10 +497,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const api = await fixture(page, { holdReplies: true, longReplies: true });
     await page.goto(`/student/conversations/${longId}`);
+    // Phones open on the compact icon rail by default.
     if (width === 390)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
+      ).toBeVisible();
     const log = page.getByRole("log", {
       name: "Nội dung hội thoại",
       exact: true,
@@ -579,10 +583,11 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const api = await fixture(page, { emptyDocuments: true });
     await page.goto("/student/ask");
+    // Phones open on the compact icon rail by default.
     if (width === 390)
-      await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
+      ).toBeVisible();
     await page
       .getByRole("combobox", { name: "Phạm vi hỏi đáp", exact: true })
       .selectOption("PRIVATE_DOCUMENT");
@@ -634,10 +639,11 @@ test("empty phone chat can reach its heading, every suggestion and help text wit
   await page.goto(`/student/conversations/${firstId}`);
   const empty = page.locator(".chat-empty");
   await expect(empty).toBeVisible();
-  for (const compact of [false, true]) {
-    if (compact)
+  // Phones open compact; then check the expanded sidebar too.
+  for (const compact of [true, false]) {
+    if (!compact)
       await page
-        .getByRole("button", { name: "Thu gọn thanh bên", exact: true })
+        .getByRole("button", { name: "Mở rộng thanh bên", exact: true })
         .click();
     await empty.evaluate((element) => {
       element.scrollTop = 0;

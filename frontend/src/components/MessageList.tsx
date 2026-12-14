@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ChatStage } from "../api/chatStream";
+import { ReplyProgress } from "./ReplyProgress";
 import { ArrowDown, BookOpen, UserRound } from "lucide-react";
 import type { Message } from "../types/domain";
 import { AnswerContent } from "./AnswerContent";
@@ -24,6 +26,29 @@ function isNearBottom(container: HTMLDivElement): boolean {
   );
 }
 
+const EVIDENCE = ".answer-citation[data-chunk-id], .source-card[data-chunk-id]";
+
+/** Light up a citation and its source card together (no scrolling, no state). */
+function setEvidenceLink(target: EventTarget, linked: boolean) {
+  if (!(target instanceof Element)) return;
+  const origin = target.closest<HTMLElement>(EVIDENCE);
+  const chunk = origin?.dataset.chunkId;
+  const message = origin?.closest(".message");
+  if (!chunk || !message) return;
+  message
+    .querySelectorAll<HTMLElement>(EVIDENCE)
+    .forEach((element) =>
+      element.classList.toggle(
+        "is-evidence-linked",
+        linked && element.dataset.chunkId === chunk,
+      ),
+    );
+}
+const linkEvidence = (event: { target: EventTarget }) =>
+  setEvidenceLink(event.target, true);
+const unlinkEvidence = (event: { target: EventTarget }) =>
+  setEvidenceLink(event.target, false);
+
 /** Follow new text only while the reader is at the end of the conversation. */
 export function MessageList({
   messages,
@@ -31,12 +56,16 @@ export function MessageList({
   pendingSummary = false,
   pendingText = "",
   pendingStatus,
+  pendingStage,
+  freshIds,
 }: {
   messages: Message[];
   pendingQuestion: string;
   pendingSummary?: boolean;
   pendingText?: string;
   pendingStatus?: string;
+  pendingStage?: ChatStage;
+  freshIds?: ReadonlySet<string>;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -97,6 +126,10 @@ export function MessageList({
             following.current = false;
           }
         }}
+        onPointerOver={linkEvidence}
+        onPointerOut={unlinkEvidence}
+        onFocus={linkEvidence}
+        onBlur={unlinkEvidence}
         onClickCapture={(event) => {
           // Inspecting or expanding evidence is a deliberate reading action.
           if (
@@ -111,7 +144,7 @@ export function MessageList({
           {messages.map((message) => (
             <article
               key={message.id}
-              className={`message message-${message.role.toLowerCase()}`}
+              className={`message message-${message.role.toLowerCase()}${freshIds?.has(message.id) ? " message-fresh" : ""}`}
             >
               <span
                 className={`message-avatar ${message.role === "ASSISTANT" ? "assistant" : ""}`}
@@ -186,6 +219,7 @@ export function MessageList({
                   <BookOpen size={17} />
                 </span>
                 <div className="message-body">
+                  {!pendingSummary && <ReplyProgress stage={pendingStage} />}
                   <p
                     className="muted text-sm pt-1.5 flex items-center gap-2"
                     role="status"

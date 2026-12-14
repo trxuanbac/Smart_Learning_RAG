@@ -30,7 +30,11 @@ import {
 import { UploadDocumentForm } from "../components/UploadDocumentForm";
 import { DocumentProcessingDetails } from "../components/DocumentProcessingDetails";
 import { Button } from "../components/ui/Button";
-import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
+import {
+  EmptyState,
+  ErrorNotice,
+  SkeletonRows,
+} from "../components/ui/Feedback";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { PaginationControls } from "../components/PaginationControls";
 import { AdminDocumentsPage } from "./AdminDocumentsPage";
@@ -326,7 +330,7 @@ function ExistingDocumentsPage({
           </p>
         </div>
         {documents.loading && !documents.error ? (
-          <Loading />
+          <SkeletonRows label="Đang tải tài liệu…" />
         ) : documents.error && documents.data === undefined ? (
           <ErrorNotice message={documents.error} retry={documents.reload} />
         ) : visible?.length ? (

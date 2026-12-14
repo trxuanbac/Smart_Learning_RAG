@@ -27,6 +27,58 @@ export function Loading({ label = "Đang tải dữ liệu…" }: { label?: stri
     </div>
   );
 }
+/**
+ * Placeholder shaped like the content that is loading, so nothing jumps when
+ * data arrives. The label stays available to assistive technology.
+ */
+export function SkeletonRows({
+  rows = 4,
+  label = "Đang tải dữ liệu…",
+}: {
+  rows?: number;
+  label?: string;
+}) {
+  return (
+    <div role="status" className="skeleton-rows">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div className="skeleton-row" aria-hidden="true" key={index}>
+          <span className="skeleton skeleton-icon" />
+          <span className="skeleton-lines">
+            <span className="skeleton skeleton-line" />
+            <span className="skeleton skeleton-line short" />
+          </span>
+          <span className="skeleton skeleton-pill" />
+        </div>
+      ))}
+    </div>
+  );
+}
+export function DashboardSkeleton({
+  stats = 3,
+  label,
+}: {
+  stats?: number;
+  label: string;
+}) {
+  return (
+    <div role="status" className="dashboard-skeleton">
+      <span className="sr-only">{label}</span>
+      <div
+        className="dashboard-skeleton-stats"
+        style={{ gridTemplateColumns: `repeat(${stats}, minmax(0, 1fr))` }}
+        aria-hidden="true"
+      >
+        {Array.from({ length: stats }, (_, index) => (
+          <span className="skeleton skeleton-stat" key={index} />
+        ))}
+      </div>
+      <div className="dashboard-skeleton-panel" aria-hidden="true">
+        <SkeletonRows rows={3} label="" />
+      </div>
+    </div>
+  );
+}
 export function EmptyState({
   title,
   description,

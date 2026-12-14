@@ -195,11 +195,12 @@ test("document search reaches later server pages and shows total on mobile", asy
   await expect(
     page.getByRole("button", { name: "Hỏi đáp", exact: true }),
   ).toBeEnabled();
+  // 390px minus the 56px icon rail leaves ~334px; the name keeps over half.
   expect(
     (await page
       .getByTitle(`${literal} ${"Giáo trình ".repeat(12)}.pdf`, { exact: true })
       .boundingBox())!.width,
-  ).toBeGreaterThan(200);
+  ).toBeGreaterThan(170);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

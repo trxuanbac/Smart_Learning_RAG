@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
@@ -25,10 +25,13 @@ import { DemoRoleBar } from "../components/auth/DemoRoleBar";
 import { GoogleSignIn } from "../components/auth/GoogleSignIn";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { AnswerLanguageSwitcher } from "../components/AnswerLanguageSwitcher";
+import { usePlayWhenVisible } from "../hooks/usePlayWhenVisible";
 
 export function LoginPage({ register = false }: { register?: boolean }) {
   const auth = useAuth();
   const navigate = useNavigate();
+  const showcase = useRef<HTMLDivElement>(null);
+  usePlayWhenVisible(showcase);
   const [pending, setPending] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [demoBusy, setDemoBusy] = useState(false);
@@ -118,7 +121,8 @@ export function LoginPage({ register = false }: { register?: boolean }) {
           </p>
 
           <div
-            className="auth-showcase-card"
+            ref={showcase}
+            className="auth-showcase-card auth-showcase-live"
             aria-label="Minh họa luồng đối chiếu nguồn RAG"
           >
             <div className="auth-showcase-header">
@@ -138,6 +142,11 @@ export function LoginPage({ register = false }: { register?: boolean }) {
             <div className="auth-showcase-question">
               Cơ chế cấp phát IP động của DHCP hoạt động qua mấy bước?
             </div>
+            <ol className="auth-showcase-progress" aria-hidden="true">
+              <li>Tìm nguồn</li>
+              <li>Viết câu trả lời</li>
+              <li>Kiểm chứng trích dẫn</li>
+            </ol>
             <p className="auth-showcase-answer">
               Tiến trình cấp phát gồm 4 bản tin tuần tự <strong>DORA</strong>:
               Discover, Offer, Request và Acknowledge giữa máy trạm với máy chủ

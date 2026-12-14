@@ -24,10 +24,19 @@ import { AnswerLanguageSwitcher } from "../components/AnswerLanguageSwitcher";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { Button } from "../components/ui/Button";
 import { AnswerLanguageProvider } from "../contexts/AnswerLanguageContext";
+const COMPACT_SIDEBAR_QUERY = "(max-width: 1024px)";
+
 export function WorkspaceLayout() {
   const { currentUser, logout } = useAuth();
   const { pathname } = useLocation();
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  // Phones and tablets start with the icon rail so content begins at the top;
+  // the toggle still expands the labelled sidebar on demand.
+  const [sidebarExpanded, setSidebarExpanded] = useState(
+    () =>
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      !window.matchMedia(COMPACT_SIDEBAR_QUERY).matches,
+  );
   const navigationId = useId();
   if (!currentUser) return null;
   const base = roleHome[currentUser.role];

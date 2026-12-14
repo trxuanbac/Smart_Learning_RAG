@@ -14,6 +14,8 @@ export function useChatReply(
   const [pendingQuestion, setPendingQuestion] = useState("");
   const [pendingText, setPendingText] = useState("");
   const [pendingStatus, setPendingStatus] = useState<string>();
+  // The last pipeline stage the server actually reported (drives the stepper).
+  const [pendingStage, setPendingStage] = useState<ChatStage>();
   const [retryQuestion, setRetryQuestion] = useState("");
   const [reconciledMessages, setReconciledMessages] = useState<Message[]>();
   const [checkingHistory, setCheckingHistory] = useState(false);
@@ -65,6 +67,7 @@ export function useChatReply(
     setPendingQuestion(question);
     setPendingText("");
     setPendingStatus(undefined);
+    setPendingStage(undefined);
     setRetryQuestion("");
     setError("");
     try {
@@ -85,12 +88,16 @@ export function useChatReply(
               validating: "Đang kiểm tra trích dẫn…",
               saving: "Đang lưu hội thoại…",
             };
-            if (active.current) setPendingStatus(labels[stage]);
+            if (active.current) {
+              setPendingStatus(labels[stage]);
+              setPendingStage(stage);
+            }
           },
           onDelta: (text) => {
             if (active.current) {
               setPendingText((previous) => previous + text);
               setPendingStatus("Đang nhận câu trả lời…");
+              setPendingStage("generating");
             }
           },
         },
@@ -127,6 +134,7 @@ export function useChatReply(
       if (active.current) {
         setPendingQuestion("");
         setPendingText("");
+        setPendingStage(undefined);
       }
       request.current = null;
     }
@@ -140,9 +148,12 @@ export function useChatReply(
   );
   return {
     messages,
+    // Messages sent in this session (not loaded history) may animate in.
+    freshMessageIds: new Set(appended.map((message) => message.id)),
     pendingQuestion,
     pendingText,
     pendingStatus,
+    pendingStage,
     retryQuestion,
     checkingHistory,
     needsHistory,
