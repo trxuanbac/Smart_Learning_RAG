@@ -738,16 +738,19 @@ test("status, type, subject and inclusive Vietnam dates remain authoritative aft
     .getByRole("combobox", { name: "Phạm vi chia sẻ", exact: true })
     .selectOption("SUBJECT");
   await expect(rows(page)).toHaveCount(1);
-  expect(Object.fromEntries(api.lists.at(-1)!)).toMatchObject({
-    shared_only: "true",
-    uploader_id: primary.id,
-    processing_status: "READY",
-    file_type: "DOCX",
-    date_from: "2026-10-27",
-    date_to: "2026-10-27",
-    subject_id: subject.id,
-    visibility: "SUBJECT",
-  });
+  // The previous filter already shows one row: wait for the new request.
+  await expect
+    .poll(() => Object.fromEntries(api.lists.at(-1)!))
+    .toMatchObject({
+      shared_only: "true",
+      uploader_id: primary.id,
+      processing_status: "READY",
+      file_type: "DOCX",
+      date_from: "2026-10-27",
+      date_to: "2026-10-27",
+      subject_id: subject.id,
+      visibility: "SUBJECT",
+    });
   await page.getByLabel("Lọc trạng thái", { exact: true }).selectOption("");
   await expect(
     page.getByText("1–2 / 2 tài liệu", { exact: true }),
