@@ -1,5 +1,6 @@
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { Button } from "./Button";
+import { EmptyArt, type EmptyArtKind } from "./EmptyArt";
 export function ErrorNotice({
   message,
   retry,
@@ -82,14 +83,18 @@ export function DashboardSkeleton({
 export function EmptyState({
   title,
   description,
+  art,
   children,
 }: {
   title: string;
   description: string;
+  /** Page-level empty states get a small illustration; compact ones omit it. */
+  art?: EmptyArtKind;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="empty-state">
+    <div className={art ? "empty-state has-art" : "empty-state"}>
+      {art && <EmptyArt kind={art} />}
       <h3>{title}</h3>
       <p>{description}</p>
       {children}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CountUp } from "../components/ui/CountUp";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -93,7 +94,9 @@ export function DashboardPage() {
                       aria-hidden="true"
                     />
                   </div>
-                  <strong>{item.count}</strong>
+                  <strong>
+                    <CountUp value={item.count} />
+                  </strong>
                 </Link>
               ))}
             </div>

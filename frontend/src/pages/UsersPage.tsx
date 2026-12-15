@@ -178,6 +178,7 @@ export function UsersPage() {
           </div>
         ) : (
           <EmptyState
+            art="search"
             title="Không có tài khoản phù hợp"
             description="Thử thay đổi từ khóa tìm kiếm."
           />

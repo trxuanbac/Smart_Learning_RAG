@@ -1,3 +1,4 @@
+import { Confetti } from "./ui/Confetti";
 import {
   BookOpenCheck,
   CheckCircle2,
@@ -276,6 +277,13 @@ export function StudyQuizStudio({
         ) : mode === "quiz" ? (
           <div className="study-quiz-view">
             <div className="study-score-banner">
+              <Confetti
+                fire={
+                  items.length > 0 &&
+                  answeredCount === items.length &&
+                  correctCount / items.length >= 0.8
+                }
+              />
               <div className="study-score-stats">
                 <strong>
                   Kết quả: {correctCount}/{items.length} câu đúng

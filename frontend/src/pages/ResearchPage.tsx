@@ -337,6 +337,7 @@ export function ResearchPage() {
           )}
           {!dataset && !datasetLoading && !datasetError && !runId && (
             <EmptyState
+              art="chart"
               title="Chọn hoặc tạo bộ dữ liệu"
               description="Chọn các PDF sẵn sàng rồi thêm câu hỏi có tham chiếu đã được kiểm chứng để bắt đầu."
             />

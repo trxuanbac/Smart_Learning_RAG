@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CountUp } from "../components/ui/CountUp";
 import {
   Users,
   BookOpen,
@@ -101,7 +102,9 @@ export function AdminDashboardPage() {
                       aria-hidden="true"
                     />
                   </div>
-                  <strong>{item.count}</strong>
+                  <strong>
+                    <CountUp value={item.count} />
+                  </strong>
                 </Link>
               ))}
             </div>
