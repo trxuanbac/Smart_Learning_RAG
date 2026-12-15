@@ -50,6 +50,7 @@ export function MajorsBrowserPage() {
           ))
         ) : (
           <EmptyState
+            art="documents"
             title="Chưa có ngành học"
             description="Quản trị viên sẽ bổ sung danh mục ngành và môn học."
           />

@@ -168,6 +168,7 @@ function QualityOverview({ data }: { data: AdminQualitySnapshot }) {
         </dl>
         {answers.total === 0 && (
           <EmptyState
+            art="chart"
             title="Chưa có câu trả lời trong khoảng thời gian này"
             description="Chọn khoảng ngày khác hoặc quay lại sau khi có câu trả lời được lưu."
           />

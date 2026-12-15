@@ -449,6 +449,7 @@ function ExistingDocumentsPage({
           </div>
         ) : (
           <EmptyState
+            art={q || status || subjectId || mine ? "search" : "documents"}
             title={
               q || status || subjectId || mine
                 ? "Không có tài liệu phù hợp"

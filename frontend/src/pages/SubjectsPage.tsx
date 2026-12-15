@@ -368,6 +368,7 @@ export function SubjectsPage() {
           })
         ) : (
           <EmptyState
+            art="documents"
             title={
               viewFilter === "mine"
                 ? role === "LECTURER"

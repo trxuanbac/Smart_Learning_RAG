@@ -22,6 +22,8 @@ import { roleHome, roleLabel } from "../utils/roles";
 import { LogoutPopover } from "../components/auth/LogoutPopover";
 import { AnswerLanguageSwitcher } from "../components/AnswerLanguageSwitcher";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { ShortcutsDialog } from "../components/ShortcutsDialog";
+import { Toaster } from "../components/ui/Toaster";
 import { Button } from "../components/ui/Button";
 import { AnswerLanguageProvider } from "../contexts/AnswerLanguageContext";
 const COMPACT_SIDEBAR_QUERY = "(max-width: 1024px)";
@@ -205,6 +207,7 @@ export function WorkspaceLayout() {
               </span>
             </nav>
             <div className="workspace-topbar-actions">
+              <ShortcutsDialog />
               <AnswerLanguageSwitcher />
               <ThemeToggle />
               <span
@@ -218,6 +221,7 @@ export function WorkspaceLayout() {
           <main id="main-content" className="page-content">
             <Outlet />
           </main>
+          <Toaster />
         </div>
       </div>
     </AnswerLanguageProvider>

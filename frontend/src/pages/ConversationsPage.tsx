@@ -172,6 +172,7 @@ export function ConversationsPage({
           ))
         ) : (
           <EmptyState
+            art={filtered ? "search" : "chat"}
             title={
               filtered
                 ? "Không có hội thoại phù hợp"

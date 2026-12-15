@@ -176,6 +176,7 @@ export function SubjectManagementPage() {
           </div>
         ) : (
           <EmptyState
+            art="documents"
             title="Chưa có môn học"
             description="Tạo ngành học rồi thêm các môn học thuộc ngành tương ứng."
           />

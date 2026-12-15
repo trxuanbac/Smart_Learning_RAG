@@ -85,6 +85,7 @@ export function MajorsPage() {
           </div>
         ) : (
           <EmptyState
+            art="documents"
             title="Chưa có ngành học"
             description="Thêm ngành học đầu tiên trước khi tạo môn học."
           />

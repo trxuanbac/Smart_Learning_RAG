@@ -3,12 +3,29 @@ import { documentApi } from "../api/documentApi";
 import { ApiError } from "../api/http";
 import type { DocumentFilters } from "../api/documentApi";
 import type { Document } from "../types/domain";
+import { pushToast } from "../utils/toastStore";
 
 function isActive(document: Document) {
   return (
     document.processing_status === "UPLOADED" ||
     document.processing_status === "PROCESSING"
   );
+}
+/** A job seen running that is now done gets one background toast. */
+function announceFinished(previous: Document | undefined, next: Document) {
+  if (!previous || !isActive(previous) || isActive(next)) return;
+  if (next.processing_status === "READY")
+    pushToast({
+      tone: "success",
+      title: "Tài liệu đã sẵn sàng hỏi đáp",
+      detail: next.file_name,
+    });
+  else if (next.processing_status === "FAILED")
+    pushToast({
+      tone: "error",
+      title: "Xử lý tài liệu thất bại",
+      detail: next.file_name,
+    });
 }
 type ProcessingFilters = DocumentFilters & { q?: string };
 export interface DocumentProcessingOptions {
@@ -129,6 +146,7 @@ export function useDocumentProcessing(
     (documents: Document[]) => {
       if (!mounted.current || ownerRef.current !== ownerKey) return;
       for (const document of documents) {
+        announceFinished(known.current.get(document.id), document);
         known.current.set(document.id, document);
         revisions.current.set(document.id, ++revision.current);
         updateContexts.current.set(document.id, requestKeyRef.current);
@@ -214,6 +232,7 @@ export function useDocumentProcessing(
           ) {
             if (latest) rows.set(latest.id, latest);
           } else {
+            announceFinished(latest, document);
             known.current.set(document.id, document);
             rows.set(document.id, document);
           }

@@ -452,6 +452,7 @@ export function AdminDocumentsPage() {
                 />
               ) : (
                 <EmptyState
+                  art={hasFilters && !privateEmpty ? "search" : "documents"}
                   title={
                     privateEmpty
                       ? "Người dùng này chưa có tài liệu riêng tư"
