@@ -177,12 +177,14 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
       await expectWorkspace("Bản tìm kiếm đang nhập");
 
       const railWidth = width > 760 ? 72 : 56;
+      // From 761px the workspace sits in a framed shell with a gap on every side.
+      const shellGap = width > 760 ? 12 : 0;
       // The body slides with a 200ms margin transition: measure once it settles.
       await expect
         .poll(() =>
           body.evaluate((element) => element.getBoundingClientRect().left),
         )
-        .toBe(railWidth);
+        .toBe(shellGap + railWidth);
       const compactBody = await body.evaluate((element) => {
         const box = element.getBoundingClientRect();
         return {
@@ -191,7 +193,7 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
           top: box.top + window.scrollY,
         };
       });
-      expect(compactBody.width).toBe(width - railWidth);
+      expect(compactBody.width).toBe(width - railWidth - 2 * shellGap);
       if (width > 760)
         expect(compactBody.width - expandedBody.width).toBeGreaterThanOrEqual(
           140,

@@ -112,7 +112,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
           <h1>
             Hiểu sâu kiến thức.
             <br />
-            Đối chiếu tận trang nguồn.
+            <span className="auth-highlight">Đối chiếu tận trang nguồn.</span>
           </h1>
           <p className="auth-intro-lead">
             Đặt câu hỏi tự nhiên hoặc tóm tắt giáo trình PDF, Word. Mọi câu trả

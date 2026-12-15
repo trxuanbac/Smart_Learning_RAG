@@ -1,0 +1,1274 @@
+/* ==========================================================================
+   Warm theme — the look of WeatherGen (team G6) applied to Smart Learning RAG.
+   Loaded after product-theme.css; selectors start with `html:root:root body` so they
+   win over `:root body` without !important.
+
+   Signature, in order of weight:
+   1. Grey ground, one white shell with big round corners, dashed ink divider
+      between the sidebar and the work area.
+   2. Outer cards: 1.5px ink outline, 22px radius, soft drop shadow, a peach
+      blob tucked into the top-right corner of stat cards.
+   3. Cream pill for the active nav item and picked chips; dashed outline for
+      chips that are not picked.
+   4. Brown gradient primary button (white text 4.8:1) that lifts on hover with
+      a hard ink shadow and presses down on click; secondary buttons are white
+      pills with an ink outline.
+   5. Roboto everywhere; uppercase tracked captions.
+   ========================================================================== */
+
+:root {
+  --ground: #e4e4e4;
+  --surface: #ffffff;
+  --ink: #1f1f1f;
+  --ink-muted: #4b4b55;
+  --line: #e6e6e9;
+  --pill: #feecbc;
+  --bubble: #fff0c5;
+  --peach: #ffdcb6;
+  --cream: #fef8c4;
+  --cream-soft: #fff2d0;
+  --yellow: #ffd565;
+  --orange: #db7810;
+  --bar: #ffa34c;
+  --track: #fddcb3;
+  --brown: #a35200;
+  --button-fill: linear-gradient(#b35a00, #a35200);
+  --outline: 1.5px solid var(--ink);
+  --card-shadow: 0 6px 16px rgba(31, 31, 31, 0.1);
+  --shell-gap: 12px;
+  --shell-radius: 28px;
+
+  --radius-control: 12px;
+  --radius-card: 22px;
+  --radius-modal: 22px;
+  --dialog-radius: 22px;
+
+  --color-accent: var(--brown);
+  --color-accent-soft: var(--cream-soft);
+  --color-accent-border: var(--track);
+  --color-ring: #2563eb;
+  --color-background: var(--ground);
+  --color-surface-subtle: #f4f4f4;
+  --color-border: var(--line);
+  --color-border-strong: #cfcfd4;
+  --color-foreground: var(--ink);
+  --color-muted-foreground: #6b6b75;
+  --color-secondary-text: var(--ink-muted);
+
+  scrollbar-color: var(--track) transparent;
+}
+
+:root[data-theme="dark"] {
+  --ground: #0e0e10;
+  --surface: #1b1b1e;
+  --ink: #ececef;
+  --ink-muted: #b4b4bd;
+  --line: #2c2c31;
+  --pill: #3b2f12;
+  --bubble: #33290f;
+  --peach: #3a2817;
+  --cream: #2e2a14;
+  --cream-soft: #2a2312;
+  --track: #5a3c1c;
+  --brown: #f3a046;
+  --outline: 1.5px solid #4a4a52;
+  --card-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --color-accent: #f3a046;
+  --color-accent-soft: #2a2312;
+  --color-accent-border: #5a3c1c;
+  --color-ring: #60a5fa;
+  --color-background: var(--ground);
+  --color-surface-subtle: #232327;
+  --color-border: var(--line);
+  --color-border-strong: #3a3a40;
+  --color-foreground: var(--ink);
+  --color-muted-foreground: #9a9aa4;
+  --color-secondary-text: var(--ink-muted);
+}
+
+html:root:root body {
+  background: var(--ground);
+  color: var(--ink);
+  font-feature-settings: normal;
+}
+
+html:root:root body ::selection {
+  background: var(--yellow);
+  color: #1f1f1f;
+}
+
+html:root:root body * {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+}
+
+/* Type: Roboto, weights 400/500/700, tracked uppercase captions. */
+html:root:root body .page-header h1,
+html:root:root body .settings-page-heading h1 {
+  font-size: 26px;
+}
+
+html:root:root body h1 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+html:root:root body h2 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+html:root:root body h3 {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+html:root:root body .eyebrow,
+html:root:root body .nav-caption {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+html:root:root body .text-link {
+  color: var(--brown);
+}
+
+html:root:root body :focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   1. Shell: grey ground, white rounded frame, dashed divider
+   ========================================================================== */
+@media (min-width: 761px) {
+  html:root:root body .workspace {
+    background: var(--ground);
+    padding: var(--shell-gap);
+    box-sizing: border-box;
+  }
+
+  html:root:root body .workspace-sidebar {
+    inset: var(--shell-gap) auto var(--shell-gap) var(--shell-gap);
+    background: var(--surface);
+    border-right: 2px dashed var(--ink);
+    border-radius: var(--shell-radius) 0 0 var(--shell-radius);
+  }
+
+  html:root:root body .workspace-body {
+    background: var(--surface);
+    border-radius: 0 var(--shell-radius) var(--shell-radius) 0;
+    min-height: calc(100dvh - 2 * var(--shell-gap));
+    overflow: clip;
+  }
+
+  html:root:root body .workspace-topbar {
+    border-radius: 0 var(--shell-radius) 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  html:root:root body .workspace-sidebar {
+    background: var(--surface);
+    border-right: 2px dashed var(--ink);
+  }
+
+  html:root:root body .workspace-body {
+    background: var(--surface);
+  }
+}
+
+html:root:root body .workspace-topbar {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1.5px solid var(--line);
+}
+
+html:root:root body .workspace-breadcrumb [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Brand: a yellow sun-coin with an ink outline, like the WeatherGen logo. */
+html:root:root body .brand-mark {
+  background: var(--yellow);
+  color: #1f1f1f;
+  border: var(--outline);
+  border-color: #1f1f1f;
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+html:root:root body .workspace-brand-name,
+html:root:root body .brand {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Nav: rows of 44px, the active one sits on a cream pill. */
+html:root:root body .workspace-nav-group + .workspace-nav-group {
+  border-top: 2px solid var(--line);
+  padding-top: 14px;
+}
+
+html:root:root body .nav-item {
+  min-height: 42px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+html:root:root body .nav-item svg {
+  color: var(--ink);
+}
+
+html:root:root body .nav-item:hover {
+  background: var(--cream-soft);
+  color: var(--ink);
+}
+
+html:root:root body .nav-item.active {
+  background: var(--pill);
+  color: var(--ink);
+  box-shadow: none;
+  border-color: transparent;
+}
+
+html:root:root body .nav-item.active svg {
+  color: var(--ink);
+}
+
+html:root:root body .sidebar-bottom {
+  border-top: 2px solid var(--line);
+}
+
+html:root:root body .profile-trigger:hover,
+html:root:root body .profile-trigger[data-state="open"] {
+  background: var(--cream-soft);
+}
+
+html:root:root body .avatar,
+html:root:root body .logout-popover-avatar,
+html:root:root body .settings-avatar {
+  background: var(--peach);
+  color: #1f1f1f;
+  border: var(--outline);
+  border-color: #1f1f1f;
+}
+
+/* Top-bar round tools and the role tag become outlined pills. */
+html:root:root body .theme-toggle-button,
+html:root:root body .lang-icon-trigger {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+html:root:root body .theme-toggle-button:hover:not(:disabled),
+html:root:root body .lang-icon-trigger:hover,
+html:root:root body .lang-icon-trigger[data-state="open"] {
+  background: var(--cream-soft);
+  border-color: var(--ink);
+}
+
+html:root:root body .workspace-role-label {
+  background: var(--pill);
+  border: var(--outline);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+html:root:root body .workspace-role-label::before {
+  background: var(--orange);
+}
+
+/* ==========================================================================
+   2. Cards: ink outline, big radius, soft shadow, peach corner blob
+   ========================================================================== */
+html:root:root body .panel,
+html:root:root body .dashboard-documents,
+html:root:root body .dashboard-processing,
+html:root:root body .dashboard-management,
+html:root:root body .dashboard-actions,
+html:root:root body .dashboard-source-note,
+html:root:root body .collection-page .collection-surface,
+html:root:root body .auth-form,
+html:root:root body .auth-showcase-card,
+html:root:root body .study-question-card,
+html:root:root body .study-loading-card,
+html:root:root body .study-score-banner,
+html:root:root body .dashboard-skeleton-panel,
+html:root:root body .chat-workspace {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+html:root:root body .dashboard-stats,
+html:root:root body .stat-row {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  gap: 14px;
+}
+
+html:root:root body .dashboard-stat,
+html:root:root body .stat-item {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+html:root:root body .dashboard-stat::after,
+html:root:root body .stat-item::after {
+  content: "";
+  position: absolute;
+  top: -56px;
+  right: -56px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--peach);
+  z-index: -1;
+  pointer-events: none;
+}
+
+html:root:root body .dashboard-stat:nth-child(3n + 2)::after,
+html:root:root body .stat-item:nth-child(3n + 2)::after {
+  background: var(--cream);
+}
+
+html:root:root body .dashboard-stat:nth-child(3n + 3)::after,
+html:root:root body .stat-item:nth-child(3n + 3)::after {
+  background: var(--pill);
+}
+
+html:root:root body .dashboard-stat:hover,
+html:root:root body .stat-item:hover {
+  background: var(--surface);
+}
+
+html:root:root body .dashboard-stat strong,
+html:root:root body .stat-item strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+html:root:root body .dashboard-stat-icon,
+html:root:root body .subject-icon {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+/* Rows inside cards: hairline dividers, cream on hover. */
+html:root:root body .dashboard-document:hover,
+html:root:root body .resource-row:hover,
+html:root:root body .dashboard-action:hover,
+html:root:root body tbody tr:hover {
+  background: var(--cream-soft);
+}
+
+html:root:root body th,
+html:root:root body .collection-page .document-library-table th {
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* Status badges: outlined pills in the WeatherGen pass/review/reject colours. */
+html:root:root body .badge {
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: var(--surface);
+  font-weight: 500;
+}
+
+html:root:root body .badge.status-ready {
+  color: #15803d;
+  background: #effaf2;
+}
+
+html:root:root body .badge.status-processing,
+html:root:root body .badge.status-uploaded {
+  color: #b45309;
+  background: var(--cream-soft);
+}
+
+html:root:root body .badge.status-failed {
+  color: #b91c1c;
+  background: #fdf0f0;
+}
+
+html:root:root[data-theme="dark"] body .badge.status-ready {
+  color: #4ade80;
+  background: transparent;
+}
+
+html:root:root[data-theme="dark"] body .badge.status-processing,
+html:root:root[data-theme="dark"] body .badge.status-uploaded {
+  color: #fbbf24;
+  background: transparent;
+}
+
+html:root:root[data-theme="dark"] body .badge.status-failed {
+  color: #f87171;
+  background: transparent;
+}
+
+/* ==========================================================================
+   3. Controls: brown gradient primary, outlined pills, dashed chips
+   ========================================================================== */
+/* Same specificity as product-theme's `.button`: component rules that size
+   their own buttons (composer send, quiz toggle, 44px touch targets) still win. */
+:root body .button {
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html:root:root body .button-primary {
+  background: var(--button-fill);
+  border: 1.5px solid #6b3600;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html:root:root body .button-primary:hover:not(:disabled) {
+  background: var(--button-fill);
+  border-color: #6b3600;
+}
+
+html:root:root body .button-primary:disabled {
+  background: var(--track);
+  border: 1.5px dashed var(--orange);
+  color: #7a4a14;
+  opacity: 1;
+}
+
+html:root:root body .button-outline {
+  background: var(--surface);
+  border: var(--outline);
+  color: var(--ink);
+}
+
+html:root:root body .button-outline:hover:not(:disabled) {
+  background: var(--cream-soft);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+html:root:root body .button-ghost:hover:not(:disabled),
+html:root:root body .icon-button:hover:not(:disabled) {
+  background: var(--cream-soft);
+  color: var(--ink);
+}
+
+html:root:root body .icon-button {
+  border-radius: 999px;
+}
+
+html:root:root body .button-danger {
+  background: var(--surface);
+  border: 1.5px solid #b91c1c;
+  color: #b91c1c;
+}
+
+html:root:root body .button-danger:hover:not(:disabled) {
+  background: #fdf0f0;
+  color: #991b1b;
+}
+
+/* Lift on hover with a hard ink shadow; press down on click. */
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .button-primary,
+  html:root:root body .button-outline,
+  html:root:root body .button-danger {
+    transition:
+      transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 180ms ease,
+      background-color 150ms ease;
+  }
+
+  html:root:root body .button-primary:hover:not(:disabled),
+  html:root:root body .button-outline:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  html:root:root body .button-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 #b91c1c;
+  }
+
+  html:root:root body .button-primary:active:not(:disabled),
+  html:root:root body .button-outline:active:not(:disabled),
+  html:root:root body .button-danger:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97);
+    box-shadow: 0 0 0 var(--ink);
+  }
+}
+
+/* Fields: white, ink outline on focus, round corners. */
+html:root:root
+  body
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="range"]
+  ),
+html:root:root body select,
+html:root:root body textarea {
+  min-height: 38px;
+  border: 1.5px solid #cfcfd4;
+  border-radius: 12px;
+  background-color: var(--surface);
+  color: var(--ink);
+  caret-color: var(--orange);
+}
+
+html:root:root
+  body
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="range"]
+  ):focus,
+html:root:root body select:focus,
+html:root:root body textarea:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--cream);
+}
+
+html:root:root body input[type="checkbox"],
+html:root:root body input[type="radio"],
+html:root:root body input[type="range"] {
+  accent-color: var(--orange);
+}
+
+/* Segmented switch (Tất cả / Của tôi, login mode): black thumb on an outlined pill. */
+html:root:root body .auth-mode-switch,
+html:root:root body .segmented {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+html:root:root body .auth-mode-link,
+html:root:root body .segmented button {
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+html:root:root body .auth-mode-link.active,
+html:root:root body .segmented button.selected {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+
+/* Popovers and dialogs: same card language. */
+html:root:root body .lang-popover,
+html:root:root body .logout-popover,
+html:root:root body [role="dialog"]:not(.pdf-evidence-panel) {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.14);
+}
+
+html:root:root body .lang-popover-item.active,
+html:root:root body .lang-popover-item:hover {
+  background: var(--pill);
+}
+
+html:root:root body .lang-popover-item.active .lang-popover-badge {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+/* Empty states sit on a grey inset like WeatherGen's review queue. */
+html:root:root body .empty-state {
+  background: var(--color-surface-subtle);
+  border: 1.5px dashed #cfcfd4;
+  border-radius: 18px;
+}
+
+/* ==========================================================================
+   4. Chat: conversation pills, cream bubbles, outlined source cards
+   ========================================================================== */
+html:root:root body .chat-workspace .conversation-sidebar {
+  background: var(--surface);
+  border-right: 2px dashed var(--ink);
+}
+
+html:root:root body .chat-workspace .conversation-nav {
+  border-radius: 12px;
+}
+
+html:root:root body .chat-workspace .conversation-nav:hover {
+  background: var(--cream-soft);
+}
+
+html:root:root body .chat-workspace .conversation-nav.active {
+  background: var(--pill);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html:root:root body .chat-workspace .message-user .message-text {
+  background: var(--bubble);
+  color: #1f1f1f;
+  border: 1.5px solid var(--yellow);
+  border-radius: 18px 18px 4px 18px;
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .chat-workspace
+  .message-user
+  .message-text {
+  color: var(--ink);
+  border-color: #6b5520;
+}
+
+html:root:root body .chat-workspace .message-avatar.assistant {
+  background: var(--yellow);
+  color: #1f1f1f;
+  border: 1.5px solid #1f1f1f;
+}
+
+html:root:root body .chat-workspace .answer-citation {
+  background: var(--pill);
+  border: 1.5px solid var(--orange);
+  color: #1f1f1f;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+html:root:root body .chat-workspace .answer-citation:hover:not(:disabled) {
+  background: var(--yellow);
+  border-color: var(--ink);
+  color: #1f1f1f;
+}
+
+html:root:root body .chat-workspace .chat-source-badge {
+  background: #effaf2;
+  border: 1px solid #15803d;
+  color: #15803d;
+  border-radius: 999px;
+}
+
+html:root:root[data-theme="dark"] body .chat-workspace .chat-source-badge {
+  background: transparent;
+  color: #4ade80;
+  border-color: #4ade80;
+}
+
+html:root:root body .chat-workspace .source-card {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+html:root:root body .chat-workspace .source-card:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+html:root:root body .chat-workspace .source-card.is-evidence-linked {
+  background: var(--cream-soft);
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--track);
+}
+
+html:root:root body .chat-workspace .source-cosine-meter {
+  background: var(--track);
+  border-radius: 999px;
+}
+
+html:root:root body .chat-workspace .source-cosine-meter > span {
+  background: var(--bar);
+  border-radius: 999px;
+}
+
+html:root:root body .chat-workspace .composer {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+}
+
+html:root:root body .chat-workspace .composer:focus-within {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--cream),
+    var(--card-shadow);
+}
+
+html:root:root body .chat-workspace .composer textarea,
+html:root:root body .chat-workspace .composer textarea:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+html:root:root body .chat-workspace .composer-summary .button {
+  background: var(--surface);
+  border: 1.5px dashed var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+html:root:root
+  body
+  .chat-workspace
+  .composer-summary
+  .button:hover:not(:disabled) {
+  background: var(--cream-soft);
+  border-style: solid;
+}
+
+/* Reply stepper: the WeatherGen striped progress look. */
+html:root:root body .reply-progress [data-state="active"] {
+  color: var(--ink);
+}
+
+html:root:root body .reply-progress [data-state="done"] {
+  color: #15803d;
+}
+
+/* ==========================================================================
+   5. Auth: grey ground, white form card, yellow highlight under the headline
+   ========================================================================== */
+html:root:root body .auth-page,
+html:root:root body .auth-form-panel {
+  background: var(--ground);
+}
+
+html:root:root body .auth-intro {
+  background: var(--surface);
+  border-right: 2px dashed var(--ink);
+}
+
+html:root:root body .auth-intro h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+html:root:root body .auth-intro .eyebrow {
+  display: inline-block;
+  width: fit-content;
+  background: var(--yellow);
+  border: var(--outline);
+  border-color: #1f1f1f;
+  border-radius: 10px;
+  padding: 2px 10px;
+  color: #1f1f1f;
+  transform: rotate(-1.5deg);
+}
+
+html:root:root body .auth-showcase-badge,
+html:root:root body .auth-showcase-cite {
+  background: var(--pill);
+  border-color: var(--orange);
+  color: #1f1f1f;
+}
+
+html:root:root body .auth-showcase-question {
+  background: var(--bubble);
+  border: 1.5px solid var(--yellow);
+  color: #1f1f1f;
+}
+
+html:root:root body .auth-showcase-source,
+html:root:root body .auth-pillar {
+  background: var(--surface);
+  border: 1.5px dashed #9a9aa4;
+}
+
+html:root:root body .auth-showcase-score {
+  color: var(--brown);
+}
+
+html:root:root body .auth-showcase-meter {
+  background: var(--track);
+}
+
+html:root:root body .auth-showcase-meter > span {
+  background: var(--bar);
+}
+
+html:root:root body .demo-role-bar {
+  background: var(--cream-soft);
+  border: 1.5px dashed var(--orange);
+}
+
+html:root:root body .demo-role-pill {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+html:root:root body .demo-role-pill:hover:not(:disabled) {
+  background: var(--pill);
+  border-color: var(--ink);
+}
+
+/* Skeleton shimmer in the peach family. */
+html:root:root body .skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--cream-soft),
+    var(--peach),
+    var(--cream-soft)
+  );
+  background-size: 200% 100%;
+}
+
+/* The second headline line sits on a tilted yellow band (WeatherGen hero). */
+html:root:root body .auth-highlight {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0 12px 4px;
+  background: var(--yellow);
+  border: var(--outline);
+  border-color: #1f1f1f;
+  border-radius: 12px;
+  color: #1f1f1f;
+  transform: rotate(-1deg);
+}
+
+html:root:root body .source-card summary,
+html:root:root body .source-excerpt summary {
+  color: var(--brown);
+}
+
+html:root:root body .dashboard-stat:last-child,
+html:root:root body .stat-item:last-child {
+  border: var(--outline);
+}
+
+@media (max-width: 760px) {
+  html:root:root body .dashboard-stat::after,
+  html:root:root body .stat-item::after {
+    top: -34px;
+    right: -34px;
+    width: 76px;
+    height: 76px;
+  }
+}
+
+html:root:root[data-theme="dark"] body .avatar,
+html:root:root[data-theme="dark"] body .logout-popover-avatar,
+html:root:root[data-theme="dark"] body .settings-avatar {
+  color: var(--ink);
+  border-color: #6b5520;
+}
+
+/* Settings: one outlined card, the active tab on a cream pill. */
+html:root:root body .settings-layout {
+  background: var(--surface);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+html:root:root body .settings-sidebar {
+  background: var(--surface);
+  border-right: 2px dashed var(--ink);
+}
+
+html:root:root body .settings-tab {
+  border-radius: 12px;
+}
+
+html:root:root body .settings-tab:hover {
+  background: var(--cream-soft);
+}
+
+html:root:root body .settings-tab[aria-selected="true"] {
+  background: var(--pill);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+html:root:root body .settings-user-avatar {
+  background: var(--peach);
+  color: #1f1f1f;
+  border: 1.5px solid #1f1f1f;
+}
+
+/* Quality chart: orange answers over peach AI requests. */
+html:root:root body .quality-chart-track span {
+  border-radius: 999px;
+}
+
+html:root:root body .quality-chart-answer {
+  background: var(--orange);
+}
+
+html:root:root body .quality-chart-request {
+  background: var(--track);
+  opacity: 1;
+}
+
+/* On a phone the chat fills the screen: the 36px page bottom padding made the
+   document 10px taller than the viewport, so the frame could scroll away. */
+@media (max-width: 760px) {
+  html:root:root body .page-content:has(.chat-workspace) {
+    padding-bottom: 24px;
+  }
+}
+
+/* ==========================================================================
+   Empty-state illustrations (components/ui/EmptyArt.tsx)
+   ========================================================================== */
+:root {
+  --art-ink: #1f1f1f;
+  --art-yellow: #ffd565;
+  --art-peach: #ffdcb6;
+  --art-paper: #ffffff;
+  --art-blush: #ffa3a3;
+}
+
+:root[data-theme="dark"] {
+  --art-ink: #d4d4d8;
+  --art-yellow: #b8902c;
+  --art-peach: #6b4a2a;
+  --art-paper: #26262a;
+  --art-blush: #8a4a4a;
+}
+
+html:root:root body .empty-state.has-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding-block: 28px;
+}
+
+html:root:root body .empty-art {
+  display: block;
+  width: 140px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 760px) {
+  html:root:root body .empty-art {
+    width: 112px;
+  }
+}
+
+/* The drawing settles in once, with a small spring (never loops). */
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .empty-art {
+    animation: empty-art-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes empty-art-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Count-up numbers keep a steady width while they run. */
+html:root:root body .count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press ripple (utils/ripple.ts): grows from the pointer, holds, then fades. */
+/* Zero specificity: a button that positions itself keeps its own rule. */
+:where(.button-primary, .button-outline, .button-danger) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html:root:root body .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  pointer-events: none;
+  z-index: -1;
+  animation: ripple 600ms cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+html:root:root body .button-outline .ripple {
+  background: var(--orange);
+  opacity: 0.28;
+}
+
+@keyframes ripple {
+  60% {
+    opacity: 0.22;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Nav icons hop once when the pointer arrives; the logo coin tilts. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  html:root:root body .nav-item:hover svg {
+    animation: nav-hop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  html:root:root body .brand:hover .brand-mark {
+    animation: coin-tilt 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes nav-hop {
+  40% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(3deg);
+  }
+}
+
+@keyframes coin-tilt {
+  35% {
+    transform: rotate(-14deg) scale(1.06);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+}
+
+/* Shortcut sheet (components/ShortcutsDialog.tsx). Phones have no keyboard
+   shortcuts, so the top-bar button only shows from 761px. */
+@media (max-width: 760px) {
+  html:root:root body .shortcuts-trigger {
+    display: none;
+  }
+}
+
+html:root:root body .shortcuts-dialog {
+  display: grid;
+  gap: 10px;
+}
+
+html:root:root body .shortcuts-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html:root:root body .shortcuts-list {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html:root:root body .shortcuts-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--cream-soft);
+  font-size: 14px;
+}
+
+html:root:root body .shortcuts-list li:nth-child(even) {
+  background: var(--color-surface-subtle);
+}
+
+html:root:root body .shortcuts-keys {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+html:root:root body .shortcuts-keys kbd {
+  min-width: 26px;
+  padding: 2px 7px;
+  border: var(--outline);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--ink);
+  font: 500 12px/1.4 var(--font-mono);
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Toasts (components/ui/Toaster.tsx): outlined cards stacked bottom-right. */
+html:root:root body .toaster {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+html:root:root body .toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border: var(--outline);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--ink);
+  pointer-events: auto;
+}
+
+html:root:root body .toast[data-tone="success"] {
+  background: #effaf2;
+}
+
+html:root:root body .toast[data-tone="error"] {
+  background: #fdf0f0;
+}
+
+html:root:root[data-theme="dark"] body .toast[data-tone] {
+  background: var(--surface);
+}
+
+html:root:root body .toast-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+html:root:root body .toast[data-tone="success"] .toast-icon {
+  color: #15803d;
+}
+
+html:root:root body .toast[data-tone="error"] .toast-icon {
+  color: #b91c1c;
+}
+
+html:root:root[data-theme="dark"] body .toast[data-tone="success"] .toast-icon {
+  color: #4ade80;
+}
+
+html:root:root[data-theme="dark"] body .toast[data-tone="error"] .toast-icon {
+  color: #f87171;
+}
+
+html:root:root body .toast-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+
+html:root:root body .toast-body strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+html:root:root body .toast-body span {
+  color: var(--ink-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+html:root:root body .toast-close {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  html:root:root body .toaster {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .toast {
+    animation: toast-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* Quiz confetti (components/ui/Confetti.tsx): bursts up from the banner. */
+:where(.study-score-banner) {
+  position: relative;
+}
+
+html:root:root body .confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html:root:root body .confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-burst 1400ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay)
+    forwards;
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.8), var(--y))
+      rotate(calc(var(--r) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 140px)) rotate(var(--r));
+  }
+}
