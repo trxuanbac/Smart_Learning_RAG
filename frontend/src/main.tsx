@@ -13,6 +13,7 @@ import "./styles.css";
 import "./styles/dark-theme.css";
 import "./styles/product-theme.css";
 import "./styles/warm-theme.css";
+import "./styles/site.css";
 import "./utils/themeStore";
 import { installRipple } from "./utils/ripple";
 installRipple();

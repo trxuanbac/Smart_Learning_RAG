@@ -150,6 +150,23 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
         });
 
       await search.fill("Bản tìm kiếm đang nhập");
+      // Expanding slides the rail and the body for 200ms: measure once the
+      // body starts exactly where the fully expanded rail ends. (Phones stack
+      // the expanded menu above the body instead.)
+      if (width > 760)
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const rail = document
+                .querySelector(".workspace-sidebar")!
+                .getBoundingClientRect();
+              const main = document
+                .querySelector(".workspace-body")!
+                .getBoundingClientRect();
+              return rail.width > 200 && Math.abs(main.left - rail.right) < 1;
+            }),
+          )
+          .toBe(true);
       const expandedBody = await body.evaluate((element) => {
         const box = element.getBoundingClientRect();
         return { width: box.width, top: box.top + window.scrollY };

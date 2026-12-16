@@ -15,6 +15,86 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Quản lý không gian học tập": "Workspace Administration",
   "Thu gọn thanh bên": "Collapse sidebar",
   "Mở rộng thanh bên": "Expand sidebar",
+  "Tính năng": "Features",
+  "Cách hoạt động": "How it works",
+  "Vì sao dùng": "Why use it",
+  "Các phần của trang": "Page sections",
+  "Vào học ngay": "Start learning",
+  "Hỏi giáo trình,": "Ask your textbook,",
+  "có nguồn hẳn hoi.": "with real sources.",
+  "Tải PDF hoặc Word lên, đặt câu hỏi bằng tiếng Việt. Mỗi câu trả lời đều chỉ đúng trang, đúng đoạn để bạn tự kiểm chứng.":
+    "Upload a PDF or Word file and ask in your own words. Every answer points to the exact page and passage so you can check it yourself.",
+  "Bắt đầu học": "Start learning",
+  "Tạo tài khoản sinh viên miễn phí": "Create a free student account",
+  "Có sẵn tài khoản demo cho sinh viên, giảng viên và quản trị.":
+    "Demo accounts are ready for students, lecturers and admins.",
+  "Học bằng tài liệu của chính bạn": "Learn from your own materials",
+  "Trích dẫn tận trang": "Page-level citations",
+  "Câu trả lời gắn số trích dẫn. Bấm vào là mở đúng trang PDF hoặc đoạn Word, đoạn được dùng sáng lên.":
+    "Answers carry citation numbers. Click one to open the exact PDF page or Word passage, highlighted.",
+  "Đọc tài liệu đúng như bản gốc, giữ số trang khi trả lời.":
+    "Read documents as published, with page numbers kept in answers.",
+  "Tìm kiếm lai": "Hybrid search",
+  "Kết hợp tìm theo nghĩa và theo từ khoá, rồi xếp hạng lại.":
+    "Combines meaning and keyword search, then re-ranks the results.",
+  "Ôn tập ngay trong hội thoại": "Revise inside the conversation",
+  "Tạo trắc nghiệm và thẻ nhớ từ đúng phạm vi bạn đang hỏi, có đáp án và giải thích.":
+    "Generate quizzes and flashcards from the scope you are asking about, with answers and explanations.",
+  "Những gì bạn làm được": "What you can do",
+  "Học thông minh hơn, không phải chăm hơn": "Study smarter, not harder",
+  "Đừng lật từng trang để tìm. Mất thời gian lắm!":
+    "Don't flip through every page. That's slow!",
+  "Thay vì dò hết 200 trang giáo trình…": "Instead of scanning all 200 pages…",
+  "Hỏi một câu, mở đúng trang nguồn. Nhanh mà!":
+    "Ask once, open the right page. That's fast!",
+  "…hỏi thẳng, rồi bấm trích dẫn để tới trang 18.":
+    "…just ask, then click the citation to reach page 18.",
+  "Đừng tin AI một cách mù quáng. Rủi ro lắm!":
+    "Don't trust AI blindly. That's risky!",
+  "Thay vì chép câu trả lời không rõ từ đâu…":
+    "Instead of copying answers from who knows where…",
+  "Câu nào cũng có nguồn kiểm chứng được. Yên tâm!":
+    "Every claim has a source you can check. Relax!",
+  "…mỗi ý gắn đoạn trích thật trong tài liệu của bạn.":
+    "…each point is tied to a real passage in your document.",
+  "Đừng ôn thuộc lòng một mình. Chán lắm!": "Don't cram alone. That's boring!",
+  "Thay vì đọc đi đọc lại cả chương…":
+    "Instead of rereading the whole chapter…",
+  "Ôn bằng trắc nghiệm và thẻ nhớ. Vui hơn hẳn!":
+    "Revise with quizzes and flashcards. Much more fun!",
+  "…tạo câu hỏi ngay từ chính giáo trình đang học.":
+    "…questions come straight from the textbook you study.",
+  "Ba bước là có câu trả lời": "Three steps to an answer",
+  "Chọn tài liệu": "Pick a document",
+  "Một giáo trình, cả môn học hoặc tài liệu riêng của bạn.":
+    "One textbook, a whole course or your own files.",
+  "Đặt câu hỏi": "Ask a question",
+  "Hỏi tự nhiên, hoặc nhờ tóm tắt cả chương.":
+    "Ask naturally, or request a chapter summary.",
+  "Bấm trích dẫn": "Click the citation",
+  "Mở đúng trang nguồn và tự kiểm chứng.":
+    "Open the source page and verify it yourself.",
+  "Giáo trình của bạn,": "Your textbook,",
+  "giờ biết trả lời.": "now answers back.",
+  "Chào bạn, mình là Sách! Đăng nhập để hỏi thử một câu trên tài liệu mẫu nhé.":
+    "Hi, I'm Sách the book! Sign in and try a question on the sample documents.",
+  "Đăng nhập để thử": "Sign in to try",
+  "Hỏi mình đi!": "Ask me!",
+  "Liên kết cuối trang": "Footer links",
+  "Hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG.":
+    "An intelligent Q&A system over learning materials using LLMs and RAG.",
+  "Chào bạn! Đăng nhập để hỏi tiếp giáo trình nhé.":
+    "Hi! Sign in to keep asking your textbooks.",
+  "Chào bạn mới! Tạo tài khoản là hỏi được giáo trình ngay.":
+    "Welcome! Create an account and start asking right away.",
+  "Tìm kiếm lai Vector + BM25": "Hybrid Vector + BM25 search",
+  "Đọc PDF & Word nguyên bản": "Original PDF & Word reading",
+  "Giáo trình PDF": "PDF textbooks",
+  "Bài giảng Word": "Word lectures",
+  "Trích dẫn trang 18": "Cited page 18",
+  "Tóm tắt chương": "Chapter summaries",
+  "Thẻ nhớ": "Flashcards",
+  "Hỏi theo môn học": "Ask by course",
   "Phím tắt bàn phím": "Keyboard shortcuts",
   "Tài liệu đã sẵn sàng hỏi đáp": "Document is ready for questions",
   "Xử lý tài liệu thất bại": "Document processing failed",
