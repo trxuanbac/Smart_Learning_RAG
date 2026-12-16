@@ -1,0 +1,446 @@
+/* ==========================================================================
+   Public pages (landing, login, recovery): header, hard-shadow pill buttons,
+   stickers and the mascot. Imported by main.tsx right after warm-theme.css
+   so it wins over the theme's auth rules at equal specificity.
+   ========================================================================== */
+
+html:root:root body .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  padding: 10px 28px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-bottom: var(--outline);
+  backdrop-filter: blur(6px);
+}
+
+html:root:root body .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html:root:root body .site-brand .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+
+html:root:root body .site-sections {
+  display: flex;
+  gap: 26px;
+  margin: 0 auto;
+}
+
+html:root:root body .site-sections a {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+html:root:root body .site-sections a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--orange);
+}
+
+html:root:root body .site-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Pill buttons with a hard ink shadow, as in the WeatherGen header. */
+html:root:root body .site-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 160ms ease;
+}
+
+html:root:root body .site-button-outline {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html:root:root body .site-button-yellow {
+  background: var(--yellow);
+  color: #1f1f1f;
+  border-color: #1f1f1f;
+  box-shadow: 3px 3px 0 #1f1f1f;
+}
+
+html:root:root body .site-button-brown {
+  min-height: 52px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--button-fill);
+  border-color: #6b3600;
+  color: #ffffff;
+  font-size: 16px;
+  box-shadow: 0 4px 0 #6b3600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .site-button:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  html:root:root body .site-button-brown:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #6b3600;
+  }
+
+  html:root:root body .site-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+}
+
+/* Stickers: coloured discs with an ink rim and a hard drop shadow. */
+html:root:root body .sticker {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(5px 6px 0 var(--art-ink, #1f1f1f));
+}
+
+html:root:root body .sticker .sticker-disc {
+  fill: var(--art-paper, #ffffff);
+}
+
+html:root:root body .sticker[data-kind="bulb"] .sticker-disc,
+html:root:root body .sticker[data-kind="quiz"] .sticker-disc {
+  fill: var(--art-peach, #ffdcb6);
+}
+
+html:root:root body .sticker[data-kind="book"] .sticker-disc {
+  fill: var(--art-yellow, #ffd565);
+}
+
+html:root:root body .sticker[data-kind="search"] .sticker-disc {
+  fill: var(--cream, #fef8c4);
+}
+
+html:root:root body .mascot {
+  display: block;
+  overflow: visible;
+}
+
+/* The mascot breathes slightly; it never travels across the page. */
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .mascot {
+    transform-origin: 50% 95%;
+    animation: mascot-breathe 3.2s ease-in-out infinite;
+  }
+
+  html:root:root body .mascot[data-pose="wave"] path:last-of-type {
+    transform-box: fill-box;
+  }
+}
+
+@keyframes mascot-breathe {
+  50% {
+    transform: scale(1.02, 0.985);
+  }
+}
+
+@media (max-width: 860px) {
+  html:root:root body .site-sections {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  html:root:root body .site-header {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  html:root:root body .site-brand > span:last-child {
+    display: none;
+  }
+
+  html:root:root body .site-button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  html:root:root body .site-actions .theme-toggle-button,
+  html:root:root body .site-actions .lang-icon-trigger {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Login / register: header on top, greeting with the mascot on the left,
+   the form card with a hard shadow on the right, all on the grey ground.
+   ========================================================================== */
+html:root:root body .auth-shell {
+  min-height: 100dvh;
+  background: var(--ground);
+}
+
+html:root:root body .auth-page {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 56px;
+  max-width: 1200px;
+  min-height: calc(100dvh - 66px);
+  margin: 0 auto;
+  padding: 40px 28px 56px;
+  background: transparent;
+}
+
+html:root:root body .auth-intro {
+  position: relative;
+  display: block;
+  overflow: visible;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+html:root:root body .auth-intro-main {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+}
+
+html:root:root body .auth-intro h1 {
+  margin: 18px 0 18px;
+  font-size: clamp(32px, 3.3vw, 46px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+html:root:root body .auth-intro .auth-highlight {
+  margin-top: 10px;
+  padding: 0 14px 6px;
+  border-radius: 16px;
+}
+
+html:root:root body .auth-intro-lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+html:root:root body .auth-welcome {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+html:root:root body .auth-welcome-art {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+html:root:root body .auth-welcome-art .mascot {
+  width: 92px;
+  margin-top: 8px;
+}
+
+html:root:root body .auth-welcome-bubble {
+  position: relative;
+  max-width: 300px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+html:root:root body .auth-welcome-bubble::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--surface);
+  border-left: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+html:root:root body .auth-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html:root:root body .auth-pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1.5px dashed var(--ink);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+html:root:root body .auth-sticker {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+html:root:root body .auth-sticker.a1 {
+  top: -18px;
+  right: 2%;
+  width: 92px;
+}
+
+html:root:root body .auth-sticker.a2 {
+  right: -4%;
+  bottom: 18%;
+  width: 76px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root body .auth-sticker {
+    animation: sticker-bob 6s ease-in-out infinite;
+  }
+
+  html:root:root body .auth-sticker.a2 {
+    animation-delay: -2.5s;
+  }
+}
+
+@keyframes sticker-bob {
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+html:root:root body .auth-form-panel {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+}
+
+html:root:root body .auth-form {
+  width: 100%;
+  max-width: 470px;
+  padding: 30px;
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+/* Recovery pages (forgot / reset / verify) share the header and ground. */
+html:root:root body .recovery-page {
+  background: var(--ground);
+}
+
+html:root:root body .recovery-panel {
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 8px 8px 0 var(--ink);
+  background: var(--surface);
+}
+
+@media (max-width: 1100px) {
+  html:root:root body .auth-sticker {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  html:root:root body .auth-page {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    min-height: 0;
+    padding: 24px 16px 40px;
+  }
+
+  html:root:root body .auth-intro > .auth-intro-main {
+    display: block;
+  }
+
+  html:root:root body .auth-intro h1 {
+    margin: 10px 0 0;
+    font-size: 34px;
+  }
+
+  html:root:root body .auth-intro-lead,
+  html:root:root body .auth-pillars,
+  html:root:root body .auth-intro .eyebrow {
+    display: none;
+  }
+
+  html:root:root body .auth-welcome {
+    margin-top: 16px;
+  }
+
+  html:root:root body .auth-welcome-art {
+    width: 84px;
+    height: 84px;
+  }
+
+  html:root:root body .auth-welcome-art .mascot {
+    width: 60px;
+  }
+
+  html:root:root body .auth-welcome-bubble {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  html:root:root body .auth-form {
+    padding: 22px 18px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+
+/* The demo question bubble keeps readable ink on its dark-mode cream. */
+html:root:root[data-theme="dark"] body .auth-showcase-question {
+  color: var(--ink);
+}

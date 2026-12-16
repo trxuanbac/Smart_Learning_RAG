@@ -28,6 +28,11 @@ function DeferredPageError() {
     />
   );
 }
+const LandingPage = lazy(() =>
+  import("../pages/LandingPage").then((module) => ({
+    default: module.LandingPage,
+  })),
+);
 const ChatPage = lazy(() =>
   import("../pages/ChatPage")
     .then((module) => ({ default: module.ChatPage }))
@@ -55,6 +60,18 @@ function DeferredRoute({ children }: { children: ReactNode }) {
     </Suspense>
   );
 }
+/** "/" shows the landing page to visitors; signed-in users go to their home. */
+function HomeRoute() {
+  const { currentUser, isLoading } = useAuth();
+  // Wait for the session check so signed-in users never load the landing page.
+  if (isLoading) return <Loading label="Đang kiểm tra phiên đăng nhập…" />;
+  if (currentUser) return <Navigate to={roleHome[currentUser.role]} replace />;
+  return (
+    <DeferredRoute>
+      <LandingPage />
+    </DeferredRoute>
+  );
+}
 function RedirectHome() {
   const { currentUser } = useAuth();
   return (
@@ -67,6 +84,7 @@ function RedirectHome() {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<HomeRoute />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<LoginPage register />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
