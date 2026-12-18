@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Animated icons (components/icons/AnimatedIcons.tsx)
+
+   Two kinds of motion, both once per trigger, never looping:
+   1. Draw-in: when a nav row becomes active its icon writes itself in pen.
+      Driven by the registered --ai-draw number on the <svg>, so the strokes'
+      own hover motions (transform) never fight it and leaving a hovered
+      active row does not replay it.
+   2. A small motion of its own when the pointer arrives on the row (or the
+      row gets keyboard focus): each icon acts out what it stands for.
+   prefers-reduced-motion: neither runs and the icons stay still.
+   ========================================================================== */
+
+@property --ai-draw {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.anim-icon {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.anim-icon :is(g, path, rect, circle) {
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- 1. Draw-in on the active row ---------- */
+  .anim-icon .ai-stroke {
+    stroke-dasharray: 1.02;
+    stroke-dashoffset: calc(var(--ai-draw) * 1.02);
+  }
+
+  .anim-icon .ai-fill {
+    opacity: calc(1 - var(--ai-draw));
+  }
+
+  .nav-item.active .anim-icon {
+    animation: ai-draw 760ms cubic-bezier(0.55, 0.1, 0.25, 1) both;
+  }
+
+  @keyframes ai-draw {
+    from {
+      --ai-draw: 1;
+    }
+    to {
+      --ai-draw: 0;
+    }
+  }
+}
+
+/* ---------- 2. A motion of its own on hover / keyboard focus ---------- */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  /* Tổng quan: the four tiles pop in turn. */
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="dashboard"]
+    .ai-tile {
+    animation: ai-tile 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="dashboard"]
+    .ai-tile:nth-of-type(2) {
+    animation-delay: 70ms;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="dashboard"]
+    .ai-tile:nth-of-type(3) {
+    animation-delay: 140ms;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="dashboard"]
+    .ai-tile:nth-of-type(4) {
+    animation-delay: 210ms;
+  }
+
+  @keyframes ai-tile {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(0.7);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Ngành học: the cap tips like a greeting and the tassel swings. */
+  :is(.nav-item:hover, .nav-item:focus-visible) [data-icon="majors"] .ai-cap {
+    animation: ai-cap 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 12px 10px;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="majors"]
+    .ai-tassel {
+    animation: ai-tassel 900ms ease-out;
+    transform-origin: 21.5px 10px;
+  }
+
+  @keyframes ai-cap {
+    40% {
+      transform: translateY(-2px) rotate(-8deg);
+    }
+  }
+
+  @keyframes ai-tassel {
+    25% {
+      transform: rotate(28deg);
+    }
+    50% {
+      transform: rotate(-16deg);
+    }
+    75% {
+      transform: rotate(7deg);
+    }
+  }
+
+  /* Môn học: one book is pulled off the shelf, another leans back. */
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="subjects"]
+    .ai-book-b {
+    animation: ai-book-pull 640ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="subjects"]
+    .ai-book-c {
+    animation: ai-book-lean 640ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 21px 20px;
+  }
+
+  @keyframes ai-book-pull {
+    45% {
+      transform: translateY(-3.5px);
+    }
+  }
+
+  @keyframes ai-book-lean {
+    45% {
+      transform: rotate(9deg);
+    }
+  }
+
+  @keyframes ai-write {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Lịch sử: the dial winds back once and the hands sweep round. */
+  :is(.nav-item:hover, .nav-item:focus-visible) [data-icon="history"] .ai-dial {
+    animation: ai-rewind 800ms cubic-bezier(0.45, 0, 0.2, 1);
+    transform-origin: 12px 12px;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="history"]
+    .ai-hands {
+    animation: ai-sweep 800ms cubic-bezier(0.45, 0, 0.2, 1);
+    transform-origin: 12px 12px;
+  }
+
+  @keyframes ai-rewind {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @keyframes ai-sweep {
+    to {
+      transform: rotate(-720deg);
+    }
+  }
+
+  /* Người dùng: a friend pops up behind, the first one nods. */
+  :is(.nav-item:hover, .nav-item:focus-visible) [data-icon="users"] .ai-friend {
+    animation: ai-friend 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 18px 20px;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible) [data-icon="users"] .ai-person {
+    animation: ai-nod 620ms ease-in-out 120ms;
+    transform-origin: 9px 20px;
+  }
+
+  @keyframes ai-friend {
+    0% {
+      transform: translateY(3px) scale(0.6);
+      opacity: 0;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes ai-nod {
+    35% {
+      transform: rotate(-6deg);
+    }
+    70% {
+      transform: rotate(3deg);
+    }
+  }
+
+  /* Nghiên cứu RAG: the liquid sloshes and bubbles rise out of the flask. */
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="research"]
+    .ai-liquid {
+    animation: ai-slosh 700ms ease-in-out;
+    transform-origin: 12px 15.2px;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="research"]
+    :is(.ai-bubble-a, .ai-bubble-b, .ai-bubble-c) {
+    animation: ai-rise 900ms ease-out both;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="research"]
+    .ai-bubble-b {
+    animation-delay: 160ms;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="research"]
+    .ai-bubble-c {
+    animation-delay: 320ms;
+  }
+
+  @keyframes ai-slosh {
+    30% {
+      transform: rotate(-9deg);
+    }
+    65% {
+      transform: rotate(6deg);
+    }
+  }
+
+  @keyframes ai-rise {
+    0% {
+      transform: none;
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-13px);
+      opacity: 0;
+    }
+  }
+
+  /* Chất lượng AI: the bars grow from the axis, one after another. */
+  :is(.nav-item:hover, .nav-item:focus-visible) [data-icon="quality"] .ai-bar {
+    animation: ai-grow 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="quality"]
+    .ai-bar:nth-of-type(3) {
+    animation-delay: 90ms;
+  }
+
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="quality"]
+    .ai-bar:nth-of-type(4) {
+    animation-delay: 180ms;
+  }
+
+  @keyframes ai-grow {
+    from {
+      transform: scaleY(0.1);
+    }
+  }
+
+  /* Vận hành: a heartbeat runs along the line. */
+  :is(.nav-item:hover, .nav-item:focus-visible)
+    [data-icon="operations"]
+    .ai-pulse {
+    animation: ai-write 700ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+}

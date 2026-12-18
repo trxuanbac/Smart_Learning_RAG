@@ -1,0 +1,928 @@
+/* ==========================================================================
+   Topic icons (components/icons/TopicIcons.tsx)
+
+   Still at rest. They move while the control around them is hovered or has
+   keyboard focus (a link, button, label or any .ti-host), and keep moving
+   with [data-live] while their work is in progress. Every motion is a loop
+   that ends where it started. prefers-reduced-motion: nothing moves.
+   ========================================================================== */
+
+.topic-icon {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.topic-icon * {
+  transform-box: view-box;
+}
+
+.topic-icon .ti-fb {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.topic-icon .ti-lb {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+
+.topic-icon .ti-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.topic-icon .ti-y {
+  fill: var(--yellow, #ffd565);
+}
+
+.topic-icon .ti-pale {
+  fill: var(--cream, #fef8c4);
+}
+
+.topic-icon .ti-t {
+  font:
+    700 5.2px Roboto,
+    system-ui,
+    sans-serif;
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+}
+
+/* Labels on a yellow plate stay ink in both themes. */
+.topic-icon .ti-t-ink {
+  fill: #1f1f1f;
+}
+
+.topic-icon .ti-dash {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 0;
+}
+
+/* The play state: the icon carries [data-live], or a control around it is
+   hovered or focused. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    * {
+    animation-duration: 2.6s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* #1 book: a page turns over the spine */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-page {
+    animation-name: ti-flip;
+    transform-origin: 12px 12px;
+  }
+
+  /* #2 pdf */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-stamp {
+    animation-name: ti-stamp;
+    transform-origin: 12px 15px;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-fold {
+    animation-name: ti-fold;
+    transform-origin: 14px 2px;
+  }
+
+  /* #3 upload */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-arrow-up {
+    animation-name: ti-lift;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-tray {
+    animation-name: ti-press;
+  }
+
+  /* #4 chunk */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-c1 {
+    animation-name: ti-slide1;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-c2 {
+    animation-name: ti-slide2;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-c3 {
+    animation-name: ti-slide3;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-cut {
+    animation-name: ti-cut;
+  }
+
+  /* #5 private folder */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-shackle {
+    animation-name: ti-unlock;
+    transform-origin: 20px 16.5px;
+  }
+
+  /* #6 embedding */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-vec {
+    animation-name: ti-draw;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-pt {
+    animation-name: ti-pop;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-pt2 {
+    animation-delay: 0.15s;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-pt3 {
+    animation-delay: 0.3s;
+  }
+
+  /* #7 semantic search */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-lens {
+    animation-name: ti-scan;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-hl {
+    animation-name: ti-mark;
+  }
+
+  /* #8 hybrid search */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-flow {
+    stroke-dasharray: 2.4 2.2;
+    animation: ti-flow 1s linear infinite;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-head {
+    animation-name: ti-nudge;
+  }
+
+  /* #9 rerank */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-r2 {
+    animation-name: ti-down;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-r3 {
+    animation-name: ti-up;
+  }
+
+  /* #10 hourglass */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-hg {
+    animation-name: ti-turn;
+    transform-origin: 12px 12px;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-sand-top {
+    animation-name: ti-sand-top;
+    transform-origin: 12px 11px;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-sand-bottom {
+    animation-name: ti-sand-bottom;
+    transform-origin: 12px 20px;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-grain {
+    animation-name: ti-grain;
+  }
+
+  /* #11 ask */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-bubble {
+    animation-name: ti-wobble;
+    transform-origin: 5px 20px;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-dot {
+    animation-name: ti-type;
+    animation-duration: 1.1s;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-d2 {
+    animation-delay: 0.14s;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-d3 {
+    animation-delay: 0.28s;
+  }
+
+  /* #12 answer */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-glow {
+    animation-name: ti-glow;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-rays {
+    animation-name: ti-rays;
+    transform-origin: 12px 9px;
+  }
+
+  /* #13 citation */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-badge {
+    animation-name: ti-pop;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-ul {
+    animation-name: ti-mark;
+    animation-delay: 0.2s;
+  }
+
+  /* #14 verify */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-check {
+    animation-name: ti-draw;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-shield {
+    animation-name: ti-beat;
+    transform-origin: 12px 12px;
+  }
+
+  /* #15 open source page */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-sweep {
+    animation-name: ti-mark;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-point {
+    animation-name: ti-point;
+  }
+
+  /* #16 bilingual */
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-vi {
+    animation-name: ti-vi;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-en {
+    animation-name: ti-en;
+  }
+  :is(
+      .topic-icon[data-live],
+      :is(a, button, label, summary, .ti-host):is(:hover, :focus-visible)
+        .topic-icon,
+      .ti-host:focus-within .topic-icon
+    )
+    .ti-swap {
+    animation-name: ti-spin;
+    transform-origin: 12px 12px;
+  }
+}
+
+@keyframes ti-flip {
+  0%,
+  8% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(-1);
+    opacity: 1;
+  }
+  62%,
+  100% {
+    transform: scaleX(-1);
+    opacity: 0;
+  }
+}
+
+@keyframes ti-stamp {
+  0%,
+  8% {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0;
+  }
+  26% {
+    transform: scale(0.92) rotate(-5deg);
+    opacity: 1;
+  }
+  34%,
+  84% {
+    transform: rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ti-fold {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes ti-lift {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(-4px);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+  44% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ti-press {
+  0%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: translateY(1.2px);
+  }
+  56% {
+    transform: none;
+  }
+}
+
+@keyframes ti-slide1 {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: translate(-2.5px, -1.5px);
+  }
+}
+
+@keyframes ti-slide2 {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes ti-slide3 {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: translate(-1.5px, 1.5px);
+  }
+}
+
+@keyframes ti-cut {
+  0%,
+  15% {
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ti-unlock {
+  0%,
+  15%,
+  75%,
+  100% {
+    transform: none;
+  }
+  30%,
+  60% {
+    transform: translateY(-2.2px) rotate(24deg);
+  }
+}
+
+@keyframes ti-draw {
+  0%,
+  12% {
+    stroke-dashoffset: 1.02;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+@keyframes ti-pop {
+  0%,
+  8% {
+    transform: scale(0);
+  }
+  22% {
+    transform: scale(1.35);
+  }
+  30%,
+  88% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes ti-scan {
+  0%,
+  100% {
+    transform: none;
+  }
+  45%,
+  60% {
+    transform: translate(-7px, -4px);
+  }
+}
+
+@keyframes ti-mark {
+  0%,
+  30% {
+    transform: scaleX(0);
+  }
+  55%,
+  85% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ti-flow {
+  to {
+    stroke-dashoffset: -4.6;
+  }
+}
+
+@keyframes ti-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes ti-down {
+  0%,
+  18%,
+  88%,
+  100% {
+    transform: none;
+  }
+  40%,
+  70% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ti-up {
+  0%,
+  18%,
+  88%,
+  100% {
+    transform: none;
+  }
+  40%,
+  70% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ti-turn {
+  0%,
+  72% {
+    transform: none;
+  }
+  90%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes ti-sand-top {
+  0% {
+    transform: none;
+  }
+  70%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ti-sand-bottom {
+  0% {
+    transform: scaleY(0);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes ti-grain {
+  0%,
+  68% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ti-wobble {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  24% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes ti-type {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(-2.4px);
+    opacity: 0.5;
+  }
+}
+
+@keyframes ti-glow {
+  0%,
+  15% {
+    opacity: 0;
+  }
+  35%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ti-rays {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  48%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ti-beat {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  48% {
+    transform: scale(1.07);
+  }
+  56% {
+    transform: none;
+  }
+}
+
+@keyframes ti-point {
+  0%,
+  25%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translate(-2px, 2px);
+  }
+  55% {
+    transform: none;
+  }
+}
+
+@keyframes ti-vi {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  40%,
+  65% {
+    transform: translate(8px, 7px);
+  }
+}
+
+@keyframes ti-en {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  40%,
+  65% {
+    transform: translate(-8px, -7px);
+  }
+}
+
+@keyframes ti-spin {
+  0%,
+  15% {
+    transform: none;
+  }
+  65%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+/* ---------- Where the icons sit ---------- */
+.message-sources-title,
+.processing-stage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reply-progress-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.source-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Language toggle: the language in use sits on the yellow plate. */
+.lang-icon-trigger[data-lang="en"] .topic-icon .ti-vi rect {
+  fill: none;
+}
+
+.lang-icon-trigger[data-lang="en"] .topic-icon .ti-vi .ti-t {
+  fill: currentColor;
+}
+
+.lang-icon-trigger[data-lang="en"] .topic-icon .ti-en rect {
+  fill: var(--yellow, #ffd565);
+}
+
+.lang-icon-trigger[data-lang="en"] .topic-icon .ti-en .ti-t {
+  fill: #1f1f1f;
+}

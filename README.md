@@ -35,7 +35,7 @@
 flowchart LR
     UI["React 19 + TypeScript + Tailwind v4"] --> API["FastAPI (/api/v1 + JWT/OAuth)"]
     API --> BIZ["Business Services & Subject RBAC"]
-    BIZ --> PG[("PostgreSQL 18 (8 bảng nghiệp vụ)")]
+    BIZ --> PG[("PostgreSQL 18 (8 bảng lõi + 7 bảng học tập)")]
     BIZ --> IDX["DocumentIndexingService"]
     IDX --> PARSE["PDF / Word Loader + OCR tùy chọn + Heading Context"]
     PARSE --> CHROMA[("ChromaDB (document_chunks)")]

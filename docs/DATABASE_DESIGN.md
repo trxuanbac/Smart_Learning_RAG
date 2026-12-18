@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu
 
-Cập nhật: **2026-11-04**. Nguồn chính: [SQLAlchemy models](../backend/app/models/__init__.py), [base/timestamps](../backend/app/db/base.py), [Alembic revisions](../backend/alembic/versions). PostgreSQL có đúng **8 bảng nghiệp vụ**; `alembic_version` thuộc quản lý migration.
+Cập nhật: **2026-12-18**. Nguồn chính: [SQLAlchemy models](../backend/app/models/__init__.py), [base/timestamps](../backend/app/db/base.py), [Alembic revisions](../backend/alembic/versions). PostgreSQL có **15 bảng**: **8 bảng nghiệp vụ lõi** (sơ đồ dưới) và **7 bảng học tập theo vai trò** (mục [Bảng học tập theo vai trò](#bảng-học-tập-theo-vai-trò)); `alembic_version` thuộc quản lý migration.
 
 ```mermaid
 erDiagram
@@ -86,8 +86,42 @@ erDiagram
 
 Các FK thường xuyên lọc có index; documents có index dò upload digest theo uploader/visibility/subject/hash. UUID và created_at thuộc mọi bảng; users/majors/subjects/documents/conversations có updated_at. Trường `page_number` của Word là SEGMENT, không phải trang vật lý.
 
+## Bảng học tập theo vai trò
+
+Migration [1c7e4b92d5a0](../backend/alembic/versions/1c7e4b92d5a0_learning_roles.py) chỉ tạo năm bảng và index của chúng; không đổi cột hoặc ràng buộc nào của tám bảng lõi. Migration [7d2e9a41c3b8](../backend/alembic/versions/7d2e9a41c3b8_class_groups_timed_sets.py) thêm hai bảng nhóm lớp `class_groups`, `class_group_members` và các cột nullable cho bộ ôn tập có giờ và hạn (`study_sets.class_group_id`, `time_limit_minutes`, `due_at`) cùng đáp án từng câu của lượt làm (`study_attempts.answers`, `duration_seconds`, `late`); cũng không đổi bảng lõi. Model ở [study_set.py](../backend/app/models/study_set.py), [class_group.py](../backend/app/models/class_group.py), [saved_citation.py](../backend/app/models/saved_citation.py), [pinned_question.py](../backend/app/models/pinned_question.py), [audit_event.py](../backend/app/models/audit_event.py).
+
+```mermaid
+erDiagram
+  subjects ||--o{ study_sets : has
+  subjects ||--o{ class_groups : splits
+  class_groups ||--o{ class_group_members : holds
+  users ||--o{ class_group_members : joins
+  class_groups o|--o{ study_sets : "assigned to"
+  users o|--o{ study_sets : creates
+  users ||--o{ study_attempts : practises
+  study_sets o|--o{ study_attempts : "graded on"
+  conversations o|--o{ study_attempts : "generated in"
+  subjects o|--o{ study_attempts : groups
+  users ||--o{ saved_citations : keeps
+  message_sources ||--o{ saved_citations : saves
+  subjects ||--o{ pinned_questions : pins
+  users o|--o{ audit_events : performs
+```
+
+| Bảng             | Điểm thiết kế cần bảo toàn                                                                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| study_sets       | Subject CASCADE, người tạo SET NULL; `items` JSON giữ câu hỏi, 4 phương án, đáp án, mức độ (ghi nhớ/hiểu/vận dụng) và nguồn trang; service từ chối nguồn PRIVATE; `published` mặc định false; `class_group_id` SET NULL (trống = cả môn), `time_limit_minutes` 1–180, `due_at` có múi giờ |
+| study_attempts   | User CASCADE; study set/conversation/subject SET NULL để giữ lịch sử khi bộ bị xóa; check `total_count > 0`, `0 <= correct_count <= total_count`, `duration_seconds >= 0`; `review_items` là các câu sai; `answers` JSON là lựa chọn từng câu (server chấm lại từ bộ); `late` khi nộp sau `due_at` |
+| class_groups     | Subject CASCADE, người tạo SET NULL; unique `(subject_id, name)` (service so tên không phân biệt hoa thường); xóa nhóm đưa bộ ôn tập về cả môn |
+| class_group_members | Group/user CASCADE; unique `(group_id, user_id)`; chỉ nhận tài khoản STUDENT đang hoạt động được học môn |
+| saved_citations  | User/message/source/conversation/document CASCADE; unique `(user_id, message_source_id)`; chụp tên tài liệu, trang, câu hỏi, đoạn trích tại lúc lưu; page >= 1                    |
+| pinned_questions | Subject CASCADE; `position` theo thứ tự; cả danh sách được thay trong một transaction (tối đa 8, mỗi câu <= 300 ký tự)                                                            |
+| audit_events     | Actor SET NULL nhưng chụp `actor_name`, `actor_role`; index `action` và `created_at`; chỉ ghi sau khi thao tác đã commit, không ghi tài liệu PRIVATE                               |
+
+Lịch ôn lại ngắt quãng (ngay, sau 1, 3, 7 ngày; đúng 4 lần liên tiếp là đã nhớ) và kết quả từng câu cho giảng viên (lượt làm đầu tiên của mỗi học viên, ẩn danh) đều tính khi đọc từ `study_attempts.answers`; không có bảng lịch riêng. Thống kê lớp và mức sử dụng theo môn được tính khi đọc từ `conversations`, `messages`, `message_sources`, `documents` (chỉ hội thoại của tài khoản STUDENT); không có bảng tổng hợp. Nội dung câu hỏi chỉ trả khi ít nhất 3 người học đã hỏi trong khoảng được chọn.
+
 ## Migration và vùng ngoài SQL
 
-Chuỗi source hiện tại nối `a92d7ef403b1` → [b7d23c1f90a4](../backend/alembic/versions/b7d23c1f90a4_account_session_verification.py) (session/verification) → [c9e51b7d2a83](../backend/alembic/versions/c9e51b7d2a83_word_structure.py) → [d3f71a2c9b60](../backend/alembic/versions/d3f71a2c9b60_generation_metadata.py). Các cột mới nullable giữ legacy tương thích; source head không chứng minh DB vận hành đã migrate. Kiểm tra `alembic current`/`heads` trước sử dụng.
+Chuỗi source hiện tại nối `a92d7ef403b1` → [b7d23c1f90a4](../backend/alembic/versions/b7d23c1f90a4_account_session_verification.py) (session/verification) → [c9e51b7d2a83](../backend/alembic/versions/c9e51b7d2a83_word_structure.py) → [d3f71a2c9b60](../backend/alembic/versions/d3f71a2c9b60_generation_metadata.py) → [1c7e4b92d5a0](../backend/alembic/versions/1c7e4b92d5a0_learning_roles.py) (bảng học tập theo vai trò) → [7d2e9a41c3b8](../backend/alembic/versions/7d2e9a41c3b8_class_groups_timed_sets.py) (nhóm lớp, bộ có giờ và hạn). Các cột mới nullable giữ legacy tương thích; source head không chứng minh DB vận hành đã migrate. Kiểm tra `alembic current`/`heads` trước sử dụng.
 
 Vector nằm ở Chroma; quality/research/UAT trong private files; vị trí đọc opt-in trong localStorage theo user/document/version. Xóa tài liệu phải qua service để phối hợp file/SQL/Chroma; thao tác SQL trực tiếp không tự dọn hai kho còn lại. Xem DATABASE cho lịch sử thiết kế và [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md) cho backup/migration.

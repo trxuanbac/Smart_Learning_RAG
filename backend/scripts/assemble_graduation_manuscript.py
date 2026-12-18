@@ -17,8 +17,9 @@ PARTS = (
 DIAGRAMS = (
     ("Hình 1.1. Nguyên lý RAG", "hinh-1-1-rag-concept.png"),
     ("Hình 2.1. Kiến trúc hệ thống", "hinh-2-1-system-architecture.png"),
-    ("Hình 2.2. Tám bảng nghiệp vụ", "hinh-2-2-database-erd.png"),
+    ("Hình 2.2. Tám bảng nghiệp vụ lõi", "hinh-2-2-database-erd.png"),
     ("Hình 2.3. Trình tự hỏi đáp và tóm tắt", "hinh-2-3-question-answer-sequence.png"),
+    ("Hình 2.4. Năm bảng học tập theo vai trò", "hinh-2-4-learning-tables.png"),
 )
 
 
@@ -35,7 +36,7 @@ def assemble() -> Path:
     text = "\n\n".join(sections) + "\n"
     pattern = r"^```mermaid\n.*?^```\n\n\*([^\n]+)\*"
     if len(re.findall(pattern, text, re.M | re.S)) != len(DIAGRAMS):
-        raise ValueError("The four chapter diagram fences must match the rendered figure mapping")
+        raise ValueError("The chapter diagram fences must match the rendered figure mapping")
     for caption, filename in DIAGRAMS:
         if not (thesis / "figures" / filename).is_file():
             raise ValueError(f"Render the thesis figure first: {filename}")

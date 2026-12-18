@@ -148,6 +148,7 @@ async function fixture(page: Page, role: User["role"] = "ADMIN") {
       return json({ enabled: false, client_id: null, nonce: null });
     if (path === "/auth/recovery/config" && method === "GET")
       return json({ enabled: false });
+    if (path === "/notebook/saved" && method === "GET") return json({});
     state.unexpected.push(`${method} ${path}`);
     return json({ detail: "Unhandled synthetic request" }, 501);
   });

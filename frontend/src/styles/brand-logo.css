@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Brand logo (components/icons/BrandLogo.tsx)
+
+   The logo brings its own white, yellow and ink, so the brand mark that
+   holds it drops the yellow coin it used to draw around a line icon.
+   ========================================================================== */
+
+.brand-logo {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.brand-logo * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-logo .bl-w {
+  fill: #fff;
+}
+
+.brand-logo .bl-y {
+  fill: #ffd565;
+}
+
+.brand-logo .bl-eye {
+  fill: #1f1f1f;
+  stroke: none;
+}
+
+.brand-logo .bl-cheek {
+  fill: #ffb4b4;
+  stroke: none;
+  opacity: 0.85;
+}
+
+/* Too small to read: drop the cheeks and the page line. */
+.brand-logo[width="16"] :is(.bl-cheek, .bl-detail),
+.brand-logo[width="18"] :is(.bl-cheek, .bl-detail) {
+  display: none;
+}
+
+html:root:root body .brand-mark.brand-mark-logo,
+html:root:root body .message-avatar.assistant.message-avatar-logo {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hover on the brand link: the top book hops, the sparkle twinkles. */
+  :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-hop {
+    animation: bl-hop 720ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-star {
+    animation: bl-twinkle 720ms ease-in-out;
+  }
+
+  :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-eye,
+  .brand-logo[data-live] .bl-eye {
+    animation: bl-blink 3.2s ease-in-out infinite;
+  }
+
+  /* Live (an answer is on its way): it keeps hopping gently. */
+  .brand-logo[data-live] .bl-hop {
+    animation: bl-hop 1.6s ease-in-out infinite;
+  }
+
+  .brand-logo[data-live] .bl-star {
+    animation: bl-twinkle 1.6s ease-in-out infinite;
+  }
+}
+
+/* The brand stops its old coin tilt: the logo has its own motion. */
+html:root:root body .brand:hover .brand-mark.brand-mark-logo {
+  animation: none;
+}
+
+@keyframes bl-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-6px);
+  }
+  62% {
+    transform: translateY(1px);
+  }
+  78% {
+    transform: none;
+  }
+}
+
+@keyframes bl-twinkle {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+@keyframes bl-blink {
+  0%,
+  40%,
+  50%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scaleY(0.12);
+  }
+}

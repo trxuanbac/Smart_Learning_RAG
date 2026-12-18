@@ -7,6 +7,7 @@ from app.api.v1 import (
     auth,
     conversations,
     documents,
+    learning,
     majors,
     operations,
     research,
@@ -21,6 +22,7 @@ for api_router in (
     auth.router,
     users.router,
     majors.router,
+    *learning.routers,  # before subjects: /subjects/teaching precedes /{subject_id}
     subjects.router,
     documents.router,
     conversations.router,

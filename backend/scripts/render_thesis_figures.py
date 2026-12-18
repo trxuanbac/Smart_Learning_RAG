@@ -65,7 +65,7 @@ SPECS = (
     FigureSpec(
         "hinh-2-2-database-erd",
         "2.2",
-        "Quan hệ giữa tám bảng nghiệp vụ; không biểu diễn vector như một cột SQL.",
+        "Quan hệ giữa tám bảng nghiệp vụ lõi; không biểu diễn vector như một cột SQL.",
         "docs/thesis/chapters/02_analysis_design.md",
         2,
         "erd",
@@ -77,6 +77,14 @@ SPECS = (
         "docs/thesis/chapters/02_analysis_design.md",
         3,
         "sequence",
+    ),
+    FigureSpec(
+        "hinh-2-4-learning-tables",
+        "2.4",
+        "Bảy bảng học tập theo vai trò và khóa ngoại tới bảng lõi.",
+        "docs/thesis/chapters/02_analysis_design.md",
+        4,
+        "learning_tables",
     ),
 )
 
@@ -176,7 +184,7 @@ def architecture() -> Diagram:
     diagram.arrow([(5.0, 10.14), (5.0, 9.42)])
 
     diagram.box(0.24, 6.18, 2.45, 1.35,
-                "PostgreSQL\n8 bảng nghiệp vụ", color=TEAL)
+                "PostgreSQL\n8 bảng lõi\n+ 7 bảng học tập", color=TEAL)
     diagram.box(7.31, 6.18, 2.45, 1.35,
                 "Kho tệp gốc\nUUID.pdf / doc / docx", color=TEAL)
     diagram.box(3.0, 6.02, 4.0, 1.69,
@@ -276,6 +284,41 @@ def erd() -> Diagram:
     diagram.text(6.20, 2.08, "nguồn của message", 8.1, background=True)
     diagram.text(5.70, 0.24,
                  "Mũi tên: FK → PK.  ? = nullable.  PK: UUID.  Các cột thời gian được lược bớt.", 8.0)
+    return diagram
+
+
+def learning_tables() -> Diagram:
+    """Role-feature tables; each foreign key names its core parent table."""
+    diagram = Diagram(11.3, (11.4, 19.6))
+    diagram.text(0.3, 19.2, "Bảng lõi được tham chiếu (Hình 2.2)", 9, weight="bold", align="left")
+    for x, name in ((0.3, "users"), (3.15, "subjects"), (6.0, "conversations"), (8.85, "message_sources")):
+        diagram.note(x, 17.85, 2.3, 0.9, name, size=9)
+    entity(diagram, 0.3, 13.2, 5.3, 4.0, "study_sets",
+           ["id  PK", "subject_id → subjects", "created_by → users ?", "class_group_id → class_groups ?",
+            "title · description · published", "items (JSON: câu, mức độ, nguồn trang)",
+            "time_limit_minutes ? · due_at ?"])
+    entity(diagram, 5.8, 13.2, 5.3, 4.0, "study_attempts",
+           ["id  PK", "user_id → users", "study_set_id → study_sets ?", "conversation_id → conversations ?",
+            "subject_id → subjects ?", "mode · correct_count / total_count",
+            "review_items · answers (JSON)", "duration_seconds ? · late"])
+    entity(diagram, 0.3, 8.9, 5.3, 3.8, "saved_citations",
+           ["id  PK", "user_id → users", "message_source_id → message_sources",
+            "conversation_id · message_id · document_id", "page_number · question · excerpt · note",
+            "UK (user_id, message_source_id)"])
+    entity(diagram, 5.8, 8.9, 5.3, 3.8, "audit_events",
+           ["id  PK", "actor_id → users ?", "actor_name · actor_role", "action  (index)",
+            "target_type · target_id", "summary · details (JSON)"])
+    entity(diagram, 0.3, 5.25, 5.3, 3.1, "pinned_questions",
+           ["id  PK", "subject_id → subjects", "created_by → users ?", "text · position"])
+    entity(diagram, 5.8, 5.25, 5.3, 3.1, "class_groups",
+           ["id  PK", "subject_id → subjects", "created_by → users ?", "name · UK (subject_id, name)"])
+    entity(diagram, 0.3, 1.65, 5.3, 3.1, "class_group_members",
+           ["id  PK", "group_id → class_groups", "user_id → users", "UK (group_id, user_id)"])
+    diagram.note(5.8, 1.65, 5.3, 3.1,
+                 "Chỉ thêm bảng và cột nullable, không đổi bảng lõi\n(migration 1c7e4b92d5a0, 7d2e9a41c3b8).\n\nXóa bộ ôn tập: lượt luyện giữ lại.\nXóa nhóm: bộ ôn tập về cả môn.\n\nThống kê lớp, kết quả từng câu và lịch ôn\nlại tính khi đọc, không lưu bảng riêng.",
+                 size=8.1)
+    diagram.text(5.70, 0.6,
+                 "→ = khóa ngoại tới bảng.  ? = nullable.  PK: UUID.  Cột thời gian được lược bớt.", 8.0)
     return diagram
 
 

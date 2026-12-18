@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 from app.api.dependencies import get_db, require_admin
+from app.services.audit_log import AuditLog
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserResponse
@@ -40,15 +41,31 @@ def get_user(user_id: UUID, service: UserService = Depends(get_user_service)) ->
 def update_role(
     user_id: UUID,
     data: UserRoleUpdate,
+    actor: User = Depends(require_admin),
+    session: Session = Depends(get_db),
     service: UserService = Depends(get_user_service),
 ) -> User:
-    return service.update_role(user_id, data.role)
+    user = service.update_role(user_id, data.role)
+    AuditLog(session).record(
+        actor, "user.role", "user", user.id,
+        f"Đổi vai trò {user.full_name} thành {user.role.value}",
+        {"role": user.role.value},
+    )
+    return user
 
 
 @router.patch("/{user_id}/status", response_model=UserResponse)
 def update_status(
     user_id: UUID,
     data: UserStatusUpdate,
+    actor: User = Depends(require_admin),
+    session: Session = Depends(get_db),
     service: UserService = Depends(get_user_service),
 ) -> User:
-    return service.update_status(user_id, data.is_active)
+    user = service.update_status(user_id, data.is_active)
+    AuditLog(session).record(
+        actor, "user.status", "user", user.id,
+        f"{'Mở khóa' if user.is_active else 'Khóa'} tài khoản {user.full_name}",
+        {"is_active": user.is_active},
+    )
+    return user

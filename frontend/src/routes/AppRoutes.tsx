@@ -19,6 +19,13 @@ import { AccountPage } from "../pages/AccountPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { VerifyEmailPage } from "../pages/VerifyEmailPage";
+import { StudyPage } from "../pages/StudyPage";
+import { NotebookPage } from "../pages/NotebookPage";
+import { ClassesPage } from "../pages/ClassesPage";
+import { StudySetEditorPage } from "../pages/StudySetEditorPage";
+import { StudySetResultsPage } from "../pages/StudySetResultsPage";
+import { StudySetPrintPage } from "../pages/StudySetPrintPage";
+import { AuditPage } from "../pages/AuditPage";
 
 function DeferredPageError() {
   return (
@@ -96,6 +103,8 @@ export function AppRoutes() {
             <Route path="account" element={<AccountPage />} />
             <Route index element={<DashboardPage />} />
             <Route path="majors" element={<MajorsBrowserPage />} />
+            <Route path="study" element={<StudyPage />} />
+            <Route path="notebook" element={<NotebookPage />} />
             <Route path="subjects" element={<SubjectsPage />} />
             <Route path="documents" element={<DocumentsPage key="all" />} />
             <Route
@@ -121,9 +130,25 @@ export function AppRoutes() {
           </Route>
         </Route>
         <Route element={<RoleGuard roles={["LECTURER"]} />}>
+          {/* Outside the workspace layout: a bare sheet for printing. */}
+          <Route
+            path="/lecturer/study-sets/:studySetId/print"
+            element={<StudySetPrintPage />}
+          />
           <Route path="/lecturer" element={<WorkspaceLayout />}>
             <Route path="account" element={<AccountPage />} />
             <Route index element={<DashboardPage />} />
+            <Route path="classes" element={<ClassesPage />} />
+            <Route path="study-sets/new" element={<StudySetEditorPage />} />
+            <Route
+              path="study-sets/:studySetId"
+              element={<StudySetEditorPage />}
+            />
+            <Route
+              path="study-sets/:studySetId/results"
+              element={<StudySetResultsPage />}
+            />
+            <Route path="notebook" element={<NotebookPage />} />
             <Route path="subjects" element={<SubjectsPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route
@@ -165,6 +190,7 @@ export function AppRoutes() {
             <Route path="account" element={<AccountPage />} />
             <Route index element={<AdminDashboardPage />} />
             <Route path="users" element={<UsersPage />} />
+            <Route path="audit" element={<AuditPage />} />
             <Route
               path="research"
               element={

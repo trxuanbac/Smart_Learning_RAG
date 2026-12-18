@@ -104,6 +104,7 @@ async function fixture(page: Page, holdReply = false) {
       return route.fulfill({ headers, json: { ...conversation, messages } });
     if (path === "/conversations")
       return route.fulfill({ headers, json: [conversation] });
+    if (path === "/notebook/saved") return route.fulfill({ headers, json: {} });
     throw new Error(`Unexpected bilingual fixture read: ${path}`);
   });
   await page.goto(`/student/conversations/${conversation.id}`);
@@ -113,8 +114,9 @@ async function fixture(page: Page, holdReply = false) {
   return { posts, release: () => release?.() };
 }
 
-// The globe button in the top bar switches both the interface and the answer
-// language, so controls are located by their Vietnamese or English names.
+// The VI/EN button in the top bar switches both the interface and the answer
+// language in one click, so controls are located by their Vietnamese or
+// English names.
 const bilingual = (vi: string, en: string) => new RegExp(`^(${vi}|${en})$`);
 const languageButton = (page: Page) =>
   page.getByRole("button", {
@@ -127,12 +129,9 @@ const question = (page: Page) =>
 const sendButton = (page: Page) =>
   page.getByRole("button", { name: bilingual("Gửi câu hỏi", "Send question") });
 async function chooseLanguage(page: Page, language: "vi" | "en") {
-  await languageButton(page).click();
-  await page
-    .getByRole("menuitemradio", {
-      name: language === "en" ? /English/ : /Tiếng Việt/,
-    })
-    .click();
+  const current = await languageButton(page).getAttribute("title");
+  const target = language === "en" ? "(English)" : "(Tiếng Việt)";
+  if (!current?.endsWith(target)) await languageButton(page).click();
   await expectLanguage(page, language);
 }
 async function expectLanguage(page: Page, language: "vi" | "en") {

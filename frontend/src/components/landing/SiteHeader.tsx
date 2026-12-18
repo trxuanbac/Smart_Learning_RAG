@@ -1,4 +1,5 @@
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "../icons/BrandLogo";
 import { Link } from "react-router-dom";
 import { AnswerLanguageSwitcher } from "../AnswerLanguageSwitcher";
 import { ThemeToggle } from "../ThemeToggle";
@@ -17,8 +18,8 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <Link to="/" className="brand site-brand">
-        <span className="brand-mark">
-          <BookOpen size={20} aria-hidden="true" />
+        <span className="brand-mark brand-mark-logo">
+          <BrandLogo size={38} />
         </span>
         <span>Smart Learning RAG</span>
       </Link>

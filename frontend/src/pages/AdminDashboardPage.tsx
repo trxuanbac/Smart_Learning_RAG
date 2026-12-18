@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Activity,
+  ScrollText,
   FlaskConical,
 } from "lucide-react";
 import { userApi } from "../api/userApi";
@@ -19,6 +20,10 @@ import { PageHeader } from "../components/PageHeader";
 import { DashboardSkeleton, ErrorNotice } from "../components/ui/Feedback";
 import { DocumentStatus } from "../components/DocumentStatus";
 import { buttonClass } from "../components/ui/Button";
+import {
+  FailedDocumentsAlert,
+  SubjectUsagePanel,
+} from "../components/learning/AdminLearningPanels";
 import "./dashboard.css";
 export function AdminDashboardPage() {
   const data = useAsync(() =>
@@ -54,6 +59,7 @@ export function AdminDashboardPage() {
       ) : (
         data.data && (
           <>
+            <FailedDocumentsAlert onChanged={data.reload} />
             <div
               className="dashboard-stats dashboard-stats-admin"
               aria-label="Số liệu quản trị"
@@ -206,6 +212,13 @@ export function AdminDashboardPage() {
                         "Quản lý vai trò và quyền truy cập của tài khoản.",
                       icon: Users,
                     },
+                    {
+                      path: "audit",
+                      title: "Nhật ký thao tác",
+                      description:
+                        "Ai đã đổi quyền, chia sẻ hay xóa tài liệu, và khi nào.",
+                      icon: ScrollText,
+                    },
                   ].map((item) => (
                     <Link
                       to={`/admin/${item.path}`}
@@ -258,6 +271,7 @@ export function AdminDashboardPage() {
                 </section>
               </aside>
             </div>
+            <SubjectUsagePanel />
           </>
         )
       )}

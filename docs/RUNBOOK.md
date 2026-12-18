@@ -20,7 +20,7 @@ Mở http://localhost:5173; Swagger http://127.0.0.1:8000/api/v1/docs; health ht
 
 ## Upload PDF nền, migration và phục hồi hàng đợi
 
-Migration hiện tại là `67ad48c12ef0`, nối từ `4e24e92a8f36`. Chạy `alembic upgrade head` trước khi khởi động phiên bản backend này. Migration chỉ thêm `processing_stage`, `processing_error`, `processing_attempts` và ràng buộc số lần không âm vào `documents`; vẫn giữ tám bảng nghiệp vụ và các trạng thái cũ. Tài liệu READY đang có giữ READY, các trường stage/error cũ để trống và số lần bắt đầu bằng 0; không upload/reindex hai PDF gốc chỉ để áp dụng migration.
+Migration hàng đợi xử lý là `67ad48c12ef0`, nối từ `4e24e92a8f36`; head hiện tại là `7d2e9a41c3b8` (nối từ `1c7e4b92d5a0`: thêm hai bảng nhóm lớp và các cột bộ ôn tập có giờ/hạn; `1c7e4b92d5a0` thêm năm bảng học tập, xem [DATABASE_DESIGN](DATABASE_DESIGN.md)). Chạy `alembic upgrade head` trước khi khởi động phiên bản backend này. Migration `67ad48c12ef0` chỉ thêm `processing_stage`, `processing_error`, `processing_attempts` và ràng buộc số lần không âm vào `documents`; vẫn giữ tám bảng nghiệp vụ và các trạng thái cũ. Tài liệu READY đang có giữ READY, các trường stage/error cũ để trống và số lần bắt đầu bằng 0; không upload/reindex hai PDF gốc chỉ để áp dụng migration.
 
 Ở development/production, xử lý nền bật mặc định. `DOCUMENT_PROCESSING_ENABLED=true` bật tường minh; `false` giữ chế độ xử lý đồng bộ cho tương thích. Khi không đặt biến này, `APP_ENV=test` dùng chế độ đồng bộ. `DOCUMENT_PROCESSING_POLL_SECONDS=1` là mặc định Settings/local; Compose đặt mặc định 2 giây. `DOCUMENT_PROCESSING_SHUTDOWN_SECONDS=30` là thời gian chờ worker khi shutdown, không phải thời hạn tối đa xử lý một PDF.
 

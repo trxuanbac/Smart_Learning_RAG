@@ -1,9 +1,14 @@
 """Grounded active-learning quiz and flashcard schemas."""
 
+from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from app.rag.language import AnswerLanguage
 from app.schemas.conversation import MessageSourceResponse
+
+
+# How deep a question goes: recall a fact, explain it, or use it in a case.
+QuestionLevel = Literal["remember", "understand", "apply"]
 
 
 class QuizGenerateRequest(BaseModel):
@@ -21,6 +26,7 @@ class QuizItemResponse(BaseModel):
     correct_index: int = Field(ge=0, le=3)
     explanation: str
     source: MessageSourceResponse
+    level: QuestionLevel | None = None
 
 
 class QuizGenerateResponse(BaseModel):

@@ -117,6 +117,8 @@ async function setup(
       });
     if (path.endsWith("/conversations"))
       return route.fulfill({ headers, json: [conversation] });
+    if (path.endsWith("/notebook/saved"))
+      return route.fulfill({ headers, json: {} });
     throw new Error(`Unexpected fixture API path: ${path}`);
   });
   await page.goto(`/student/conversations/${conversation.id}`);

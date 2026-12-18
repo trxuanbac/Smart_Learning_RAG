@@ -11,7 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { FileText } from "lucide-react";
+import { PdfIcon } from "./icons/TopicIcons";
 import type { MessageSource } from "../types/domain";
 import { EvidencePreviewContext } from "../contexts/EvidencePreviewContext";
 import { useSourcePreview } from "../hooks/useSourcePreview";
@@ -218,7 +218,7 @@ export function ChatEvidenceWorkspace({
                         onClick={() => void preview.open(item)}
                         title={`${item.document_name} · ${sourceLocation(item.document_name, item.page_number)}`}
                       >
-                        <FileText size={11.5} aria-hidden="true" />
+                        <PdfIcon size={13} />
                         <span>
                           Nguồn {idx + 1} ·{" "}
                           {sourceLocation(item.document_name, item.page_number)}

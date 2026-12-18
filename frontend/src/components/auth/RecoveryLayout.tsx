@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen } from "lucide-react";
+import { BrandLogo } from "../icons/BrandLogo";
 import { Link } from "react-router-dom";
 import { SiteHeader } from "../landing/SiteHeader";
 import "../../styles/account.css";
@@ -19,8 +19,8 @@ export function RecoveryLayout({
       <main className="recovery-page">
         <div className="recovery-shell">
           <Link to="/login" className="brand">
-            <span className="brand-mark">
-              <BookOpen size={21} />
+            <span className="brand-mark brand-mark-logo">
+              <BrandLogo size={34} />
             </span>
             <span>
               Smart Learning RAG

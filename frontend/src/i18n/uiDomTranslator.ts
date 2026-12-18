@@ -39,7 +39,9 @@ function applyEnglishToElementAttrs(
   element: Element,
   setApplying: (v: boolean) => void,
 ) {
-  if (isExcludedElement(element)) return;
+  // A textarea's typed text is never touched, but its labels and hint are UI.
+  const host = element.tagName === "TEXTAREA" ? element.parentElement : element;
+  if (isExcludedElement(host)) return;
   for (const attr of TRANSLATABLE_ATTRS) {
     const current = element.getAttribute(attr);
     if (!current || !current.trim()) continue;

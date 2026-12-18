@@ -4,12 +4,44 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { DashboardPage } from "./DashboardPage";
 import { AdminDashboardPage } from "./AdminDashboardPage";
+const auth = vi.hoisted(() => ({ role: "STUDENT" }));
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({
-    currentUser: { id: "student", full_name: "Sinh viên", role: "STUDENT" },
+    currentUser: { id: "u1", full_name: "Người dùng", role: auth.role },
   }),
 }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  auth.role = "STUDENT";
+});
+
+it("gives lecturers a teaching home, not a study desk", async () => {
+  auth.role = "LECTURER";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json([], { headers: { "X-Total-Count": "0" } })),
+  );
+  render(
+    <MemoryRouter initialEntries={["/lecturer"]}>
+      <DashboardPage />
+    </MemoryRouter>,
+  );
+  for (const name of [
+    "Cần chú ý",
+    "Bộ ôn tập",
+    "Môn phụ trách",
+    "Hỏi đáp gần đây",
+  ])
+    expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Học tiếp" })).toBeNull();
+  expect(
+    await screen.findByText(/Không có tài liệu lỗi, bản nháp/),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Soạn bộ ôn tập" })).toHaveAttribute(
+    "href",
+    "/lecturer/study-sets/new",
+  );
+});
 
 it("starts a new question from the home action instead of opening history", async () => {
   vi.stubGlobal(
@@ -31,7 +63,7 @@ it("starts a new question from the home action instead of opening history", asyn
   ).toBeInTheDocument();
 });
 
-it("shows server totals while fetching only recent documents and one conversation row", async () => {
+it("shows server totals while fetching only recent documents and three conversation rows", async () => {
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
@@ -51,17 +83,15 @@ it("shows server totals while fetching only recent documents and one conversatio
   );
   expect(
     await within(
-      await screen.findByRole("link", { name: /Tài liệu truy cập được/ }),
+      await screen.findByRole("link", { name: /tài liệu$/ }),
     ).findByText("122"),
   ).toBeInTheDocument();
   expect(
-    within(screen.getByRole("link", { name: /Hội thoại của bạn/ })).getByText(
-      "221",
-    ),
+    within(screen.getByRole("link", { name: /hội thoại$/ })).getByText("221"),
   ).toBeInTheDocument();
   expect(calls.find((url) => url.includes("/documents"))).toContain("limit=5");
   expect(calls.find((url) => url.includes("/conversations"))).toContain(
-    "limit=1",
+    "limit=3",
   );
 });
 
@@ -84,6 +114,9 @@ it("keeps admin document and processing counts from server totals rather than pr
           },
         });
       }
+      // Usage rows are sorted by subject code, so they need the real shape.
+      if (path.pathname.endsWith("/admin/subject-usage"))
+        return Response.json([]);
       const count = path.pathname.endsWith("/users")
         ? 2
         : path.pathname.endsWith("/majors")

@@ -139,11 +139,9 @@ async function selectTopbarLanguage(target: "Tiếng Việt" | "English") {
   const trigger = await screen.findByRole("button", {
     name: /Đổi ngôn ngữ|Change language/i,
   });
-  await userEvent.click(trigger);
-  const item = await screen.findByRole("menuitemradio", {
-    name: new RegExp(target, "i"),
-  });
-  await userEvent.click(item);
+  // The toggle flips the language on each click; click only when needed.
+  if (!trigger.getAttribute("title")?.endsWith(`(${target})`))
+    await userEvent.click(trigger);
 }
 afterEach(() => {
   vi.unstubAllGlobals();

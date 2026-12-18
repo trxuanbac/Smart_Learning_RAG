@@ -31,7 +31,7 @@
     },
     {
       "figure": "2.2",
-      "caption": "Quan hệ giữa tám bảng nghiệp vụ; không biểu diễn vector như một cột SQL.",
+      "caption": "Quan hệ giữa tám bảng nghiệp vụ lõi; không biểu diễn vector như một cột SQL.",
       "chapter": "docs/thesis/chapters/02_analysis_design.md",
       "mermaid_fence": 2,
       "png": "hinh-2-2-database-erd.png",
@@ -54,6 +54,20 @@
       "height_inches": 8.0,
       "png_width_pixels": 2340,
       "png_height_pixels": 2880,
+      "dpi": 360,
+      "minimum_font_points": 8.0
+    },
+    {
+      "figure": "2.4",
+      "caption": "Bảy bảng học tập theo vai trò và khóa ngoại tới bảng lõi.",
+      "chapter": "docs/thesis/chapters/02_analysis_design.md",
+      "mermaid_fence": 4,
+      "png": "hinh-2-4-learning-tables.png",
+      "svg": "hinh-2-4-learning-tables.svg",
+      "width_inches": 6.5,
+      "height_inches": 11.3,
+      "png_width_pixels": 2340,
+      "png_height_pixels": 4068,
       "dpi": 360,
       "minimum_font_points": 8.0
     }

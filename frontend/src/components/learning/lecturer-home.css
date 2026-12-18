@@ -1,0 +1,604 @@
+/* Lecturer home: to-do first, then numbers, study sets and subjects.
+   Built on the warm tokens and the shared .class-card outline. */
+
+.lecturer-home {
+  display: grid;
+  gap: 20px;
+}
+
+.lh-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.lh-date {
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lh-date::first-letter {
+  text-transform: uppercase;
+}
+
+.lh-hero h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lh-lead {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.lh-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- numbers ---------- */
+.lh-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lh-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--cream-soft);
+}
+
+.lh-stat dt {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.lh-stat dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.lh-stat strong {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lh-stat dd span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+/* ---------- layout ---------- */
+.lh-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.lh-main,
+.lh-side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lh-panel {
+  gap: 12px;
+}
+
+.lh-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lh-panel-head h2 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- to-do ---------- */
+.lh-tasks,
+.lh-sets,
+.lh-subjects,
+.lh-chats {
+  display: grid;
+}
+
+.lh-tasks > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lh-tasks > li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.lh-task-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--pill);
+  color: var(--brown);
+}
+
+.lh-tasks > li[data-tone="bad"] .lh-task-icon {
+  background: var(--learn-bad-soft);
+  color: var(--learn-bad);
+}
+
+.lh-tasks > li[data-tone="warn"] .lh-task-icon {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.lh-tasks > li[data-tone="wait"] .lh-task-icon {
+  background: var(--line);
+  color: var(--ink-muted);
+}
+
+.lh-task-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lh-task-text strong {
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.lh-task-text span {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.lh-task-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lh-task-action:hover {
+  background: var(--yellow);
+}
+
+.lh-task-action:focus-visible,
+.lh-subjects a:focus-visible,
+.lh-chats a:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.lh-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--learn-good-soft);
+  color: var(--learn-good);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- study sets ---------- */
+.lh-sets > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lh-sets > li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.lh-set-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lh-set-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lh-set-title strong {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lh-state {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--learn-good-soft);
+  color: var(--learn-good);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lh-state[data-tone="draft"] {
+  background: var(--line);
+  color: var(--ink-muted);
+}
+
+.lh-state[data-tone="closed"] {
+  background: var(--pill);
+  color: var(--brown);
+}
+
+.lh-takers {
+  display: inline-flex;
+  min-width: 96px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lh-set-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  /* Two icon slots, so drafts without "Kết quả" line up with the rest. */
+  min-width: 76px;
+}
+
+.lh-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+}
+
+.lh-empty p {
+  flex: 1 1 240px;
+  font-size: 14px;
+}
+
+/* ---------- subjects and chats ---------- */
+.lh-subjects a,
+.lh-chats a {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lh-subjects a {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.lh-chats a {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.lh-subjects a:hover,
+.lh-chats a:hover {
+  background: var(--cream-soft);
+}
+
+.lh-subjects li + li,
+.lh-chats li + li {
+  border-top: 1px solid var(--line);
+}
+
+.lh-code {
+  min-width: 48px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--yellow);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lh-subject-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lh-subject-text strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.lh-chat-title {
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- class activity ---------- */
+.lh-quality {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lh-quality > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.lh-quality dt {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lh-quality dd {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lh-quality small {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lh-panel .day-chart {
+  margin: 0;
+}
+
+/* ---------- week strip ---------- */
+.lh-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lh-week > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 7px;
+  border-radius: 12px;
+  background: var(--cream-soft);
+}
+
+.lh-week > li[data-today] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.lh-week-name {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.lh-week-date {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lh-week-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.lh-week > li[data-due] .lh-week-dot {
+  background: var(--brown);
+}
+
+.lh-week > li[data-today][data-due] .lh-week-dot {
+  background: var(--yellow);
+}
+
+.lh-due {
+  display: grid;
+  gap: 6px;
+}
+
+.lh-due a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--cream-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.lh-due a:hover {
+  background: var(--pill);
+}
+
+.lh-due a:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.lh-due-when {
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lh-due-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- topics ---------- */
+.lh-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .lh-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lh-side {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .lh-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lh-hero h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lh-panel-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .lh-quality {
+    gap: 6px;
+  }
+
+  .lh-quality > div {
+    padding: 8px 10px;
+  }
+
+  .lh-quality dt {
+    font-size: 11px;
+  }
+
+  .lh-quality dd {
+    font-size: 17px;
+  }
+
+  .lh-quality small {
+    display: block;
+  }
+
+  .lh-hero-actions,
+  .lh-hero-actions > * {
+    width: 100%;
+  }
+
+  .lh-hero-actions > * {
+    justify-content: center;
+  }
+
+  .lh-tasks > li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lh-task-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .lh-sets > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .lh-takers {
+    min-width: 0;
+    justify-content: flex-start;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .lh-set-actions {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .lh-set-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .lh-set-title strong {
+    white-space: normal;
+  }
+}

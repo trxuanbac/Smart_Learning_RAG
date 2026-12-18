@@ -1,5 +1,10 @@
 import { useRef } from "react";
-import { CheckCircle2, FileText, Sparkles } from "lucide-react";
+import {
+  AnswerIcon,
+  CitationIcon,
+  PdfIcon,
+  VerifyIcon,
+} from "../icons/TopicIcons";
 import { usePlayWhenVisible } from "../../hooks/usePlayWhenVisible";
 
 /**
@@ -17,11 +22,11 @@ export function AuthShowcase({ className }: { className?: string }) {
     >
       <div className="auth-showcase-header">
         <span className="flex items-center gap-1.5">
-          <Sparkles size={13} className="text-primary" aria-hidden="true" />
+          <AnswerIcon size={14} className="text-primary" live />
           Minh họa trả lời bám nguồn
         </span>
         <span className="auth-showcase-badge">
-          <CheckCircle2 size={12} aria-hidden="true" />
+          <VerifyIcon size={13} live />
           Đã xác thực chunk_id
         </span>
       </div>
@@ -37,18 +42,14 @@ export function AuthShowcase({ className }: { className?: string }) {
         Tiến trình cấp phát gồm 4 bản tin tuần tự <strong>DORA</strong>:
         Discover, Offer, Request và Acknowledge giữa máy trạm với máy chủ DHCP
         <span className="auth-showcase-cite">
-          <FileText size={11} aria-hidden="true" />
+          <CitationIcon size={12} />
           Trang 18
         </span>
         .
       </p>
       <div className="auth-showcase-source">
         <span className="flex items-center gap-2 min-w-0">
-          <FileText
-            size={14}
-            className="text-primary shrink-0"
-            aria-hidden="true"
-          />
+          <PdfIcon size={15} className="text-primary shrink-0" />
           <span className="truncate font-medium">
             Chương 2 — Cấu hình dịch vụ mạng.pdf · Trang 18
           </span>

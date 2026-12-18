@@ -19,7 +19,7 @@ import {
 import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { studyQuizApi, type QuizQuestionItem } from "../api/studyQuizApi";
 import { EvidencePreviewContext } from "../contexts/EvidencePreviewContext";
-import type { AnswerLanguage, MessageSource } from "../types/domain";
+import type { AnswerLanguage, MessageSource, UserRole } from "../types/domain";
 import { sourceLocation } from "../utils/documentFormat";
 import {
   exportStudyQuizMarkdown,
@@ -27,6 +27,8 @@ import {
   quizHistoryStore,
   type QuizAttemptRecord,
 } from "../utils/studyQuizExport";
+import { studySetApi, toStudyItems } from "../api/learningApi";
+import { SaveStudySetDialog } from "./learning/SaveStudySetDialog";
 import { Button } from "./ui/Button";
 import { ErrorNotice, Loading } from "./ui/Feedback";
 import "./study-quiz.css";
@@ -38,8 +40,14 @@ export function StudyQuizStudio({
   answerLanguage,
   onClose,
   onSourcesGenerated,
+  subjectId,
+  role,
 }: {
   conversationId: string;
+  /** The conversation's subject, preselected when saving a study set. */
+  subjectId?: string | null;
+  /** Lecturers and administrators may save the quiz as a class study set. */
+  role?: UserRole;
   answerLanguage: AnswerLanguage;
   onClose: () => void;
   onSourcesGenerated?: (sources: MessageSource[]) => void;
@@ -107,6 +115,20 @@ export function StudyQuizStudio({
       !recordedCurrentSet.current
     ) {
       recordedCurrentSet.current = true;
+      // Keep the server copy for progress across devices; the local history
+      // stays the instant view and works offline.
+      void studySetApi
+        .recordAttempt({
+          conversation_id: conversationId,
+          mode: "quiz",
+          title: topic.trim() || "Ôn tập từ hội thoại",
+          correct_count: correctCount,
+          total_count: items.length,
+          review_items: toStudyItems(
+            items.filter((item) => answers[item.id] !== item.correct_index),
+          ),
+        })
+        .catch(() => undefined);
       setHistory(
         quizHistoryStore.add({
           conversationId,
@@ -120,9 +142,10 @@ export function StudyQuizStudio({
   }, [
     answeredCount,
     answerLanguage,
+    answers,
     conversationId,
     correctCount,
-    items.length,
+    items,
     topic,
   ]);
 
@@ -320,6 +343,14 @@ export function StudyQuizStudio({
                   <Printer size={13} aria-hidden="true" />
                   In / Lưu PDF
                 </Button>
+                {role && role !== "STUDENT" && (
+                  <SaveStudySetDialog
+                    role={role}
+                    items={items}
+                    topic={topic}
+                    defaultSubjectId={subjectId}
+                  />
+                )}
                 {answeredCount > 0 && (
                   <Button
                     variant="ghost"

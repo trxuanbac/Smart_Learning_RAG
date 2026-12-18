@@ -39,10 +39,11 @@ export function PaginationControls({
           Trước
         </Button>
         <span className="text-xs whitespace-nowrap">
-          Trang {Math.floor(offset / limit) + 1}
-          {total !== undefined
-            ? ` / ${Math.max(1, Math.ceil(count / limit))}`
-            : ""}
+          {`Trang ${Math.floor(offset / limit) + 1}${
+            total !== undefined
+              ? ` / ${Math.max(1, Math.ceil(count / limit))}`
+              : ""
+          }`}
         </span>
         <Button
           variant="outline"

@@ -20,8 +20,13 @@ def _upload_doc(client, auth_header, pdf_bytes, *, visibility: str, subject_id: 
     )
 
 
-def test_eight_table_schema_invariant_preserved_with_subject_memberships() -> None:
-    assert set(Base.metadata.tables) == {
+def test_subject_memberships_add_no_table() -> None:
+    """Subject enrollment lives in its JSON store: the eight core tables are
+    intact and no enrollment table exists. Class groups (sections inside one
+    subject) have their own members table; it never decides who may read the
+    subject."""
+    tables = set(Base.metadata.tables)
+    assert {
         "users",
         "majors",
         "subjects",
@@ -30,7 +35,11 @@ def test_eight_table_schema_invariant_preserved_with_subject_memberships() -> No
         "conversations",
         "messages",
         "message_sources",
-    }
+    } <= tables
+    assert not any(
+        ("member" in name or "enrol" in name) and not name.startswith("class_group")
+        for name in tables
+    )
 
 
 def test_restricted_subject_enforces_lecturer_assignment_and_student_enrollment(

@@ -1,0 +1,115 @@
+/* Printable study set: a plain A4 sheet; the toolbar never prints. */
+.print-page {
+  min-height: 100vh;
+  padding: 24px 16px 48px;
+  background: var(--color-muted, #f4f4f5);
+}
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 794px;
+  margin: 0 auto 16px;
+}
+.print-sheet {
+  max-width: 794px;
+  margin: 0 auto;
+  padding: 56px 64px;
+  background: #fff;
+  color: #111;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13pt;
+  line-height: 1.45;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+}
+.print-sheet header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.print-sheet h1 {
+  font-size: 17pt;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.print-sheet header p {
+  margin: 0;
+  font-style: italic;
+  font-size: 11pt;
+}
+.print-sheet .print-description {
+  font-style: normal;
+  margin-top: 8px;
+  text-align: left;
+}
+.print-sheet .print-name {
+  font-style: normal;
+  text-align: left;
+  margin-top: 16px;
+}
+.print-questions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.print-questions > li {
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+.print-question {
+  margin: 0 0 4px;
+}
+.print-options {
+  list-style: none;
+  padding-left: 24px;
+  margin: 0;
+}
+.print-options li[data-correct] {
+  font-weight: 700;
+}
+.print-answer {
+  padding-left: 24px;
+  margin-top: 4px;
+  font-size: 12pt;
+}
+.print-answer p {
+  margin: 0;
+}
+.print-source {
+  font-style: italic;
+  font-size: 11pt;
+}
+.print-key {
+  break-inside: avoid;
+  margin-top: 24px;
+}
+.print-key h2 {
+  font-size: 13pt;
+  margin: 0 0 4px;
+}
+@media (max-width: 640px) {
+  .print-sheet {
+    padding: 28px 20px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  .print-page {
+    padding: 0;
+    background: none;
+  }
+  .print-toolbar {
+    display: none;
+  }
+  .print-sheet {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}

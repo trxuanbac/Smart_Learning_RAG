@@ -1,4 +1,5 @@
-import { Download, FileText } from "lucide-react";
+import { Download } from "lucide-react";
+import { OpenSourceIcon, PdfIcon } from "./icons/TopicIcons";
 import type { MessageSource } from "../types/domain";
 import {
   useSourcePreview,
@@ -9,6 +10,7 @@ import { SourcePreview } from "./SourcePreview";
 import { useContext } from "react";
 import { EvidencePreviewContext } from "../contexts/EvidencePreviewContext";
 import { isWordDocument, sourceLocation } from "../utils/documentFormat";
+import { SaveSourceButton } from "./learning/NotebookContext";
 /** Only server-provided source metadata is rendered here. */
 export function SourceCard({
   source,
@@ -35,7 +37,7 @@ export function SourceCard({
     >
       <div className="source-card-row">
         <span className="source-card-icon" aria-hidden="true">
-          <FileText size={15} />
+          <PdfIcon size={16} />
         </span>
         <div className="source-card-body">
           <p className="source-card-title">
@@ -63,8 +65,10 @@ export function SourceCard({
             onClick={() => void preview.open(source)}
             aria-label={`Xem nguồn ${source.document_name}`}
           >
+            <OpenSourceIcon size={15} />
             {pending ? "Đang tải…" : "Xem nguồn"}
           </button>
+          <SaveSourceButton source={source} />
           <button
             className="icon-button"
             disabled={pending}

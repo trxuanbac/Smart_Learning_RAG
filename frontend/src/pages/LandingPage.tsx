@@ -1,16 +1,19 @@
 import {
   ArrowRight,
   ArrowUp,
-  BookOpenCheck,
   Brain,
   FileText,
-  Languages,
   Layers,
   ListChecks,
-  MessageSquareQuote,
-  Search,
-  Sparkles,
 } from "lucide-react";
+import {
+  BilingualIcon,
+  BookFlipIcon,
+  CitationIcon,
+  HybridSearchIcon,
+  PdfIcon,
+  VerifyIcon,
+} from "../components/icons/TopicIcons";
 import { Link } from "react-router-dom";
 import { AuthShowcase } from "../components/landing/AuthShowcase";
 import { Mascot, type MascotPose } from "../components/landing/Mascot";
@@ -19,16 +22,16 @@ import { Sticker } from "../components/landing/Sticker";
 import "./landing.css";
 
 const chips = [
-  { icon: FileText, label: "Giáo trình PDF" },
+  { icon: PdfIcon, label: "Giáo trình PDF" },
   { icon: FileText, label: "Bài giảng Word" },
-  { icon: MessageSquareQuote, label: "Trích dẫn trang 18" },
-  { icon: Search, label: "Vector + BM25" },
+  { icon: CitationIcon, label: "Trích dẫn trang 18" },
+  { icon: HybridSearchIcon, label: "Vector + BM25" },
   { icon: Layers, label: "Tóm tắt chương" },
   { icon: ListChecks, label: "Trắc nghiệm" },
   { icon: Brain, label: "Thẻ nhớ" },
-  { icon: Languages, label: "Việt · Anh" },
-  { icon: BookOpenCheck, label: "Hỏi theo môn học" },
-  { icon: Sparkles, label: "Kiểm chứng trích dẫn" },
+  { icon: BilingualIcon, label: "Việt · Anh" },
+  { icon: BookFlipIcon, label: "Hỏi theo môn học" },
+  { icon: VerifyIcon, label: "Kiểm chứng trích dẫn" },
 ];
 
 const story: {
@@ -76,7 +79,7 @@ function Marquee({ reverse = false }: { reverse?: boolean }) {
       <div className="landing-marquee-track">
         {row.map((chip, index) => (
           <span
-            className="landing-chip"
+            className="landing-chip ti-host"
             key={`${chip.label}-${index}`}
             aria-hidden={index >= chips.length ? "true" : undefined}
           >
@@ -150,7 +153,7 @@ export function LandingPage() {
                   <span className="feature-cite">2</span>.
                 </p>
                 <span className="feature-source">
-                  <FileText size={14} /> Chương 2.pdf · Trang 18
+                  <PdfIcon size={15} /> Chương 2.pdf · Trang 18
                 </span>
               </div>
             </article>
