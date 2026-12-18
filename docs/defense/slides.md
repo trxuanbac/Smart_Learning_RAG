@@ -31,13 +31,13 @@ Giới thiệu đầy đủ tên đề tài, ngành Hệ thống thông tin, Kho
 ![React — FastAPI — PostgreSQL — Chroma — LLM](docs/thesis/figures/hinh-2-1-system-architecture.png)
 
 ::: notes
-Giải thích ba tầng: Giao diện React 19 / TypeScript; Tầng nghiệp vụ FastAPI + PostgreSQL 18 (đúng 8 bảng chuẩn hóa) kiểm tra quyền trước khi gọi RAG; Lõi RAG + ChromaDB (vector 384 chiều) + Gemini/OpenAI qua adapter độc lập.
+Giải thích ba tầng: Giao diện React 19 / TypeScript; Tầng nghiệp vụ FastAPI + PostgreSQL 18 (8 bảng lõi + 7 bảng học tập, chuẩn hóa) kiểm tra quyền trước khi gọi RAG; Lõi RAG + ChromaDB (vector 384 chiều) + Gemini/OpenAI qua adapter độc lập.
 :::
 
 ## Phân quyền nghiệp vụ và lớp học phần
 
 - Ba vai trò chuẩn: ADMIN, LECTURER, STUDENT.
-- Bảo toàn 8 bảng SQL; quản lý lớp học phần qua sidecar khóa nguyên tử.
+- Bảo toàn 8 bảng SQL lõi; lớp học phần qua sidecar khóa nguyên tử; 7 bảng học tập theo vai trò thêm bằng migration riêng.
 - Môn kiểm soát lớp: chỉ GV phụ trách tải tài liệu SUBJECT.
 - Chỉ sinh viên đã đăng ký học phần được đọc, hỏi đáp và tạo Quiz.
 
@@ -65,6 +65,17 @@ Nhấn mạnh RetrievedChunk.score luôn giữ giá trị tương đồng cosine
 
 ::: notes
 Trình bày trải nghiệm người học: bấm vào trích dẫn hoặc thẻ Flashcard sẽ lật ngay tới đúng trang PDF hoặc đoạn Word tương ứng để tự kiểm chứng lời giải thích.
+:::
+
+## Không gian riêng theo vai trò
+
+- Giảng viên: môn phụ trách, thống kê lớp ẩn danh, câu hỏi ghim; soạn bộ ôn tập (AI sinh câu có nguồn theo mức độ ghi nhớ/hiểu/vận dụng, giảng viên sửa từng câu), giao cho lớp hoặc nhóm lớp, đặt giờ làm và hạn nộp; xem kết quả từng câu; xuất Word/PDF.
+- Sinh viên: góc ôn tập có tiến độ, bài có giờ (đáp án hiện sau khi nộp) và lịch ôn lại câu sai sau 1, 3, 7 ngày; sổ tay trích dẫn.
+- Quản trị viên: cảnh báo tài liệu lỗi, mức sử dụng theo môn, nhật ký thao tác.
+- 7 bảng học tập thêm bằng hai migration riêng; 8 bảng lõi giữ nguyên.
+
+::: notes
+Nhấn mạnh quyền riêng tư: thống kê chỉ tính câu hỏi của sinh viên, không trả định danh, và nội dung câu hỏi chỉ hiện khi từ ba người học đã hỏi. Bộ ôn tập không được trích tài liệu riêng tư; nhật ký không ghi tài liệu cá nhân của người học.
 :::
 
 ## Thiết kế thực nghiệm Chương 4

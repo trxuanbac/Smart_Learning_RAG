@@ -15,7 +15,9 @@ from app.api.rag_dependencies import (
 )
 from app.core.config import Settings
 from app.core.enums import DocumentVisibility, DocumentProcessingStatus
+from app.models.document import Document
 from app.models.user import User
+from app.services.audit_log import AuditLog
 from app.rag.indexing_service import DocumentIndexingService
 from app.rag.vectorstores.base import VectorStore
 from app.repositories.document_repository import DocumentRepository
@@ -83,6 +85,7 @@ def upload_document(
     visibility: DocumentVisibility = Form(...),
     subject_id: UUID | None = Form(None),
     user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
     service: DocumentService = Depends(get_document_service),
 ) -> DocumentUploadResponse:
     document = service.upload(
@@ -90,6 +93,13 @@ def upload_document(
     )
     if service.last_upload_reused:
         response.status_code = 200
+    elif document.visibility != DocumentVisibility.PRIVATE:
+        # Private uploads are personal study material, not an administrative change.
+        AuditLog(session).record(
+            user, "document.upload", "document", document.id,
+            f"Tải lên “{document.file_name}” ({document.visibility.value})",
+            {"subject_id": str(document.subject_id) if document.subject_id else None},
+        )
     return DocumentUploadResponse(
         **service.metadata_response(document, user).model_dump(),
         reused=service.last_upload_reused,
@@ -232,16 +242,34 @@ def get_word_preview_page(
 def retry_document(
     document_id: UUID,
     user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
     service: DocumentService = Depends(get_document_service),
 ) -> DocumentResponse:
-    return service.metadata_response(service.retry(document_id, user), user)
+    document = service.retry(document_id, user)
+    if document.visibility != DocumentVisibility.PRIVATE:
+        AuditLog(session).record(
+            user, "document.retry", "document", document.id,
+            f"Xử lý lại “{document.file_name}”",
+        )
+    return service.metadata_response(document, user)
 
 
 @router.delete("/{document_id}", status_code=204)
 def delete_document(
     document_id: UUID,
     user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
     service: DocumentService = Depends(get_document_service),
 ) -> Response:
+    existing = session.get(Document, document_id)
+    snapshot = (
+        (existing.file_name, existing.visibility, existing.subject_id) if existing else None
+    )
     service.delete(document_id, user)
+    if snapshot and snapshot[1] != DocumentVisibility.PRIVATE:
+        AuditLog(session).record(
+            user, "document.delete", "document", document_id,
+            f"Xóa “{snapshot[0]}”",
+            {"subject_id": str(snapshot[2]) if snapshot[2] else None},
+        )
     return Response(status_code=204)

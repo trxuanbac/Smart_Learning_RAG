@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-Cập nhật: **2026-11-04**; phản ánh module đang có. [PROJECT_CONTRACT](PROJECT_CONTRACT.md) giữ tên API `/api/v1`, domain schemas, enum và tám bảng nghiệp vụ.
+Cập nhật: **2026-12-18**; phản ánh module đang có. [PROJECT_CONTRACT](PROJECT_CONTRACT.md) giữ tên API `/api/v1`, domain schemas, enum và tám bảng nghiệp vụ lõi; bảy bảng học tập theo vai trò (gồm nhóm lớp) được thêm riêng (xem [DATABASE_DESIGN](DATABASE_DESIGN.md#bảng-học-tập-theo-vai-trò)).
 
 ## Thành phần và ranh giới
 
@@ -9,7 +9,7 @@ flowchart TB
   UI[React / TypeScript SPA] --> API[FastAPI /api/v1]
   API --> Auth[JWT + role + resource ownership]
   Auth --> Services[Document / Chat / Research services]
-  Services --> SQL[(PostgreSQL: 8 business tables)]
+  Services --> SQL[(PostgreSQL: 8 core + 7 learning tables)]
   Services --> Files[(Private originals / snapshots / sidecars)]
   Services --> Index[DocumentIndexingService]
   Index --> Emb[SentenceTransformerEmbeddingProvider]

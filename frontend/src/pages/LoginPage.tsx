@@ -1,17 +1,12 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import {
-  ArrowRight,
-  BookOpen,
-  Eye,
-  EyeOff,
-  FileCheck2,
-  Lock,
-  Mail,
-  SearchCheck,
-  User,
-} from "lucide-react";
+  BilingualIcon,
+  HybridSearchIcon,
+  PdfIcon,
+} from "../components/icons/TopicIcons";
 import { useAuth } from "../contexts/AuthContext";
 import { roleHome } from "../utils/roles";
 import { Button } from "../components/ui/Button";
@@ -113,16 +108,16 @@ export function LoginPage({ register = false }: { register?: boolean }) {
               </p>
             </div>
             <ul className="auth-pillars">
-              <li className="auth-pillar">
-                <SearchCheck size={16} aria-hidden="true" />
+              <li className="auth-pillar ti-host">
+                <HybridSearchIcon size={17} />
                 Tìm kiếm lai Vector + BM25
               </li>
-              <li className="auth-pillar">
-                <FileCheck2 size={16} aria-hidden="true" />
+              <li className="auth-pillar ti-host">
+                <PdfIcon size={17} />
                 Đọc PDF &amp; Word nguyên bản
               </li>
-              <li className="auth-pillar">
-                <BookOpen size={16} aria-hidden="true" />
+              <li className="auth-pillar ti-host">
+                <BilingualIcon size={17} />
                 Song ngữ Việt · Anh
               </li>
             </ul>

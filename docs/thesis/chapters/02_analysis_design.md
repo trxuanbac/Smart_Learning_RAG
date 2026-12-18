@@ -6,7 +6,7 @@ Chương này phân tích yêu cầu nghiệp vụ và mô hình phân quyền, 
 
 ### 2.1.1. Tác nhân và tình huống sử dụng
 
-Hệ thống được thiết kế cho ba nhóm người dùng đã đăng nhập. Sinh viên tìm học liệu, tải tài liệu riêng, tạo hội thoại và hỏi đáp. Giảng viên dùng các chức năng hỏi đáp và có thể chia sẻ tài liệu theo môn học. Quản trị viên quản lý tài khoản, danh mục, tài liệu và không gian nghiên cứu. Mỗi nhóm có workspace riêng trên giao diện; quyền thực tế luôn được kiểm tra lại tại backend để các thao tác gọi API trực tiếp vẫn tuân thủ cùng chính sách.
+Hệ thống được thiết kế cho ba nhóm người dùng đã đăng nhập. Sinh viên tìm học liệu, tải tài liệu riêng, tạo hội thoại và hỏi đáp. Giảng viên dùng các chức năng hỏi đáp, chia sẻ tài liệu theo môn học và có không gian giảng dạy riêng: theo dõi hoạt động ẩn danh của lớp, ghim câu hỏi gợi ý, soạn và phát hành bộ ôn tập cho môn mình phụ trách. Quản trị viên quản lý tài khoản, danh mục, tài liệu và không gian nghiên cứu, đồng thời theo dõi mức sử dụng theo môn và nhật ký thao tác. Mỗi nhóm có workspace riêng trên giao diện; quyền thực tế luôn được kiểm tra lại tại backend để các thao tác gọi API trực tiếp vẫn tuân thủ cùng chính sách.
 
 Một tình huống sử dụng tiêu biểu bắt đầu khi người học chọn PDF đã xử lý xong và tạo hội thoại. Người học đặt câu hỏi, đọc câu trả lời, chọn trích dẫn rồi mở PDF ở trang liên quan. Khi cần khái quát, người học dùng thao tác tóm tắt trong cùng phạm vi. Nếu đang hỏi theo môn học, phạm vi là tập học liệu sẵn sàng và được chia sẻ của môn đó; nếu đang hỏi tài liệu riêng, phạm vi là đúng tài liệu cá nhân đã chọn. Phạm vi được xác định từ hội thoại phía server, không lấy từ chỉ dẫn tùy ý trong câu hỏi.
 
@@ -30,10 +30,14 @@ Các yêu cầu chức năng chính được tổng hợp trong Bảng 2.1. Mã 
 | CN10 | Chạy và đọc thực nghiệm | Lưu snapshot, cấu hình, revision và kết quả thật của từng lượt |
 | CN11 | Phân quyền theo đăng ký lớp học phần và phân công giảng viên | Khi môn bật kiểm soát lớp (`restricted=true`), chỉ GV phụ trách được tải tài liệu `SUBJECT` và chỉ SV đã đăng ký lớp mới được đọc/hỏi đáp/ôn tập |
 | CN12 | Tạo trắc nghiệm và Flashcards ôn tập chủ động gắn nguồn | Mọi câu hỏi trắc nghiệm 4 lựa chọn và thẻ lật 3D đều trích dẫn đúng `chunk_id` thuộc tài liệu được phép trong hội thoại |
+| CN13 | Bộ ôn tập của lớp và tiến độ học | GV phụ trách soạn bộ ôn tập: sinh câu hỏi có nguồn từ tài liệu chia sẻ của môn (chọn tài liệu, chủ đề, khoảng trang) hoặc tự viết, chọn mức độ câu hỏi, sửa nội dung, phương án và đáp án đúng, giao cho cả môn hoặc một nhóm lớp, đặt thời gian làm bài và hạn, rồi phát hành hoặc thu hồi; xem kết quả từng câu và xuất Word/PDF; SV chỉ thấy bộ đã phát hành của môn được đọc (và của nhóm mình); kết quả luyện tập, đáp án từng câu và lịch ôn lại câu sai được lưu theo từng người |
+| CN14 | Sổ tay trích dẫn | Người dùng lưu nguồn của câu trả lời trong hội thoại của chính mình, kèm câu hỏi gốc, đoạn trích và ghi chú; không lưu nguồn của người khác |
+| CN15 | Thống kê lớp ẩn danh và câu hỏi ghim | GV xem số câu hỏi, trang được trích nhiều, từ khóa, đánh giá câu trả lời của SV trong môn; nội dung câu hỏi chỉ hiện khi đủ ngưỡng ẩn danh; câu hỏi ghim hiện khi SV mở hội thoại môn |
+| CN16 | Giám sát quản trị | ADMIN xem mức sử dụng theo môn, cảnh báo và xử lý lại hàng loạt tài liệu lỗi, tra cứu nhật ký thao tác quản trị |
 
 ### 2.1.3. Ma trận phân quyền và đặc tả ca sử dụng
 
-Bảng 2.2 đặc tả ma trận phân quyền của các tác nhân trên những tài nguyên cốt lõi; Bảng 2.3 tóm tắt bốn ca sử dụng trọng tâm của hệ thống.
+Bảng 2.2 đặc tả ma trận phân quyền của các tác nhân trên những tài nguyên cốt lõi; Bảng 2.3 tóm tắt sáu ca sử dụng trọng tâm của hệ thống.
 
 *Bảng 2.2. Ma trận phân quyền tác nhân theo vai trò và trạng thái lớp học phần.*
 
@@ -47,15 +51,21 @@ Bảng 2.2 đặc tả ma trận phân quyền của các tác nhân trên nhữ
 | Tải lên học liệu `SUBJECT` vào môn kiểm soát lớp | Từ chối (403) | Từ chối (403) | **Từ chối (403)** | **Có** | **Có** |
 | Khóa / mở chế độ tự đăng ký sinh viên của lớp học phần | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** | **Có** |
 | Phân công giảng viên, bật kiểm soát môn, chạy thực nghiệm RAG | Từ chối (403) | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** |
+| Tạo, phát hành bộ ôn tập; ghim câu hỏi; xem thống kê lớp (môn kiểm soát lớp) | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** | **Có** |
+| Luyện bộ ôn tập đã phát hành, đọc câu hỏi ghim (môn kiểm soát lớp) | Từ chối | **Có** | Từ chối | **Có** | **Có** |
+| Sổ tay trích dẫn, tiến độ ôn tập của chính mình | Có | Có | Có | Có | Có |
+| Mức sử dụng theo môn, nhật ký thao tác | Từ chối (403) | Từ chối (403) | Từ chối (403) | Từ chối (403) | **Có** |
 
 *Bảng 2.3. Đặc tả tóm tắt các ca sử dụng (Use Cases) trọng tâm.*
 
 | Mã UC | Tên ca sử dụng & Tác nhân | Tiền điều kiện (Pre-conditions) | Luồng sự kiện chính & Hậu điều kiện (Post-conditions) |
 | --- | --- | --- | --- |
 | **UC01** | Tiếp nhận & lập chỉ mục học liệu nền (`STUDENT`, `LECTURER`, `ADMIN`) | Đã xác thực JWT; tệp PDF/DOC/DOCX hợp lệ, dung lượng trong hạn mức. | Kiểm tra quyền tải theo `visibility` và phân công môn → băm SHA-256 chống trùng → ghi bản ghi `UPLOADED/QUEUED` → worker nền trích xuất, OCR (nếu bật), gắn `[Đề mục: Chương > Mục]`, chia đoạn, sinh vector 384 chiều → lưu Chroma và `document_chunks` → chuyển `READY`. |
-| **UC02** | Quản lý lớp học phần & đăng ký môn (`ADMIN`, `LECTURER`, `STUDENT`) | Môn học tồn tại trong bảng `subjects`. | `ADMIN` phân công `lecturer_ids` và bật `restricted=true`; `STUDENT` gửi yêu cầu `POST /subjects/{id}/enroll` (khi mở tự đăng ký); quyền đọc `SUBJECT` và hội thoại môn được cập nhật tức thời mà không phát sinh bảng SQL thứ chín. |
+| **UC02** | Quản lý lớp học phần & đăng ký môn (`ADMIN`, `LECTURER`, `STUDENT`) | Môn học tồn tại trong bảng `subjects`. | `ADMIN` phân công `lecturer_ids` và bật `restricted=true`; `STUDENT` gửi yêu cầu `POST /subjects/{id}/enroll` (khi mở tự đăng ký); quyền đọc `SUBJECT` và hội thoại môn được cập nhật tức thời mà không phát sinh bảng SQL riêng cho thành viên lớp. |
 | **UC03** | Hỏi đáp lai hai giai đoạn kèm kiểm chứng nguồn (`STUDENT`, `LECTURER`, `ADMIN`) | Chủ sở hữu hội thoại; tài liệu trong phạm vi ở trạng thái `READY` và còn quyền đọc. | Kiểm tra lại quyền phạm vi → mở rộng câu tiếp nối (nếu có) → `Retriever` hợp nhất `Vector + BM25` bằng RRF → `Reranker` xếp hạng lại ứng viên → chọn context không trùng trang → gọi `LLMProvider` (streaming hoặc JSON) → parser CommonMark xác thực `source:chunk_id` (tự phục hồi tối đa 1 lần nếu thiếu) → commit nguyên tử cặp `messages` và `message_sources`. |
 | **UC04** | Sinh trắc nghiệm & Flashcards ôn tập chủ động (`STUDENT`, `LECTURER`, `ADMIN`) | Chủ sở hữu hội thoại; có ít nhất một tài liệu `READY` được phép truy cập. | Lấy mẫu hoặc truy xuất đoạn theo chủ đề yêu cầu → gửi ngữ cảnh có gắn `chunk_id` tới `generate_grounded_quiz` → kiểm tra nghiêm ngặt cấu trúc 4 phương án, chỉ số đáp án đúng và whitelist `chunk_id` có thật → trả bộ câu hỏi trắc nghiệm và thẻ lật 3D mở thẳng đến trang PDF/đoạn Word. |
+| **UC05** | Soạn, phát hành bộ ôn tập cho lớp và luyện tập (`LECTURER`, `ADMIN`, `STUDENT`) | GV được phép chia sẻ tài liệu vào môn; môn có tài liệu chia sẻ ở trạng thái `READY`. | GV chọn môn, tài liệu, chủ đề, khoảng trang → `POST /study-sets/draft` sinh câu hỏi có nguồn mà không lưu → GV sửa, sắp xếp, tự viết thêm câu → lưu nháp hoặc phát hành → service kiểm tra quyền quản lý môn, từ chối nguồn `PRIVATE`, nguồn thuộc môn khác và trang không tồn tại → SV thấy bộ đã phát hành của môn được đọc → nộp kết quả vào `study_attempts` kèm đáp án từng câu (server chấm lại, đánh dấu nộp muộn) → trang tiến độ xếp câu sai vào lịch ôn lại → GV xem kết quả từng câu từ lượt đầu của mỗi SV. |
+| **UC06** | Xem hoạt động lớp ẩn danh (`LECTURER`, `ADMIN`) | GV phụ trách môn, hoặc môn mở và GV đã chia sẻ tài liệu vào môn. | Chỉ tính hội thoại của tài khoản `STUDENT` trong môn → tổng hợp số câu hỏi, câu trả lời có nguồn, đánh giá, trang được trích nhiều, từ khóa → chỉ trả nội dung câu hỏi khi số SV đã hỏi đạt ngưỡng ẩn danh (3) → không trả định danh người hỏi. |
 
 ### 2.1.4. Yêu cầu phi chức năng
 
@@ -71,7 +81,7 @@ Trang tài khoản cho phép đổi họ tên và mật khẩu với các điề
 
 ### 2.1.6. Phân quyền theo lớp học phần
 
-`SubjectMembershipService` bổ sung nghiệp vụ lớp học phần mà vẫn giữ đúng tám bảng SQL của hợp đồng kiến trúc: chính sách lớp học phần được lưu bền vững ở sidecar JSON `.subject_memberships.json` đồng bộ bằng khóa tệp độc quyền `flock` và phép thế tệp nguyên tử `os.replace`. Mỗi môn có cờ `restricted` (mặc định `false` để tương thích hoàn toàn với học phần mở), cờ `allow_self_enroll`, danh sách `lecturer_ids` và danh sách `student_ids`. Tầng `DocumentRepository._accessible_query` loại trừ trực tiếp tập `blocked_subject_ids` ngay trong biểu thức SQL `WHERE`, nhờ đó phân trang và `X-Total-Count` chỉ đếm tài liệu được phép đọc. Quyền được tái kiểm tra ở mọi lượt mở tài liệu, gửi tin nhắn và tạo đề ôn tập; sinh viên không bao giờ nhìn thấy danh sách UUID của sinh viên khác trong phản hồi API.
+`SubjectMembershipService` bổ sung nghiệp vụ lớp học phần mà không thêm bảng SQL: chính sách lớp học phần được lưu bền vững ở sidecar JSON `.subject_memberships.json` đồng bộ bằng khóa tệp độc quyền `flock` và phép thế tệp nguyên tử `os.replace`. Mỗi môn có cờ `restricted` (mặc định `false` để tương thích hoàn toàn với học phần mở), cờ `allow_self_enroll`, danh sách `lecturer_ids` và danh sách `student_ids`. Tầng `DocumentRepository._accessible_query` loại trừ trực tiếp tập `blocked_subject_ids` ngay trong biểu thức SQL `WHERE`, nhờ đó phân trang và `X-Total-Count` chỉ đếm tài liệu được phép đọc. Quyền được tái kiểm tra ở mọi lượt mở tài liệu, gửi tin nhắn và tạo đề ôn tập; sinh viên không bao giờ nhìn thấy danh sách UUID của sinh viên khác trong phản hồi API.
 
 ## 2.2. Kiến trúc hệ thống, mô hình dữ liệu và đặc tả API
 
@@ -79,13 +89,13 @@ Trang tài khoản cho phép đổi họ tên và mật khẩu với các điề
 
 Hệ thống gồm giao diện web, backend nghiệp vụ, lõi RAG và các kho dữ liệu. Backend tổ chức theo router, service và repository. Router nhận request và serialize response; service thực hiện quy tắc nghiệp vụ, điều phối và transaction; repository thực hiện truy vấn, ghi dữ liệu. Lõi RAG nhận các dependency qua constructor, không biết người dùng, role hoặc kết nối PostgreSQL. Business service tính danh sách `document_ids` hợp lệ rồi mới gọi lõi.
 
-Các khả năng mở rộng như OCR tùy chọn, ngữ cảnh câu hỏi tiếp nối, truy xuất lai, xếp hạng lại, streaming và xử lý tài liệu nền đều được ghép quanh các interface lõi sẵn có. Chúng giữ nguyên tám bảng nghiệp vụ, public interface và ranh giới quyền; các lượt thực nghiệm đã đóng băng không bị hồi tố theo thiết kế mới.
+Các khả năng mở rộng như OCR tùy chọn, ngữ cảnh câu hỏi tiếp nối, truy xuất lai, xếp hạng lại, streaming và xử lý tài liệu nền đều được ghép quanh các interface lõi sẵn có. Chúng giữ nguyên tám bảng nghiệp vụ lõi, public interface và ranh giới quyền; các lượt thực nghiệm đã đóng băng không bị hồi tố theo thiết kế mới.
 
 ```mermaid
 flowchart TB
     U[Trình duyệt React và TypeScript] --> H[FastAPI: router và xác thực]
     H --> B[Business services: quyền, phạm vi, transaction]
-    B --> DB[(PostgreSQL: 8 bảng nghiệp vụ)]
+    B --> DB[(PostgreSQL: 8 bảng lõi + 7 bảng học tập)]
     B --> F[(PDF và Word gốc trên disk hoặc volume)]
     B --> R[RAGService và DocumentIndexingService]
     R --> E[EmbeddingProvider]
@@ -106,9 +116,9 @@ Lõi điều phối trực tiếp bằng các class theo hợp đồng, không d
 
 ### 2.2.2. Mô hình dữ liệu nghiệp vụ
 
-PostgreSQL có đúng tám bảng nghiệp vụ. Mỗi bản ghi dùng khóa chính UUID và thời điểm tạo theo UTC; những thực thể cần cập nhật có thêm `updated_at`. Các enum giữ nguyên giá trị đã thống nhất trong hợp đồng dự án. Bảng quản lý phiên bản migration của Alembic không được tính là một bảng nghiệp vụ bổ sung.
+PostgreSQL có mười lăm bảng, chia hai nhóm. Tám bảng nghiệp vụ lõi (Bảng 2.4, Hình 2.2) phục vụ tài khoản, danh mục, học liệu và hỏi đáp; bảy bảng học tập theo vai trò (mục 2.4.7, Hình 2.4) được thêm bằng hai migration riêng, chỉ tham chiếu tới bảng lõi và không đổi cột hoặc ràng buộc nào của chúng. Mỗi bản ghi dùng khóa chính UUID và thời điểm tạo theo UTC; những thực thể cần cập nhật có thêm `updated_at`. Các enum giữ nguyên giá trị đã thống nhất trong hợp đồng dự án. Bảng quản lý phiên bản migration của Alembic không được tính là một bảng nghiệp vụ bổ sung.
 
-*Bảng 2.4. Vai trò các bảng nghiệp vụ.*
+*Bảng 2.4. Vai trò các bảng nghiệp vụ lõi.*
 
 | Bảng | Vai trò và ràng buộc thiết kế |
 | --- | --- |
@@ -136,7 +146,7 @@ erDiagram
     document_chunks o|--o{ message_sources : links
 ```
 
-*Hình 2.2. Quan hệ giữa tám bảng nghiệp vụ; không biểu diễn vector như một cột SQL.*
+*Hình 2.2. Quan hệ giữa tám bảng nghiệp vụ lõi; không biểu diễn vector như một cột SQL.*
 
 `documents` giữ tên file gốc để hiển thị nhưng tên file vật lý được tạo riêng. Đường dẫn lưu trữ không xuất hiện trong response công khai. `document_chunks` liên hệ với tài liệu bằng khóa ngoại và duy trì cặp `(document_id, chunk_index)` duy nhất. `message_sources` giữ trang và score để tái hiện nguồn trong lịch sử; nếu chunk bị xóa riêng, khóa ngoại chunk có thể thành null. Giao diện vì vậy phải xử lý trường hợp nguồn không còn văn bản thay vì thay bằng một chunk khác cùng thứ hạng.
 
@@ -156,7 +166,7 @@ Tên model Pydantic `DocumentChunk` tại `app.rag.schemas` và entity ORM tại
 
 ### 2.2.4. Đặc tả API
 
-Backend cung cấp 83 endpoint nghiệp vụ dưới tiền tố `/api/v1`, xác thực bằng Bearer JWT; chỉ đăng ký, đăng nhập, cấu hình đăng nhập Google và `/health` là công khai. Tài liệu OpenAPI được sinh tự động tại `/api/v1/docs`, còn danh mục đầy đủ được kiểm tra tự động và lưu trong `docs/API_INVENTORY.md`. Bảng 2.5 tóm tắt các nhóm endpoint.
+Backend cung cấp 110 endpoint nghiệp vụ dưới tiền tố `/api/v1`, xác thực bằng Bearer JWT; chỉ đăng ký, đăng nhập, cấu hình đăng nhập Google và `/health` là công khai. Tài liệu OpenAPI được sinh tự động tại `/api/v1/docs`, còn danh mục đầy đủ được kiểm tra tự động và lưu trong `docs/API_INVENTORY.md`. Bảng 2.5 tóm tắt các nhóm endpoint.
 
 *Bảng 2.5. Các nhóm API chính.*
 
@@ -164,11 +174,14 @@ Backend cung cấp 83 endpoint nghiệp vụ dưới tiền tố `/api/v1`, xác
 | --- | ---: | --- |
 | `/auth` | 18 | Đăng ký, đăng nhập mật khẩu/Google, đổi mật khẩu, khôi phục tài khoản, đăng xuất mọi phiên |
 | `/users` | 4 | Quản trị viên xem tài khoản, đổi vai trò và trạng thái |
-| `/majors`, `/subjects` | 14 | Danh mục ngành, môn; đăng ký lớp học phần, phân công giảng viên, chính sách môn |
+| `/majors`, `/subjects` | 21 | Danh mục ngành, môn; đăng ký lớp học phần, phân công giảng viên, chính sách môn; môn phụ trách, thống kê lớp, câu hỏi ghim, nhóm lớp của môn |
 | `/documents` | 11 | Tải lên, liệt kê có tìm kiếm/phân trang, tải tệp gốc, xem trước, nội dung đoạn Word, thử lại, xóa |
 | `/conversations` | 9 | Tạo, đổi tên, xóa hội thoại; gửi câu hỏi (JSON hoặc SSE), phản hồi câu trả lời, tạo đề ôn tập |
 | `/research` | 25 | Bộ câu hỏi có phiên bản, duyệt nhãn, chạy và đọc thực nghiệm, chấm điểm, xuất kết quả |
-| `/operations`, `/admin` | 2 | Chỉ số vận hành và thao tác quản trị dành cho ADMIN |
+| `/study-sets`, `/study-attempts` | 10 | Soạn bộ ôn tập (sinh nháp theo mức độ từ tài liệu của môn, sửa, giao nhóm, đặt giờ và hạn, phát hành); kết quả từng câu, xuất Word; ghi lượt làm và đọc tiến độ, lịch ôn lại của chính mình |
+| `/class-groups` | 3 | Đổi tên, xóa nhóm lớp và đặt danh sách học viên của nhóm |
+| `/notebook` | 5 | Sổ tay trích dẫn: lưu, tìm, ghi chú, xóa nguồn đã lưu |
+| `/operations`, `/admin`, `/audit-events` | 4 | Chỉ số vận hành, mức sử dụng theo môn, nhật ký thao tác dành cho ADMIN |
 
 Quy ước phản hồi lỗi được thống nhất: 401 khi xác thực không hợp lệ, 403 khi vi phạm quyền, 404 khi tài nguyên không tồn tại hoặc không được phép thấy, 409 khi xung đột trạng thái, 429 khi vượt hạn mức (kèm `Retry-After`). Danh sách có phân trang trả tổng số bản ghi qua header `X-Total-Count`, tính sau khi áp dụng quyền.
 
@@ -289,3 +302,34 @@ Công cụ đối chứng giữ cùng dataset, PDF, embedding, chỉ mục và c
 Hạn mức lượt hỏi, lượt tóm tắt, số PDF và dung lượng thuộc tài khoản được kiểm tra ở service. Bộ đếm nằm trong ledger file riêng, dùng file lock, đọc có validation và thay file nguyên tử; dữ liệu lỗi chặn tác vụ thay vì tự cấp lại hạn mức. Khóa tác vụ chat chỉ được nhả khi cả phản hồi và worker sinh native đã kết thúc; dừng nhận trên trình duyệt không được mở thêm lượt song song trong khi provider cũ còn xử lý. Session SQL được rollback và giải phóng sớm khi dừng. Cơ chế dùng chung storage cục bộ và một backend/coordinator, không phải điều phối quota phân tán hoặc hệ thống tính cước provider.
 
 Telemetry ghi route template, trạng thái HTTP, thời gian và request ID; không ghi câu hỏi, đáp án, token hoặc đường dẫn chứa định danh người dùng vào bộ chỉ số. p50/p95 chỉ tính trên cửa sổ mẫu có giới hạn và số liệu reset khi process khởi động lại. Theo dõi đến body cuối phân biệt phản hồi hoàn tất với stream bị gián đoạn; lỗi trước headers được trả an toàn và vẫn có request ID. Những số liệu này hỗ trợ chẩn đoán, chưa phải phép đo tải cực đại, chất lượng RAG hoặc ngân sách sử dụng thực tế của nhà cung cấp.
+
+### 2.4.7. Tính năng học tập theo vai trò, nhóm lớp và nhật ký thao tác
+
+Để giảng viên không chỉ dùng hệ thống như một người học, các tính năng theo vai trò được lưu trong bảy bảng riêng (Hình 2.4). Chúng là dữ liệu quan hệ thật: cần khóa ngoại, xóa dây chuyền và truy vấn tổng hợp, nên không đặt vào sidecar JSON như chính sách lớp học phần. Migration `1c7e4b92d5a0` tạo năm bảng đầu tiên; migration `7d2e9a41c3b8` thêm hai bảng nhóm lớp và các cột nullable cho bộ ôn tập có giờ, hạn và đáp án từng câu. Cả hai chỉ thêm bảng, cột và chỉ mục; tám bảng lõi giữ nguyên.
+
+```mermaid
+erDiagram
+    subjects ||--o{ study_sets : "bộ ôn tập"
+    subjects ||--o{ class_groups : "nhóm lớp"
+    class_groups ||--o{ class_group_members : "thành viên"
+    users ||--o{ class_group_members : "học viên"
+    class_groups o|--o{ study_sets : "giao cho nhóm"
+    users o|--o{ study_sets : "người tạo"
+    users ||--o{ study_attempts : "lượt luyện"
+    study_sets o|--o{ study_attempts : "theo bộ"
+    conversations o|--o{ study_attempts : "theo hội thoại"
+    users ||--o{ saved_citations : "sổ tay"
+    message_sources ||--o{ saved_citations : "nguồn đã lưu"
+    subjects ||--o{ pinned_questions : "câu hỏi ghim"
+    users o|--o{ audit_events : "người thực hiện"
+```
+
+*Hình 2.4. Bảy bảng học tập theo vai trò và khóa ngoại tới bảng lõi.*
+
+`study_sets` giữ danh sách câu hỏi dạng JSON cùng nguồn trang của từng câu; service từ chối câu trích từ tài liệu `PRIVATE`, từ tài liệu của môn khác hoặc trỏ tới trang/đoạn vượt quá số đã lập chỉ mục, nên một bộ ôn tập phát hành cho lớp không làm lộ tài liệu cá nhân. Bản nháp chỉ người quản lý môn thấy; người học thấy bộ đã phát hành nếu đọc được nội dung môn. `study_attempts` lưu điểm và các câu làm sai của từng lượt; khi bộ ôn tập bị xóa, khóa ngoại về `NULL` để lịch sử học của người học không mất. `saved_citations` chụp lại tên tài liệu, trang, đoạn trích và câu hỏi gốc tại lúc lưu; ràng buộc duy nhất `(user_id, message_source_id)` chặn lưu trùng, và xóa hội thoại sẽ xóa các mục liên quan. `pinned_questions` là danh sách có thứ tự, thay toàn bộ trong một transaction.
+
+`class_groups` chia học viên của một môn thành các nhóm, tên nhóm duy nhất trong môn; `class_group_members` chỉ nhận tài khoản `STUDENT` đang hoạt động và được học môn đó. Một bộ ôn tập giao cho nhóm chỉ thành viên nhóm và người quản lý môn thấy; xóa nhóm đưa bộ về phạm vi cả môn. Bộ ôn tập có thể đặt thời gian làm bài (1–180 phút) và hạn hoàn thành. Khi đó mỗi lượt làm gửi đáp án từng câu (`answers`); server chấm lại điểm từ chính bộ ôn tập thay vì tin số do trình duyệt gửi, ghi thời gian làm và đánh dấu `late` khi nộp sau hạn. Từ cùng dữ liệu này, hai chức năng được tính khi đọc mà không cần bảng riêng. Thứ nhất là kết quả từng câu cho giảng viên: chỉ lấy lượt làm đầu tiên của mỗi học viên để lượt luyện lại không làm đẹp số liệu, rồi đếm tỉ lệ đúng và số lần chọn từng phương án, không trả định danh người làm. Thứ hai là lịch ôn lại ngắt quãng cho học viên theo kiểu hộp Leitner: câu sai về hộp đầu và đến hạn ngay, mỗi lần đúng lên một hộp với khoảng chờ 1, 3 rồi 7 ngày, đúng bốn lần liên tiếp thì coi là đã nhớ chắc.
+
+Thống kê lớp được tính khi đọc, không lưu thêm bảng: chỉ đếm hội thoại của tài khoản `STUDENT` trong môn hoặc trên tài liệu của môn, nên câu hỏi thử của giảng viên không làm lệch số liệu. Từ khóa được rút từ các cặp âm tiết liền kề sau khi bỏ hư từ và câu mẫu, ưu tiên cặp xuất hiện nhiều hơn khi hai cặp chồng lấn ("tóm tắt nội dung" tách thành "tóm tắt" và "nội dung", không thành "tắt nội"). Nội dung câu hỏi chỉ được trả khi ít nhất ba người học đã hỏi trong khoảng thời gian được chọn; dưới ngưỡng này giao diện chỉ hiện số liệu đếm, để giảng viên không nhận ra một người học qua câu hỏi của họ.
+
+`audit_events` ghi các thao tác quản trị sau khi service đã commit: tải lên, xử lý lại, xóa tài liệu chia sẻ; đổi vai trò, khóa tài khoản; tạo, sửa, xóa ngành và môn; đổi quyền truy cập môn; câu hỏi ghim và bộ ôn tập. Tài liệu riêng tư của người học không được ghi. Ghi nhật ký lỗi chỉ được ghi log và rollback, không hoàn tác thao tác đã thành công. Tên và vai trò người thực hiện được chụp lại, nên nhật ký vẫn đọc được khi tài khoản đổi vai trò về sau.

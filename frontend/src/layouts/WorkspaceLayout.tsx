@@ -1,20 +1,22 @@
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
-  BookOpen,
-  LayoutDashboard,
-  Library,
-  Files,
-  MessagesSquare,
-  Users,
-  GraduationCap,
-  History,
-  FolderLock,
-  FlaskConical,
-  Activity,
-  BarChart3,
-  ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
+  DashboardIcon,
+  HistoryIcon,
+  MajorsIcon,
+  OperationsIcon,
+  QualityIcon,
+  ResearchIcon,
+  SubjectsIcon,
+  UsersIcon,
+} from "../components/icons/AnimatedIcons";
+import {
+  BookFlipIcon,
+  ChatAskIcon,
+  CitationIcon,
+  PrivateFolderIcon,
+  VerifyIcon,
+} from "../components/icons/TopicIcons";
+import { BrandLogo } from "../components/icons/BrandLogo";
 import { useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -45,40 +47,56 @@ export function WorkspaceLayout() {
   const items =
     currentUser.role === "ADMIN"
       ? [
-          { path: "", label: "Tổng quan", icon: LayoutDashboard },
-          { path: "/users", label: "Người dùng", icon: Users },
-          { path: "/research", label: "Nghiên cứu RAG", icon: FlaskConical },
-          { path: "/quality", label: "Chất lượng AI", icon: BarChart3 },
-          { path: "/operations", label: "Vận hành", icon: Activity },
-          { path: "/majors", label: "Ngành học", icon: GraduationCap },
-          { path: "/subjects", label: "Môn học", icon: Library },
-          { path: "/documents", label: "Tài liệu", icon: Files },
+          { path: "", label: "Tổng quan", icon: DashboardIcon },
+          { path: "/users", label: "Người dùng", icon: UsersIcon },
+          { path: "/audit", label: "Nhật ký thao tác", icon: HistoryIcon },
+          { path: "/research", label: "Nghiên cứu RAG", icon: ResearchIcon },
+          { path: "/quality", label: "Chất lượng AI", icon: QualityIcon },
+          { path: "/operations", label: "Vận hành", icon: OperationsIcon },
+          { path: "/majors", label: "Ngành học", icon: MajorsIcon },
+          { path: "/subjects", label: "Môn học", icon: SubjectsIcon },
+          { path: "/documents", label: "Tài liệu", icon: BookFlipIcon },
         ]
       : [
-          { path: "", label: "Tổng quan", icon: LayoutDashboard },
+          { path: "", label: "Tổng quan", icon: DashboardIcon },
           ...(currentUser.role === "STUDENT"
-            ? [{ path: "/majors", label: "Ngành học", icon: GraduationCap }]
-            : []),
-          { path: "/subjects", label: "Môn học", icon: Library },
-          { path: "/documents", label: "Tài liệu", icon: Files },
+            ? [{ path: "/majors", label: "Ngành học", icon: MajorsIcon }]
+            : [
+                { path: "/classes", label: "Lớp của tôi", icon: UsersIcon },
+                {
+                  path: "/study-sets/new",
+                  label: "Soạn bộ ôn tập",
+                  icon: VerifyIcon,
+                },
+              ]),
+          { path: "/subjects", label: "Môn học", icon: SubjectsIcon },
+          { path: "/documents", label: "Tài liệu", icon: BookFlipIcon },
           ...(currentUser.role === "STUDENT"
             ? [
                 {
                   path: "/personal-documents",
                   label: "Tài liệu cá nhân",
-                  icon: FolderLock,
+                  icon: PrivateFolderIcon,
                 },
               ]
             : []),
           {
             path: "/ask",
             label: "Hỏi đáp tài liệu",
-            icon: MessagesSquare,
+            icon: ChatAskIcon,
           },
-          { path: "/conversations", label: "Lịch sử hội thoại", icon: History },
+          {
+            path: "/conversations",
+            label: "Lịch sử hội thoại",
+            icon: HistoryIcon,
+          },
+          ...(currentUser.role === "STUDENT"
+            ? [{ path: "/study", label: "Ôn tập", icon: VerifyIcon }]
+            : []),
+          { path: "/notebook", label: "Sổ tay trích dẫn", icon: CitationIcon },
         ];
   const researchPaths = new Set(["/research", "/quality", "/operations"]);
-  const questionPaths = new Set(["/ask", "/conversations"]);
+  const questionPaths = new Set(["/ask", "/conversations", "/notebook"]);
   const groups =
     currentUser.role === "ADMIN"
       ? [
@@ -93,7 +111,7 @@ export function WorkspaceLayout() {
         ]
       : [
           {
-            label: "Học tập",
+            label: currentUser.role === "STUDENT" ? "Học tập" : "Giảng dạy",
             items: items.filter((item) => !questionPaths.has(item.path)),
           },
           {
@@ -112,9 +130,20 @@ export function WorkspaceLayout() {
       ? "Cài đặt"
       : pathname.startsWith(`${base}/conversations/`)
         ? "Hỏi đáp tài liệu"
-        : (currentItem?.label ?? "Tổng quan");
+        : pathname === `${base}/study-sets/new`
+          ? "Soạn bộ ôn tập"
+          : pathname.endsWith("/results") &&
+              pathname.startsWith(`${base}/study-sets/`)
+            ? "Kết quả bộ ôn tập"
+            : pathname.startsWith(`${base}/study-sets/`)
+              ? "Sửa bộ ôn tập"
+              : (currentItem?.label ?? "Tổng quan");
   const workspaceLabel =
-    currentUser.role === "ADMIN" ? "Không gian quản lý" : "Không gian học tập";
+    currentUser.role === "ADMIN"
+      ? "Không gian quản lý"
+      : currentUser.role === "LECTURER"
+        ? "Không gian giảng dạy"
+        : "Không gian học tập";
   return (
     <AnswerLanguageProvider>
       <div
@@ -130,12 +159,12 @@ export function WorkspaceLayout() {
               className="brand"
               aria-label="Smart Learning RAG — Tổng quan"
             >
-              <span className="brand-mark" aria-hidden="true">
-                <BookOpen size={21} />
+              <span className="brand-mark brand-mark-logo" aria-hidden="true">
+                <BrandLogo size={34} />
               </span>
               <span className="workspace-brand-copy" hidden={!sidebarExpanded}>
                 <span className="workspace-brand-name">Smart Learning RAG</span>
-                <span className="brand-subtitle">Không gian học tập</span>
+                <span className="brand-subtitle">{workspaceLabel}</span>
               </span>
             </Link>
             <Button

@@ -31,6 +31,13 @@ def test_exact_tables_and_enum_values() -> None:
         "conversations",
         "messages",
         "message_sources",
+        "study_sets",
+        "study_attempts",
+        "saved_citations",
+        "pinned_questions",
+        "audit_events",
+        "class_groups",
+        "class_group_members",
     }
     assert [role.value for role in UserRole] == ["ADMIN", "LECTURER", "STUDENT"]
     assert [scope.value for scope in ConversationScope] == [

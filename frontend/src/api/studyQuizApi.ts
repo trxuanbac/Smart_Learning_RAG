@@ -8,7 +8,11 @@ export interface QuizQuestionItem {
   correct_index: number;
   explanation: string;
   source: MessageSource;
+  level?: QuestionLevel | null;
 }
+
+/** Recall a fact, explain it, or use it in a short case. */
+export type QuestionLevel = "remember" | "understand" | "apply";
 
 export interface QuizGenerateResponse {
   conversation_id: string;

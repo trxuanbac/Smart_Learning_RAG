@@ -49,6 +49,18 @@ TABLES = {
     "messages",
     "message_sources",
 }
+# Role features (study sets, practice, notebook, pinned questions, audit log,
+# class groups)
+# live beside the eight core business tables and never change them.
+LEARNING_TABLES = {
+    "study_sets",
+    "study_attempts",
+    "saved_citations",
+    "pinned_questions",
+    "audit_events",
+    "class_groups",
+    "class_group_members",
+}
 ENUMS = {
     "UserRole": ["ADMIN", "LECTURER", "STUDENT"],
     "DocumentVisibility": ["PRIVATE", "SUBJECT", "PUBLIC"],
@@ -92,9 +104,11 @@ def audit_contract() -> dict[str, str]:
         else "INCONSISTENT"
     )
     findings["SQL tables (exact set)"] = (
-        "CORRECT" if set(Base.metadata.tables) == TABLES else "INCONSISTENT"
+        "CORRECT"
+        if set(Base.metadata.tables) == TABLES | LEARNING_TABLES
+        else "INCONSISTENT"
     )
-    for table in TABLES:
+    for table in TABLES | LEARNING_TABLES:
         findings[table] = "CORRECT" if table in Base.metadata.tables else "MISSING"
     for name, expected in ENUMS.items():
         enum = getattr(enums, name, None)

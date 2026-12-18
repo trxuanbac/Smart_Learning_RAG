@@ -99,6 +99,12 @@ Nguyên tắc:
 - Khung đối chiếu trượt vào từ bên phải; đoạn Word được trích có vệt quét.
 - Trang đăng nhập: dòng tiêu đề thứ hai nằm trên dải vàng nghiêng; minh hoạ tự
   diễn 10 giây.
+- Thanh bên dùng icon động (`components/icons/AnimatedIcons.tsx`): mỗi icon có
+  một chuyển động riêng khi rê chuột, và tự vẽ nét khi mục được chọn.
+- Logo là chồng sách mặt cười (`components/icons/BrandLogo.tsx`, `public/favicon.svg`):
+  thân trắng, viền mực, điểm nhấn vàng. Icon theo chức năng (`components/icons/TopicIcons.tsx`)
+  đứng yên, chỉ chạy khi rê chuột vào nút/liên kết chứa nó (hoặc phần tử có lớp `ti-host`);
+  dùng `live` cho việc đang diễn ra (đang xử lý tài liệu, đang trả lời).
 
 ## Bố cục
 

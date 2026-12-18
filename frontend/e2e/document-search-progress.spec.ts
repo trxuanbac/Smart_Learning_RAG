@@ -213,6 +213,7 @@ async function fixture(page: Page) {
       });
     if (path === "/conversations/search-source/messages") return json([]);
     if (path === "/usage/me") return json({});
+    if (path === "/notebook/saved") return json({});
     unexpected.push(`Unknown GET ${path}`);
     return route.fulfill({
       headers,

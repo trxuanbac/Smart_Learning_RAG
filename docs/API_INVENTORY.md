@@ -30,6 +30,33 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | GET | `/api/v1/majors/{major_id}` | Get Major |
 | PUT | `/api/v1/majors/{major_id}` | Update Major |
 | DELETE | `/api/v1/majors/{major_id}` | Delete Major |
+| GET | `/api/v1/study-sets` | List Study Sets |
+| POST | `/api/v1/study-sets` | Create Study Set |
+| POST | `/api/v1/study-sets/draft` | Draft Study Set |
+| GET | `/api/v1/study-sets/{study_set_id}` | Get Study Set |
+| PATCH | `/api/v1/study-sets/{study_set_id}` | Update Study Set |
+| DELETE | `/api/v1/study-sets/{study_set_id}` | Delete Study Set |
+| GET | `/api/v1/study-sets/{study_set_id}/analysis` | Study Set Analysis |
+| GET | `/api/v1/study-sets/{study_set_id}/export` | Export Study Set |
+| POST | `/api/v1/study-attempts` | Record Attempt |
+| GET | `/api/v1/study-attempts/progress` | My Progress |
+| GET | `/api/v1/notebook` | List Notebook |
+| POST | `/api/v1/notebook` | Save Citation |
+| GET | `/api/v1/notebook/saved` | Saved Sources |
+| PATCH | `/api/v1/notebook/{entry_id}` | Update Citation |
+| DELETE | `/api/v1/notebook/{entry_id}` | Delete Citation |
+| GET | `/api/v1/subjects/teaching` | My Teaching |
+| GET | `/api/v1/subjects/{subject_id}/insights` | Subject Insights |
+| GET | `/api/v1/subjects/{subject_id}/pinned-questions` | List Pinned |
+| PUT | `/api/v1/subjects/{subject_id}/pinned-questions` | Replace Pinned |
+| GET | `/api/v1/subjects/{subject_id}/class-groups` | List Class Groups |
+| POST | `/api/v1/subjects/{subject_id}/class-groups` | Create Class Group |
+| GET | `/api/v1/subjects/{subject_id}/class-group-candidates` | Class Group Candidates |
+| PATCH | `/api/v1/class-groups/{group_id}` | Rename Class Group |
+| DELETE | `/api/v1/class-groups/{group_id}` | Delete Class Group |
+| PUT | `/api/v1/class-groups/{group_id}/members` | Set Class Group Members |
+| GET | `/api/v1/admin/subject-usage` | Subject Usage |
+| GET | `/api/v1/audit-events` | List Audit Events |
 | GET | `/api/v1/subjects` | List Subjects |
 | POST | `/api/v1/subjects` | Create Subject |
 | GET | `/api/v1/subjects/memberships` | List Subject Memberships |

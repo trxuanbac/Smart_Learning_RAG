@@ -449,53 +449,6 @@
   color: #f4f4f5;
 }
 
-:root[data-theme="dark"] .lang-icon-trigger[data-state="open"] {
-  background: #27272a;
-  border-color: color-mix(in srgb, var(--color-accent) 53%, transparent);
-  color: var(--color-accent);
-}
-
-:root[data-theme="dark"] .lang-popover {
-  background: #18181b;
-  border-color: #27272a;
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.62);
-}
-
-:root[data-theme="dark"] .lang-popover-caption {
-  color: #a1a1aa;
-  border-color: #27272a;
-}
-
-:root[data-theme="dark"] .lang-popover-item {
-  color: #e4e4e7;
-}
-
-:root[data-theme="dark"] .lang-popover-item:hover {
-  background: #27272a;
-  color: var(--color-accent);
-}
-
-:root[data-theme="dark"] .lang-popover-item.active {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-:root[data-theme="dark"] .lang-popover-badge {
-  background: #18181b;
-  border-color: #27272a;
-  color: #a1a1aa;
-}
-
-:root[data-theme="dark"] .lang-popover-item.active .lang-popover-badge {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #18181b;
-}
-
-:root[data-theme="dark"] .lang-popover-check {
-  color: var(--color-accent);
-}
-
 :root[data-theme="dark"] .dialog-content,
 :root[data-theme="dark"] .logout-popover,
 :root[data-theme="dark"] .settings-dialog,

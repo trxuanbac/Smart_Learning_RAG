@@ -1,50 +1,92 @@
 import { Link } from "react-router-dom";
-import { CountUp } from "../components/ui/CountUp";
+import { ArrowRight } from "lucide-react";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  FileUp,
-  Files,
-  History,
-  MessagesSquare,
-} from "lucide-react";
+  BookFlipIcon,
+  ChatAskIcon,
+  PdfIcon,
+  UploadIcon,
+} from "../components/icons/TopicIcons";
 import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { subjectApi } from "../api/subjectApi";
 import { documentApi } from "../api/documentApi";
 import { conversationApi } from "../api/conversationApi";
 import { roleHome } from "../utils/roles";
-import { PageHeader } from "../components/PageHeader";
 import { DashboardSkeleton, ErrorNotice } from "../components/ui/Feedback";
 import { buttonClass } from "../components/ui/Button";
-import { DocumentStatus } from "../components/DocumentStatus";
+import { DocumentStatus, scopeLabel } from "../components/DocumentStatus";
 import { formatDate } from "../utils/format";
+import { LecturerHome } from "../components/learning/LecturerHome";
+import { StudySetShelf } from "../components/learning/StudySetShelf";
 import { documentFormat } from "../utils/documentFormat";
 import "./dashboard.css";
+
+/** How many subjects the home shows before pointing to the full list. */
+const SUBJECT_LIMIT = 8;
+
+/**
+ * Learning home, laid out like a desk: pick up the last conversations first,
+ * then the newest documents and the subjects to ask about. Totals are one
+ * quiet line under the greeting rather than big number cards.
+ */
 export function DashboardPage() {
   const { currentUser } = useAuth();
   const base = roleHome[currentUser!.role];
+  if (currentUser!.role === "LECTURER")
+    return <LecturerHome base={base} name={currentUser!.full_name} />;
+  return <LearnerDesk base={base} name={currentUser!.full_name} />;
+}
+
+/** Learner home: pick up the last conversations, then documents and subjects. */
+function LearnerDesk({ base, name }: { base: string; name: string }) {
   const result = useAsync(() =>
     Promise.all([
       subjectApi.list(),
       documentApi.listPage({ limit: 5 }),
-      conversationApi.listPage({ limit: 1 }),
+      conversationApi.listPage({ limit: 3 }),
     ]),
   );
+  const [subjects, documents, conversations] = result.data ?? [];
+
   return (
-    <div className="dashboard-page">
-      <PageHeader
-        eyebrow="KHÔNG GIAN HỌC TẬP"
-        title={`Xin chào, ${currentUser!.full_name}`}
-        description="Mở tài liệu, đặt câu hỏi và tiếp tục việc học của bạn."
-        action={
-          <Link className={buttonClass()} to={`${base}/ask`}>
-            Bắt đầu hỏi đáp
-            <ArrowRight size={16} />
+    <div className="dashboard-page desk">
+      <header className="desk-hero">
+        <div className="desk-hero-copy">
+          <h1>Xin chào, {name}</h1>
+          {result.data ? (
+            <p className="desk-summary" aria-label="Không gian học tập của bạn">
+              <Link to={`${base}/subjects`}>
+                <strong>{subjects!.length}</strong> môn học
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link to={`${base}/documents`}>
+                <strong>{documents!.total}</strong> tài liệu
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link to={`${base}/conversations`}>
+                <strong>{conversations!.total}</strong> hội thoại
+              </Link>
+            </p>
+          ) : (
+            <p className="desk-summary">
+              Hỏi giáo trình và mở đúng trang nguồn để đối chiếu.
+            </p>
+          )}
+        </div>
+        <div className="desk-hero-actions">
+          <Link className={buttonClass("outline")} to={`${base}/documents`}>
+            <UploadIcon size={17} />
+            Tải tài liệu lên
           </Link>
-        }
-      />
+          <Link className={buttonClass("primary")} to={`${base}/ask`}>
+            <ChatAskIcon size={17} />
+            Bắt đầu hỏi đáp
+          </Link>
+        </div>
+      </header>
+
+      <StudySetShelf base={base} />
+
       {result.error ? (
         <ErrorNotice message={result.error} retry={result.reload} />
       ) : result.loading ? (
@@ -52,55 +94,59 @@ export function DashboardPage() {
       ) : (
         result.data && (
           <>
-            <div
-              className="dashboard-stats"
-              aria-label="Không gian học tập của bạn"
-            >
-              {[
-                {
-                  label: "Môn học",
-                  count: result.data[0].length,
-                  icon: BookOpen,
-                  path: "/subjects",
-                },
-                {
-                  label: "Tài liệu truy cập được",
-                  count: result.data[1].total,
-                  icon: Files,
-                  path: "/documents",
-                },
-                {
-                  label: "Hội thoại của bạn",
-                  count: result.data[2].total,
-                  icon: MessagesSquare,
-                  path: "/conversations",
-                },
-              ].map((item) => (
-                <Link
-                  className="dashboard-stat"
-                  to={`${base}${item.path}`}
-                  key={item.path}
-                >
-                  <div className="dashboard-stat-top">
-                    <div className="dashboard-stat-label">
-                      <span className="dashboard-stat-icon" aria-hidden="true">
-                        <item.icon size={15} />
+            <section className="desk-continue" aria-labelledby="desk-continue">
+              <div className="desk-heading">
+                <h2 id="desk-continue">Học tiếp</h2>
+                {conversations!.total > 0 && (
+                  <Link
+                    className="dashboard-view-all"
+                    to={`${base}/conversations`}
+                  >
+                    Xem lịch sử <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+              {conversations!.items.length ? (
+                <div className="desk-threads">
+                  {conversations!.items.map((conversation) => (
+                    <Link
+                      key={conversation.id}
+                      className="desk-thread"
+                      to={`${base}/conversations/${conversation.id}`}
+                    >
+                      <span className="desk-thread-top">
+                        <span className="desk-thread-icon" aria-hidden="true">
+                          <ChatAskIcon size={17} />
+                        </span>
+                        <span className="desk-thread-scope">
+                          {scopeLabel[conversation.scope]}
+                        </span>
                       </span>
-                      <span>{item.label}</span>
-                    </div>
-                    <ArrowUpRight
-                      size={15}
-                      className="dashboard-stat-arrow"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <strong>
-                    <CountUp value={item.count} />
-                  </strong>
-                </Link>
-              ))}
-            </div>
-            <div className="dashboard-columns">
+                      <strong className="desk-thread-title">
+                        {conversation.title}
+                      </strong>
+                      <span className="desk-thread-foot">
+                        Cập nhật {formatDate(conversation.updated_at)}
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="desk-first">
+                  <p>
+                    <strong>Chưa có hội thoại nào.</strong> Chọn một môn học
+                    hoặc tài liệu rồi đặt câu hỏi, câu trả lời sẽ kèm trang
+                    nguồn để bạn đối chiếu.
+                  </p>
+                  <Link className={buttonClass()} to={`${base}/ask`}>
+                    Đặt câu hỏi đầu tiên
+                  </Link>
+                </div>
+              )}
+            </section>
+
+            <div className="dashboard-columns desk-columns">
               <section
                 className="dashboard-documents"
                 aria-labelledby="recent-documents-title"
@@ -115,7 +161,7 @@ export function DashboardPage() {
                   </Link>
                 </div>
                 <div className="dashboard-document-list">
-                  {result.data[1].items.map((document) => (
+                  {documents!.items.map((document) => (
                     <div className="dashboard-document" key={document.id}>
                       <span
                         className="file-symbol"
@@ -128,17 +174,17 @@ export function DashboardPage() {
                           {document.file_name}
                         </p>
                         <p className="dashboard-document-date">
-                          Thêm {formatDate(document.created_at)}
+                          {`Thêm ${formatDate(document.created_at)}`}
                         </p>
                       </div>
                       <DocumentStatus status={document.processing_status} />
                     </div>
                   ))}
                 </div>
-                {!result.data[1].total && (
+                {!documents!.total && (
                   <div className="dashboard-empty">
                     <span className="dashboard-empty-icon" aria-hidden="true">
-                      <Files size={23} />
+                      <PdfIcon size={24} />
                     </span>
                     <h3>Chưa có tài liệu</h3>
                     <p>
@@ -154,63 +200,46 @@ export function DashboardPage() {
                   </div>
                 )}
               </section>
-              <aside className="dashboard-sidebar" aria-label="Lối tắt học tập">
-                <section
-                  className="dashboard-actions"
-                  aria-labelledby="study-actions-title"
-                >
-                  <h2 id="study-actions-title">Tiếp tục học tập</h2>
-                  <Link className="dashboard-action" to={`${base}/documents`}>
-                    <FileUp size={19} aria-hidden="true" />
-                    <span>
-                      <strong>Thêm tài liệu PDF hoặc Word</strong>
-                      <small>Tải lên và hỏi từ tài liệu của bạn</small>
-                    </span>
-                    <ArrowRight size={15} aria-hidden="true" />
+
+              <section
+                className="dashboard-documents desk-subjects"
+                aria-labelledby="desk-subjects-title"
+              >
+                <div className="dashboard-section-heading">
+                  <div>
+                    <h2 id="desk-subjects-title">Môn học</h2>
+                    <p>Chọn môn để xem tài liệu của môn</p>
+                  </div>
+                  <Link className="dashboard-view-all" to={`${base}/subjects`}>
+                    Tất cả <ArrowRight size={14} aria-hidden="true" />
                   </Link>
-                  <Link
-                    className="dashboard-action"
-                    to={`${base}/conversations`}
-                  >
-                    <History size={19} aria-hidden="true" />
-                    <span>
-                      <strong>Lịch sử hỏi đáp</strong>
-                      <small>Đọc lại câu trả lời và nguồn đã lưu</small>
-                    </span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                  <Link className="dashboard-action" to={`${base}/subjects`}>
-                    <BookOpen size={19} aria-hidden="true" />
-                    <span>
-                      <strong>Khám phá môn học</strong>
-                      <small>Xem tài liệu được chia sẻ theo môn</small>
-                    </span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </section>
-                <section className="dashboard-source-note">
-                  <BookOpen size={18} aria-hidden="true" />
-                  <h3>Học từ câu trả lời, kiểm chứng từ nguồn</h3>
-                  <p>
-                    Mở tài liệu và vị trí được trích dẫn để đối chiếu những nội
-                    dung quan trọng.
+                </div>
+                {subjects!.length ? (
+                  <ul className="desk-subject-list">
+                    {subjects!.slice(0, SUBJECT_LIMIT).map((subject) => (
+                      <li key={subject.id}>
+                        <Link
+                          className="desk-subject"
+                          to={`${base}/documents?subject_id=${subject.id}`}
+                        >
+                          <BookFlipIcon size={16} />
+                          <span className="desk-subject-name">
+                            {subject.name}
+                          </span>
+                          <span className="desk-subject-code">
+                            {subject.code}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="desk-subjects-empty">
+                    Chưa có môn học nào.{" "}
+                    <Link to={`${base}/subjects`}>Khám phá môn học</Link>
                   </p>
-                  <ol className="dashboard-workflow-steps">
-                    <li>
-                      <span className="dashboard-step-num">1</span>
-                      <span>Chọn môn học hoặc tài liệu PDF / Word</span>
-                    </li>
-                    <li>
-                      <span className="dashboard-step-num">2</span>
-                      <span>Đặt câu hỏi hoặc yêu cầu tóm tắt có nguồn</span>
-                    </li>
-                    <li>
-                      <span className="dashboard-step-num">3</span>
-                      <span>Bấm trích dẫn để mở đúng trang đối chiếu</span>
-                    </li>
-                  </ol>
-                </section>
-              </aside>
+                )}
+              </section>
             </div>
           </>
         )

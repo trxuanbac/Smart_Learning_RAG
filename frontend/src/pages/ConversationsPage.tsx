@@ -1,7 +1,8 @@
 import { useState } from "react";
 import "./collections.css";
 import { Link, useNavigate } from "react-router-dom";
-import { MessageSquare, Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
+import { ChatAskIcon } from "../components/icons/TopicIcons";
 import { conversationApi } from "../api/conversationApi";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -138,10 +139,10 @@ export function ConversationsPage({
           conversations.data.items.map((conversation) => (
             <div
               key={conversation.id}
-              className="resource-row conversation-library-row"
+              className="resource-row conversation-library-row ti-host"
             >
               <span className="subject-icon" aria-hidden="true">
-                <MessageSquare size={19} />
+                <ChatAskIcon size={20} />
               </span>
               <Link
                 className="conversation-library-link"

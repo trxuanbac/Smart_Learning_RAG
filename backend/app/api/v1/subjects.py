@@ -22,6 +22,7 @@ from app.schemas.subject import (
     SubjectResponse,
     SubjectUpdate,
 )
+from app.services.audit_log import AuditLog
 from app.services.subject_membership_service import SubjectMembershipService
 from app.services.subject_service import SubjectService
 
@@ -103,42 +104,57 @@ def update_subject_policy(
     session: Session = Depends(get_db),
     memberships: SubjectMembershipService = Depends(get_subject_membership_service),
 ) -> SubjectMembershipResponse:
-    return memberships.update_policy(
+    result = memberships.update_policy(
         subject_id, data, user, SubjectRepository(session), UserRepository(session)
     )
+    AuditLog(session).record(
+        user, "subject.policy", "subject", subject_id,
+        f"Cập nhật quyền truy cập môn {SubjectService(SubjectRepository(session), MajorRepository(session)).get(subject_id).code}",
+        data.model_dump(mode="json", exclude_unset=True),
+    )
+    return result
 
 
-@router.post(
-    "",
-    response_model=SubjectResponse,
-    status_code=201,
-    dependencies=[Depends(require_admin)],
-)
+@router.post("", response_model=SubjectResponse, status_code=201)
 def create_subject(
-    data: SubjectCreate, service: SubjectService = Depends(get_subject_service)
+    data: SubjectCreate,
+    actor: User = Depends(require_admin),
+    session: Session = Depends(get_db),
+    service: SubjectService = Depends(get_subject_service),
 ) -> Subject:
-    return service.create(data)
+    subject = service.create(data)
+    AuditLog(session).record(
+        actor, "subject.create", "subject", subject.id, f"Tạo môn {subject.code} – {subject.name}"
+    )
+    return subject
 
 
-@router.put(
-    "/{subject_id}",
-    response_model=SubjectResponse,
-    dependencies=[Depends(require_admin)],
-)
+@router.put("/{subject_id}", response_model=SubjectResponse)
 def update_subject(
     subject_id: UUID,
     data: SubjectUpdate,
+    actor: User = Depends(require_admin),
+    session: Session = Depends(get_db),
     service: SubjectService = Depends(get_subject_service),
 ) -> Subject:
-    return service.update(subject_id, data)
+    subject = service.update(subject_id, data)
+    AuditLog(session).record(
+        actor, "subject.update", "subject", subject.id, f"Sửa môn {subject.code} – {subject.name}"
+    )
+    return subject
 
 
-@router.delete("/{subject_id}", status_code=204, dependencies=[Depends(require_admin)])
+@router.delete("/{subject_id}", status_code=204)
 def delete_subject(
     subject_id: UUID,
+    actor: User = Depends(require_admin),
+    session: Session = Depends(get_db),
     service: SubjectService = Depends(get_subject_service),
     memberships: SubjectMembershipService = Depends(get_subject_membership_service),
 ) -> Response:
+    subject = service.get(subject_id)
+    label = f"{subject.code} – {subject.name}"
     service.delete(subject_id)
     memberships.remove_subject(subject_id)
+    AuditLog(session).record(actor, "subject.delete", "subject", subject_id, f"Xóa môn {label}")
     return Response(status_code=204)

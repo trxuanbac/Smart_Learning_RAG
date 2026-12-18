@@ -1,16 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#18181b" />
-  <g
-    transform="translate(14 14) scale(1.5)"
-    fill="none"
-    stroke="#fafafa"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M12 7v14" />
-    <path
-      d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
-    />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 62 62">
+  <g fill="none" stroke="#1f1f1f" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="10" y="43" width="44" height="13" rx="4" fill="#ffd565" />
+    <path d="M17 43v13" stroke-width="3" />
+    <rect x="13" y="18" width="38" height="25" rx="5" fill="#fff" />
+    <path d="M20 18v25" stroke-width="3" />
+    <ellipse cx="30" cy="27" rx="3.2" ry="3.8" fill="#1f1f1f" stroke="none" />
+    <ellipse cx="42" cy="27" rx="3.2" ry="3.8" fill="#1f1f1f" stroke="none" />
+    <path d="M32.2 35q3.8 3.6 7.6 0" stroke-width="3" />
+    <path d="M52 3l2.2 5.8L60 11l-5.8 2.2L52 19l-2.2-5.8L44 11l5.8-2.2z" fill="#ffd565" stroke-width="3" />
   </g>
 </svg>

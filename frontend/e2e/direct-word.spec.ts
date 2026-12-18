@@ -121,6 +121,7 @@ async function fixture(
         body: Buffer.from("Synthetic original Word download fixture"),
       });
     }
+    if (path === "/notebook/saved") return route.fulfill({ headers, json: {} });
     throw new Error(`Unexpected Word fixture request ${path}`);
   });
   await page.goto("/student/conversations/word-chat");

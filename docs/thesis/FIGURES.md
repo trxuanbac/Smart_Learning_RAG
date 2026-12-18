@@ -1,15 +1,16 @@
 # Hình kiến trúc cho luận văn
 
-Bốn hình dưới đây thay thế đúng bốn khối Mermaid trong Chương 2–3. Mỗi hình có bản PNG 360 dpi để chèn vào Word và bản SVG vector để xuất bản. Nền trắng, font DejaVu Sans hỗ trợ tiếng Việt; SVG chuyển chữ thành đường vector để không phụ thuộc font trên máy đọc. Hình được thiết kế ở chiều rộng 6,5 inch (165,1 mm), gần chiều rộng 160 mm của bản in.
+Năm hình dưới đây thay thế đúng năm khối Mermaid trong Chương 1–2. Mỗi hình có bản PNG 360 dpi để chèn vào Word và bản SVG vector để xuất bản. Nền trắng, font DejaVu Sans hỗ trợ tiếng Việt; SVG chuyển chữ thành đường vector để không phụ thuộc font trên máy đọc. Hình được thiết kế ở chiều rộng 6,5 inch (165,1 mm), gần chiều rộng 160 mm của bản in.
 
 | Hình | Nguồn trong chương | PNG | SVG |
 | --- | --- | --- | --- |
 | 1.1 — Luồng RAG ở mức khái niệm | `chapters/01_overview_theory.md`, Mermaid thứ 1 | [PNG](figures/hinh-1-1-rag-concept.png) | [SVG](figures/hinh-1-1-rag-concept.svg) |
 | 2.1 — Kiến trúc thành phần và trách nhiệm lưu trữ | `chapters/02_analysis_design.md`, Mermaid thứ 1 | [PNG](figures/hinh-2-1-system-architecture.png) | [SVG](figures/hinh-2-1-system-architecture.svg) |
-| 2.2 — Quan hệ giữa tám bảng nghiệp vụ | `chapters/02_analysis_design.md`, Mermaid thứ 2 | [PNG](figures/hinh-2-2-database-erd.png) | [SVG](figures/hinh-2-2-database-erd.svg) |
+| 2.2 — Quan hệ giữa tám bảng nghiệp vụ lõi | `chapters/02_analysis_design.md`, Mermaid thứ 2 | [PNG](figures/hinh-2-2-database-erd.png) | [SVG](figures/hinh-2-2-database-erd.svg) |
 | 2.3 — Trình tự hỏi đáp | `chapters/02_analysis_design.md`, Mermaid thứ 3 | [PNG](figures/hinh-2-3-question-answer-sequence.png) | [SVG](figures/hinh-2-3-question-answer-sequence.svg) |
+| 2.4 — Năm bảng học tập theo vai trò | `chapters/02_analysis_design.md`, Mermaid thứ 4 | [PNG](figures/hinh-2-4-learning-tables.png) | [SVG](figures/hinh-2-4-learning-tables.svg) |
 
-Giữ chú thích Hình 1.1 và Hình 2.1–2.3 đang có trong chương khi chèn hình. Dùng PNG cho DOCX và PDF qua HTML; bản SVG dành cho nhu cầu phóng lớn hoặc dàn trang vector. [manifest.json](figures/manifest.json) ghi ánh xạ chương, số thứ tự khối Mermaid, chú thích, kích thước và cỡ chữ nhỏ nhất.
+Giữ chú thích Hình 1.1 và Hình 2.1–2.4 đang có trong chương khi chèn hình. Dùng PNG cho DOCX và PDF qua HTML; bản SVG dành cho nhu cầu phóng lớn hoặc dàn trang vector. [manifest.json](figures/manifest.json) ghi ánh xạ chương, số thứ tự khối Mermaid, chú thích, kích thước và cỡ chữ nhỏ nhất.
 
 Tạo lại từ thư mục gốc repository:
 

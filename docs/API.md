@@ -164,3 +164,36 @@ Metadata thêm `uploader: {id,full_name,email,role,is_active}` chỉ cho ADMIN, 
 API chỉ ADMIN: `GET /api/v1/documents/private-owners?q=&offset=&limit=` trả array + `X-Total-Count` người có PRIVATE; `GET /api/v1/documents/private-owners/{uploader_id}` trả `{uploader_id,full_name,email,role,is_active,document_count,storage_bytes}`. COUNT/SUM tính mọi trạng thái PRIVATE đang lưu; dung lượng từ `file_size` gốc, không phụ thuộc bộ lọc tài liệu. Người còn tồn tại nhưng không có PRIVATE trả0; người không tồn tại404.
 
 `GET /api/v1/users` giữ array và quyền ADMIN, bổ sung `q` tìm tên/email và `X-Total-Count` sau lọc. Không thay response thành envelope `items/page`. Các thống kê/metadata trên không tạo embedding, mở Chroma hoặc gọi LLM. Xem thiết kế và cách dùng.
+
+## Tính năng học tập theo vai trò (17/12/2026)
+
+Router [learning.py](../backend/app/api/v1/learning.py); 27 endpoint (19 từ 17/12, 8 thêm ngày 18/12), đều yêu cầu Bearer JWT. Danh sách có phân trang trả array và `X-Total-Count`.
+
+| Method / Path | Quyền | Body / query | Response |
+| --- | --- | --- | --- |
+| GET `/api/v1/study-sets?subject_id=` | Mọi tài khoản; chỉ thấy bộ đã phát hành của môn đọc được, hoặc mọi bộ của môn mình quản lý | `subject_id?` | 200 list[StudySetResponse] (không kèm `items`); người quản lý môn nhận thêm `taker_count` = số sinh viên đã làm bộ (người khác nhận `null`) |
+| GET `/api/v1/study-sets/{id}` | Như trên; không thấy → 404 | — | 200 StudySetResponse kèm `items` |
+| POST `/api/v1/study-sets/draft` | ADMIN, hoặc LECTURER được chia sẻ tài liệu vào môn | `{subject_id, document_ids[≤20]?, topic?, page_from?, page_to?, question_count 3..30, level mixed\|remember\|understand\|apply, answer_language, avoid_questions[≤100]?, used_chunk_ids[≤100]?}`; câu nhận đúng `level` đã chọn, đoạn bìa/mục lục/giới thiệu chương bị bỏ qua; khoảng trang chỉ khi chọn đúng 1 tài liệu | 200 `{subject_id, answer_language, topic, items[]}`, `Cache-Control: no-store`; không lưu gì; sinh theo lượt tối đa 10 câu, mỗi lượt đọc đoạn chưa được trích và bỏ câu trùng `avoid_questions`; 409 khi phạm vi không còn câu mới; 409 nếu tài liệu không thuộc môn, chưa READY hoặc PRIVATE; tính vào hạn mức hỏi đáp |
+| POST `/api/v1/study-sets` | ADMIN, hoặc LECTURER được chia sẻ tài liệu vào môn | `{subject_id, title, description?, items[1..100], published?, class_group_id?, time_limit_minutes 1..180?, due_at? (có múi giờ)}`; nhóm phải thuộc cùng môn (400) | 201; 403 nếu nguồn là tài liệu PRIVATE; 400 nếu nguồn thuộc môn khác hoặc số trang/đoạn vượt quá tài liệu |
+| PATCH `/api/v1/study-sets/{id}` | Người quản lý môn | `{title?, description?, items?, published?, class_group_id?, time_limit_minutes?, due_at?}`; gửi `null` để bỏ nhóm/giờ/hạn; `items` thay toàn bộ danh sách câu (sửa, sắp xếp, thêm, bớt) và được kiểm tra nguồn như khi tạo | 200 |
+| DELETE `/api/v1/study-sets/{id}` | Người quản lý môn | — | 204; lượt luyện giữ lại, `study_set_id` về NULL |
+| POST `/api/v1/study-attempts` | Chính người học | `{study_set_id? \| conversation_id?, mode quiz\|flashcards\|review, title, correct_count, total_count, review_items[], answers[]?, duration_seconds?}`; có `answers` thì server chấm lại từ bộ, `mode=review` bắt buộc có `answers` | 201; `late=true` khi nộp sau hạn; 404 nếu bộ không xem được hoặc hội thoại không thuộc mình; 422 nếu `correct_count > total_count` |
+| GET `/api/v1/study-attempts/progress` | Chính người học | — | 200 `{attempt_count, average_percent, best_percent, recent[], review_items[], review_queue[], upcoming_count, next_review_at, mastered_count}`; câu sai hẹn ôn lại ngay, sau 1, 3, 7 ngày |
+| GET `/api/v1/study-sets/{id}/analysis?class_group_id=` | Người quản lý môn | nhóm tùy chọn | 200 StudySetAnalysis: số học viên, điểm trung bình, nộp muộn, thời gian trung bình, mỗi câu có tỉ lệ đúng và số lượt chọn A–D/bỏ trống; chỉ tính lượt đầu của mỗi học viên, không có tên; `no-store` |
+| GET `/api/v1/study-sets/{id}/export?answers=` | Người quản lý môn | `answers=true` thêm đáp án, giải thích, nguồn và bảng đáp án | 200 tệp `.docx` (`Content-Disposition` có `filename*`) |
+| GET / POST `/api/v1/subjects/{id}/class-groups` | Người quản lý môn | POST `{name ≤100}` | 200 list[ClassGroupResponse] / 201; 409 trùng tên (không phân biệt hoa thường) |
+| GET `/api/v1/subjects/{id}/class-group-candidates?q=` | Người quản lý môn | `q` ≥ 2 ký tự tìm tên/email | 200 tối đa 20 sinh viên được học môn |
+| PATCH / DELETE `/api/v1/class-groups/{id}` | Người quản lý môn | `{name}` | 200 / 204; xóa nhóm đưa bộ ôn tập về cả môn, lượt làm giữ nguyên |
+| PUT `/api/v1/class-groups/{id}/members` | Người quản lý môn | `{user_ids[≤500]}` | 200; 400 nếu có tài khoản không phải sinh viên đang hoạt động được học môn |
+| GET `/api/v1/notebook?q=&offset=&limit=` | Chính người dùng | | 200 list[SavedCitationResponse] + `X-Total-Count` |
+| GET `/api/v1/notebook/saved?message_ids=` | Chính người dùng | `message_ids` lặp lại | 200 `{message_source_id: entry_id}` |
+| POST `/api/v1/notebook` | Chủ hội thoại chứa nguồn | `{message_source_id, note?}` | 201; 403 hội thoại người khác; 409 đã lưu |
+| PATCH / DELETE `/api/v1/notebook/{id}` | Chủ mục | `{note}` | 200 / 204; mục của người khác → 404 |
+| GET `/api/v1/subjects/teaching` | LECTURER, ADMIN | — | 200 list[TeachingSubjectSummary]: môn được phân công hoặc đã chia sẻ tài liệu |
+| GET `/api/v1/subjects/{id}/insights?days=7..180` | ADMIN; LECTURER phụ trách, hoặc môn mở mà GV đã chia sẻ tài liệu | `days` mặc định 30 | 200 SubjectInsightsResponse; `recent_questions`/`unhelpful_questions` rỗng khi `learner_count < privacy_floor` (3) |
+| GET `/api/v1/subjects/{id}/pinned-questions` | Người đọc được nội dung môn, hoặc người quản lý môn | — | 200 list[PinnedQuestionResponse] |
+| PUT `/api/v1/subjects/{id}/pinned-questions` | Người quản lý môn | `{questions: string[≤8]}`; bỏ trống, gộp trùng không phân biệt hoa thường | 200; thay toàn bộ danh sách |
+| GET `/api/v1/admin/subject-usage` | ADMIN | — | 200 list[SubjectUsageRow] |
+| GET `/api/v1/audit-events?action=&q=&offset=&limit=` | ADMIN | `action` khớp chính xác hoặc theo nhóm (`document` khớp `document.*`) | 200 list[AuditEventResponse] + `X-Total-Count` |
+
+Thống kê chỉ tính hội thoại của tài khoản STUDENT và không trả định danh người hỏi. Nhật ký ghi sau khi thao tác đã commit: `document.upload|retry|delete` (không ghi PRIVATE), `user.role|status`, `major.*`, `subject.create|update|delete|policy|pinned`, `study_set.*`, `class_group.create|update|members|delete`. Bộ giao cho một nhóm chỉ thành viên nhóm (và người quản lý môn) thấy.

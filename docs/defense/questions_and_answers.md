@@ -18,9 +18,9 @@ Không hoàn toàn. Công trình [3] nghiên cứu mô hình kết hợp bộ nh
 
 Lõi cần thực hiện một nhiệm vụ rõ: nhận câu hỏi, tập tài liệu và dependency rồi trả câu trả lời cùng nguồn. Business service kiểm tra role, ownership và visibility trước khi truyền `document_ids` hợp lệ xuống. Nhờ vậy có thể kiểm thử retrieval, prompt hoặc provider mà không phải dựng toàn bộ HTTP và database. Việc tách lớp không loại bỏ nhu cầu kiểm thử tích hợp; lỗi truyền nhầm phạm vi vẫn phải được kiểm tra tại ranh giới nghiệp vụ.
 
-## 5. Tám bảng là những bảng nào? Vector nằm ở đâu?
+## 5. Có những bảng nào? Vector nằm ở đâu?
 
-Tám bảng nghiệp vụ là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector cùng text/metadata để tìm kiếm. File PDF nằm trong thư mục hoặc volume riêng. `alembic_version` chỉ quản lý migration. Không cần thêm bảng vector vào PostgreSQL để mô tả triển khai hiện tại.
+Tám bảng nghiệp vụ lõi là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector cùng text/metadata để tìm kiếm. File PDF nằm trong thư mục hoặc volume riêng. `alembic_version` chỉ quản lý migration. Không cần thêm bảng vector vào PostgreSQL để mô tả triển khai hiện tại. Năm bảng học tập theo vai trò (`study_sets`, `study_attempts`, `saved_citations`, `pinned_questions`, `audit_events`) được thêm bằng migration `1c7e4b92d5a0`; chúng chỉ tham chiếu tới bảng lõi, không đổi cột hay ràng buộc nào của tám bảng trên.
 
 ## 6. Vì sao vừa có SQL vừa có Chroma? Khi lỗi giữa hai kho thì sao?
 
@@ -139,3 +139,24 @@ SHA256 cùng nội dung được đối chiếu trong cùng chủ tải, visibil
 ## Nút hữu ích có thay phép chấm chất lượng học thuật không?
 
 Không. Đó là ý kiến chủ hội thoại, có thể sửa/gỡ và chưa được chuyên gia xác minh. Correctness, faithfulness, citation và hành vi OOS cần đầu ra thật, nhãn/rubric phù hợp và người chấm. Word/chéo ngôn ngữ có tooling/sidecar riêng nhưng hiện chưa có kết quả mới; retrieval V1 không được hồi tố thành điểm của các chức năng này.
+
+## Thống kê lớp có làm lộ câu hỏi của từng sinh viên không?
+
+Không trả định danh người hỏi. Thống kê chỉ tính hội thoại của tài khoản `STUDENT` trong môn, nên câu hỏi thử của giảng viên không làm lệch số liệu. Số đếm, trang được trích nhiều và từ khóa luôn hiện; nội dung câu hỏi (gần đây và bị đánh giá chưa hữu ích) chỉ trả khi ít nhất ba người học đã hỏi trong khoảng thời gian được chọn. Ngưỡng này giảm khả năng nhận ra một người qua câu hỏi, nhưng không phải bảo đảm ẩn danh tuyệt đối khi lớp rất nhỏ hoặc câu hỏi chứa thông tin cá nhân.
+
+## Vì sao bảy bảng học tập không lưu vào tệp JSON như lớp học phần?
+
+Bộ ôn tập, lượt luyện, nhóm lớp, sổ tay, câu hỏi ghim và nhật ký cần khóa ngoại, xóa dây chuyền, ràng buộc duy nhất và truy vấn tổng hợp theo môn. Đó là dữ liệu quan hệ, nên lưu trong PostgreSQL bằng migration riêng là chuẩn hơn. Chính sách lớp học phần là cấu hình nhỏ theo môn, đọc ở mọi request, nên vẫn giữ trong sidecar có khóa tệp.
+
+## Kết quả từng câu của bộ ôn tập được tính thế nào? Có lộ tên sinh viên không?
+
+Hệ thống chỉ lấy lượt làm đầu tiên của mỗi sinh viên, vì các lượt luyện lại thường có điểm cao hơn và sẽ che mất chỗ lớp thật sự hiểu sai. Với mỗi câu, giảng viên thấy tỉ lệ đúng và số sinh viên chọn từng phương án; một phương án sai được chọn nhiều là dấu hiệu hiểu nhầm cần giảng lại. Có thể lọc theo nhóm lớp. Kết quả chỉ trả số đếm, không trả tên hay mã sinh viên, và chỉ người quản lý môn xem được.
+
+## Sinh viên có sửa được điểm gửi lên không?
+
+Không. Khi lượt làm kèm đáp án từng câu, server tra lại đáp án đúng trong chính bộ ôn tập và tự tính `correct_count`; số do trình duyệt gửi bị bỏ qua. Câu không thuộc bộ bị từ chối. Thời điểm nộp do server ghi, nên cờ nộp muộn so với hạn cũng do server quyết định. Bộ đếm ngược trên trình duyệt chỉ hỗ trợ người làm; hệ thống chưa phải phần mềm thi có giám sát.
+
+## Lịch ôn lại câu sai hoạt động ra sao?
+
+Theo kiểu hộp Leitner: câu trả lời sai về hộp đầu và đến hạn ôn ngay; mỗi lần đúng lên một hộp với khoảng chờ 1, 3 rồi 7 ngày; đúng bốn lần liên tiếp thì coi là đã nhớ chắc, sai lại thì về hộp đầu. Lịch được tính khi đọc từ đáp án đã lưu của 300 lượt gần nhất, không cần bảng lịch riêng, nên luôn khớp với lịch sử làm bài.
+

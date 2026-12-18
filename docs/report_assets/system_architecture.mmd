@@ -2,7 +2,7 @@ flowchart LR
     Browser[React TypeScript UI] -->|Bearer JWT /api/v1| API[FastAPI routers]
     API --> Business[Business services: auth catalog documents conversations chat]
     Business --> Repos[Repositories SQLAlchemy 2]
-    Repos --> PG[(PostgreSQL: 8 business tables)]
+    Repos --> PG[(PostgreSQL: 8 core + 7 learning tables)]
     Business -->|authorized document_ids| RAG[RAGService and DocumentIndexingService]
     RAG --> Embed[EmbeddingProvider: multilingual SentenceTransformer]
     RAG --> Vector[VectorStore: ChromaVectorStore]

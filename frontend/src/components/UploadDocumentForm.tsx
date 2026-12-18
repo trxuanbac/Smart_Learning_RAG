@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
-import { UploadCloud } from "lucide-react";
+import { UploadIcon } from "./icons/TopicIcons";
 import type {
   Document,
   DocumentVisibility,
@@ -19,15 +19,30 @@ export function UploadDocumentForm({
   onUploaded,
   onCancel,
   onPendingChange,
+  defaultVisibility = "PRIVATE",
+  defaultSubjectId = "",
+  teachingSubjectIds = [],
 }: {
   role: UserRole;
   subjects: Subject[];
   onUploaded: (document: Document) => void;
   onCancel: () => void;
   onPendingChange?: (pending: boolean) => void;
+  /** Lecturers share with a class by default; learners only upload privately. */
+  defaultVisibility?: DocumentVisibility;
+  defaultSubjectId?: string;
+  /** Subjects the lecturer teaches, listed first in the subject menu. */
+  teachingSubjectIds?: string[];
 }) {
-  const [visibility, setVisibility] = useState<DocumentVisibility>("PRIVATE");
-  const [subjectId, setSubjectId] = useState("");
+  const [visibility, setVisibility] =
+    useState<DocumentVisibility>(defaultVisibility);
+  const [subjectId, setSubjectId] = useState(defaultSubjectId);
+  const teaching = subjects.filter((subject) =>
+    teachingSubjectIds.includes(subject.id),
+  );
+  const others = subjects.filter(
+    (subject) => !teachingSubjectIds.includes(subject.id),
+  );
   const [dragging, setDragging] = useState(false);
   const formatsId = useId();
   const queue = useDocumentUploadQueue(onUploaded, onPendingChange);
@@ -85,7 +100,7 @@ export function UploadDocumentForm({
               if (dropped.length) queue.addFiles(dropped);
             }}
           >
-            <UploadCloud size={24} className="text-primary" />
+            <UploadIcon size={26} className="text-primary" live={dragging} />
             <span>Kéo thả hoặc chọn tệp PDF, Word</span>
             <input
               name="file"
@@ -156,11 +171,32 @@ export function UploadDocumentForm({
                   onChange={(event) => setSubjectId(event.target.value)}
                 >
                   <option value="">Chọn môn học</option>
-                  {subjects.map((subject) => (
-                    <option key={subject.id} value={subject.id}>
-                      {subject.code} · {subject.name}
-                    </option>
-                  ))}
+                  {teaching.length > 0 ? (
+                    <>
+                      <optgroup label="Môn tôi phụ trách">
+                        {teaching.map((subject) => (
+                          <option key={subject.id} value={subject.id}>
+                            {subject.code} · {subject.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      {others.length > 0 && (
+                        <optgroup label="Môn khác">
+                          {others.map((subject) => (
+                            <option key={subject.id} value={subject.id}>
+                              {subject.code} · {subject.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </>
+                  ) : (
+                    subjects.map((subject) => (
+                      <option key={subject.id} value={subject.id}>
+                        {subject.code} · {subject.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </label>
             )}

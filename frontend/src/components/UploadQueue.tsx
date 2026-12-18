@@ -1,4 +1,5 @@
-import { CircleHelp, Check, FileText, LoaderCircle, X } from "lucide-react";
+import { CircleHelp, Check, FileText, X } from "lucide-react";
+import { HourglassIcon } from "./icons/TopicIcons";
 import type { UploadQueueItem } from "../hooks/useDocumentUploadQueue";
 import { formatBytes } from "../utils/format";
 
@@ -80,9 +81,7 @@ export function UploadQueue({
             {item.status === "ACCEPTED" && (
               <Check size={15} aria-hidden="true" />
             )}
-            {item.status === "UPLOADING" && (
-              <LoaderCircle size={15} aria-hidden="true" />
-            )}
+            {item.status === "UPLOADING" && <HourglassIcon size={15} live />}
             {item.status === "UNKNOWN" && (
               <CircleHelp size={15} aria-hidden="true" />
             )}

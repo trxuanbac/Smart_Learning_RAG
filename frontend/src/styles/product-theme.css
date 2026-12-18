@@ -581,55 +581,10 @@
   box-shadow: none;
 }
 
-:root body .theme-toggle-button:hover:not(:disabled),
-:root body .lang-icon-trigger[data-state="open"] {
+:root body .theme-toggle-button:hover:not(:disabled) {
   background: var(--color-surface-subtle);
   border-color: var(--color-border-strong);
   color: var(--color-foreground);
-}
-
-:root body .lang-popover {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-modal);
-  background: #ffffff;
-  box-shadow: var(--shadow-md);
-}
-
-:root body .lang-popover-caption {
-  color: var(--color-muted-foreground);
-  border-bottom-color: var(--color-border);
-}
-
-:root body .lang-popover-item {
-  border-radius: var(--radius-control);
-  color: var(--color-secondary-text);
-}
-
-:root body .lang-popover-item:hover {
-  background: var(--color-surface-subtle);
-  color: var(--color-foreground);
-}
-
-:root body .lang-popover-item.active {
-  background: var(--color-surface-subtle);
-  color: var(--color-foreground);
-  font-weight: 600;
-}
-
-:root body .lang-popover-badge {
-  border-color: var(--color-border);
-  background: #ffffff;
-  color: var(--color-secondary-text);
-}
-
-:root body .lang-popover-item.active .lang-popover-badge {
-  background: #18181b;
-  border-color: #18181b;
-  color: #fafafa;
-}
-
-:root body .lang-popover-check {
-  color: var(--color-accent);
 }
 
 :root body .workspace-role-label {
@@ -1424,14 +1379,12 @@
   color: #d4d4d8;
 }
 
-:root[data-theme="dark"] body .theme-toggle-button:hover:not(:disabled),
-:root[data-theme="dark"] body .lang-icon-trigger[data-state="open"] {
+:root[data-theme="dark"] body .theme-toggle-button:hover:not(:disabled) {
   background: #1f1f23;
   border-color: #3f3f46;
   color: #fafafa;
 }
 
-:root[data-theme="dark"] body .lang-popover,
 :root[data-theme="dark"] body .dialog-content,
 :root[data-theme="dark"] body .logout-popover {
   background: #111113;
@@ -1439,17 +1392,9 @@
   color: #fafafa;
 }
 
-:root[data-theme="dark"] body .lang-popover-item:hover,
-:root[data-theme="dark"] body .lang-popover-item.active,
 :root[data-theme="dark"] body .account-menu-item:hover {
   background: #1f1f23;
   color: #fafafa;
-}
-
-:root[data-theme="dark"] body .lang-popover-item.active .lang-popover-badge {
-  background: #fafafa;
-  border-color: #fafafa;
-  color: #09090b;
 }
 
 :root[data-theme="dark"] body .workspace-role-label {

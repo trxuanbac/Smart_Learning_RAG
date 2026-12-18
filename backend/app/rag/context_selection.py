@@ -75,6 +75,44 @@ def is_boilerplate_text(text: str) -> bool:
     }
 
 
+_FRONT_MATTER_HEADINGS = (
+    "mục lục",
+    "table of contents",
+    "contents",
+    "lời nói đầu",
+    "lời mở đầu",
+    "preface",
+    "mục tiêu học tập",
+    "mục tiêu bài học",
+    "mục tiêu chương",
+    "learning objectives",
+    "giới thiệu chương",
+    "nội dung chương",
+    "nội dung chính",
+    "tài liệu tham khảo",
+    "references",
+)
+_CONTACT = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.]+|\b0\d{9,10}\b|^\s*(giảng viên|gv|lecturer|điện thoại|email)\s*:",
+    re.IGNORECASE | re.MULTILINE,
+)
+_TOC_LINE = re.compile(r"(\.{4,}|…{2,})\s*\d+\s*$", re.MULTILINE)
+
+
+def is_front_matter(text: str) -> bool:
+    """Cover, contact, contents, objectives and reference pages.
+
+    They describe the document rather than teach its subject, so study
+    questions are not drawn from them. Retrieval for answers still uses them."""
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    heading = first.strip().strip(" .:•-–").casefold()
+    if any(heading.startswith(name) for name in _FRONT_MATTER_HEADINGS):
+        return True
+    if len(text) < 500 and _CONTACT.search(text):
+        return True
+    return len(_TOC_LINE.findall(text)) >= 3
+
+
 def _ordered_terms(text: str) -> list[str]:
     return [
         term

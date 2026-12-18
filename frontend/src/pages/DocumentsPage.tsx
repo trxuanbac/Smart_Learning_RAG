@@ -1,17 +1,16 @@
 import { useState } from "react";
 import "./collections.css";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Download, RefreshCw, Trash2 } from "lucide-react";
 import {
-  Download,
-  MessageSquare,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-} from "lucide-react";
+  ChatAskIcon,
+  SemanticSearchIcon,
+  UploadIcon,
+} from "../components/icons/TopicIcons";
 import { documentApi, type DocumentUploadResult } from "../api/documentApi";
 import { ApiError } from "../api/http";
 import { subjectApi } from "../api/subjectApi";
+import { teachingApi } from "../api/learningApi";
 import { conversationApi } from "../api/conversationApi";
 import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
@@ -61,7 +60,7 @@ function ExistingDocumentsPage({
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [mine, setMine] = useState(false);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() => params.get("status") ?? "");
   const [search, setSearch] = useState("");
   const q = useDebouncedValue(search.trim());
   const [uploading, setUploading] = useState(false);
@@ -72,6 +71,19 @@ function ExistingDocumentsPage({
   const [pending, setPending] = useState("");
   const subjectId = personalOnly ? "" : params.get("subject_id") || "";
   const subjects = useAsync(() => subjectApi.list());
+  const lecturer = user.role === "LECTURER";
+  // Lecturers see the subjects they teach first and share with them by default.
+  const teaching = useAsync(
+    () => (lecturer ? teachingApi.subjects() : Promise.resolve([])),
+    [lecturer],
+  );
+  const teachingIds = (teaching.data ?? []).map((row) => row.subject_id);
+  const teachingSubjects = (subjects.data ?? []).filter((subject) =>
+    teachingIds.includes(subject.id),
+  );
+  const otherSubjects = (subjects.data ?? []).filter(
+    (subject) => !teachingIds.includes(subject.id),
+  );
   const documents = useDocumentProcessing(
     {
       subject_id: subjectId || undefined,
@@ -185,7 +197,7 @@ function ExistingDocumentsPage({
               setError("");
             }}
           >
-            <Plus size={16} />
+            <UploadIcon size={17} />
             Tải tài liệu lên
           </Button>
         }
@@ -204,6 +216,13 @@ function ExistingDocumentsPage({
         <UploadDocumentForm
           role={user.role}
           subjects={subjects.data ?? []}
+          defaultVisibility={lecturer ? "SUBJECT" : "PRIVATE"}
+          defaultSubjectId={
+            lecturer
+              ? subjectId || (teachingIds.length === 1 ? teachingIds[0] : "")
+              : ""
+          }
+          teachingSubjectIds={teachingIds}
           onUploaded={uploaded}
           onCancel={() => setUploading(false)}
           onPendingChange={setUploadPending}
@@ -232,8 +251,8 @@ function ExistingDocumentsPage({
               </button>
             </div>
           )}
-          <div className="collection-search">
-            <Search size={17} aria-hidden="true" />
+          <div className="collection-search ti-host">
+            <SemanticSearchIcon size={18} />
             <label className="sr-only" htmlFor="document-search">
               Tìm tài liệu
             </label>
@@ -266,11 +285,30 @@ function ExistingDocumentsPage({
                   }
                 >
                   <option value="">Tất cả môn học</option>
-                  {subjects.data?.map((subject) => (
-                    <option key={subject.id} value={subject.id}>
-                      {subject.name}
-                    </option>
-                  ))}
+                  {teachingSubjects.length > 0 ? (
+                    <>
+                      <optgroup label="Môn tôi phụ trách">
+                        {teachingSubjects.map((subject) => (
+                          <option key={subject.id} value={subject.id}>
+                            {subject.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Môn khác">
+                        {otherSubjects.map((subject) => (
+                          <option key={subject.id} value={subject.id}>
+                            {subject.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    subjects.data?.map((subject) => (
+                      <option key={subject.id} value={subject.id}>
+                        {subject.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </>
             )}
@@ -417,7 +455,7 @@ function ExistingDocumentsPage({
                             }
                             onClick={() => void ask(document)}
                           >
-                            <MessageSquare size={14} />
+                            <ChatAskIcon size={15} />
                             Hỏi đáp
                           </Button>
                         )}

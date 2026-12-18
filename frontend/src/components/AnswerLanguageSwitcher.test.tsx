@@ -63,7 +63,7 @@ afterEach(() => {
   act(() => languageStore.set("vi"));
 });
 
-test("renders an icon-only language trigger that opens a popover and switches both UI chrome and AI response language", async () => {
+test("renders an icon-only language toggle that switches both UI chrome and AI response language in one click", async () => {
   const posts: RequestInit[] = [];
   vi.stubGlobal(
     "fetch",
@@ -97,7 +97,7 @@ test("renders an icon-only language trigger that opens a popover and switches bo
     </MemoryRouter>,
   );
 
-  // Icon-only trigger: menu options are not visible until the icon is clicked.
+  // One-click toggle: there is no language menu at all.
   expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
   expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
   expect(
@@ -105,14 +105,16 @@ test("renders an icon-only language trigger that opens a popover and switches bo
   ).toBeInTheDocument();
 
   const langTrigger = screen.getByRole("button", { name: "Đổi ngôn ngữ" });
-  expect(langTrigger.textContent).toBe("");
+  // Only the decorative VI/EN icon inside, no visible label of its own.
+  const icon = langTrigger.querySelector("svg.topic-icon");
+  expect(icon).toHaveAttribute("aria-hidden", "true");
+  expect(langTrigger.textContent).toBe(icon?.textContent);
 
-  // Click icon -> popover opens -> choose English
+  expect(langTrigger).toHaveAttribute("title", "Đổi ngôn ngữ (Tiếng Việt)");
+
+  // One click switches straight to English, no menu in between.
   await userEvent.click(langTrigger);
-  const enOption = await screen.findByRole("menuitemradio", {
-    name: /English/i,
-  });
-  await userEvent.click(enOption);
+  expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
 
   // Entire UI chrome switches to English
   expect(await screen.findByText("Overview")).toBeInTheDocument();
@@ -139,14 +141,14 @@ test("renders an icon-only language trigger that opens a popover and switches bo
     await screen.findByRole("heading", { name: "Grounded Answer" }),
   ).toBeInTheDocument();
 
-  // Click icon again -> choose Tiếng Việt -> UI and AI responses return to Vietnamese
-  await userEvent.click(
-    screen.getByRole("button", { name: "Change language" }),
-  );
-  const viOption = await screen.findByRole("menuitemradio", {
-    name: /Tiếng Việt/i,
+  const englishTrigger = screen.getByRole("button", {
+    name: "Change language",
   });
-  await userEvent.click(viOption);
+  expect(englishTrigger).toHaveAttribute("title", "Change language (English)");
+  expect(englishTrigger).toHaveAttribute("data-lang", "en");
+
+  // A second click -> UI and AI responses return to Vietnamese
+  await userEvent.click(englishTrigger);
 
   expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
   expect(screen.getByText("Môn học")).toBeInTheDocument();

@@ -8,7 +8,9 @@ import {
 } from "react";
 import type { ChatStage } from "../api/chatStream";
 import { ReplyProgress } from "./ReplyProgress";
-import { ArrowDown, BookOpen, UserRound } from "lucide-react";
+import { ArrowDown, UserRound } from "lucide-react";
+import { BrandLogo } from "./icons/BrandLogo";
+import { CitationIcon, RerankIcon } from "./icons/TopicIcons";
 import type { Message } from "../types/domain";
 import { AnswerContent } from "./AnswerContent";
 import { SourceList } from "./SourceList";
@@ -147,10 +149,10 @@ export function MessageList({
               className={`message message-${message.role.toLowerCase()}${freshIds?.has(message.id) ? " message-fresh" : ""}`}
             >
               <span
-                className={`message-avatar ${message.role === "ASSISTANT" ? "assistant" : ""}`}
+                className={`message-avatar ${message.role === "ASSISTANT" ? "assistant message-avatar-logo" : ""}`}
               >
                 {message.role === "ASSISTANT" ? (
-                  <BookOpen size={17} />
+                  <BrandLogo size={30} />
                 ) : (
                   <UserRound size={17} />
                 )}
@@ -187,7 +189,12 @@ export function MessageList({
                         : "Tài liệu được truy xuất"
                     }
                   >
-                    <h3>
+                    <h3 className="message-sources-title ti-host">
+                      {message.evidence_status === "CITED" ? (
+                        <CitationIcon size={16} />
+                      ) : (
+                        <RerankIcon size={16} />
+                      )}
                       {message.evidence_status === "CITED"
                         ? "Nguồn được trích dẫn"
                         : "Tài liệu được truy xuất"}
@@ -215,8 +222,8 @@ export function MessageList({
                 </div>
               </article>
               <div className="message">
-                <span className="message-avatar assistant">
-                  <BookOpen size={17} />
+                <span className="message-avatar assistant message-avatar-logo">
+                  <BrandLogo size={30} live />
                 </span>
                 <div className="message-body">
                   {!pendingSummary && <ReplyProgress stage={pendingStage} />}

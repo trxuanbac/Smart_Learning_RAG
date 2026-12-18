@@ -1,5 +1,6 @@
 """Generate grounded multiple-choice study questions with verified chunk IDs."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 import json
 import logging
@@ -12,6 +13,30 @@ from app.rag.schemas import RetrievedChunk
 from app.rag.source_locations import source_locations
 
 logger = logging.getLogger(__name__)
+_AVOID_LIMIT = 80
+LEVELS = ("remember", "understand", "apply")
+_LEVEL_HINTS = {
+    "en": {
+        "remember": "Every question checks recall of a stated fact, term or definition (level remember).",
+        "understand": "Every question checks understanding: explain, compare or interpret what CONTEXT says (level understand).",
+        "apply": "Every question puts a stated rule or procedure to work in a short concrete case (level apply).",
+        "mixed": "Mix the levels: about a third recall (remember), a third understanding (understand) and a third short cases (apply).",
+    },
+    "vi": {
+        "remember": "Mọi câu kiểm tra ghi nhớ dữ kiện, thuật ngữ hoặc định nghĩa được nêu (mức remember).",
+        "understand": "Mọi câu kiểm tra mức hiểu: giải thích, so sánh hoặc diễn giải nội dung CONTEXT (mức understand).",
+        "apply": "Mọi câu đặt một quy tắc hoặc quy trình được nêu vào một tình huống ngắn cụ thể (mức apply).",
+        "mixed": "Trộn các mức: khoảng một phần ba ghi nhớ (remember), một phần ba hiểu (understand) và một phần ba tình huống vận dụng (apply).",
+    },
+}
+_ADMIN_RULE = {
+    "en": " Never ask about the document itself (author, lecturer, school, faculty, course code, page numbers or the table of contents).",
+    "vi": " Không hỏi về bản thân tài liệu (tác giả, giảng viên, trường, khoa, mã học phần, số trang hay mục lục).",
+}
+_LEVEL_FIELD = {
+    "en": ' Each item also has "level": one of "remember", "understand" or "apply".',
+    "vi": ' Mỗi câu có thêm trường "level": một trong "remember", "understand" hoặc "apply".',
+}
 _OPTION_PREFIX = re.compile(r"^\s*(?:[A-Da-d]|[1-4])\s*[.):\-]\s+")
 
 
@@ -22,6 +47,7 @@ class GroundedQuizItem:
     correct_index: int
     explanation: str
     source: RetrievedChunk
+    level: str | None = None
 
 
 def _build_quiz_system_prompt(count: int, language: AnswerLanguage) -> str:
@@ -76,6 +102,44 @@ def _clean_option(value: object) -> str:
     return stripped or value.strip()
 
 
+def _verify_quiz_item(entry: object, known: dict[str, RetrievedChunk]) -> GroundedQuizItem:
+    if not isinstance(entry, dict):
+        raise ValueError("Each quiz item must be an object")
+    question = entry.get("question")
+    explanation = entry.get("explanation")
+    chunk_id = entry.get("chunk_id")
+    correct_index = entry.get("correct_index")
+    raw_options = entry.get("options")
+
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("Quiz item missing question text")
+    if not isinstance(explanation, str) or not explanation.strip():
+        raise ValueError("Quiz item missing explanation text")
+    if not isinstance(chunk_id, str) or chunk_id.strip() not in known:
+        raise ValueError("Quiz item referenced an unknown chunk_id")
+    if (
+        isinstance(correct_index, bool)
+        or not isinstance(correct_index, int)
+        or not 0 <= correct_index <= 3
+    ):
+        raise ValueError("correct_index must be an integer between 0 and 3")
+    if not isinstance(raw_options, list) or len(raw_options) != 4:
+        raise ValueError("Each quiz item must provide exactly 4 options")
+
+    options = [_clean_option(opt) for opt in raw_options]
+    if any(not opt for opt in options) or len({opt.casefold() for opt in options}) < 4:
+        raise ValueError("Quiz options must be 4 distinct non-empty choices")
+    level = entry.get("level")
+    return GroundedQuizItem(
+        question=question.strip(),
+        options=options,
+        correct_index=correct_index,
+        explanation=explanation.strip(),
+        source=known[chunk_id.strip()],
+        level=level if level in LEVELS else None,
+    )
+
+
 def _parse_and_verify_quiz(
     raw: str,
     context: list[RetrievedChunk],
@@ -89,48 +153,25 @@ def _parse_and_verify_quiz(
 
     verified: list[GroundedQuizItem] = []
     seen_questions: set[str] = set()
-    for entry in raw_items[:max_count]:
-        if not isinstance(entry, dict):
-            raise ValueError("Each quiz item must be an object")
-        question = entry.get("question")
-        explanation = entry.get("explanation")
-        chunk_id = entry.get("chunk_id")
-        correct_index = entry.get("correct_index")
-        raw_options = entry.get("options")
-
-        if not isinstance(question, str) or not question.strip():
-            raise ValueError("Quiz item missing question text")
-        if not isinstance(explanation, str) or not explanation.strip():
-            raise ValueError("Quiz item missing explanation text")
-        if not isinstance(chunk_id, str) or chunk_id.strip() not in known:
-            raise ValueError("Quiz item referenced an unknown chunk_id")
-        if (
-            isinstance(correct_index, bool)
-            or not isinstance(correct_index, int)
-            or not 0 <= correct_index <= 3
-        ):
-            raise ValueError("correct_index must be an integer between 0 and 3")
-        if not isinstance(raw_options, list) or len(raw_options) != 4:
-            raise ValueError("Each quiz item must provide exactly 4 options")
-
-        options = [_clean_option(opt) for opt in raw_options]
-        if any(not opt for opt in options) or len({opt.casefold() for opt in options}) < 4:
-            raise ValueError("Quiz options must be 4 distinct non-empty choices")
-
-        norm_q = " ".join(question.split()).casefold()
+    rejected = 0
+    for entry in raw_items:
+        if len(verified) >= max_count:
+            break
+        # A bad item is dropped on its own; every kept item still cites a real
+        # CONTEXT chunk, so one invented ID no longer discards a whole round.
+        try:
+            item = _verify_quiz_item(entry, known)
+        except ValueError:
+            rejected += 1
+            continue
+        norm_q = " ".join(item.question.split()).casefold()
         if norm_q in seen_questions:
             continue
         seen_questions.add(norm_q)
-        verified.append(
-            GroundedQuizItem(
-                question=question.strip(),
-                options=options,
-                correct_index=correct_index,
-                explanation=explanation.strip(),
-                source=known[chunk_id.strip()],
-            )
-        )
+        verified.append(item)
 
+    if rejected:
+        logger.info("Dropped %d invalid quiz item(s)", rejected)
     if not verified:
         raise ValueError("No valid grounded quiz items were produced")
     return verified
@@ -143,17 +184,41 @@ def generate_grounded_quiz(
     question_count: int = 5,
     answer_language: AnswerLanguage = "vi",
     topic: str | None = None,
+    avoid_questions: Sequence[str] = (),
+    level: str = "mixed",
 ) -> list[GroundedQuizItem]:
-    """Generate and validate grounded quiz questions with at most 1 format repair."""
+    """Generate and validate grounded quiz questions with at most 1 format repair.
+
+    ``avoid_questions`` lists questions the caller already has, so a new round
+    asks about other facts instead of repeating them."""
     language = validate_answer_language(answer_language)
     if not context:
         raise ValueError("Quiz generation requires non-empty context")
     system_prompt = _build_quiz_system_prompt(question_count, language)
+    lang = "en" if language == "en" else "vi"
+    system_prompt += (
+        " " + _LEVEL_HINTS[lang].get(level, _LEVEL_HINTS[lang]["mixed"])
+        + _LEVEL_FIELD[lang]
+        + _ADMIN_RULE[lang]
+    )
+    avoid = [" ".join(q.split())[:240] for q in avoid_questions if q and q.strip()][
+        -_AVOID_LIMIT:
+    ]
+    if avoid:
+        system_prompt += (
+            " AVOID_QUESTIONS lists questions that already exist: ask about different facts "
+            "and never repeat or paraphrase them."
+            if language == "en"
+            else " AVOID_QUESTIONS là các câu đã có: hãy hỏi về dữ kiện khác, "
+            "không lặp lại hay diễn đạt lại các câu đó."
+        )
     payload: dict[str, object] = {
         "requested_count": question_count,
         "topic": (topic or "").strip() or None,
         "CONTEXT": [chunk.model_dump() for chunk in context],
     }
+    if avoid:
+        payload["AVOID_QUESTIONS"] = avoid
     locations = source_locations(context)
     if locations:
         payload["SOURCE_LOCATIONS"] = locations

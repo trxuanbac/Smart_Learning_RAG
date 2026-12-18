@@ -122,3 +122,48 @@ def test_demo_login_is_strictly_disabled_in_test_and_production() -> None:
         UserRole.LECTURER,
         UserRole.ADMIN,
     ]
+
+
+def test_grounded_quiz_drops_only_the_items_it_cannot_ground() -> None:
+    def entry(question: str, chunk_id: str) -> dict:
+        return {
+            "question": question,
+            "options": ["Một", "Hai", "Ba", "Bốn"],
+            "correct_index": 1,
+            "explanation": "Theo giáo trình.",
+            "chunk_id": chunk_id,
+        }
+
+    reply = json.dumps(
+        {"items": [entry("Câu một?", "dhcp-p18"), entry("Câu bịa?", "invented-id"), entry("Câu hai?", "dhcp-p18")]}
+    )
+    provider = FakeQuizProvider([reply])
+    items = generate_grounded_quiz(provider, [_chunk()], question_count=5)
+    assert [item.question for item in items] == ["Câu một?", "Câu hai?"]
+    assert provider.calls == 1
+
+
+def test_avoid_questions_reach_the_model() -> None:
+    class Recording(FakeQuizProvider):
+        def generate(self, system_prompt: str, user_prompt: str) -> str:
+            self.prompts = (system_prompt, json.loads(user_prompt))
+            return super().generate(system_prompt, user_prompt)
+
+    reply = json.dumps(
+        {
+            "items": [
+                {
+                    "question": "Câu mới?",
+                    "options": ["Một", "Hai", "Ba", "Bốn"],
+                    "correct_index": 0,
+                    "explanation": "Theo giáo trình.",
+                    "chunk_id": "dhcp-p18",
+                }
+            ]
+        }
+    )
+    provider = Recording([reply])
+    generate_grounded_quiz(provider, [_chunk()], question_count=3, avoid_questions=["Câu   cũ?", " "])
+    system, payload = provider.prompts
+    assert payload["AVOID_QUESTIONS"] == ["Câu cũ?"]
+    assert "AVOID_QUESTIONS" in system

@@ -183,11 +183,15 @@ for (const width of [1440, 390]) {
       dashboard.getByRole("heading", { name: /^Xin chào/ }),
     ).toBeVisible();
     await expect(
-      dashboard.getByRole("link", { name: /Tài liệu truy cập được/ }),
-    ).toContainText("48");
+      dashboard.getByRole("link", { name: "48 tài liệu", exact: true }),
+    ).toBeVisible();
     await expect(
-      dashboard.getByRole("link", { name: /Hội thoại của bạn/ }),
-    ).toContainText("23");
+      dashboard.getByRole("link", { name: "23 hội thoại", exact: true }),
+    ).toBeVisible();
+    // Học tiếp: the latest conversation opens where it left off.
+    await expect(
+      dashboard.getByRole("link", { name: /Ôn tập cấu hình mạng/ }),
+    ).toHaveAttribute("href", "/student/conversations/earlier-question");
     const recent = dashboard.getByRole("region", { name: "Tài liệu gần đây" });
     await expect(recent.getByText("Sẵn sàng", { exact: true })).toBeVisible();
     await expect(recent.getByText("Đang xử lý", { exact: true })).toBeVisible();
@@ -267,9 +271,10 @@ for (const width of [1440, 390]) {
 test("lecturer home starts the role-scoped question form", async ({ page }) => {
   await setupDashboard(page, "LECTURER");
   await page.goto("/lecturer");
-  await page
-    .getByRole("link", { name: "Bắt đầu hỏi đáp", exact: true })
-    .click();
+  await expect(
+    page.getByRole("heading", { name: "Cần chú ý", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Hỏi mới", exact: true }).click();
   await expect(page).toHaveURL(/\/lecturer\/ask$/);
   await expect(
     page.getByRole("heading", { name: "Hội thoại mới", exact: true }),

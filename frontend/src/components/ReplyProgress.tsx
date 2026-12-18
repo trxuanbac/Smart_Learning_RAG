@@ -1,11 +1,22 @@
 import { Check } from "lucide-react";
+import type { ComponentType } from "react";
 import type { ChatStage } from "../api/chatStream";
+import {
+  AnswerIcon,
+  HourglassIcon,
+  HybridSearchIcon,
+  VerifyIcon,
+} from "./icons/TopicIcons";
 
-const steps: { stage: ChatStage; label: string }[] = [
-  { stage: "retrieving", label: "Tìm nguồn" },
-  { stage: "generating", label: "Viết câu trả lời" },
-  { stage: "validating", label: "Kiểm chứng trích dẫn" },
-  { stage: "saving", label: "Lưu hội thoại" },
+const steps: {
+  stage: ChatStage;
+  label: string;
+  icon: ComponentType<{ size?: number; live?: boolean }>;
+}[] = [
+  { stage: "retrieving", label: "Tìm nguồn", icon: HybridSearchIcon },
+  { stage: "generating", label: "Viết câu trả lời", icon: AnswerIcon },
+  { stage: "validating", label: "Kiểm chứng trích dẫn", icon: VerifyIcon },
+  { stage: "saving", label: "Lưu hội thoại", icon: HourglassIcon },
 ];
 
 /**
@@ -29,7 +40,10 @@ export function ReplyProgress({ stage }: { stage?: ChatStage }) {
             <span className="reply-progress-marker">
               {state === "done" && <Check size={11} strokeWidth={3} />}
             </span>
-            <span className="reply-progress-label">{step.label}</span>
+            <span className="reply-progress-label">
+              <step.icon size={14} live={state === "active"} />
+              {step.label}
+            </span>
           </li>
         );
       })}
