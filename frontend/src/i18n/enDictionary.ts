@@ -1002,6 +1002,12 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đang tải góc ôn tập…": "Loading study corner…",
   "Đang mở bộ ôn tập…": "Opening the study set…",
   "Câu hỏi ôn tập": "Review question",
+  "Danh sách môn học": "Subject list",
+  "Tìm mã hoặc tên môn": "Search code or name",
+  "Tìm môn học": "Search subjects",
+  "Không có môn học khớp": "No matching subjects",
+  "Thử tìm theo mã môn hoặc một phần tên môn.":
+    "Try a subject code or part of its name.",
   "Phím ← → để chuyển thẻ, Space để lật.":
     "Use ← → to move between cards and Space to flip.",
   "Tiến độ của bạn": "Your progress",
@@ -1536,6 +1542,7 @@ const VI_TO_EN_PATTERNS: Array<
   [RegExp, string | ((...args: string[]) => string)]
 > = [
   // Specific patterns first so generic Xóa/Tải/Cập nhật rules don't half-translate.
+  [/^(\d+) bộ ôn tập chưa làm$/u, "$1 study sets to do"],
   // Student notebook home
   [/^Chào (.+),$/u, "Hi $1,"],
   [/^(\d+) việc$/u, "$1 things"],

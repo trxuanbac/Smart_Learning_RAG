@@ -4,7 +4,9 @@ import {
   BookOpen,
   ArrowRight,
   CheckCircle2,
+  ListChecks,
   Lock,
+  Search,
   UserCheck,
   UserPlus,
   Users,
@@ -12,18 +14,30 @@ import {
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import { conversationApi } from "../api/conversationApi";
+import { studySetApi } from "../api/learningApi";
 import type { SubjectMembership } from "../types/domain";
 import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../contexts/AuthContext";
 import { roleHome } from "../utils/roles";
 import { PageHeader } from "../components/PageHeader";
 import { Button, buttonClass } from "../components/ui/Button";
-import { Loading, EmptyState, ErrorNotice } from "../components/ui/Feedback";
+import { EmptyState, ErrorNotice } from "../components/ui/Feedback";
+import { pendingSets } from "../utils/studentTasks";
+import "./subjects.css";
+
+/** Each subject keeps one cover colour, picked from its code. */
+const TONES = 5;
+function toneOf(code: string) {
+  let hash = 0;
+  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % TONES;
+}
 
 export function SubjectsPage() {
   const [params, setParams] = useSearchParams();
   const majorId = params.get("major_id") || "";
   const [viewFilter, setViewFilter] = useState<"all" | "mine">("all");
+  const [query, setQuery] = useState("");
   const [pending, setPending] = useState("");
   const [enrollPending, setEnrollPending] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +59,21 @@ export function SubjectsPage() {
     [majorId],
   );
 
+  // Students see how many shared sets wait in each subject.
+  const studySets = useAsync(
+    () =>
+      role === "STUDENT"
+        ? studySetApi.list().catch(() => [])
+        : Promise.resolve([]),
+    [role],
+  );
+  const openSets = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const set of pendingSets(studySets.data ?? []))
+      counts.set(set.subject_id, (counts.get(set.subject_id) ?? 0) + 1);
+    return counts;
+  }, [studySets.data]);
+
   const membershipBySubject = useMemo(() => {
     const map = new Map<string, SubjectMembership>();
     for (const item of memberships.data ?? []) {
@@ -62,13 +91,21 @@ export function SubjectsPage() {
   }, [subjects.data, membershipBySubject, role]);
 
   const displayedSubjects = useMemo(() => {
-    const list = subjects.data ?? [];
-    if (viewFilter !== "mine") return list;
-    return list.filter((subject) => {
-      const m = membershipBySubject.get(subject.id);
-      return role === "LECTURER" ? !!m?.is_assigned_lecturer : !!m?.enrolled;
+    const needle = query.trim().toLocaleLowerCase("vi");
+    return (subjects.data ?? []).filter((subject) => {
+      if (viewFilter === "mine") {
+        const m = membershipBySubject.get(subject.id);
+        if (!(role === "LECTURER" ? m?.is_assigned_lecturer : m?.enrolled))
+          return false;
+      }
+      return (
+        !needle ||
+        `${subject.code} ${subject.name}`
+          .toLocaleLowerCase("vi")
+          .includes(needle)
+      );
     });
-  }, [subjects.data, viewFilter, membershipBySubject, role]);
+  }, [subjects.data, viewFilter, membershipBySubject, role, query]);
 
   async function ask(id: string, name: string) {
     setPending(id);
@@ -189,6 +226,16 @@ export function SubjectsPage() {
               </button>
             </div>
           )}
+          <div className="subject-search" role="search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Tìm mã hoặc tên môn"
+              aria-label="Tìm môn học"
+            />
+          </div>
         </div>
         <span className="muted text-sm">
           {displayedSubjects.length} môn học
@@ -197,13 +244,21 @@ export function SubjectsPage() {
       {majors.error && (
         <ErrorNotice message={majors.error} retry={majors.reload} />
       )}
-      <section className="panel">
-        {subjects.loading ? (
-          <Loading />
-        ) : subjects.error ? (
-          <ErrorNotice message={subjects.error} retry={subjects.reload} />
-        ) : displayedSubjects.length ? (
-          displayedSubjects.map((subject) => {
+      {subjects.loading && !subjects.data ? (
+        <ul className="subject-grid" aria-hidden="true">
+          {[0, 1, 2].map((index) => (
+            <li key={index} className="subject-card subject-card-ghost">
+              <span className="skeleton subject-ghost-band" />
+              <span className="skeleton skeleton-line" />
+              <span className="skeleton skeleton-line short" />
+            </li>
+          ))}
+        </ul>
+      ) : subjects.error ? (
+        <ErrorNotice message={subjects.error} retry={subjects.reload} />
+      ) : displayedSubjects.length ? (
+        <ul className="subject-grid" aria-label="Danh sách môn học">
+          {displayedSubjects.map((subject) => {
             const membership = membershipBySubject.get(subject.id);
             const restricted = membership?.restricted ?? false;
             const enrolled = membership?.enrolled ?? false;
@@ -211,175 +266,189 @@ export function SubjectsPage() {
               membership?.is_assigned_lecturer ?? false;
             const canAccess = membership?.can_access_content ?? true;
             const lecturers = membership?.lecturers ?? [];
+            const students = membership?.student_count ?? 0;
+            const closed =
+              !enrolled &&
+              restricted &&
+              membership?.allow_self_enroll === false;
+            const waiting = openSets.get(subject.id) ?? 0;
+            const majorName =
+              majors.data?.find((major) => major.id === subject.major_id)
+                ?.name ?? "Ngành học";
 
             return (
-              <article className="subject-row" key={subject.id}>
-                <div className="subject-icon">
-                  <BookOpen size={20} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="eyebrow">{subject.code}</p>
-                    {isAssignedLecturer && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
-                        <UserCheck size={12} />
-                        Giảng viên phụ trách
-                      </span>
-                    )}
-                    {role === "STUDENT" && enrolled && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                        <CheckCircle2 size={12} />
+              <li key={subject.id}>
+                <article
+                  className="subject-card"
+                  data-tone={toneOf(subject.code)}
+                >
+                  <header className="subject-band">
+                    <span className="subject-code">{subject.code}</span>
+                    {role === "STUDENT" && enrolled ? (
+                      <span className="subject-status" data-kind="enrolled">
+                        <CheckCircle2 size={12} aria-hidden="true" />
                         Đã đăng ký
                       </span>
-                    )}
-                    {restricted ? (
+                    ) : restricted ? (
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                          canAccess
-                            ? "bg-[var(--surface-muted)] text-[var(--ink-muted)]"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                        }`}
+                        className="subject-status"
+                        data-kind={canAccess ? "class" : "locked"}
                       >
-                        <Lock size={11} />
+                        <Lock size={11} aria-hidden="true" />
                         {canAccess ? "Lớp học phần" : "Yêu cầu đăng ký lớp"}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)]">
-                        Môn mở
+                      <span className="subject-status">Môn mở</span>
+                    )}
+                    <BookOpen
+                      className="subject-glyph"
+                      size={22}
+                      aria-hidden="true"
+                    />
+                  </header>
+                  <div className="subject-body">
+                    {isAssignedLecturer && (
+                      <span className="subject-status" data-kind="lead">
+                        <UserCheck size={12} aria-hidden="true" />
+                        Giảng viên phụ trách
                       </span>
                     )}
+                    <h3>{subject.name}</h3>
+                    <p className="subject-major">{majorName}</p>
+                    {subject.description && (
+                      <p className="subject-desc">{subject.description}</p>
+                    )}
+                    {(lecturers.length > 0 || students > 0 || waiting > 0) && (
+                      <ul className="subject-meta">
+                        {lecturers.length > 0 && (
+                          <li>
+                            <UserCheck size={13} aria-hidden="true" />
+                            <strong>
+                              {lecturers.map((l) => l.full_name).join(", ")}
+                            </strong>
+                          </li>
+                        )}
+                        {students > 0 && (
+                          <li>
+                            <Users size={13} aria-hidden="true" />
+                            {`${students} sinh viên đăng ký`}
+                          </li>
+                        )}
+                        {waiting > 0 && (
+                          <li data-open>
+                            <ListChecks size={13} aria-hidden="true" />
+                            <Link to={`${base}/study`}>
+                              {`${waiting} bộ ôn tập chưa làm`}
+                            </Link>
+                          </li>
+                        )}
+                      </ul>
+                    )}
                   </div>
-                  <h3 className="mt-1">{subject.name}</h3>
-                  <p className="muted text-xs mt-1.5">
-                    {majors.data?.find((major) => major.id === subject.major_id)
-                      ?.name ?? "Ngành học"}
-                    {subject.description && ` · ${subject.description}`}
-                  </p>
-                  {(lecturers.length > 0 ||
-                    (membership?.student_count ?? 0) > 0) && (
-                    <p className="muted text-xs mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      {lecturers.length > 0 && (
-                        <span>
-                          GV:{" "}
-                          <strong className="font-medium text-[var(--ink)]">
-                            {lecturers.map((l) => l.full_name).join(", ")}
-                          </strong>
-                        </span>
-                      )}
-                      {(membership?.student_count ?? 0) > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <Users size={12} />
-                          {membership?.student_count} sinh viên đăng ký
-                        </span>
-                      )}
-                    </p>
-                  )}
-                </div>
-                <div className="row-actions">
-                  {role === "STUDENT" && (
+                  <footer className="subject-actions">
                     <Button
-                      // One filled button per row: enrolling leads only when
-                      // the subject cannot be asked about without it.
-                      variant={
-                        enrolled ? "ghost" : canAccess ? "outline" : "primary"
-                      }
-                      disabled={
-                        enrollPending === subject.id ||
-                        (!enrolled &&
-                          restricted &&
-                          membership?.allow_self_enroll === false)
-                      }
-                      onClick={() =>
-                        void toggleEnrollment(subject.id, enrolled)
-                      }
+                      variant={canAccess ? "primary" : "outline"}
+                      onClick={() => void ask(subject.id, subject.name)}
+                      disabled={!!pending || !canAccess}
                       title={
-                        !enrolled &&
-                        restricted &&
-                        membership?.allow_self_enroll === false
-                          ? "Lớp học phần đã đóng tự đăng ký"
+                        !canAccess
+                          ? "Đăng ký học phần hoặc liên hệ giảng viên để mở hỏi đáp môn học này"
                           : undefined
                       }
                     >
-                      {enrolled ? (
-                        <>
-                          <CheckCircle2 size={14} />
-                          {enrollPending === subject.id
-                            ? "Đang hủy…"
-                            : "Hủy đăng ký"}
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus size={14} />
-                          {enrollPending === subject.id
-                            ? "Đang đăng ký…"
-                            : restricted &&
-                                membership?.allow_self_enroll === false
-                              ? "Đóng tự ĐK"
-                              : "Đăng ký học phần"}
-                        </>
-                      )}
+                      {pending === subject.id
+                        ? "Đang tạo…"
+                        : !canAccess
+                          ? "Cần đăng ký"
+                          : "Hỏi đáp"}
+                      <ArrowRight size={15} aria-hidden="true" />
                     </Button>
-                  )}
-                  {role === "LECTURER" && isAssignedLecturer && (
-                    <Button
-                      variant="outline"
-                      disabled={enrollPending === subject.id}
-                      onClick={() =>
-                        void toggleLecturerSelfEnroll(
-                          subject.id,
-                          membership?.allow_self_enroll ?? true,
-                        )
-                      }
+                    <Link
+                      to={`${base}/documents?subject_id=${subject.id}`}
+                      className={buttonClass("outline")}
                     >
-                      {membership?.allow_self_enroll === false
-                        ? "Mở tự ĐK"
-                        : "Khóa tự ĐK"}
-                    </Button>
-                  )}
-                  <Link
-                    to={`${base}/documents?subject_id=${subject.id}`}
-                    className={buttonClass("outline")}
-                  >
-                    Tài liệu
-                  </Link>
-                  <Button
-                    onClick={() => void ask(subject.id, subject.name)}
-                    disabled={!!pending || !canAccess}
-                    title={
-                      !canAccess
-                        ? "Đăng ký học phần hoặc liên hệ giảng viên để mở hỏi đáp môn học này"
-                        : undefined
-                    }
-                  >
-                    {pending === subject.id
-                      ? "Đang tạo…"
-                      : !canAccess
-                        ? "Cần đăng ký"
-                        : "Hỏi đáp"}
-                    <ArrowRight size={15} />
-                  </Button>
-                </div>
-              </article>
+                      Tài liệu
+                    </Link>
+                    {role === "STUDENT" && (
+                      <Button
+                        className="subject-enroll"
+                        // The filled button is enrolling only when the
+                        // subject cannot be asked about without it.
+                        variant={
+                          enrolled ? "ghost" : canAccess ? "outline" : "primary"
+                        }
+                        disabled={enrollPending === subject.id || closed}
+                        onClick={() =>
+                          void toggleEnrollment(subject.id, enrolled)
+                        }
+                        title={
+                          closed ? "Lớp học phần đã đóng tự đăng ký" : undefined
+                        }
+                      >
+                        {enrolled ? (
+                          enrollPending === subject.id ? (
+                            "Đang hủy…"
+                          ) : (
+                            "Hủy đăng ký"
+                          )
+                        ) : (
+                          <>
+                            <UserPlus size={14} aria-hidden="true" />
+                            {enrollPending === subject.id
+                              ? "Đang đăng ký…"
+                              : closed
+                                ? "Đóng tự ĐK"
+                                : "Đăng ký học phần"}
+                          </>
+                        )}
+                      </Button>
+                    )}
+                    {role === "LECTURER" && isAssignedLecturer && (
+                      <Button
+                        className="subject-enroll"
+                        variant="outline"
+                        disabled={enrollPending === subject.id}
+                        onClick={() =>
+                          void toggleLecturerSelfEnroll(
+                            subject.id,
+                            membership?.allow_self_enroll ?? true,
+                          )
+                        }
+                      >
+                        {membership?.allow_self_enroll === false
+                          ? "Mở tự ĐK"
+                          : "Khóa tự ĐK"}
+                      </Button>
+                    )}
+                  </footer>
+                </article>
+              </li>
             );
-          })
-        ) : (
+          })}
+        </ul>
+      ) : (
+        <section className="panel">
           <EmptyState
             art="documents"
             title={
-              viewFilter === "mine"
-                ? role === "LECTURER"
-                  ? "Chưa có môn phụ trách"
-                  : "Chưa đăng ký môn học nào"
-                : "Chưa có môn học"
+              query.trim()
+                ? "Không có môn học khớp"
+                : viewFilter === "mine"
+                  ? role === "LECTURER"
+                    ? "Chưa có môn phụ trách"
+                    : "Chưa đăng ký môn học nào"
+                  : "Chưa có môn học"
             }
             description={
-              viewFilter === "mine"
-                ? "Chuyển sang tab Tất cả để khám phá và đăng ký các học phần trong ngành."
-                : "Chọn ngành học khác hoặc đợi quản trị viên bổ sung danh mục."
+              query.trim()
+                ? "Thử tìm theo mã môn hoặc một phần tên môn."
+                : viewFilter === "mine"
+                  ? "Chuyển sang tab Tất cả để khám phá và đăng ký các học phần trong ngành."
+                  : "Chọn ngành học khác hoặc đợi quản trị viên bổ sung danh mục."
             }
           />
-        )}
-      </section>
+        </section>
+      )}
     </>
   );
 }
