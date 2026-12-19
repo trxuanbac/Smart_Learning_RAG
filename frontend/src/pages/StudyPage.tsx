@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
 import {
   studySetApi,
   type StudyAnswer,
+  type StudyAttempt,
   type StudyItem,
   type StudyProgress,
   type StudySet,
@@ -19,6 +20,7 @@ import { useAsync } from "../hooks/useAsync";
 import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import {
+  DashboardSkeleton,
   EmptyState,
   ErrorNotice,
   SkeletonRows,
@@ -29,9 +31,18 @@ import { formatDate } from "../utils/format";
 import { sourceLocation } from "../utils/documentFormat";
 import { clock, dueLabel } from "../utils/studyTiming";
 import { pushToast } from "../utils/toastStore";
+import { Stat } from "../components/learning/LecturerHome";
+import { isDone } from "../utils/studentTasks";
 import "../components/learning/learning.css";
+import "../components/learning/lecturer-home.css";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
+
+/** Start a newly opened view at its top instead of mid-way down. */
+function toTop() {
+  if (navigator.userAgent.includes("jsdom")) return;
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 
 interface Round {
   title: string;
@@ -65,12 +76,36 @@ export function StudyPage() {
     () => (requested ? studySetApi.get(requested) : Promise.resolve(null)),
     [requested],
   );
+  // ?review=1 (from the home page) opens the questions due today directly.
+  const reviewing = params.get("review") === "1";
+  const dueQueue = data.data?.[1].review_queue ?? [];
+  const reviewRound: Round | null =
+    reviewing && dueQueue.length
+      ? {
+          title: "Ôn lại câu đã sai",
+          items: dueQueue.map((entry) => entry.item),
+          reviewSets: dueQueue.map((entry) => entry.study_set_id),
+        }
+      : null;
   const activeRound: Round | null =
-    round ?? (opening.data?.items ? roundOf(opening.data) : null);
+    round ??
+    (opening.data?.items ? roundOf(opening.data) : null) ??
+    reviewRound;
+
+  // Opening or leaving a round swaps the whole view: start it at the top.
+  const inRound = Boolean(activeRound);
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    toTop();
+  }, [inRound]);
 
   function close() {
     setRound(null);
-    if (requested) setParams({});
+    if (requested || reviewing) setParams({});
     data.reload();
   }
 
@@ -78,6 +113,16 @@ export function StudyPage() {
     return (
       <div className="study-page">
         <Player round={activeRound} onClose={close} />
+      </div>
+    );
+
+  // A link straight to a set waits for it instead of flashing the list.
+  if (requested && opening.loading && !opening.data)
+    return (
+      <div className="study-page">
+        <section className="player">
+          <SkeletonRows rows={5} label="Đang mở bộ ôn tập…" />
+        </section>
       </div>
     );
 
@@ -92,91 +137,206 @@ export function StudyPage() {
       {opening.error && <ErrorNotice message={opening.error} />}
       {data.error ? (
         <ErrorNotice message={data.error} retry={data.reload} />
-      ) : data.loading || !sets || !progress ? (
-        <SkeletonRows rows={4} label="Đang tải góc ôn tập…" />
+      ) : !sets || !progress ? (
+        // Shaped like the page, so nothing jumps when the data lands; a
+        // reload after a round keeps the old figures on screen meanwhile.
+        <DashboardSkeleton stats={4} label="Đang tải góc ôn tập…" />
       ) : (
-        <div className="study-grid">
-          <section className="class-card" aria-labelledby="progress-title">
-            <h2 id="progress-title" className="class-card-title">
-              Tiến độ của bạn
-            </h2>
-            <dl className="class-stats">
-              <div>
-                <dt>Lượt luyện</dt>
-                <dd>{progress.attempt_count}</dd>
-              </div>
-              <div>
-                <dt>Điểm trung bình</dt>
-                <dd>
-                  {progress.average_percent === null
-                    ? "–"
-                    : `${progress.average_percent}%`}
-                </dd>
-              </div>
-              <div>
-                <dt>Cao nhất</dt>
-                <dd>
-                  {progress.best_percent === null
-                    ? "–"
-                    : `${progress.best_percent}%`}
-                </dd>
-              </div>
-            </dl>
-            <ReviewCallout progress={progress} onStart={setRound} />
-            {progress.recent.length > 0 ? (
-              <ul className="attempt-list">
-                {progress.recent.map((attempt) => {
-                  const score = Math.round(
-                    (attempt.correct_count * 100) / attempt.total_count,
-                  );
-                  return (
-                    <li key={attempt.id}>
-                      <span className="attempt-title">{attempt.title}</span>
-                      <span className="muted text-xs">
-                        {formatDate(attempt.created_at)}
-                        {attempt.late && (
-                          <span className="set-tag" data-overdue>
-                            Nộp muộn
+        <>
+          <dl className="lh-stats" aria-label="Tiến độ của bạn">
+            <Stat
+              label="Lượt luyện"
+              value={progress.attempt_count}
+              note={`${sets.filter(isDone).length}/${sets.length} bộ đã làm`}
+            />
+            <Stat
+              label="Điểm trung bình"
+              value={
+                progress.average_percent === null
+                  ? "–"
+                  : `${progress.average_percent}%`
+              }
+              note="các lượt trắc nghiệm"
+            />
+            <Stat
+              label="Cao nhất"
+              value={
+                progress.best_percent === null
+                  ? "–"
+                  : `${progress.best_percent}%`
+              }
+              note="một lượt tốt nhất"
+            />
+            <Stat
+              label="Câu đã nhớ chắc"
+              value={progress.mastered_count ?? 0}
+              note="đúng bốn lần liên tiếp"
+            />
+          </dl>
+          <ReviewCallout progress={progress} onStart={setRound} />
+          <div className="study-grid">
+            <SetsPanel sets={sets} onStart={setRound} />
+            <aside className="study-side">
+              <section className="class-card" aria-labelledby="progress-title">
+                <h2 id="progress-title" className="class-card-title">
+                  Tiến độ của bạn
+                </h2>
+                {progress.recent.length > 0 ? (
+                  <>
+                    {/* A trend needs two rounds; one bar says nothing. */}
+                    {progress.recent.length > 1 && (
+                      <ScoreTrend attempts={progress.recent} />
+                    )}
+                    <ul className="attempt-list">
+                      {progress.recent.map((attempt) => (
+                        <li key={attempt.id}>
+                          <span className="attempt-title">{attempt.title}</span>
+                          <span className="muted text-xs">
+                            {formatDate(attempt.created_at)}
+                            {attempt.late && (
+                              <span className="set-tag" data-overdue>
+                                Nộp muộn
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                      <span
-                        className="attempt-score"
-                        data-good={score >= 80 || undefined}
-                      >
-                        {attempt.correct_count}/{attempt.total_count}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="muted text-sm">
-                Chưa có lượt luyện nào. Làm một bộ ôn tập hoặc tạo trắc nghiệm
-                trong hội thoại, kết quả sẽ được lưu ở đây.
-              </p>
-            )}
-          </section>
-          <section className="class-card" aria-labelledby="sets-title">
-            <h2 id="sets-title" className="class-card-title">
-              Bộ ôn tập từ giảng viên
-            </h2>
-            {sets.length === 0 ? (
-              <EmptyState
-                title="Chưa có bộ ôn tập"
-                description="Khi giảng viên phát hành bộ ôn tập cho môn bạn học, bộ đó sẽ hiện ở đây."
-              />
-            ) : (
-              <ul className="set-list">
-                {sets.map((set) => (
-                  <SetRow key={set.id} set={set} onStart={setRound} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+                          <span
+                            className="attempt-score"
+                            data-good={scoreOf(attempt) >= 80 || undefined}
+                          >
+                            {attempt.correct_count}/{attempt.total_count}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="muted text-sm">
+                    Chưa có lượt luyện nào. Làm một bộ ôn tập hoặc tạo trắc
+                    nghiệm trong hội thoại, kết quả sẽ được lưu ở đây.
+                  </p>
+                )}
+              </section>
+            </aside>
+          </div>
+        </>
       )}
     </div>
+  );
+}
+
+function scoreOf(attempt: StudyAttempt) {
+  return Math.round(
+    (attempt.correct_count * 100) / Math.max(1, attempt.total_count),
+  );
+}
+
+type SetFilter = "all" | "todo" | "done";
+
+/** Shared sets with a to-do / done filter; sets to do come first. */
+function SetsPanel({
+  sets,
+  onStart,
+}: {
+  sets: StudySet[];
+  onStart: (round: Round) => void;
+}) {
+  const [filter, setFilter] = useState<SetFilter>("all");
+  const done = sets.filter(isDone).length;
+  const counts: Record<SetFilter, number> = {
+    all: sets.length,
+    todo: sets.length - done,
+    done,
+  };
+  const shown = sets
+    .filter((set) =>
+      filter === "all" ? true : filter === "done" ? isDone(set) : !isDone(set),
+    )
+    .sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
+  return (
+    <section className="class-card" aria-labelledby="sets-title">
+      <div className="study-sets-head">
+        <h2 id="sets-title" className="class-card-title">
+          Bộ ôn tập từ giảng viên
+        </h2>
+        {sets.length > 0 && (
+          <div className="segmented" role="group" aria-label="Lọc bộ ôn tập">
+            {(
+              [
+                ["all", "Tất cả"],
+                ["todo", "Chưa làm"],
+                ["done", "Đã làm"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                className={filter === key ? "selected" : ""}
+                onClick={() => setFilter(key)}
+              >
+                {`${label} (${counts[key]})`}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {sets.length === 0 ? (
+        <EmptyState
+          title="Chưa có bộ ôn tập"
+          description="Khi giảng viên phát hành bộ ôn tập cho môn bạn học, bộ đó sẽ hiện ở đây."
+        />
+      ) : shown.length === 0 ? (
+        <p className="muted text-sm">
+          {filter === "todo"
+            ? "Bạn đã làm hết các bộ được giao."
+            : "Bạn chưa làm bộ nào."}
+        </p>
+      ) : (
+        <ul className="set-list" key={filter}>
+          {shown.map((set) => (
+            <SetRow key={set.id} set={set} onStart={onStart} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Score of each recent round, oldest on the left; one series, one colour. */
+function ScoreTrend({ attempts }: { attempts: StudyAttempt[] }) {
+  const rounds = [...attempts].reverse();
+  return (
+    <figure className="day-chart score-trend">
+      <figcaption>
+        <span>Điểm các lượt gần đây</span>
+        <span className="muted">{`${rounds.length} lượt · thang 100%`}</span>
+      </figcaption>
+      <ol
+        className="day-bars"
+        aria-label={`Điểm ${rounds.length} lượt gần nhất`}
+      >
+        {rounds.map((attempt) => {
+          const score = scoreOf(attempt);
+          return (
+            <li
+              key={attempt.id}
+              tabIndex={0}
+              aria-label={`${attempt.title}: ${score}%`}
+            >
+              <span
+                className="day-bar"
+                data-good={score >= 80 || undefined}
+                data-empty={score === 0 || undefined}
+                style={{ height: `${Math.max(score, 3)}%` }}
+              />
+              <span className="day-tip" aria-hidden="true">
+                {`${score}% · ${attempt.title}`}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </figure>
   );
 }
 
@@ -256,6 +416,14 @@ function SetRow({
       <div className="set-main">
         <span className="set-state">
           <VerifyIcon size={14} /> {set.subject_code}
+          {isDone(set) && (
+            <span
+              className="set-best"
+              data-good={(set.my_best_percent ?? 0) >= 80 || undefined}
+            >
+              {`Cao nhất ${set.my_best_percent ?? 0}%`}
+            </span>
+          )}
         </span>
         <strong>{set.title}</strong>
         <span className="muted text-xs">
@@ -287,9 +455,16 @@ function SetRow({
         {error && <ErrorNotice message={error} />}
       </div>
       <div className="set-actions">
-        <Button onClick={() => void start()} disabled={pending}>
-          {pending
-            ? "Đang mở…"
+        {/* The label stays while opening, so the button keeps its width. */}
+        <Button
+          variant={isDone(set) ? "outline" : "primary"}
+          onClick={() => void start()}
+          disabled={pending}
+          aria-busy={pending || undefined}
+          data-pending={pending || undefined}
+        >
+          {isDone(set)
+            ? "Làm lại"
             : set.time_limit_minutes
               ? "Làm bài"
               : "Luyện tập"}
@@ -398,7 +573,6 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
     setNow(Date.now());
   }
 
-  const active = items[card];
   return (
     <section className="player" aria-labelledby="player-title">
       <div className="player-head">
@@ -430,6 +604,13 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
       {mode === "quiz" ? (
         <>
           <div className="player-score" role="status">
+            <span
+              className="player-progress"
+              aria-hidden="true"
+              style={{
+                width: `${(answered / Math.max(1, items.length)) * 100}%`,
+              }}
+            />
             <Confetti fire={finished && correct / items.length >= 0.8} />
             {running ? (
               <strong
@@ -506,29 +687,31 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
                     ))}
                   </div>
                   {shown && (
-                    <p
-                      className="player-explain"
-                      data-good={picked === item.correct_index || undefined}
-                    >
-                      {picked === item.correct_index ? (
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                      ) : (
-                        <XCircle size={15} aria-hidden="true" />
-                      )}
-                      <span>
-                        {!done && "Chưa trả lời. "}
-                        {item.explanation ||
-                          "Xem lại trang nguồn để hiểu rõ hơn."}{" "}
-                        <em>
-                          ({item.source.document_name},{" "}
-                          {sourceLocation(
-                            item.source.document_name,
-                            item.source.page_number,
-                          )}
-                          )
-                        </em>
-                      </span>
-                    </p>
+                    <div className="player-reveal">
+                      <p
+                        className="player-explain"
+                        data-good={picked === item.correct_index || undefined}
+                      >
+                        {picked === item.correct_index ? (
+                          <CheckCircle2 size={15} aria-hidden="true" />
+                        ) : (
+                          <XCircle size={15} aria-hidden="true" />
+                        )}
+                        <span>
+                          {!done && "Chưa trả lời. "}
+                          {item.explanation ||
+                            "Xem lại trang nguồn để hiểu rõ hơn."}{" "}
+                          <em>
+                            ({item.source.document_name},{" "}
+                            {sourceLocation(
+                              item.source.document_name,
+                              item.source.page_number,
+                            )}
+                            )
+                          </em>
+                        </span>
+                      </p>
+                    </div>
                   )}
                 </li>
               );
@@ -536,63 +719,171 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
           </ol>
         </>
       ) : (
-        active && (
-          <div className="flash">
-            <button
-              type="button"
-              className="flash-card"
-              data-flipped={flipped || undefined}
-              aria-label={flipped ? "Xem câu hỏi" : "Lật thẻ để xem đáp án"}
-              onClick={() => setFlipped((value) => !value)}
-            >
-              {flipped ? (
-                <>
-                  <span className="flash-kind">Đáp án</span>
-                  <strong>{active.options[active.correct_index]}</strong>
-                  <span className="text-sm">{active.explanation}</span>
-                  <span className="muted text-xs">
-                    {active.source.document_name} ·{" "}
-                    {sourceLocation(
-                      active.source.document_name,
-                      active.source.page_number,
-                    )}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="flash-kind">
-                    {`Thẻ ${card + 1}/${items.length}`}
-                  </span>
-                  <strong>{active.question}</strong>
-                  <span className="muted text-xs">Bấm để lật thẻ</span>
-                </>
-              )}
-            </button>
-            <div className="flash-nav">
-              <Button
-                variant="outline"
-                disabled={card === 0}
-                onClick={() => {
-                  setCard(card - 1);
-                  setFlipped(false);
-                }}
-              >
-                <ChevronLeft size={15} aria-hidden="true" /> Trước
-              </Button>
-              <Button
-                variant="outline"
-                disabled={card === items.length - 1}
-                onClick={() => {
-                  setCard(card + 1);
-                  setFlipped(false);
-                }}
-              >
-                Sau <ChevronRight size={15} aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
-        )
+        <Flashcards
+          items={items}
+          card={card}
+          flipped={flipped}
+          onCard={setCard}
+          onFlip={setFlipped}
+        />
       )}
     </section>
+  );
+}
+
+/**
+ * Flashcards, one at a time. Both faces sit in one grid cell and the card
+ * turns over in 3D; an invisible copy of every face in the deck sizes the
+ * stage, so turning or moving to another card never moves what is below.
+ */
+function Flashcards({
+  items,
+  card,
+  flipped,
+  onCard,
+  onFlip,
+}: {
+  items: StudyItem[];
+  card: number;
+  flipped: boolean;
+  onCard: (index: number) => void;
+  onFlip: (flipped: boolean) => void;
+}) {
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  // A new card shows its question at once: turning the old one back would
+  // flash the next answer on its reverse side.
+  const [instant, setInstant] = useState(false);
+  const active = items[card];
+  const last = items.length - 1;
+  if (!active) return null;
+
+  function go(index: number) {
+    if (index < 0 || index > last || index === card) return;
+    setDirection(index > card ? "next" : "prev");
+    setInstant(true);
+    onFlip(false);
+    onCard(index);
+  }
+
+  function turn() {
+    setInstant(false);
+    onFlip(!flipped);
+  }
+
+  function keys(event: React.KeyboardEvent) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      go(card + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      go(card - 1);
+    }
+  }
+
+  return (
+    <div className="flash" onKeyDown={keys}>
+      <div className="flash-meta">
+        <span className="flash-count">{`Thẻ ${card + 1}/${items.length}`}</span>
+        <span className="flash-bar" aria-hidden="true">
+          <span style={{ width: `${((card + 1) / items.length) * 100}%` }} />
+        </span>
+      </div>
+      <div className="flash-stage" data-rest={Math.min(2, last - card)}>
+        <div className="flash-sizer" aria-hidden="true">
+          {items.map((item) => (
+            <Fragment key={item.id}>
+              <span className="flash-side">
+                <FlashFront item={item} />
+              </span>
+              <span className="flash-side">
+                <FlashBack item={item} />
+              </span>
+            </Fragment>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="flash-card"
+          data-flipped={flipped || undefined}
+          data-instant={instant || undefined}
+          aria-label={flipped ? "Xem câu hỏi" : "Lật thẻ để xem đáp án"}
+          onClick={turn}
+        >
+          <span
+            className="flash-side flash-front"
+            key={`front-${card}`}
+            data-dir={direction}
+            aria-hidden={flipped || undefined}
+          >
+            <FlashFront item={active} />
+          </span>
+          <span
+            className="flash-side flash-back"
+            key={`back-${card}`}
+            aria-hidden={!flipped || undefined}
+          >
+            <FlashBack item={active} />
+          </span>
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {flipped
+          ? `Đáp án: ${active.options[active.correct_index]}`
+          : `Thẻ ${card + 1}/${items.length}: ${active.question}`}
+      </p>
+      <div className="flash-nav">
+        <Button
+          variant="outline"
+          disabled={card === 0}
+          onClick={() => go(card - 1)}
+        >
+          <ChevronLeft size={15} aria-hidden="true" /> Trước
+        </Button>
+        <Button variant="ghost" onClick={turn}>
+          <RotateCcw size={14} aria-hidden="true" /> Lật thẻ
+        </Button>
+        <Button
+          variant="outline"
+          disabled={card === last}
+          onClick={() => go(card + 1)}
+        >
+          Sau <ChevronRight size={15} aria-hidden="true" />
+        </Button>
+      </div>
+      <p className="flash-hint">Phím ← → để chuyển thẻ, Space để lật.</p>
+    </div>
+  );
+}
+
+function FlashFront({ item }: { item: StudyItem }) {
+  return (
+    <>
+      <span className="flash-kind">Câu hỏi ôn tập</span>
+      <strong className="flash-text">{item.question}</strong>
+      <span className="flash-tip">Bấm để lật thẻ</span>
+    </>
+  );
+}
+
+function FlashBack({ item }: { item: StudyItem }) {
+  return (
+    <>
+      <span className="flash-kind" data-answer>
+        Đáp án
+      </span>
+      <strong className="flash-text">
+        <span className="flash-letter">{LETTERS[item.correct_index]}</span>
+        {item.options[item.correct_index]}
+      </strong>
+      {item.explanation && (
+        <span className="flash-explain">{item.explanation}</span>
+      )}
+      <span className="flash-tip">
+        {`${item.source.document_name} · ${sourceLocation(
+          item.source.document_name,
+          item.source.page_number,
+        )}`}
+      </span>
+    </>
   );
 }

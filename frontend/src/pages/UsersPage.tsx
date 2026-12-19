@@ -12,7 +12,7 @@ import {
   useCollectionPage,
   useDebouncedValue,
 } from "../hooks/useCollectionPage";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { PaginationControls } from "../components/PaginationControls";
 import type { User, UserRole } from "../types/domain";
 import { roleLabel } from "../utils/roles";
@@ -29,12 +29,19 @@ interface Change {
 export function UsersPage() {
   const { currentUser, refreshUser } = useAuth();
   const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState<UserRole | "">("");
+  const [status, setStatus] = useState<"" | "active" | "locked">("");
   const [change, setChange] = useState<Change | null>(null);
   const q = useDebouncedValue(search.trim(), 350);
-  const navigate = useNavigate();
   const users = useCollectionPage(
-    `admin-users:${currentUser?.id}:${q}`,
-    (options) => userApi.listPage({ ...options, q: q || undefined }),
+    `admin-users:${currentUser?.id}:${q}:${roleFilter}:${status}`,
+    (options) =>
+      userApi.listPage({
+        ...options,
+        q: q || undefined,
+        role: roleFilter || undefined,
+        is_active: status ? String(status === "active") : undefined,
+      }),
   );
   const visible = users.data?.items;
   async function confirm() {
@@ -51,18 +58,54 @@ export function UsersPage() {
         title="Người dùng"
         description="Quản lý vai trò và trạng thái tài khoản. Tài khoản đăng ký công khai luôn là sinh viên."
       />
-      <div className="toolbar">
-        <Search size={17} className="muted" />
-        <label className="sr-only" htmlFor="user-search">
-          Tìm người dùng
+      <div className="toolbar users-toolbar">
+        <div className="segmented" role="group" aria-label="Lọc theo vai trò">
+          {(
+            [
+              ["", "Tất cả"],
+              ["STUDENT", "Sinh viên"],
+              ["LECTURER", "Giảng viên"],
+              ["ADMIN", "Quản trị viên"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value || "all"}
+              type="button"
+              aria-pressed={roleFilter === value}
+              className={roleFilter === value ? "selected" : ""}
+              onClick={() => setRoleFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="users-search">
+          <Search size={17} className="muted" aria-hidden="true" />
+          <label className="sr-only" htmlFor="user-search">
+            Tìm người dùng
+          </label>
+          <input
+            id="user-search"
+            className="search-input"
+            placeholder="Tìm theo họ tên hoặc email…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <label className="sr-only" htmlFor="user-status">
+          Trạng thái tài khoản
         </label>
-        <input
-          id="user-search"
-          className="search-input"
-          placeholder="Tìm theo họ tên hoặc email…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <select
+          id="user-status"
+          value={status}
+          onChange={(event) =>
+            setStatus(event.target.value as "" | "active" | "locked")
+          }
+        >
+          <option value="">Mọi trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="locked">Đã khóa</option>
+        </select>
         <span className="muted text-sm">
           {users.data?.total ?? "—"} tài khoản
         </span>
@@ -84,7 +127,8 @@ export function UsersPage() {
                   <th>Vai trò</th>
                   <th>Trạng thái</th>
                   <th>Ngày tạo</th>
-                  <th className="text-right">Thao tác</th>
+                  <th>Tài liệu đã tải lên</th>
+                  <th className="text-right">Tài khoản</th>
                 </tr>
               </thead>
               <tbody>
@@ -133,29 +177,25 @@ export function UsersPage() {
                       {formatDate(user.created_at)}
                     </td>
                     <td>
-                      <div className="row-actions justify-end">
-                        <Button
-                          variant="ghost"
+                      {/* Opens the document library filtered to this
+                          person's uploads: shared ones, or private ones. */}
+                      <div className="user-docs">
+                        <Link
+                          to={`/admin/documents?tab=shared&uploader_id=${encodeURIComponent(user.id)}`}
                           aria-label={`Xem tài liệu dùng chung của ${user.full_name}`}
-                          onClick={() =>
-                            navigate(
-                              `/admin/documents?tab=shared&uploader_id=${encodeURIComponent(user.id)}`,
-                            )
-                          }
                         >
-                          <Files size={15} /> Dùng chung
-                        </Button>
-                        <Button
-                          variant="ghost"
+                          <Files size={14} aria-hidden="true" /> Dùng chung
+                        </Link>
+                        <Link
+                          to={`/admin/documents?tab=private&uploader_id=${encodeURIComponent(user.id)}`}
                           aria-label={`Xem tài liệu riêng tư của ${user.full_name}`}
-                          onClick={() =>
-                            navigate(
-                              `/admin/documents?tab=private&uploader_id=${encodeURIComponent(user.id)}`,
-                            )
-                          }
                         >
-                          <FolderLock size={15} /> Riêng tư
-                        </Button>
+                          <FolderLock size={14} aria-hidden="true" /> Riêng tư
+                        </Link>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="row-actions justify-end">
                         <Button
                           variant={user.is_active ? "ghost" : "outline"}
                           onClick={() =>
@@ -180,7 +220,7 @@ export function UsersPage() {
           <EmptyState
             art="search"
             title="Không có tài khoản phù hợp"
-            description="Thử thay đổi từ khóa tìm kiếm."
+            description="Thử đổi từ khóa, vai trò hoặc trạng thái."
           />
         )}
         <PaginationControls

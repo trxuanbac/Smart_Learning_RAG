@@ -6,6 +6,7 @@ import {
   BarChart3,
   Eye,
   EyeOff,
+  ListChecks,
   PenLine,
   Pin,
   Plus,
@@ -202,7 +203,12 @@ function InsightsBody({ data }: { data: SubjectInsights }) {
         </div>
       </dl>
       <DailyChart points={data.daily_questions} />
-      <div className="class-two">
+      {/* Without keywords the topics note shrinks to one line under the
+          pages, instead of leaving half the card empty. */}
+      <div
+        className="class-two"
+        data-single={!data.keywords.length || undefined}
+      >
         <div>
           <h3 className="class-sub">
             <CitationIcon size={16} /> Trang được trích nhiều nhất
@@ -235,7 +241,7 @@ function InsightsBody({ data }: { data: SubjectInsights }) {
             </p>
           )}
         </div>
-        <div>
+        <div className="class-topics">
           <h3 className="class-sub">Chủ đề lớp hay hỏi</h3>
           {data.keywords.length ? (
             <ul className="keyword-cloud">
@@ -548,28 +554,16 @@ function StudySetManager({
                 </span>
               </div>
               <div className="set-actions">
+                {set.published && (
+                  <Link
+                    className={buttonClass("outline")}
+                    to={`/lecturer/study-sets/${set.id}/results`}
+                  >
+                    <BarChart3 size={14} aria-hidden="true" /> Kết quả
+                  </Link>
+                )}
                 <Button
-                  variant="ghost"
-                  aria-expanded={openId === set.id}
-                  onClick={() => setOpenId(openId === set.id ? "" : set.id)}
-                >
-                  {openId === set.id ? "Đóng" : "Xem câu hỏi"}
-                </Button>
-                <Link
-                  className={buttonClass("ghost")}
-                  to={`/lecturer/study-sets/${set.id}`}
-                >
-                  <PenLine size={14} aria-hidden="true" /> Sửa
-                </Link>
-                <Link
-                  className={buttonClass("ghost")}
-                  to={`/lecturer/study-sets/${set.id}/results`}
-                >
-                  <BarChart3 size={14} aria-hidden="true" /> Kết quả
-                </Link>
-                <StudySetExportMenu set={set} />
-                <Button
-                  variant="outline"
+                  variant={set.published ? "ghost" : "primary"}
                   disabled={busy === set.id}
                   onClick={() => void togglePublish(set)}
                 >
@@ -583,14 +577,37 @@ function StudySetManager({
                     </>
                   )}
                 </Button>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Xóa ${set.title}`}
-                  onClick={() => setDeleting(set)}
-                >
-                  <Trash2 size={15} />
-                </button>
+                {/* Secondary actions: icons with a tooltip, one row. */}
+                <span className="set-tools">
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-expanded={openId === set.id}
+                    aria-label={openId === set.id ? "Đóng" : "Xem câu hỏi"}
+                    title={openId === set.id ? "Đóng" : "Xem câu hỏi"}
+                    onClick={() => setOpenId(openId === set.id ? "" : set.id)}
+                  >
+                    <ListChecks size={15} aria-hidden="true" />
+                  </button>
+                  <Link
+                    className="icon-button"
+                    to={`/lecturer/study-sets/${set.id}`}
+                    aria-label="Sửa"
+                    title="Sửa"
+                  >
+                    <PenLine size={15} aria-hidden="true" />
+                  </Link>
+                  <StudySetExportMenu set={set} compact />
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`Xóa ${set.title}`}
+                    title="Xóa"
+                    onClick={() => setDeleting(set)}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </span>
               </div>
               {openId === set.id && (
                 <div className="set-preview">

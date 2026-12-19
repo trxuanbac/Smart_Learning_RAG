@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw, TriangleAlert } from "lucide-react";
 import { documentApi } from "../../api/documentApi";
-import { adminInsightsApi, percent } from "../../api/learningApi";
+import { percent, type SubjectUsage } from "../../api/learningApi";
 import { useAsync } from "../../hooks/useAsync";
 import { pushToast } from "../../utils/toastStore";
 import { Button } from "../ui/Button";
@@ -96,8 +96,17 @@ export function FailedDocumentsAlert({
 }
 
 /** Per-subject activity so administrators see where the system is used. */
-export function SubjectUsagePanel() {
-  const usage = useAsync(() => adminInsightsApi.usage());
+export function SubjectUsagePanel({
+  usage,
+}: {
+  /** Loaded by the page, which also reads it for the attention list. */
+  usage: {
+    data: SubjectUsage[] | null | undefined;
+    error: string;
+    loading: boolean;
+    reload: () => void;
+  };
+}) {
   const rows = [...(usage.data ?? [])].sort(
     (a, b) =>
       b.question_count - a.question_count ||
@@ -105,7 +114,10 @@ export function SubjectUsagePanel() {
   );
   const busiest = Math.max(1, ...rows.map((row) => row.question_count));
   return (
-    <section className="usage-panel" aria-labelledby="usage-title">
+    <section
+      className="class-card lh-panel usage-panel"
+      aria-labelledby="usage-title"
+    >
       <div className="dashboard-section-heading">
         <div>
           <h2 id="usage-title">Mức sử dụng theo môn</h2>

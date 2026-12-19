@@ -43,7 +43,7 @@ it("gives lecturers a teaching home, not a study desk", async () => {
   );
 });
 
-it("starts a new question from the home action instead of opening history", async () => {
+it("gives students a study home whose main action asks the textbook", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => Response.json([])),
@@ -53,46 +53,16 @@ it("starts a new question from the home action instead of opening history", asyn
       <Routes>
         <Route path="/student" element={<DashboardPage />} />
         <Route path="/student/ask" element={<h1>Chọn nguồn hỏi đáp</h1>} />
-        <Route path="/student/conversations" element={<h1>Lịch sử</h1>} />
       </Routes>
     </MemoryRouter>,
   );
-  await userEvent.click(screen.getByRole("link", { name: "Bắt đầu hỏi đáp" }));
+  for (const name of ["Hôm nay", "Bộ ôn tập được giao", "Học tiếp"])
+    expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Cần chú ý" })).toBeNull();
+  await userEvent.click(screen.getByRole("link", { name: "Hỏi giáo trình" }));
   expect(
     screen.getByRole("heading", { name: "Chọn nguồn hỏi đáp" }),
   ).toBeInTheDocument();
-});
-
-it("shows server totals while fetching only recent documents and three conversation rows", async () => {
-  const calls: string[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      calls.push(url);
-      if (url.includes("/documents"))
-        return Response.json([], { headers: { "X-Total-Count": "122" } });
-      if (url.includes("/conversations"))
-        return Response.json([], { headers: { "X-Total-Count": "221" } });
-      return Response.json([]);
-    }),
-  );
-  render(
-    <MemoryRouter>
-      <DashboardPage />
-    </MemoryRouter>,
-  );
-  expect(
-    await within(
-      await screen.findByRole("link", { name: /tài liệu$/ }),
-    ).findByText("122"),
-  ).toBeInTheDocument();
-  expect(
-    within(screen.getByRole("link", { name: /hội thoại$/ })).getByText("221"),
-  ).toBeInTheDocument();
-  expect(calls.find((url) => url.includes("/documents"))).toContain("limit=5");
-  expect(calls.find((url) => url.includes("/conversations"))).toContain(
-    "limit=3",
-  );
 });
 
 it("keeps admin document and processing counts from server totals rather than preview rows", async () => {

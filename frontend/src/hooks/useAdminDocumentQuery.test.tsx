@@ -107,3 +107,23 @@ test("changing tab clears incompatible owner filters and pagination", async () =
   expect(result.current.query.visibility).toBe("");
   expect(result.current.query.page).toBe(1);
 });
+test("two filter changes before a render both survive", () => {
+  const subjectId = "33333333-3333-4333-8333-333333333333";
+  const { result } = renderHook(() => useAdminDocumentQuery(admin), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <MemoryRouter initialEntries={["/admin/documents?tab=shared"]}>
+        {children}
+      </MemoryRouter>
+    ),
+  });
+  // Picking a subject and then a sharing scope in quick succession: the
+  // second change must build on the first, not on the last render's URL.
+  act(() => {
+    result.current.setQuery({ subject_id: subjectId });
+    result.current.setQuery({ visibility: "SUBJECT" });
+  });
+  expect(result.current.filters).toMatchObject({
+    subject_id: subjectId,
+    visibility: "SUBJECT",
+  });
+});

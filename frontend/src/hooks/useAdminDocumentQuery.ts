@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { DocumentFilters } from "../api/documentApi";
 import type {
@@ -149,13 +149,20 @@ export function useAdminDocumentQuery(adminId: string) {
   useEffect(() => {
     if (current !== canonical) setParams(canonical, { replace: true });
   }, [canonical, current, setParams]);
+  // React Router hands a functional update the URL of the last render, so
+  // two changes before a re-render (a subject, then a sharing scope) would
+  // drop the first. Each change builds on the newest URL instead.
+  const latest = useRef(params);
+  useLayoutEffect(() => {
+    latest.current = params;
+  }, [params]);
   function setQuery(
     patch: Partial<AdminDocumentQuery>,
     options: AdminDocumentQueryUpdateOptions = {},
   ) {
     setParams(
-      (previous) => {
-        const before = readAdminDocumentQuery(previous, adminId).query;
+      () => {
+        const before = readAdminDocumentQuery(latest.current, adminId).query;
         const tabChange = patch.tab !== undefined && patch.tab !== before.tab;
         const next = { ...(tabChange ? defaults : before), ...patch };
         const changedFilter = Object.keys(patch).some(
@@ -173,7 +180,8 @@ export function useAdminDocumentQuery(adminId: string) {
           encodeAdminDocumentQuery(next),
           adminId,
         ).query;
-        return encodeAdminDocumentQuery(safe);
+        latest.current = encodeAdminDocumentQuery(safe);
+        return latest.current;
       },
       { replace: options.replace ?? false },
     );

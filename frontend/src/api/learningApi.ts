@@ -48,6 +48,9 @@ export interface StudySet {
   due_at: string | null;
   /** Students who took the set; only sent to managers of the subject. */
   taker_count?: number | null;
+  /** The caller's own finished quiz rounds and best score; list only. */
+  my_attempt_count?: number | null;
+  my_best_percent?: number | null;
   items?: StudyItem[] | null;
 }
 export interface StudySetInput extends StudySetTiming {

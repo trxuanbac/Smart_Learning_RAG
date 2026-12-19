@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 from app.api.dependencies import get_db, require_admin
+from app.core.enums import UserRole
 from app.services.audit_log import AuditLog
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -26,10 +27,12 @@ def list_users(
     offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     q: str | None = Query(None, max_length=255),
+    role: UserRole | None = None,
+    is_active: bool | None = None,
     service: UserService = Depends(get_user_service),
 ) -> list[User]:
-    response.headers["X-Total-Count"] = str(service.count(q))
-    return service.list(offset, limit, q)
+    response.headers["X-Total-Count"] = str(service.count(q, role, is_active))
+    return service.list(offset, limit, q, role, is_active)
 
 
 @router.get("/{user_id}", response_model=UserResponse)

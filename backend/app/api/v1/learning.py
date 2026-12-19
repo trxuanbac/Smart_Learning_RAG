@@ -90,7 +90,8 @@ def list_study_sets(
 ) -> list[StudySetResponse]:
     rows = service.list(user, subject_id)
     takers = service.taker_counts(rows, user)
-    return [service.response(item, user, takers=takers) for item in rows]
+    own = service.own_results(rows, user)
+    return [service.response(item, user, takers=takers, own=own) for item in rows]
 
 
 @study_sets.post("/draft", response_model=StudySetDraftResponse)
