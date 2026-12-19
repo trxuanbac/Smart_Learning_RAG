@@ -97,6 +97,66 @@ async function setupDashboard(page: Page, role = "STUDENT", empty = false) {
     if (path === "/auth/google/config" || path === "/auth/recovery/config")
       return route.fulfill({ json: { enabled: false } });
     if (path === "/subjects") return route.fulfill({ json: subjects });
+    if (path === "/study-sets")
+      return route.fulfill({
+        json: empty
+          ? []
+          : [
+              {
+                id: "net-week",
+                subject_id: "network",
+                subject_name: "Máy chủ và hệ thống mạng",
+                subject_code: "NET",
+                title:
+                  "Ôn tập chương 1 và chương 2: cấu hình máy chủ, dịch vụ mạng và bảo mật",
+                description: null,
+                published: true,
+                item_count: 20,
+                created_by: "lecturer",
+                created_by_name: "Cô Lan",
+                can_manage: false,
+                created_at: timestamp,
+                updated_at: timestamp,
+                class_group_id: null,
+                class_group_name: null,
+                time_limit_minutes: 15,
+                due_at: new Date(Date.now() + 86_400_000).toISOString(),
+                my_attempt_count: 0,
+                my_best_percent: null,
+              },
+            ],
+      });
+    if (path === "/study-attempts/progress")
+      return route.fulfill({
+        json: {
+          attempt_count: empty ? 0 : 1,
+          average_percent: empty ? null : 80,
+          best_percent: empty ? null : 80,
+          recent: empty
+            ? []
+            : [
+                {
+                  id: "round",
+                  study_set_id: null,
+                  conversation_id: "earlier-question",
+                  subject_id: "network",
+                  mode: "quiz",
+                  title: "Trắc nghiệm cấu hình mạng",
+                  correct_count: 8,
+                  total_count: 10,
+                  review_count: 2,
+                  created_at: timestamp,
+                },
+              ],
+          review_items: [],
+          review_queue: [],
+          upcoming_count: 0,
+          next_review_at: null,
+          mastered_count: 0,
+        },
+      });
+    if (path === "/notebook")
+      return route.fulfill({ headers: { "X-Total-Count": "0" }, json: [] });
     if (path === "/majors")
       return route.fulfill({
         json: empty
@@ -172,39 +232,46 @@ async function expectNoOverflow(page: Page) {
 }
 
 for (const width of [1440, 390]) {
-  test(`learning home shows real totals, long PDFs and opens new-question source selection at ${width}px`, async ({
+  test(`learning home lists today's work, results and opens new-question source selection at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     await setupDashboard(page);
     await page.goto("/student");
     const dashboard = page.locator(".dashboard-page");
+    await expect(dashboard.getByRole("heading", { level: 1 })).toHaveText(
+      "hôm nay có 1 việc cần làm.",
+    );
+    // Hôm nay: the set due tomorrow, with a link straight to the round.
+    const today = dashboard.getByRole("region", {
+      name: "Hôm nay",
+      exact: true,
+    });
+    await expect(today.getByRole("link", { name: /Làm bài/ })).toHaveAttribute(
+      "href",
+      "/student/study?set=net-week",
+    );
     await expect(
-      dashboard.getByRole("heading", { name: /^Xin chào/ }),
-    ).toBeVisible();
-    await expect(
-      dashboard.getByRole("link", { name: "48 tài liệu", exact: true }),
-    ).toBeVisible();
-    await expect(
-      dashboard.getByRole("link", { name: "23 hội thoại", exact: true }),
+      dashboard
+        .getByRole("list", { name: "Kết quả gần đây" })
+        .getByText("80%", { exact: true }),
     ).toBeVisible();
     // Học tiếp: the latest conversation opens where it left off.
     await expect(
       dashboard.getByRole("link", { name: /Ôn tập cấu hình mạng/ }),
     ).toHaveAttribute("href", "/student/conversations/earlier-question");
-    const recent = dashboard.getByRole("region", { name: "Tài liệu gần đây" });
-    await expect(recent.getByText("Sẵn sàng", { exact: true })).toBeVisible();
-    await expect(recent.getByText("Đang xử lý", { exact: true })).toBeVisible();
     await expect(
-      recent.getByText("Xử lý thất bại", { exact: true }),
-    ).toBeVisible();
+      dashboard
+        .getByRole("region", { name: "Môn học" })
+        .getByRole("link", { name: /Trí tuệ nhân tạo/ }),
+    ).toHaveAttribute("href", "/student/documents?subject_id=ai");
     await expectNoOverflow(page);
     await page.screenshot({
       path: `test-results/dashboard-learning-${width}.png`,
       fullPage: true,
     });
     await dashboard
-      .getByRole("link", { name: "Bắt đầu hỏi đáp", exact: true })
+      .getByRole("link", { name: "Hỏi giáo trình", exact: true })
       .click();
     await expect(page).toHaveURL(/\/student\/ask$/);
     await expect(
@@ -215,19 +282,21 @@ for (const width of [1440, 390]) {
     ).toBeVisible();
   });
 
-  test(`empty learning home offers a library action at ${width}px`, async ({
+  test(`empty learning home explains what will appear at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     await setupDashboard(page, "STUDENT", true);
     await page.goto("/student");
-    const recent = page.getByRole("region", { name: "Tài liệu gần đây" });
     await expect(
-      recent.getByRole("heading", { name: "Chưa có tài liệu" }),
+      page.getByText("Bạn đã làm hết bộ được giao và không có câu đến hạn ôn."),
     ).toBeVisible();
+    const sets = page.getByRole("region", { name: "Bộ ôn tập được giao" });
+    await expect(sets.getByText(/^Chưa có bộ ôn tập\./)).toBeVisible();
     await expect(
-      recent.getByRole("link", { name: "Mở thư viện tài liệu" }),
-    ).toHaveAttribute("href", "/student/documents");
+      sets.getByRole("link", { name: "Đặt câu hỏi" }),
+    ).toHaveAttribute("href", "/student/ask");
+    await expect(page.getByText(/Chưa có lượt luyện nào/)).toBeVisible();
     await expectNoOverflow(page);
     await page.screenshot({
       path: `test-results/dashboard-empty-${width}.png`,

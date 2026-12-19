@@ -658,7 +658,7 @@ test("user directory links identify the UUID and keep shared and private scopes 
   ).toBeVisible();
   const userRow = page.getByRole("row").filter({ hasText: primary.email });
   await userRow
-    .getByRole("button", {
+    .getByRole("link", {
       name: `Xem tài liệu dùng chung của ${primary.full_name}`,
       exact: true,
     })
@@ -677,7 +677,7 @@ test("user directory links identify the UUID and keep shared and private scopes 
     page.getByText("1–1 / 1 tài khoản", { exact: true }),
   ).toBeVisible();
   await userRow
-    .getByRole("button", {
+    .getByRole("link", {
       name: `Xem tài liệu riêng tư của ${primary.full_name}`,
       exact: true,
     })

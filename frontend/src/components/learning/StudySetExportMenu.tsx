@@ -7,7 +7,14 @@ import { ErrorNotice } from "../ui/Feedback";
 import { saveBlob } from "../../utils/format";
 
 /** Word files for the class and printable (PDF) pages, with or without answers. */
-export function StudySetExportMenu({ set }: { set: StudySet }) {
+export function StudySetExportMenu({
+  set,
+  compact = false,
+}: {
+  set: StudySet;
+  /** Icon-only trigger, for rows that already hold several actions. */
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -43,9 +50,20 @@ export function StudySetExportMenu({ set }: { set: StudySet }) {
       onOpenChange={(value) => !pending && setOpen(value)}
     >
       <Popover.Trigger asChild>
-        <Button variant="ghost" aria-label={`Xuất ${set.title}`}>
-          <Download size={14} aria-hidden="true" /> Xuất
-        </Button>
+        {compact ? (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={`Xuất ${set.title}`}
+            title="Xuất Word hoặc in"
+          >
+            <Download size={15} aria-hidden="true" />
+          </button>
+        ) : (
+          <Button variant="ghost" aria-label={`Xuất ${set.title}`}>
+            <Download size={14} aria-hidden="true" /> Xuất
+          </Button>
+        )}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

@@ -206,6 +206,27 @@ it("a review round is recorded as a review with each item's set", async () => {
   expect(await screen.findByText(/đã cập nhật lịch ôn/)).toBeInTheDocument();
 });
 
+it("?review=1 from the home page opens the questions due today", async () => {
+  studyServer({
+    ...emptyProgress,
+    review_queue: [
+      {
+        item: item("q2", "Câu hai?"),
+        study_set_id: "set1",
+        box: 0,
+        due_at: "2026-12-17T08:00:00Z",
+      },
+    ],
+  });
+  render(
+    <MemoryRouter initialEntries={["/student/study?review=1"]}>
+      <StudyPage />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("Câu hai?")).toBeInTheDocument();
+  expect(screen.getByText("Ôn lại câu đã sai")).toBeInTheDocument();
+});
+
 it("results list the hardest question first and filter by group", async () => {
   const analysis = (groupId: string | null) => ({
     study_set_id: "set1",
@@ -381,4 +402,53 @@ it("export menu downloads Word and opens the printable page", async () => {
     "_blank",
     "noopener",
   );
+});
+
+it("flashcards turn over in place and move with the arrow keys", async () => {
+  const practice = { ...baseSet, time_limit_minutes: null, due_at: null };
+  serve((url) => {
+    if (url.includes("/study-attempts/progress")) return emptyProgress;
+    if (url.endsWith("/study-sets/set1"))
+      return {
+        ...practice,
+        items: [item("q1", "Câu một?"), item("q2", "Câu hai?")],
+      };
+    if (url.includes("/study-sets")) return [practice];
+    return undefined;
+  });
+  const { container } = render(
+    <MemoryRouter>
+      <StudyPage />
+    </MemoryRouter>,
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Luyện tập" }),
+  );
+  await userEvent.click(await screen.findByRole("button", { name: "Thẻ nhớ" }));
+
+  expect(screen.getByText("Thẻ 1/2")).toBeInTheDocument();
+  const front = () => container.querySelector(".flash-card .flash-front")!;
+  const back = () => container.querySelector(".flash-card .flash-back")!;
+  expect(front()).toHaveTextContent("Câu một?");
+  // Only the face in view is read out.
+  expect(front()).not.toHaveAttribute("aria-hidden");
+  expect(back()).toHaveAttribute("aria-hidden", "true");
+
+  const card = screen.getByRole("button", { name: "Lật thẻ để xem đáp án" });
+  await userEvent.click(card);
+  expect(card).toHaveAttribute("data-flipped", "true");
+  expect(card).toHaveAccessibleName("Xem câu hỏi");
+  expect(back()).not.toHaveAttribute("aria-hidden");
+  expect(back()).toHaveTextContent("Tĩnh");
+
+  // The next card opens on its question, without turning the old one back.
+  await userEvent.keyboard("{ArrowRight}");
+  expect(screen.getByText("Thẻ 2/2")).toBeInTheDocument();
+  expect(front()).toHaveTextContent("Câu hai?");
+  expect(card).not.toHaveAttribute("data-flipped");
+  expect(card).toHaveAttribute("data-instant", "true");
+  expect(screen.getByRole("button", { name: /^Sau/ })).toBeDisabled();
+
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(screen.getByText("Thẻ 1/2")).toBeInTheDocument();
 });

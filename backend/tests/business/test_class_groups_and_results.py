@@ -182,6 +182,11 @@ def test_results_per_question_use_each_students_first_round(client, headers, acc
     assert [row["taker_count"] for row in listed if row["id"] == study_set["id"]] == [2]
     seen = client.get(f"{API}/study-sets", headers=headers["student"]).json()
     assert all(row["taker_count"] is None for row in seen)
+    # Each caller also gets their own rounds and best score on every set.
+    mine = next(row for row in seen if row["id"] == study_set["id"])
+    assert (mine["my_attempt_count"], mine["my_best_percent"]) == (2, 100)
+    lecturer_row = next(row for row in listed if row["id"] == study_set["id"])
+    assert (lecturer_row["my_attempt_count"], lecturer_row["my_best_percent"]) == (0, None)
 
     group = client.post(
         f"{API}/subjects/{subject['id']}/class-groups", headers=headers["lecturer"], json={"name": "Nhóm 2"}

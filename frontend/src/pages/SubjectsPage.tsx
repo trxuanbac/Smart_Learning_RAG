@@ -164,7 +164,7 @@ export function SubjectsPage() {
           </label>
           {role !== "ADMIN" && (
             <div
-              className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-1 gap-1"
+              className="segmented"
               role="tablist"
               aria-label="Bộ lọc môn học của tôi"
             >
@@ -173,11 +173,7 @@ export function SubjectsPage() {
                 role="tab"
                 aria-selected={viewFilter === "all"}
                 onClick={() => setViewFilter("all")}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  viewFilter === "all"
-                    ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                }`}
+                className={viewFilter === "all" ? "selected" : ""}
               >
                 Tất cả ({subjects.data?.length ?? 0})
               </button>
@@ -186,11 +182,7 @@ export function SubjectsPage() {
                 role="tab"
                 aria-selected={viewFilter === "mine"}
                 onClick={() => setViewFilter("mine")}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  viewFilter === "mine"
-                    ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                }`}
+                className={viewFilter === "mine" ? "selected" : ""}
               >
                 {role === "LECTURER" ? "Môn phụ trách" : "Môn đã đăng ký"} (
                 {mySubjectCount})
@@ -286,7 +278,11 @@ export function SubjectsPage() {
                 <div className="row-actions">
                   {role === "STUDENT" && (
                     <Button
-                      variant={enrolled ? "outline" : "primary"}
+                      // One filled button per row: enrolling leads only when
+                      // the subject cannot be asked about without it.
+                      variant={
+                        enrolled ? "ghost" : canAccess ? "outline" : "primary"
+                      }
                       disabled={
                         enrollPending === subject.id ||
                         (!enrolled &&

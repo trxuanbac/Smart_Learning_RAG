@@ -102,3 +102,41 @@
     min-height: 44px;
   }
 }
+
+/* Wide screens: two rows instead of five, so the conversation list stays in
+   view under the form. Source and search sit beside the chosen subject or
+   document; the title and the start button share the second row. */
+@media (min-width: 1000px) {
+  .new-conversation fieldset {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "scope source"
+      "title actions"
+      "hint hint";
+    align-items: start;
+    gap: 14px 20px;
+  }
+
+  .new-conversation-scope-row {
+    grid-area: scope;
+  }
+
+  .new-conversation-source {
+    grid-area: source;
+  }
+
+  .new-conversation fieldset > label {
+    grid-area: title;
+  }
+
+  .new-conversation fieldset > p {
+    grid-area: hint;
+    margin: -4px 0 0;
+  }
+
+  .new-conversation-actions {
+    grid-area: actions;
+    align-self: end;
+    justify-content: flex-end;
+  }
+}

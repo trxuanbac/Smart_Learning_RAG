@@ -54,10 +54,13 @@ export function ConversationsPage({
         title={startNew ? "Hỏi đáp tài liệu" : "Lịch sử hội thoại"}
         description="Chọn tài liệu hoặc môn học, đặt câu hỏi và kiểm chứng câu trả lời từ nguồn."
         action={
-          <Button onClick={() => setCreating(true)}>
-            <Plus size={16} />
-            Hội thoại mới
-          </Button>
+          // The open form already is the new conversation; no second button.
+          !creating && (
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={16} />
+              Hội thoại mới
+            </Button>
+          )
         }
       />
       {creating && (

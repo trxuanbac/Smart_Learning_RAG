@@ -172,6 +172,26 @@ class StudySetService:
         counts.update({set_id: int(count) for set_id, count in rows})
         return counts
 
+    def own_results(self, study_sets: list[StudySet], user: User) -> dict[UUID, tuple[int, int]]:
+        """Quiz rounds ``user`` finished on each set and the best score in percent."""
+        ids = [item.id for item in study_sets]
+        if not ids:
+            return {}
+        ratio = StudyAttempt.correct_count * 100.0 / func.nullif(StudyAttempt.total_count, 0)
+        rows = self.session.execute(
+            select(StudyAttempt.study_set_id, func.count(), func.max(ratio))
+            .where(
+                StudyAttempt.study_set_id.in_(ids),
+                StudyAttempt.user_id == user.id,
+                StudyAttempt.mode == "quiz",
+            )
+            .group_by(StudyAttempt.study_set_id)
+        )
+        return {
+            set_id: (int(count), round(float(best or 0)))
+            for set_id, count, best in rows
+        }
+
     def response(
         self,
         study_set: StudySet,
@@ -179,6 +199,7 @@ class StudySetService:
         *,
         with_items: bool = False,
         takers: dict[UUID, int] | None = None,
+        own: dict[UUID, tuple[int, int]] | None = None,
     ) -> StudySetResponse:
         subject = self._subject(study_set.subject_id)
         author = self.session.get(User, study_set.created_by) if study_set.created_by else None
@@ -206,6 +227,10 @@ class StudySetService:
             time_limit_minutes=study_set.time_limit_minutes,
             due_at=_aware(study_set.due_at) if study_set.due_at else None,
             taker_count=(takers or {}).get(study_set.id),
+            my_attempt_count=None if own is None else own.get(study_set.id, (0, 0))[0],
+            my_best_percent=(
+                None if own is None or study_set.id not in own else own[study_set.id][1]
+            ),
             items=[StudyItem.model_validate(item) for item in study_set.items] if with_items else None,
         )
 

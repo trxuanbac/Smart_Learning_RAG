@@ -11,11 +11,22 @@ class UserService:
     def __init__(self, repository: UserRepository) -> None:
         self.repository = repository
 
-    def list(self, offset: int = 0, limit: int = 100, q: str | None = None) -> list[User]:
-        return self.repository.search(offset=offset, limit=limit, q=q)
+    def list(
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        q: str | None = None,
+        role: UserRole | None = None,
+        is_active: bool | None = None,
+    ) -> list[User]:
+        return self.repository.search(
+            offset=offset, limit=limit, q=q, role=role, is_active=is_active
+        )
 
-    def count(self, q: str | None = None) -> int:
-        return self.repository.count_search(q)
+    def count(
+        self, q: str | None = None, role: UserRole | None = None, is_active: bool | None = None
+    ) -> int:
+        return self.repository.count_search(q, role, is_active)
 
     def get(self, user_id: UUID) -> User:
         user = self.repository.get(user_id)

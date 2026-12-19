@@ -602,3 +602,120 @@
     white-space: normal;
   }
 }
+
+/* ---------- admin home (same layout) ---------- */
+.lecturer-home .usage-panel {
+  margin-top: 0;
+}
+
+.lecturer-home .failed-alert {
+  margin-bottom: 0;
+}
+
+.lh-stat-link {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.lh-stat-link:hover {
+  background: var(--pill);
+}
+
+.lh-stat-link:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.lh-stat-label {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.lh-stat-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.lh-stat-value > span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.admin-home .dashboard-statuses {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-home .processing-health-bar-wrap {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-audit {
+  display: grid;
+}
+
+.admin-audit li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+}
+
+.admin-audit li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.admin-audit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-tool-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--cream-soft);
+  color: var(--brown);
+}
+
+/* The usage table inside a home panel: the panel already pads it. */
+.lecturer-home .usage-panel .dashboard-section-heading {
+  padding: 0 0 12px;
+}
+
+.lecturer-home .usage-table th,
+.lecturer-home .usage-table td {
+  padding: 9px 8px;
+}
+
+.lecturer-home .usage-table th:first-child,
+.lecturer-home .usage-table td:first-child {
+  padding-left: 0;
+}
+
+.lecturer-home .usage-table th:last-child,
+.lecturer-home .usage-table td:last-child {
+  padding-right: 0;
+}
+
+.lecturer-home .usage-bar {
+  width: 48px;
+}

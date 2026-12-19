@@ -3,8 +3,9 @@ import { collectionPage, type PageOptions } from "./page";
 import type { User, UserRole } from "../types/domain";
 export const userApi = {
   list: () => collection<User>("/users"),
-  listPage: (options: PageOptions = {}) =>
-    collectionPage<User>("/users", { ...options }),
+  listPage: (
+    options: PageOptions & { role?: UserRole; is_active?: string } = {},
+  ) => collectionPage<User>("/users", { ...options }),
   get: (id: string) => apiRequest<User>(`/users/${id}`),
   updateRole: (id: string, role: UserRole) =>
     apiRequest<User>(`/users/${id}/role`, { method: "PATCH", body: { role } }),
