@@ -9,6 +9,7 @@ import {
   type ScoreInput,
 } from "../../api/researchApi";
 import { ResearchResults } from "./ResearchResults";
+import { chooseOption } from "../../test/choose";
 
 // PDF.js rendering is covered in the browser; retain the real source dialog.
 vi.mock("../PdfDocumentViewer", () => ({
@@ -158,7 +159,8 @@ test("saving a manual score reconciles one usable panel and keeps frozen source 
   const user = userEvent.setup();
   render(<Workflow />);
   await screen.findByText("Chưa có câu trả lời để đánh giá trong lượt này.");
-  await user.selectOptions(
+  await chooseOption(
+    user,
     screen.getByRole("combobox", { name: "Độ đúng" }),
     "0",
   );

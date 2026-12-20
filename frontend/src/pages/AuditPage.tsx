@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import {
+  BookOpen,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import type { AuditEvent } from "../api/learningApi";
 import { adminInsightsApi } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
 import { useDebouncedValue } from "../hooks/useCollectionPage";
-import { PageHeader } from "../components/PageHeader";
 import { PaginationControls } from "../components/PaginationControls";
 import {
   EmptyState,
@@ -11,6 +20,9 @@ import {
 } from "../components/ui/Feedback";
 import { SemanticSearchIcon } from "../components/icons/TopicIcons";
 import "../components/learning/learning.css";
+import "./subjects.css";
+import "./admin-pages.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 const PAGE_SIZE = 25;
 
@@ -53,14 +65,55 @@ const roleLabel: Record<string, string> = {
   STUDENT: "Học viên",
 };
 
-function when(value: string) {
-  return new Date(value).toLocaleString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
+const GROUP_ICON: Record<string, LucideIcon> = {
+  document: FileText,
+  user: UserCog,
+  major: GraduationCap,
+  subject: BookOpen,
+  study_set: ClipboardList,
+  class_group: Users,
+};
+
+const clock = (value: string) =>
+  new Date(value).toLocaleTimeString("vi-VN", {
     hour: "2-digit",
     minute: "2-digit",
   });
+
+const dayKey = (value: string) => {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+};
+
+/** "Hôm nay", "Hôm qua" or the weekday, then the date. */
+function dayLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  const full = date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  const name =
+    dayKey(value) === dayKey(today.toISOString())
+      ? "Hôm nay"
+      : dayKey(value) === dayKey(yesterday.toISOString())
+        ? "Hôm qua"
+        : date.toLocaleDateString("vi-VN", { weekday: "long" });
+  return { name, full };
+}
+
+function byDay(events: AuditEvent[]) {
+  const days: { key: string; first: string; events: AuditEvent[] }[] = [];
+  for (const event of events) {
+    const key = dayKey(event.created_at);
+    const last = days[days.length - 1];
+    if (last?.key === key) last.events.push(event);
+    else days.push({ key, first: event.created_at, events: [event] });
+  }
+  return days;
 }
 
 /** Administrator view of who changed what, newest first. */
@@ -79,14 +132,28 @@ export function AuditPage() {
       }),
     [action, q, offset],
   );
+  const days = useMemo(() => byDay(page.data?.items ?? []), [page.data]);
   return (
     <div className="audit-page">
-      <PageHeader
-        eyebrow="QUẢN TRỊ HỆ THỐNG"
-        title="Nhật ký thao tác"
-        description="Ai đã đổi quyền, chia sẻ, xử lý lại hay xóa nội dung, và lúc nào. Tài liệu riêng tư của người học không được ghi vào nhật ký."
-      />
-      <section className="panel collection-surface">
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">QUẢN TRỊ HỆ THỐNG</p>
+          <h1>
+            <span className="subject-hl">Nhật ký thao tác</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Ai đã đổi quyền, chia sẻ, xử lý lại hay xóa nội dung, và lúc nào.
+            Tài liệu riêng tư của người học không được ghi vào nhật ký.
+          </p>
+        </div>
+        <dl className="subject-tally">
+          <div>
+            <dt>{q || action ? "Khớp bộ lọc" : "Thao tác"}</dt>
+            <dd>{page.data?.total ?? "–"}</dd>
+          </div>
+        </dl>
+      </header>
+      <section className="panel collection-surface audit-surface">
         <div className="collection-toolbar">
           <div className="collection-search ti-host">
             <SemanticSearchIcon size={18} />
@@ -110,7 +177,7 @@ export function AuditPage() {
             <label className="sr-only" htmlFor="audit-action">
               Loại thao tác
             </label>
-            <select
+            <PaperSelect
               id="audit-action"
               className="compact-select"
               value={action}
@@ -124,7 +191,7 @@ export function AuditPage() {
                   {label}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
           </div>
         </div>
         {page.error ? (
@@ -143,27 +210,65 @@ export function AuditPage() {
           />
         ) : (
           <>
-            <ol className="audit-list">
-              {page.data.items.map((event) => (
-                <li key={event.id}>
-                  <time dateTime={event.created_at}>
-                    {when(event.created_at)}
-                  </time>
-                  <span
-                    className="audit-action"
-                    data-group={event.action.split(".")[0]}
-                  >
-                    {auditActionLabel[event.action] ?? event.action}
-                  </span>
-                  <span className="audit-summary">{event.summary}</span>
-                  <span className="audit-actor">
-                    {event.actor_name}
-                    <small>
-                      {roleLabel[event.actor_role] ?? event.actor_role}
-                    </small>
-                  </span>
-                </li>
-              ))}
+            <ol className="audit-days">
+              {days.map((day) => {
+                const label = dayLabel(day.first);
+                return (
+                  <li key={day.key} className="audit-day">
+                    <h2 className="audit-day-label">
+                      <span>{label.name}</span>
+                      <time dateTime={day.first}>{label.full}</time>
+                      <small>{day.events.length} thao tác</small>
+                    </h2>
+                    <ol className="audit-list audit-timeline">
+                      {day.events.map((event, index) => {
+                        const group = event.action.split(".")[0];
+                        const Icon = GROUP_ICON[group] ?? FileText;
+                        return (
+                          <li
+                            key={event.id}
+                            data-group={group}
+                            style={{ "--i": index } as CSSProperties}
+                          >
+                            <time dateTime={event.created_at}>
+                              {clock(event.created_at)}
+                            </time>
+                            <span className="audit-dot" aria-hidden="true">
+                              <Icon size={14} />
+                            </span>
+                            <div className="audit-card">
+                              <span className="audit-action" data-group={group}>
+                                {auditActionLabel[event.action] ?? event.action}
+                              </span>
+                              <span className="audit-summary">
+                                {event.summary}
+                              </span>
+                              <span
+                                className="audit-actor"
+                                data-role={event.actor_role}
+                              >
+                                <span
+                                  className="audit-avatar"
+                                  aria-hidden="true"
+                                >
+                                  {event.actor_name.slice(0, 1).toUpperCase()}
+                                </span>
+                                <span>
+                                  {event.actor_name}
+                                  <small>
+                                    {roleLabel[event.actor_role] ??
+                                      event.actor_role}
+                                  </small>
+                                </span>
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </li>
+                );
+              })}
             </ol>
             <PaginationControls
               offset={offset}

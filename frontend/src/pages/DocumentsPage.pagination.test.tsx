@@ -5,6 +5,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { DocumentsPage } from "./DocumentsPage";
 import { documentApi } from "../api/documentApi";
 import type { Document } from "../types/domain";
+import { chooseOption } from "../test/choose";
 
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ currentUser: { id: "u1", role: "STUDENT" } }),
@@ -96,7 +97,7 @@ test("student file type filter resets pagination and can be cleared with matchin
   await screen.findByText("First.pdf");
   await userEvent.click(screen.getByRole("button", { name: "Sau" }));
   await screen.findByText("21–21 / 21 tài liệu");
-  await userEvent.selectOptions(screen.getByLabelText("Loại tệp"), "DOCX");
+  await chooseOption(userEvent, screen.getByLabelText("Loại tệp"), "DOCX");
   await screen.findByText("Notes.docx");
   expect(documentApi.listPage).toHaveBeenLastCalledWith(
     expect.objectContaining({ file_type: "DOCX", offset: 0 }),

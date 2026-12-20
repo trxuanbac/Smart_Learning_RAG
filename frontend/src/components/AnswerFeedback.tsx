@@ -9,6 +9,7 @@ import type {
 } from "../types/domain";
 import { Button } from "./ui/Button";
 import "./answer-feedback.css";
+import { PaperSelect } from "./ui/PaperSelect";
 
 const reasons: { value: AnswerFeedbackReason; label: string }[] = [
   { value: "INCORRECT", label: "Nội dung chưa chính xác" },
@@ -166,7 +167,7 @@ export function AnswerFeedback({ message }: { message: Message }) {
                 Bạn có thể thêm chi tiết hoặc chỉ gửi phản hồi.
               </p>
               <label htmlFor={`${id}-reason`}>Điểm cần cải thiện</label>
-              <select
+              <PaperSelect
                 id={`${id}-reason`}
                 value={reason}
                 disabled={pending}
@@ -180,7 +181,7 @@ export function AnswerFeedback({ message }: { message: Message }) {
                     {item.label}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
               <label htmlFor={`${id}-note`}>Góp ý thêm (không bắt buộc)</label>
               <textarea
                 id={`${id}-note`}

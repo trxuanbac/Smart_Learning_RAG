@@ -2,6 +2,8 @@ import * as Popover from "@radix-ui/react-popover";
 import {
   ChevronRight,
   ChevronsUpDown,
+  DoorClosed,
+  DoorOpen,
   LifeBuoy,
   LogOut,
   UserRound,
@@ -14,6 +16,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { AccountSettingsDialog } from "../account/AccountSettingsDialog";
 import { UserAvatar } from "../account/UserAvatar";
 import { HelpCenterDialog } from "../help/HelpCenterDialog";
+import { ExitDoor } from "../ui/DialogArt";
 
 /** Profile actions with modal account settings, 2-column Help Center, and logout confirmation. */
 export function LogoutPopover({
@@ -149,15 +152,23 @@ export function LogoutPopover({
             <div className="account-menu-divider" />
             <button
               type="button"
-              className="account-menu-item"
+              className="account-menu-item account-menu-exit"
               onClick={() => {
                 openingDialog.current = true;
                 setOpen(false);
                 setLogoutOpen(true);
               }}
             >
-              <LogOut size={19} aria-hidden="true" />
+              <span className="account-menu-exit-icon" aria-hidden="true">
+                <DoorClosed size={19} className="door-shut" />
+                <DoorOpen size={19} className="door-ajar" />
+              </span>
               <span>Đăng xuất</span>
+              <LogOut
+                size={16}
+                className="account-menu-exit-arrow"
+                aria-hidden="true"
+              />
             </button>
           </Popover.Content>
         </Popover.Portal>
@@ -168,7 +179,10 @@ export function LogoutPopover({
         title="Đăng xuất tài khoản?"
         description="Bạn sẽ cần đăng nhập lại để tiếp tục."
         confirmLabel="Đăng xuất"
+        cancelLabel="Hủy"
         returnFocusRef={profileTrigger}
+        contentClassName="logout-dialog"
+        art={<ExitDoor className="exit-door-lg" />}
         onConfirm={async () => {
           try {
             await onLogout();
@@ -176,7 +190,21 @@ export function LogoutPopover({
             throw new Error("Không đăng xuất được. Vui lòng thử lại.");
           }
         }}
-      />
+      >
+        <div className="logout-dialog-who">
+          <UserAvatar
+            user={user}
+            className="logout-popover-avatar logout-dialog-avatar"
+          />
+          <span className="min-w-0">
+            <span className="logout-dialog-name" title={user.full_name}>
+              {user.full_name}
+            </span>
+            <span className="logout-dialog-role">{roleLabel[user.role]}</span>
+          </span>
+          <span className="logout-dialog-stamp">Phiên này</span>
+        </div>
+      </ConfirmDialog>
       <AccountSettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}

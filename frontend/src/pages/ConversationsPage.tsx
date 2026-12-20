@@ -25,6 +25,7 @@ import {
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ConversationActions } from "../components/ConversationActions";
 import { PaginationControls } from "../components/PaginationControls";
+import { PaperSelect } from "../components/ui/PaperSelect";
 export function ConversationsPage({
   startNew = false,
 }: {
@@ -111,7 +112,7 @@ export function ConversationsPage({
             <label className="sr-only" htmlFor="conversation-scope">
               Lọc phạm vi hội thoại
             </label>
-            <select
+            <PaperSelect
               id="conversation-scope"
               className="compact-select"
               value={scope}
@@ -125,7 +126,7 @@ export function ConversationsPage({
                   {label}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
           </div>
         </div>
         <div className="collection-summary">

@@ -20,8 +20,10 @@ import { formatDate } from "../utils/format";
 import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { NoteArt, PadlockArt } from "../components/ui/DialogArt";
 import { Loading, ErrorNotice, EmptyState } from "../components/ui/Feedback";
 import "./ledger-3d.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 interface Change {
   user: User;
   role?: UserRole;
@@ -96,7 +98,7 @@ export function UsersPage() {
         <label className="sr-only" htmlFor="user-status">
           Trạng thái tài khoản
         </label>
-        <select
+        <PaperSelect
           id="user-status"
           value={status}
           onChange={(event) =>
@@ -106,7 +108,7 @@ export function UsersPage() {
           <option value="">Mọi trạng thái</option>
           <option value="active">Đang hoạt động</option>
           <option value="locked">Đã khóa</option>
-        </select>
+        </PaperSelect>
         <span className="muted text-sm">
           {users.data?.total ?? "—"} tài khoản
         </span>
@@ -154,7 +156,7 @@ export function UsersPage() {
                       <label className="sr-only" htmlFor={`role-${user.id}`}>
                         Vai trò của {user.full_name}
                       </label>
-                      <select
+                      <PaperSelect
                         id={`role-${user.id}`}
                         value={user.role}
                         onChange={(event) =>
@@ -169,7 +171,7 @@ export function UsersPage() {
                             {label}
                           </option>
                         ))}
-                      </select>
+                      </PaperSelect>
                     </td>
                     <td>
                       <span
@@ -238,6 +240,13 @@ export function UsersPage() {
         />
       </section>
       <ConfirmDialog
+        art={
+          change?.role ? (
+            <NoteArt />
+          ) : (
+            <PadlockArt unlock={!!change?.is_active} />
+          )
+        }
         open={!!change}
         onOpenChange={(open) => {
           if (!open) setChange(null);
@@ -253,6 +262,13 @@ export function UsersPage() {
           change?.role
             ? `Chuyển “${change.user.full_name}” sang ${roleLabel[change.role]}. Quyền truy cập sẽ thay đổi từ request tiếp theo.`
             : `${change?.user.full_name ?? ""}: ${change?.is_active ? "cho phép đăng nhập trở lại." : "từ chối đăng nhập và mọi access token đang dùng."} Hệ thống bảo vệ quản trị viên cuối cùng.`
+        }
+        confirmLabel={
+          change?.role
+            ? "Đổi vai trò"
+            : change?.is_active
+              ? "Mở khóa"
+              : "Khóa tài khoản"
         }
         onConfirm={confirm}
       />

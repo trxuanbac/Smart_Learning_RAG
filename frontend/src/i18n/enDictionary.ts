@@ -1169,8 +1169,14 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Phản hồi là ý kiến hiện tại của chủ hội thoại, tính theo ngày tạo câu trả lời. Liên kết nguồn và trích dẫn không phải điểm chính xác nội dung.":
     "Feedback is the conversation owner's current opinion, counted by answer date. Source links and citations are not a content accuracy score.",
   "UTC · dữ liệu trong khoảng đã chọn": "UTC · data in the selected range",
-  "Câu trả lời đã lưu · Lượt AI được quan sát · Lỗi AI":
-    "Saved answers · Observed AI calls · AI errors",
+  "Câu trả lời đã lưu": "Saved answers",
+  "Lượt AI được quan sát": "Observed AI calls",
+  "Lỗi AI": "AI errors",
+  "NGHIÊN CỨU": "RESEARCH",
+  "Khớp bộ lọc": "Matching",
+  "Hôm qua": "Yesterday",
+  "API có P95 trên 1 giây": "APIs with P95 over 1 second",
+  "Đoạn đã lưu": "Saved passages",
   "Chỉ hiện ngày có hoạt động. Mỗi lượt AI có thể là một bước tạo, sửa trích dẫn hoặc tóm tắt.":
     "Only days with activity are shown. Each AI call may be a generation, citation repair or summary step.",
   "Lượt AI quan sát": "Observed AI calls",

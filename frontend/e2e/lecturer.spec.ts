@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { chooseOption, openList } from "./choose";
 test("lecturer can select SUBJECT and must choose a subject", async ({
   page,
 }) => {
@@ -45,10 +46,10 @@ test("lecturer can select SUBJECT and must choose a subject", async ({
     .getByRole("button", { name: "Tải tài liệu lên", exact: true })
     .click();
   const visibility = page.getByLabel("Phạm vi chia sẻ");
-  await expect(visibility.locator("option")).toHaveCount(2);
-  await visibility.selectOption("SUBJECT");
+  await expect((await openList(visibility)).getByRole("option")).toHaveCount(2);
+  await chooseOption(visibility, "SUBJECT");
   await expect(
     page.getByRole("combobox", { name: "Môn học", exact: true }),
-  ).toHaveAttribute("required", "");
+  ).toHaveAttribute("aria-required", "true");
   await expect(page.getByRole("option", { name: "Công khai" })).toHaveCount(0);
 });

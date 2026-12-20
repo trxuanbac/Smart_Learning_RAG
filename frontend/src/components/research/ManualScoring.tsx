@@ -9,6 +9,7 @@ import { Button } from "../ui/Button";
 import { ErrorNotice } from "../ui/Feedback";
 import { ResearchSourceEvidence } from "./ResearchSourceEvidence";
 import { ResearchAnswer } from "./ResearchAnswer";
+import { PaperSelect } from "../ui/PaperSelect";
 const rubric = [
   {
     key: "correctness_score",
@@ -158,7 +159,7 @@ export function ManualScoring({
             {rubric.map(({ key, label, detail }) => (
               <label key={key}>
                 {label}
-                <select
+                <PaperSelect
                   aria-label={label}
                   value={draft[key] ?? ""}
                   onChange={(event) =>
@@ -175,7 +176,7 @@ export function ManualScoring({
                   <option value="0">0 — Không đạt</option>
                   <option value="1">1 — Một phần</option>
                   <option value="2">2 — Đạt</option>
-                </select>
+                </PaperSelect>
                 <span className="muted text-xs">{detail}</span>
               </label>
             ))}

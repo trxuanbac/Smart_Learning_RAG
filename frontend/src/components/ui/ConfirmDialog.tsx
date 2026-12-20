@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useState, type ReactNode, type RefObject } from "react";
 import { Button } from "./Button";
 import { ErrorNotice } from "./Feedback";
+import { TrashArt } from "./DialogArt";
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -13,6 +14,9 @@ export function ConfirmDialog({
   returnFocusRef,
   contentClassName,
   overlayClassName,
+  art = <TrashArt />,
+  children,
+  cancelLabel = "Hủy",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -24,6 +28,11 @@ export function ConfirmDialog({
   returnFocusRef?: RefObject<HTMLElement | null>;
   contentClassName?: string;
   overlayClassName?: string;
+  /** Decorative illustration above the title (hidden from assistive tech). Defaults to a bin; pass null for none. */
+  art?: ReactNode;
+  /** Extra content between the description and the actions. */
+  children?: ReactNode;
+  cancelLabel?: string;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -59,7 +68,7 @@ export function ConfirmDialog({
           className={`dialog-overlay ${overlayClassName ?? ""}`}
         />
         <Dialog.Content
-          className={`dialog-content ${contentClassName ?? ""}`}
+          className={`dialog-content confirm-dialog ${contentClassName ?? ""}`}
           aria-modal="true"
           onCloseAutoFocus={(event) => {
             if (returnFocusRef?.current) {
@@ -68,15 +77,21 @@ export function ConfirmDialog({
             }
           }}
         >
+          {art && (
+            <div className="confirm-dialog-art" aria-hidden="true">
+              {art}
+            </div>
+          )}
           <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="muted text-sm leading-relaxed">
             {description}
           </Dialog.Description>
+          {children}
           {error && <ErrorNotice message={error} />}
-          <div className="flex justify-end gap-2">
+          <div className="confirm-dialog-actions flex justify-end gap-2">
             <Dialog.Close asChild>
               <Button variant="outline" disabled={pending}>
-                Hủy
+                {cancelLabel}
               </Button>
             </Dialog.Close>
             <Button

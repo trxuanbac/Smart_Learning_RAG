@@ -17,6 +17,7 @@ import { lean, settle } from "../utils/pointerLean";
 import "../pages/covers.css";
 import "./new-conversation.css";
 import "./qa-desk.css";
+import { PaperSelect } from "./ui/PaperSelect";
 
 /** Match Vietnamese source names without requiring accents or exact casing. */
 function searchText(value: string): string {
@@ -254,7 +255,7 @@ export function NewConversationForm({
               <div className="new-conversation-scope-row">
                 <label>
                   Phạm vi hỏi đáp
-                  <select
+                  <PaperSelect
                     value={scope}
                     onChange={(event) => {
                       setScope(event.target.value as ConversationScope);
@@ -268,7 +269,7 @@ export function NewConversationForm({
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </PaperSelect>
                 </label>
                 <label>
                   Tìm nguồn hỏi đáp
@@ -293,7 +294,7 @@ export function NewConversationForm({
               <div className="new-conversation-source">
                 <label>
                   {scope === "SUBJECT" ? "Môn học" : "Tài liệu sẵn sàng"}
-                  <select
+                  <PaperSelect
                     name="target"
                     required
                     value={selectedChoice?.id ?? ""}
@@ -316,7 +317,7 @@ export function NewConversationForm({
                         {item.label}
                       </option>
                     ))}
-                  </select>
+                  </PaperSelect>
                 </label>
                 <p
                   id={descriptionId}

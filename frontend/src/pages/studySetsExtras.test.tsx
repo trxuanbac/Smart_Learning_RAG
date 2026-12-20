@@ -7,6 +7,7 @@ import { StudySetResultsPage } from "./StudySetResultsPage";
 import { ClassGroupsPanel } from "../components/learning/ClassGroupsPanel";
 import { StudySetExportMenu } from "../components/learning/StudySetExportMenu";
 import type { StudySet } from "../api/learningApi";
+import { chooseOption } from "../test/choose";
 
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({
@@ -295,7 +296,8 @@ it("results list the hardest question first and filter by group", async () => {
   expect(
     screen.getAllByText(/^Câu (dễ|khó)\?$/).map((row) => row.textContent),
   ).toEqual(["Câu dễ?", "Câu khó?"]);
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     await screen.findByRole("combobox", { name: "Nhóm lớp" }),
     "g1",
   );

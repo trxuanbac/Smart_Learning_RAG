@@ -13,6 +13,7 @@ import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { toneOf } from "../utils/coverTone";
 import "./covers.css";
 import "./ledger-3d.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 export function SubjectManagementPage() {
   const [majorId, setMajorId] = useState("");
@@ -72,7 +73,7 @@ export function SubjectManagementPage() {
       <div className="toolbar">
         <label className="filter-label">
           Ngành học
-          <select
+          <PaperSelect
             value={majorId}
             onChange={(event) => setMajorId(event.target.value)}
           >
@@ -82,7 +83,7 @@ export function SubjectManagementPage() {
                 {major.name}
               </option>
             ))}
-          </select>
+          </PaperSelect>
         </label>
       </div>
       {majors.error && (

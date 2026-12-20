@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { Pencil, Trash2 } from "lucide-react";
+import { FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { notebookApi, type SavedCitation } from "../api/learningApi";
 import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { useDebouncedValue } from "../hooks/useCollectionPage";
-import { PageHeader } from "../components/PageHeader";
 import { PaginationControls } from "../components/PaginationControls";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
@@ -14,14 +13,13 @@ import {
   ErrorNotice,
   SkeletonRows,
 } from "../components/ui/Feedback";
-import {
-  CitationIcon,
-  SemanticSearchIcon,
-} from "../components/icons/TopicIcons";
+import { SemanticSearchIcon } from "../components/icons/TopicIcons";
 import { roleHome } from "../utils/roles";
 import { formatDate } from "../utils/format";
 import { sourceLocation } from "../utils/documentFormat";
 import "../components/learning/learning.css";
+import "./subjects.css";
+import "./notebook.css";
 
 const PAGE_SIZE = 12;
 
@@ -37,15 +35,32 @@ export function NotebookPage() {
     [q, offset],
   );
   const [deleting, setDeleting] = useState<SavedCitation | null>(null);
+  // The tally shows the whole notebook, so a search keeps the last unfiltered count.
+  const [total, setTotal] = useState<number | null>(null);
+  const shown = page.data?.total;
+  if (!q && shown !== undefined && shown !== total) setTotal(shown);
 
   return (
     <div className="notebook-page">
-      <PageHeader
-        eyebrow="SỔ TAY"
-        title="Sổ tay trích dẫn"
-        description="Những đoạn nguồn bạn đã lưu từ câu trả lời, kèm câu hỏi gốc và ghi chú riêng. Chỉ bạn xem được."
-      />
-      <div className="collection-search ti-host notebook-search">
+      <header className="subject-hero nb-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">SỔ TAY</p>
+          <h1>
+            <span className="subject-hl">Sổ tay trích dẫn</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Những đoạn nguồn bạn đã lưu từ câu trả lời, kèm câu hỏi gốc và ghi
+            chú riêng. Chỉ bạn xem được.
+          </p>
+        </div>
+        <dl className="subject-tally">
+          <div data-hot={total ? "" : undefined}>
+            <dt>Đoạn đã lưu</dt>
+            <dd>{total ?? "–"}</dd>
+          </div>
+        </dl>
+      </header>
+      <div className="collection-search ti-host notebook-search nb-search">
         <SemanticSearchIcon size={18} />
         <label className="sr-only" htmlFor="notebook-search">
           Tìm trong sổ tay
@@ -67,31 +82,21 @@ export function NotebookPage() {
         <ErrorNotice message={page.error} retry={page.reload} />
       ) : page.loading || !page.data ? (
         <SkeletonRows rows={4} label="Đang mở sổ tay…" />
+      ) : page.data.total === 0 && !q ? (
+        <EmptyNotebook to={`${base}/conversations`} />
       ) : page.data.total === 0 ? (
         <EmptyState
-          art={q ? "search" : "documents"}
-          title={q ? "Không có mục phù hợp" : "Sổ tay còn trống"}
-          description={
-            q
-              ? "Thử từ khóa khác hoặc xóa ô tìm kiếm."
-              : "Trong một hội thoại, bấm biểu tượng dấu trang trên thẻ nguồn để lưu đoạn đó vào đây."
-          }
-        >
-          {!q && (
-            <Link
-              className="button button-outline"
-              to={`${base}/conversations`}
-            >
-              Mở hội thoại
-            </Link>
-          )}
-        </EmptyState>
+          art="search"
+          title="Không có mục phù hợp"
+          description="Thử từ khóa khác hoặc xóa ô tìm kiếm."
+        />
       ) : (
         <>
-          <ul className="note-grid">
-            {page.data.items.map((entry) => (
+          <ul className="note-grid nb-grid">
+            {page.data.items.map((entry, index) => (
               <NoteCard
                 key={entry.id}
+                index={index}
                 entry={entry}
                 base={base}
                 onDelete={() => setDeleting(entry)}
@@ -124,13 +129,49 @@ export function NotebookPage() {
   );
 }
 
+const LONG_EXCERPT = 220;
+
+function EmptyNotebook({ to }: { to: string }) {
+  return (
+    <section className="nb-empty" aria-labelledby="nb-empty-title">
+      <div className="nb-book" aria-hidden="true">
+        <span className="nb-book-back" />
+        <span className="nb-book-page nb-book-left" />
+        <span className="nb-book-page nb-book-right" />
+        <span className="nb-book-ribbon" />
+      </div>
+      <div className="nb-empty-text">
+        <h2 id="nb-empty-title">Sổ tay còn trống</h2>
+        <p>Lưu lại những đoạn nguồn đáng nhớ trong ba bước:</p>
+        <ol className="nb-steps">
+          <li>
+            <span>1</span>Đặt câu hỏi trong một hội thoại.
+          </li>
+          <li>
+            <span>2</span>Bấm biểu tượng dấu trang trên thẻ nguồn bạn muốn giữ.
+          </li>
+          <li>
+            <span>3</span>Đoạn đó hiện ở đây, kèm câu hỏi gốc và ghi chú của
+            bạn.
+          </li>
+        </ol>
+        <Link className="button button-primary nb-empty-cta" to={to}>
+          Mở hội thoại
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function NoteCard({
   entry,
+  index,
   base,
   onDelete,
   onSaved,
 }: {
   entry: SavedCitation;
+  index: number;
   base: string;
   onDelete: () => void;
   onSaved: () => void;
@@ -139,6 +180,8 @@ function NoteCard({
   const [note, setNote] = useState(entry.note ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const long = (entry.excerpt?.length ?? 0) > LONG_EXCERPT;
   async function save() {
     setPending(true);
     setError("");
@@ -155,24 +198,44 @@ function NoteCard({
     }
   }
   return (
-    <li className="note-card">
-      <div className="note-top">
-        <CitationIcon size={16} />
+    <li className="note-card nb-card" style={{ "--i": index } as CSSProperties}>
+      <span className="nb-tape" aria-hidden="true" />
+      <span className="note-page nb-page-tab">
+        {sourceLocation(entry.document_name, entry.page_number)}
+      </span>
+      <div className="note-top nb-doc">
+        <FileText size={15} aria-hidden="true" />
         <strong className="note-doc" title={entry.document_name}>
           {entry.document_name}
         </strong>
-        <span className="note-page">
-          {sourceLocation(entry.document_name, entry.page_number)}
-        </span>
       </div>
-      <p className="note-question">
+      <p className="note-question nb-question">
         <span>Câu hỏi:</span> {entry.question}
       </p>
       {entry.excerpt && (
-        <blockquote className="note-excerpt">{entry.excerpt}</blockquote>
+        <figure className="nb-quote-wrap">
+          <blockquote
+            id={`excerpt-${entry.id}`}
+            className="note-excerpt nb-quote"
+            data-open={expanded || !long ? "" : undefined}
+          >
+            <span className="nb-quote-text">{entry.excerpt}</span>
+          </blockquote>
+          {long && (
+            <button
+              type="button"
+              className="nb-more"
+              aria-expanded={expanded}
+              aria-controls={`excerpt-${entry.id}`}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? "Thu gọn" : "Xem cả đoạn"}
+            </button>
+          )}
+        </figure>
       )}
       {editing ? (
-        <div className="note-edit">
+        <div className="note-edit nb-edit">
           <label className="sr-only" htmlFor={`note-${entry.id}`}>
             Ghi chú
           </label>
@@ -181,6 +244,7 @@ function NoteCard({
             rows={3}
             maxLength={4000}
             value={note}
+            autoFocus
             placeholder="Điều bạn muốn nhớ về đoạn này…"
             onChange={(event) => setNote(event.target.value)}
           />
@@ -189,7 +253,10 @@ function NoteCard({
             <Button
               variant="ghost"
               disabled={pending}
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setNote(entry.note ?? "");
+                setEditing(false);
+              }}
             >
               Hủy
             </Button>
@@ -198,23 +265,34 @@ function NoteCard({
             </Button>
           </div>
         </div>
+      ) : entry.note ? (
+        <div className="nb-sticky">
+          <p className="note-text">{entry.note}</p>
+        </div>
       ) : (
-        entry.note && <p className="note-text">{entry.note}</p>
+        <button
+          type="button"
+          className="nb-add-note"
+          onClick={() => setEditing(true)}
+        >
+          <Plus size={14} aria-hidden="true" />
+          Thêm ghi chú
+        </button>
       )}
-      <div className="note-foot">
+      <div className="note-foot nb-foot">
         <span className="muted text-xs">
           {`Lưu ${formatDate(entry.created_at)}`}
         </span>
         <Link
-          className="note-link"
+          className="note-link nb-open"
           to={`${base}/conversations/${entry.conversation_id}`}
         >
           Mở hội thoại
         </Link>
-        {!editing && (
+        {!editing && entry.note && (
           <button
             type="button"
-            className="icon-button"
+            className="icon-button nb-icon"
             aria-label="Sửa ghi chú"
             onClick={() => setEditing(true)}
           >
@@ -223,7 +301,7 @@ function NoteCard({
         )}
         <button
           type="button"
-          className="icon-button"
+          className="icon-button nb-icon nb-icon-danger"
           aria-label={`Bỏ ${entry.document_name} khỏi sổ tay`}
           onClick={onDelete}
         >

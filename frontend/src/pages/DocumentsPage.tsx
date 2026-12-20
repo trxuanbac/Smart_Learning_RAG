@@ -57,6 +57,7 @@ import {
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { PaginationControls } from "../components/PaginationControls";
 import { AdminDocumentsPage } from "./AdminDocumentsPage";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 function DocumentFileSymbol({
   format,
@@ -391,7 +392,7 @@ function ExistingDocumentsPage({
                 <label className="sr-only" htmlFor="subject-filter">
                   Lọc môn học
                 </label>
-                <select
+                <PaperSelect
                   id="subject-filter"
                   className="compact-select"
                   value={subjectId}
@@ -428,7 +429,7 @@ function ExistingDocumentsPage({
                       </option>
                     ))
                   )}
-                </select>
+                </PaperSelect>
               </>
             )}
             {student && (
@@ -436,7 +437,7 @@ function ExistingDocumentsPage({
                 <label className="sr-only" htmlFor="file-type-filter">
                   Loại tệp
                 </label>
-                <select
+                <PaperSelect
                   id="file-type-filter"
                   className="compact-select"
                   value={fileType ?? ""}
@@ -451,13 +452,13 @@ function ExistingDocumentsPage({
                   <option value="PDF">PDF</option>
                   <option value="DOC">DOC</option>
                   <option value="DOCX">DOCX</option>
-                </select>
+                </PaperSelect>
               </>
             )}
             <label className="sr-only" htmlFor="status-filter">
               Lọc trạng thái
             </label>
-            <select
+            <PaperSelect
               id="status-filter"
               className="compact-select"
               value={status}
@@ -469,7 +470,7 @@ function ExistingDocumentsPage({
                   {label}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
             <Button
               variant="ghost"
               onClick={documents.reload}

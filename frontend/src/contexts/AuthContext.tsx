@@ -18,9 +18,12 @@ interface AuthState {
   loginDemo?: (role: UserRole) => Promise<User>;
   logout: () => Promise<void>;
   logoutAfterPasswordChange: () => void;
-  sessionNotice: "password-changed" | null;
+  /** Revoke every session of this account (all devices), then sign out here. */
+  logoutEverywhere: () => Promise<void>;
+  sessionNotice: SessionNotice;
   refreshUser: () => Promise<User>;
 }
+export type SessionNotice = "password-changed" | "signed-out-everywhere" | null;
 const AuthContext = createContext<AuthState | null>(null);
 interface LoginAttempt {
   generation: number;
@@ -32,9 +35,7 @@ function canceledLogin() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setLoading] = useState(true);
-  const [sessionNotice, setSessionNotice] = useState<"password-changed" | null>(
-    null,
-  );
+  const [sessionNotice, setSessionNotice] = useState<SessionNotice>(null);
   const generation = useRef(0);
   const mounted = useRef(true);
   const pendingLogin = useRef<LoginAttempt | null>(null);
@@ -181,6 +182,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
     setSessionNotice("password-changed");
   }
+  async function logoutEverywhere() {
+    const requestedToken = tokenStore.get();
+    await authApi.logoutAll();
+    // A newer login in the meantime owns its own, still valid session.
+    if (tokenStore.get() !== requestedToken) return;
+    invalidateAttempts();
+    setLoading(false);
+    clearSession();
+    setSessionNotice("signed-out-everywhere");
+  }
   return (
     <AuthContext.Provider
       value={{
@@ -194,6 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshUser,
         sessionNotice,
         logoutAfterPasswordChange,
+        logoutEverywhere,
       }}
     >
       {children}

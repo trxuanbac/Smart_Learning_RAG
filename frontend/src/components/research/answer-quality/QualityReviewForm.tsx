@@ -17,6 +17,7 @@ import {
   blankClaim,
   criterionLabels,
 } from "./qualityForm";
+import { PaperSelect } from "../../ui/PaperSelect";
 
 type Draft = Omit<QualityReviewInput, "expected_revision">;
 function initialDraft(question: QualityQuestion, reviewerId: string): Draft {
@@ -122,7 +123,7 @@ export function QualityReviewForm({
           {Object.entries(criterionLabels).map(([key, label]) => (
             <label key={key}>
               {label}
-              <select
+              <PaperSelect
                 aria-label={`Chất lượng: ${label}`}
                 value={
                   draft.assessment.criteria[
@@ -146,13 +147,13 @@ export function QualityReviewForm({
                 <option value="0">0 — Không đạt</option>
                 <option value="1">1 — Một phần</option>
                 <option value="2">2 — Đạt</option>
-              </select>
+              </PaperSelect>
             </label>
           ))}
         </div>
         <label>
           Kết quả trả lời
-          <select
+          <PaperSelect
             aria-label="Kết quả trả lời"
             value={draft.assessment.behavior ?? ""}
             onChange={(event) =>
@@ -166,7 +167,7 @@ export function QualityReviewForm({
             <option value="ANSWERED">Trả lời đầy đủ</option>
             <option value="PARTIAL_ANSWER">Trả lời một phần</option>
             <option value="REFUSAL">Từ chối</option>
-          </select>
+          </PaperSelect>
         </label>
         <div className="quality-inline-heading">
           <h4>Luận điểm và bằng chứng</h4>
@@ -248,7 +249,7 @@ export function QualityReviewForm({
         </label>
         <label>
           Trạng thái bản chấm
-          <select
+          <PaperSelect
             aria-label="Trạng thái bản chấm"
             value={draft.decision}
             onChange={(event) =>
@@ -261,7 +262,7 @@ export function QualityReviewForm({
             <option value="DRAFT">Bản nháp</option>
             <option value="APPROVED">Duyệt bản chấm</option>
             <option value="NEEDS_REVISION">Cần sửa bản chấm</option>
-          </select>
+          </PaperSelect>
         </label>
         <label className="quality-check">
           <input

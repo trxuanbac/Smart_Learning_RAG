@@ -5,6 +5,7 @@ import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import { Button } from "./ui/Button";
 import { ErrorNotice } from "./ui/Feedback";
+import { PaperSelect } from "./ui/PaperSelect";
 interface FormActions {
   onSaved: () => void;
   onCancel: () => void;
@@ -139,7 +140,7 @@ export function SubjectForm({
         <fieldset disabled={pending}>
           <label>
             Ngành học
-            <select
+            <PaperSelect
               name="major_id"
               defaultValue={initial?.major_id ?? ""}
               required
@@ -150,7 +151,7 @@ export function SubjectForm({
                   {major.code} · {major.name}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
           </label>
           <div className="form-grid">
             <label>

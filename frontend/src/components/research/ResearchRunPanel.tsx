@@ -8,6 +8,7 @@ import type {
 } from "../../api/researchApi";
 import { Button } from "../ui/Button";
 import { formatDate } from "../../utils/format";
+import { PaperSelect } from "../ui/PaperSelect";
 export const runKindLabel: Record<RunKind, string> = {
   RETRIEVAL: "Truy xuất",
   GENERATION: "Sinh câu trả lời",
@@ -119,7 +120,7 @@ export function ResearchRunPanel({
           <fieldset disabled={busy || pending}>
             <label>
               Loại đánh giá
-              <select
+              <PaperSelect
                 value={kind}
                 onChange={(event) => setKind(event.target.value as RunKind)}
               >
@@ -128,7 +129,7 @@ export function ResearchRunPanel({
                     {label}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             {kind === "RETRIEVAL" ? (
               <div>
@@ -193,7 +194,7 @@ export function ResearchRunPanel({
                 <div className="form-grid">
                   <label>
                     Lượt truy xuất nguồn
-                    <select
+                    <PaperSelect
                       value={sourceId}
                       onChange={(event) => {
                         setSourceId(event.target.value);
@@ -209,11 +210,11 @@ export function ResearchRunPanel({
                           {run.dataset_revision} · {formatDate(run.created_at)}
                         </option>
                       ))}
-                    </select>
+                    </PaperSelect>
                   </label>
                   <label>
                     Cấu hình đã đo
-                    <select
+                    <PaperSelect
                       value={configId}
                       disabled={!source}
                       onChange={(event) => setConfigId(event.target.value)}
@@ -224,7 +225,7 @@ export function ResearchRunPanel({
                           {id}
                         </option>
                       ))}
-                    </select>
+                    </PaperSelect>
                   </label>
                 </div>
                 <label>
@@ -274,7 +275,7 @@ export function ResearchRunPanel({
         )}
         <label>
           Lịch sử đánh giá
-          <select
+          <PaperSelect
             value={selectedRun?.id ?? ""}
             disabled={!runs.length}
             onChange={(event) => onSelect(event.target.value)}
@@ -290,7 +291,7 @@ export function ResearchRunPanel({
                 {run.dataset_revision} · {run.id.slice(0, 8)}
               </option>
             ))}
-          </select>
+          </PaperSelect>
           <span className="muted text-xs font-normal">
             {runs.length
               ? "Mở lại kết quả đã lưu mà không tạo lượt đánh giá mới."

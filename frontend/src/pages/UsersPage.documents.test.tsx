@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 import { UsersPage } from "./UsersPage";
+import { changeValue } from "../test/choose";
 const admin = {
   id: "11111111-1111-4111-8111-111111111111",
   full_name: "Quản trị",
@@ -62,9 +63,7 @@ test("user directory searches on backend and shows actual paged total", async ()
   const fetcher = setup();
   await screen.findByText(owner.email);
   expect(screen.getByText("41 tài khoản")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Tìm người dùng"), {
-    target: { value: "another@example.test" },
-  });
+  changeValue(screen.getByLabelText("Tìm người dùng"), "another@example.test");
   await waitFor(() =>
     expect(
       fetcher.mock.calls.some(
@@ -86,9 +85,7 @@ test("role and status filters are sent to the server", async () => {
   const fetcher = setup();
   await screen.findByText(owner.email);
   fireEvent.click(screen.getByRole("button", { name: "Giảng viên" }));
-  fireEvent.change(screen.getByLabelText("Trạng thái tài khoản"), {
-    target: { value: "locked" },
-  });
+  changeValue(screen.getByLabelText("Trạng thái tài khoản"), "locked");
   await waitFor(() =>
     expect(
       fetcher.mock.calls.some((call) => {

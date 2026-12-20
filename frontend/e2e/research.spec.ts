@@ -1,6 +1,7 @@
 /** UI-only browser checks: every API request is intercepted; no user data is mutated. */
 import { expect, test, type Page } from "@playwright/test";
 import { textPdf } from "./pdfFixture";
+import { chooseOption } from "./choose";
 const dataset = {
   id: "ds",
   name: "Đánh giá cơ sở dữ liệu với bộ tài liệu có tên rất dài",
@@ -185,12 +186,12 @@ for (const viewport of [
         .poll(() => table.evaluate((element) => element.scrollLeft))
         .toBeGreaterThan(0);
     }
-    await page.getByLabel("Loại đánh giá").selectOption("GENERATION");
+    await chooseOption(page.getByLabel("Loại đánh giá"), "GENERATION");
     await expect(
       page.getByRole("button", { name: "Bắt đầu đánh giá" }),
     ).toBeDisabled();
-    await page.getByLabel("Lượt truy xuất nguồn").selectOption("r1");
-    await page.getByLabel("Cấu hình đã đo").selectOption("c3");
+    await chooseOption(page.getByLabel("Lượt truy xuất nguồn"), "r1");
+    await chooseOption(page.getByLabel("Cấu hình đã đo"), "c3");
     await expect(
       page.getByRole("button", { name: "Bắt đầu đánh giá" }),
     ).toBeEnabled();
@@ -342,14 +343,17 @@ test("manual scoring keeps generated answers immutable and submits nullable rubr
   await expect(
     page.getByRole("heading", { name: "Chấm điểm thủ công", exact: true }),
   ).toBeVisible();
-  await expect(page.getByLabel("Độ đúng", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Độ đúng", { exact: true })).toHaveAttribute(
+    "data-value",
+    "",
+  );
   await expect(
     page.getByText(answer.system_answer, { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "Câu trả lời thực tế" }),
   ).toHaveCount(0);
-  await page.getByLabel("Độ đúng", { exact: true }).selectOption("0");
+  await chooseOption(page.getByLabel("Độ đúng", { exact: true }), "0");
   await page
     .getByLabel("Ghi chú chấm điểm", { exact: true })
     .fill("Đã kiểm chứng.");

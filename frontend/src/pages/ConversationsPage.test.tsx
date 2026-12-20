@@ -5,6 +5,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { ConversationsPage } from "./ConversationsPage";
 import { conversationApi } from "../api/conversationApi";
 import type { Conversation } from "../types/domain";
+import { chooseOption } from "../test/choose";
 
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ currentUser: { id: "u1", role: "STUDENT" } }),
@@ -85,7 +86,8 @@ test("history errors offer retry and scoped empty results explain filters", asyn
   expect(
     await screen.findByText("Bắt đầu cuộc trò chuyện đầu tiên"),
   ).toBeInTheDocument();
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByLabelText("Lọc phạm vi hội thoại"),
     "DOCUMENT",
   );

@@ -12,6 +12,7 @@ import { pushToast } from "../../utils/toastStore";
 import { Button } from "../ui/Button";
 import { ErrorNotice } from "../ui/Feedback";
 import "./learning.css";
+import { PaperSelect } from "../ui/PaperSelect";
 
 /** Lecturers and administrators turn a generated quiz into a class study set. */
 export function SaveStudySetDialog({
@@ -134,7 +135,7 @@ export function SaveStudySetDialog({
             </label>
             <label>
               Môn học
-              <select
+              <PaperSelect
                 required
                 value={chosen}
                 disabled={subjects.loading}
@@ -148,7 +149,7 @@ export function SaveStudySetDialog({
                     {row.label}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             {!subjects.loading && options.length === 0 && (
               <p className="muted text-xs">

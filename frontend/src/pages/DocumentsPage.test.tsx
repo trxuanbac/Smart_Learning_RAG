@@ -1,5 +1,5 @@
 /** Native multipart form behavior is covered in e2e/student.spec.ts. */
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
@@ -58,7 +58,10 @@ test("student upload offers PRIVATE only and failed documents cannot be queried"
   );
   const select = screen.getByLabelText("Phạm vi chia sẻ");
   expect(select).toHaveValue("PRIVATE");
-  expect(select.querySelectorAll("option")).toHaveLength(1);
+  await userEvent.click(select);
+  expect(
+    within(screen.getByRole("listbox")).getAllByRole("option"),
+  ).toHaveLength(1);
 });
 
 test("a long Unicode filename creates a valid conversation title without changing the document ID", async () => {

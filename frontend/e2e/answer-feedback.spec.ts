@@ -1,6 +1,7 @@
 /** Synthetic private answer opinions only; no provider calls or research scores. */
 import { expect, test, type Page } from "@playwright/test";
 import type { AnswerFeedbackInput, Message } from "../src/types/domain";
+import { chooseOption } from "./choose";
 
 async function fixture(page: Page) {
   const conversation = {
@@ -114,7 +115,10 @@ for (const width of [1440, 390]) {
     const dialog = page.getByRole("dialog", { name: "Góp ý câu trả lời" });
     await expect(dialog).toBeVisible();
     expect(api.writes).toHaveLength(1);
-    await dialog.getByLabel("Điểm cần cải thiện").selectOption("WRONG_SOURCES");
+    await chooseOption(
+      dialog.getByLabel("Điểm cần cải thiện"),
+      "WRONG_SOURCES",
+    );
     await dialog
       .getByLabel("Góp ý thêm (không bắt buộc)")
       .fill("Nguồn cần đối chiếu thêm.");

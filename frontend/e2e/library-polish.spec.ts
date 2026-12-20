@@ -1,6 +1,7 @@
 /** Local browser fixtures: no corpus mutations or external model requests. */
 import { expect, test, type Page } from "@playwright/test";
 import type { Conversation, Document } from "../src/types/domain";
+import { chooseOption } from "./choose";
 
 const longFileName =
   "Chương 02 — Cấu hình hệ thống mạng, máy chủ và triển khai ứng dụng trong doanh nghiệp — bài giảng có tên dài để kiểm tra hiển thị.pdf";
@@ -183,7 +184,7 @@ for (const width of [1440, 390]) {
       path: `test-results/library-documents-${width}.png`,
       fullPage: true,
     });
-    await page.getByLabel("Lọc trạng thái").selectOption("PROCESSING");
+    await chooseOption(page.getByLabel("Lọc trạng thái"), "PROCESSING");
     await expect(page.getByTestId("library-result-count")).toHaveText(
       "1 tài liệu phù hợp",
     );
@@ -199,7 +200,10 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId("library-result-count")).toHaveText(
       "3 tài liệu",
     );
-    await expect(page.getByLabel("Lọc trạng thái")).toHaveValue("");
+    await expect(page.getByLabel("Lọc trạng thái")).toHaveAttribute(
+      "data-value",
+      "",
+    );
     await expect(page.getByLabel("Tìm tài liệu")).toHaveValue("");
   });
 
@@ -225,7 +229,7 @@ for (const width of [1440, 390]) {
       path: `test-results/library-conversations-${width}.png`,
       fullPage: true,
     });
-    await page.getByLabel("Lọc phạm vi hội thoại").selectOption("SUBJECT");
+    await chooseOption(page.getByLabel("Lọc phạm vi hội thoại"), "SUBJECT");
     await expect(page.getByTestId("library-result-count")).toHaveText(
       "1 hội thoại phù hợp",
     );
@@ -238,6 +242,9 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId("library-result-count")).toHaveText(
       "2 hội thoại",
     );
-    await expect(page.getByLabel("Lọc phạm vi hội thoại")).toHaveValue("");
+    await expect(page.getByLabel("Lọc phạm vi hội thoại")).toHaveAttribute(
+      "data-value",
+      "",
+    );
   });
 }

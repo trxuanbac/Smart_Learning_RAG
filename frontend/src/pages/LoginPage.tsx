@@ -163,6 +163,11 @@ export function LoginPage({ register = false }: { register?: boolean }) {
                 Đã đổi mật khẩu. Vui lòng đăng nhập lại.
               </p>
             )}
+            {auth.sessionNotice === "signed-out-everywhere" && (
+              <p role="status" className="account-success">
+                Đã đăng xuất khỏi mọi thiết bị. Vui lòng đăng nhập lại.
+              </p>
+            )}
 
             <DemoRoleBar
               disabled={pending || googleBusy}

@@ -3,6 +3,7 @@ import type { ResearchDataset, ResearchDocument } from "../../api/researchApi";
 import { Button } from "../ui/Button";
 import { documentLabel } from "./ResearchDatasetEditor";
 import { formatBytes } from "../../utils/format";
+import { PaperSelect } from "../ui/PaperSelect";
 export function ResearchDatasetWorkspace({
   datasets,
   dataset,
@@ -54,7 +55,7 @@ export function ResearchDatasetWorkspace({
       <div className="research-content">
         <label>
           Bộ dữ liệu
-          <select
+          <PaperSelect
             value={dataset?.id ?? ""}
             disabled={disabled || pending || dirty}
             onChange={(event) => onSelect(event.target.value)}
@@ -65,7 +66,7 @@ export function ResearchDatasetWorkspace({
                 {item.name} · v{item.revision} · {item.questions.length} câu
               </option>
             ))}
-          </select>
+          </PaperSelect>
         </label>
         {dirty && (
           <p className="muted text-xs">

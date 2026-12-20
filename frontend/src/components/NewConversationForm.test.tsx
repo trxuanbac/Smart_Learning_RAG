@@ -12,6 +12,7 @@ import type {
   Subject,
   UserRole,
 } from "../types/domain";
+import { chooseOption, openOptions } from "../test/choose";
 
 let role: UserRole = "STUDENT";
 vi.mock("../contexts/AuthContext", () => ({
@@ -112,17 +113,21 @@ test("searches Vietnamese subject names without accents and keeps selection and 
     name: "Tìm nguồn hỏi đáp",
   });
   const target = screen.getByRole("combobox", { name: "Môn học" });
-  await user.selectOptions(target, "ai");
+  await chooseOption(user, target, "ai");
   await user.type(
     screen.getByLabelText("Tên hội thoại (không bắt buộc)"),
     "Ôn tập chương 1",
   );
   await user.type(search, "tri tue");
   expect(
-    within(target).getByRole("option", { name: /AI101.*Trí tuệ nhân tạo/ }),
+    within(await openOptions(user, target)).getByRole("option", {
+      name: /AI101.*Trí tuệ nhân tạo/,
+    }),
   ).toBeInTheDocument();
   expect(
-    within(target).queryByRole("option", { name: /Mạng máy tính/ }),
+    within(await openOptions(user, target)).queryByRole("option", {
+      name: /Mạng máy tính/,
+    }),
   ).not.toBeInTheDocument();
   await user.clear(search);
   await user.type(search, "mang");
@@ -144,32 +149,39 @@ test("searches Vietnamese subject names without accents and keeps selection and 
 test("disambiguates identical PDF names with subject and visibility and only offers ready documents", async () => {
   const user = userEvent.setup();
   show();
-  await user.selectOptions(
+  await chooseOption(
+    user,
     await screen.findByLabelText("Phạm vi hỏi đáp"),
     "DOCUMENT",
   );
   const target = screen.getByLabelText("Tài liệu sẵn sàng");
   expect(
-    within(target).getByRole("option", {
+    within(await openOptions(user, target)).getByRole("option", {
       name: /Giáo trình.pdf.*AI101.*Theo môn học/,
     }),
   ).toBeInTheDocument();
   expect(
-    within(target).getByRole("option", {
+    within(await openOptions(user, target)).getByRole("option", {
       name: /Giáo trình.pdf.*NET101.*Công khai/,
     }),
   ).toBeInTheDocument();
   expect(
-    within(target).queryByRole("option", { name: /Chưa sẵn sàng/ }),
+    within(await openOptions(user, target)).queryByRole("option", {
+      name: /Chưa sẵn sàng/,
+    }),
   ).not.toBeInTheDocument();
   await user.type(screen.getByRole("searchbox"), "mang may tinh");
   expect(
-    within(target).getByRole("option", { name: /doc-network|NET101/ }),
+    within(await openOptions(user, target)).getByRole("option", {
+      name: /doc-network|NET101/,
+    }),
   ).toBeInTheDocument();
   expect(
-    within(target).queryByRole("option", { name: /AI101/ }),
+    within(await openOptions(user, target)).queryByRole("option", {
+      name: /AI101/,
+    }),
   ).not.toBeInTheDocument();
-  await user.selectOptions(target, "doc-network");
+  await chooseOption(user, target, "doc-network");
   await user.click(screen.getByRole("button", { name: "Tạo hội thoại" }));
   expect(conversationApi.create).toHaveBeenCalledWith({
     scope: "DOCUMENT",
@@ -181,21 +193,26 @@ test("disambiguates identical PDF names with subject and visibility and only off
 test("private scope only includes the owner's private PDFs and resets stale source when scope changes", async () => {
   const user = userEvent.setup();
   show();
-  await user.selectOptions(await screen.findByLabelText("Môn học"), "ai");
+  await chooseOption(user, await screen.findByLabelText("Môn học"), "ai");
   await user.type(screen.getByRole("searchbox"), "tri tue");
-  await user.selectOptions(
+  await chooseOption(
+    user,
     screen.getByLabelText("Phạm vi hỏi đáp"),
     "PRIVATE_DOCUMENT",
   );
   expect(screen.getByRole("searchbox")).toHaveValue("");
   const target = screen.getByLabelText("Tài liệu sẵn sàng");
   expect(target).toHaveValue("");
-  expect(within(target).getAllByRole("option")).toHaveLength(2);
   expect(
-    within(target).getByRole("option", { name: /Ghi chú riêng.pdf.*Riêng tư/ }),
+    within(await openOptions(user, target)).getAllByRole("option"),
+  ).toHaveLength(2);
+  expect(
+    within(await openOptions(user, target)).getByRole("option", {
+      name: /Ghi chú riêng.pdf.*Riêng tư/,
+    }),
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Tạo hội thoại" })).toBeDisabled();
-  await user.selectOptions(target, "my-private");
+  await chooseOption(user, target, "my-private");
   await user.click(screen.getByRole("button", { name: "Tạo hội thoại" }));
   expect(conversationApi.create).toHaveBeenCalledWith({
     scope: "PRIVATE_DOCUMENT",
@@ -223,7 +240,8 @@ test.each(["STUDENT", "LECTURER", "ADMIN"] as const)(
     vi.mocked(documentApi.list).mockResolvedValue([]);
     const user = userEvent.setup();
     show();
-    await user.selectOptions(
+    await chooseOption(
+      user,
       await screen.findByLabelText("Phạm vi hỏi đáp"),
       "PRIVATE_DOCUMENT",
     );
@@ -257,7 +275,7 @@ test("shows source loading failure and retries without creating a conversation",
 test("Enter while searching never creates a conversation even when a source is selected", async () => {
   const user = userEvent.setup();
   show();
-  await user.selectOptions(await screen.findByLabelText("Môn học"), "ai");
+  await chooseOption(user, await screen.findByLabelText("Môn học"), "ai");
   await user.type(screen.getByRole("searchbox"), "ai101{Enter}");
   expect(conversationApi.create).not.toHaveBeenCalled();
   expect(screen.getByLabelText("Môn học")).toHaveValue("ai");
@@ -270,18 +288,23 @@ test("same-name PDFs in the same subject remain distinguishable by their real ID
   ]);
   const user = userEvent.setup();
   show();
-  await user.selectOptions(
+  await chooseOption(
+    user,
     await screen.findByLabelText("Phạm vi hỏi đáp"),
     "DOCUMENT",
   );
   const target = screen.getByLabelText("Tài liệu sẵn sàng");
   expect(
-    within(target).getByRole("option", { name: /ID doc-one$/ }),
+    within(await openOptions(user, target)).getByRole("option", {
+      name: /ID doc-one$/,
+    }),
   ).toBeInTheDocument();
   expect(
-    within(target).getByRole("option", { name: /ID doc-two$/ }),
+    within(await openOptions(user, target)).getByRole("option", {
+      name: /ID doc-two$/,
+    }),
   ).toBeInTheDocument();
-  await user.selectOptions(target, "doc-two");
+  await chooseOption(user, target, "doc-two");
   await user.click(screen.getByRole("button", { name: "Tạo hội thoại" }));
   expect(conversationApi.create).toHaveBeenCalledWith(
     expect.objectContaining({ document_id: "doc-two" }),
@@ -294,7 +317,7 @@ test("failed creation preserves chosen source, search and title for an explicit 
   );
   const user = userEvent.setup();
   const { onCreated, onCancel } = show();
-  await user.selectOptions(await screen.findByLabelText("Môn học"), "ai");
+  await chooseOption(user, await screen.findByLabelText("Môn học"), "ai");
   await user.type(screen.getByRole("searchbox"), "tri tue");
   await user.type(
     screen.getByLabelText("Tên hội thoại (không bắt buộc)"),

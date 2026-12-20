@@ -6,6 +6,7 @@ import type {
   QualityAssessment,
   QualityReviewInput,
 } from "../src/api/answerQualityApi";
+import { chooseOption } from "./choose";
 
 const source = {
   document_id: "fixture-doc",
@@ -325,9 +326,10 @@ for (const width of [1440, 820, 390]) {
     await expect(
       panel.getByRole("button", { name: "Đánh giá AI cho câu này" }),
     ).toBeDisabled();
-    await panel
-      .getByRole("combobox", { name: "Chất lượng: Độ đúng" })
-      .selectOption("0");
+    await chooseOption(
+      panel.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
+      "0",
+    );
     await panel.getByRole("button", { name: "Thêm luận điểm" }).click();
     await panel
       .getByLabel("Luận điểm 1: nội dung", { exact: true })
@@ -335,9 +337,10 @@ for (const width of [1440, 820, 390]) {
     await panel
       .getByLabel("Luận điểm 1: đoạn trả lời", { exact: true })
       .fill(systemAnswer);
-    await panel
-      .getByLabel("Luận điểm 1: mức hỗ trợ", { exact: true })
-      .selectOption("SUPPORTED");
+    await chooseOption(
+      panel.getByLabel("Luận điểm 1: mức hỗ trợ", { exact: true }),
+      "SUPPORTED",
+    );
     await panel
       .getByRole("button", { name: "Thêm bằng chứng", exact: true })
       .click();
@@ -347,9 +350,10 @@ for (const width of [1440, 820, 390]) {
     await panel
       .getByRole("button", { name: "Thêm trích dẫn", exact: true })
       .click();
-    await panel
-      .getByLabel("Luận điểm 1: kết luận trích dẫn 1", { exact: true })
-      .selectOption("true");
+    await chooseOption(
+      panel.getByLabel("Luận điểm 1: kết luận trích dẫn 1", { exact: true }),
+      "true",
+    );
     await panel
       .getByLabel("Luận điểm 1: lý do trích dẫn 1", { exact: true })
       .fill("Nguồn nêu đúng chức năng định danh của khóa chính.");
@@ -364,9 +368,10 @@ for (const width of [1440, 820, 390]) {
     await panel
       .getByRole("checkbox", { name: "Đã liệt kê đủ luận điểm cần đánh giá" })
       .check();
-    await panel
-      .getByRole("combobox", { name: "Trạng thái bản chấm" })
-      .selectOption("APPROVED");
+    await chooseOption(
+      panel.getByRole("combobox", { name: "Trạng thái bản chấm" }),
+      "APPROVED",
+    );
     await panel
       .getByRole("checkbox", {
         name: "Tôi đã đối chiếu câu trả lời, luận điểm và bằng chứng với tài liệu nguồn",

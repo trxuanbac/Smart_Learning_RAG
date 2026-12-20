@@ -397,7 +397,7 @@ export function StudySetEditorPage() {
                   label="Môn"
                   value={subjectId}
                   disabled={editing || items.length > 0}
-                  onChange={setSubjectId}
+                  onValueChange={setSubjectId}
                   options={[
                     ...(editing && existing.data && !subject
                       ? [
@@ -450,7 +450,7 @@ export function StudySetEditorPage() {
                 <PaperSelect
                   label="Giao cho"
                   value={groupId}
-                  onChange={(next) => {
+                  onValueChange={(next) => {
                     setGroupId(next);
                     setDirty(true);
                   }}
@@ -820,7 +820,7 @@ function GeneratePanel({
               <PaperSelect
                 label="Số câu cần sinh"
                 value={String(count)}
-                onChange={(next) => setCount(Number(next))}
+                onValueChange={(next) => setCount(Number(next))}
                 options={DRAFT_COUNTS.map((value) => ({
                   value: String(value),
                   label: String(value),
@@ -832,7 +832,9 @@ function GeneratePanel({
               <PaperSelect
                 label="Mức độ câu hỏi"
                 value={level}
-                onChange={(next) => setLevel(next as QuestionLevel | "mixed")}
+                onValueChange={(next) =>
+                  setLevel(next as QuestionLevel | "mixed")
+                }
                 options={[
                   { value: "mixed", label: "Trộn các mức" },
                   ...LEVEL_OPTIONS,
@@ -844,7 +846,7 @@ function GeneratePanel({
               <PaperSelect
                 label="Ngôn ngữ câu hỏi"
                 value={language}
-                onChange={(next) => setLanguage(next as "vi" | "en")}
+                onValueChange={(next) => setLanguage(next as "vi" | "en")}
                 options={[
                   { value: "vi", label: "Tiếng Việt" },
                   { value: "en", label: "Tiếng Anh" },
@@ -1029,7 +1031,7 @@ function ItemCard({
             <PaperSelect
               label="Mức độ"
               value={item.level ?? ""}
-              onChange={(next) =>
+              onValueChange={(next) =>
                 onChange({ level: (next || null) as QuestionLevel | null })
               }
               options={[
@@ -1055,7 +1057,9 @@ function ItemCard({
               <PaperSelect
                 label="Tài liệu nguồn"
                 value={item.source.document_id}
-                onChange={(next) => setSource(next, item.source.page_number)}
+                onValueChange={(next) =>
+                  setSource(next, item.source.page_number)
+                }
                 options={[
                   ...(known
                     ? []

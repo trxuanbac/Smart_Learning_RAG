@@ -6,6 +6,7 @@ import type {
 import type { ResearchSource } from "../../../api/researchApi";
 import { Button } from "../../ui/Button";
 import { supportLabels } from "./qualityForm";
+import { PaperSelect } from "../../ui/PaperSelect";
 
 /** Human evidence annotations always select from the frozen response's source list. */
 export function ClaimAssessmentEditor({
@@ -115,7 +116,7 @@ export function ClaimAssessmentEditor({
       </label>
       <label>
         Mức hỗ trợ
-        <select
+        <PaperSelect
           aria-label={`${prefix}: mức hỗ trợ`}
           value={claim.support_status}
           onChange={(event) =>
@@ -130,7 +131,7 @@ export function ClaimAssessmentEditor({
               {label}
             </option>
           ))}
-        </select>
+        </PaperSelect>
       </label>
       <label className="quality-check">
         <input
@@ -165,7 +166,7 @@ export function ClaimAssessmentEditor({
         <div className="quality-evidence-entry" key={evidenceIndex}>
           <label>
             Nguồn
-            <select
+            <PaperSelect
               aria-label={`${prefix}: nguồn bằng chứng ${evidenceIndex + 1}`}
               value={evidence.chunk_id}
               onChange={(event) =>
@@ -185,7 +186,7 @@ export function ClaimAssessmentEditor({
                   {source.chunk_id}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Trích nguyên văn từ nguồn
@@ -248,7 +249,7 @@ export function ClaimAssessmentEditor({
         <div className="quality-evidence-entry" key={citationIndex}>
           <label>
             Nguồn trích dẫn
-            <select
+            <PaperSelect
               aria-label={`${prefix}: nguồn trích dẫn ${citationIndex + 1}`}
               value={citation.chunk_id}
               onChange={(event) =>
@@ -273,11 +274,11 @@ export function ClaimAssessmentEditor({
                   {source.chunk_id}
                 </option>
               ))}
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Hỗ trợ luận điểm
-            <select
+            <PaperSelect
               aria-label={`${prefix}: kết luận trích dẫn ${citationIndex + 1}`}
               value={
                 citation.supports_claim === null
@@ -304,7 +305,7 @@ export function ClaimAssessmentEditor({
               <option value="">Chưa kiểm tra</option>
               <option value="true">Có hỗ trợ</option>
               <option value="false">Không hỗ trợ</option>
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Lý do

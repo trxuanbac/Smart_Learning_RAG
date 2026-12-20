@@ -6,6 +6,7 @@ import type {
 } from "../../api/researchApi";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
+import { PaperSelect } from "../ui/PaperSelect";
 
 const questionTypes = [
   "FACTUAL",
@@ -154,7 +155,7 @@ export function ResearchDatasetEditor({
           <>
             <label>
               Chọn câu hỏi
-              <select
+              <PaperSelect
                 value={index}
                 disabled={disabled}
                 onChange={(event) => setIndex(Number(event.target.value))}
@@ -165,7 +166,7 @@ export function ResearchDatasetEditor({
                     {question.question.slice(0, 90)}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             {selected && (
               <fieldset disabled={disabled} className="research-editor">
@@ -180,7 +181,7 @@ export function ResearchDatasetEditor({
                 </label>
                 <label>
                   Loại câu hỏi {index + 1}
-                  <select
+                  <PaperSelect
                     value={selected.question_type}
                     onChange={(event) =>
                       update({ question_type: event.target.value })
@@ -196,7 +197,7 @@ export function ResearchDatasetEditor({
                         {typeLabels[type]} ({type})
                       </option>
                     ))}
-                  </select>
+                  </PaperSelect>
                 </label>
                 <label className="research-wide">
                   Câu hỏi {index + 1}
@@ -220,7 +221,7 @@ export function ResearchDatasetEditor({
                 </label>
                 <label className="research-wide">
                   Nguồn câu hỏi {index + 1}
-                  <select
+                  <PaperSelect
                     value={selected.expected_document_id ?? ""}
                     onChange={(event) => {
                       const source = documents.find(
@@ -253,7 +254,7 @@ export function ResearchDatasetEditor({
                           {documentLabel(document)}
                         </option>
                       ))}
-                  </select>
+                  </PaperSelect>
                 </label>
                 <label>
                   ID tài liệu {index + 1}

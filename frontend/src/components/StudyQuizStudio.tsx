@@ -32,6 +32,7 @@ import { SaveStudySetDialog } from "./learning/SaveStudySetDialog";
 import { Button } from "./ui/Button";
 import { ErrorNotice, Loading } from "./ui/Feedback";
 import "./study-quiz.css";
+import { PaperSelect } from "./ui/PaperSelect";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -215,7 +216,7 @@ export function StudyQuizStudio({
           aria-label="Chủ đề ôn tập"
           maxLength={300}
         />
-        <select
+        <PaperSelect
           value={count}
           disabled={loading}
           onChange={(event) => setCount(Number(event.target.value))}
@@ -224,7 +225,7 @@ export function StudyQuizStudio({
           <option value={3}>3 câu hỏi</option>
           <option value={5}>5 câu hỏi</option>
           <option value={8}>8 câu hỏi</option>
-        </select>
+        </PaperSelect>
         <Button type="submit" disabled={loading}>
           <Sparkles size={14} aria-hidden="true" />
           {loading

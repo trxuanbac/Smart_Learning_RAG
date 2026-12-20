@@ -6,6 +6,7 @@ import { documentApi } from "../api/documentApi";
 import { subjectApi } from "../api/subjectApi";
 import { ApiError } from "../api/http";
 import type { Document, UserRole } from "../types/domain";
+import { changeValue } from "../test/choose";
 
 const auth = vi.hoisted(() => ({ id: "s1", role: "STUDENT" as UserRole }));
 vi.mock("../contexts/AuthContext", () => ({
@@ -119,9 +120,7 @@ test("a processing ID remains tracked when a READY filter initially returns no r
     document({ processing_status: "READY", processing_stage: "READY" }),
   );
   await openPage();
-  fireEvent.change(screen.getByLabelText("Lọc trạng thái"), {
-    target: { value: "READY" },
-  });
+  changeValue(screen.getByLabelText("Lọc trạng thái"), "READY");
   await tick();
   await act(async () => {
     ready.resolve([]);
@@ -135,11 +134,8 @@ test("a finished document leaves the PROCESSING filter without resetting the fil
     document({ processing_status: "READY" }),
   );
   await openPage();
-  await act(async () => {
-    fireEvent.change(screen.getByLabelText("Lọc trạng thái"), {
-      target: { value: "PROCESSING" },
-    });
-  });
+  changeValue(screen.getByLabelText("Lọc trạng thái"), "PROCESSING");
+  await act(async () => {});
   await tick();
   expect(screen.queryByText("Bài học.pdf")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Lọc trạng thái")).toHaveValue("PROCESSING");
@@ -370,14 +366,9 @@ test("a stale filter reply cannot replace a newer library result", async () => {
       : Promise.resolve([document()]),
   );
   await openPage();
-  fireEvent.change(screen.getByLabelText("Lọc trạng thái"), {
-    target: { value: "FAILED" },
-  });
-  await act(async () => {
-    fireEvent.change(screen.getByLabelText("Lọc trạng thái"), {
-      target: { value: "" },
-    });
-  });
+  changeValue(screen.getByLabelText("Lọc trạng thái"), "FAILED");
+  changeValue(screen.getByLabelText("Lọc trạng thái"), "");
+  await act(async () => {});
   await act(async () => {
     stale.resolve([
       document({ id: "old", file_name: "Cũ.pdf", processing_status: "FAILED" }),

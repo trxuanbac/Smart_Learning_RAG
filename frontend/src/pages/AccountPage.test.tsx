@@ -12,6 +12,7 @@ vi.mock("../api/authApi", () => ({
     account: vi.fn(),
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
+    logoutAll: vi.fn(),
   },
 }));
 const user = {
@@ -212,5 +213,41 @@ test("password change from the security section clears the application session",
   vi.mocked(authApi.changePassword).mockResolvedValue(undefined);
   await userEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
   expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+  expect(sessionStorage.getItem("smart-learning-rag.access-token")).toBeNull();
+});
+
+test("the password form reveals characters, rates strength and checks the match", async () => {
+  show();
+  await selectTab("Bảo mật");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Đổi mật khẩu" }),
+  );
+  const fresh = screen.getByLabelText("Mật khẩu mới");
+  expect(fresh).toHaveAttribute("type", "password");
+  await userEvent.type(fresh, "abc");
+  expect(screen.getByText("Yếu")).toBeVisible();
+  const [, toggle] = screen.getAllByRole("button", { name: "Hiện ký tự" });
+  await userEvent.click(toggle);
+  expect(fresh).toHaveAttribute("type", "text");
+  await userEvent.type(screen.getByLabelText("Xác nhận mật khẩu mới"), "abd");
+  expect(screen.getByText("Chưa khớp với mật khẩu mới.")).toBeVisible();
+});
+
+test("signing out everywhere revokes all sessions and returns to sign-in", async () => {
+  show();
+  await selectTab("Bảo mật");
+  expect(await screen.findByText("Khá an toàn")).toBeVisible();
+  vi.mocked(authApi.logoutAll).mockResolvedValue(undefined);
+  await userEvent.click(
+    screen.getByRole("button", { name: "Đăng xuất mọi thiết bị" }),
+  );
+  const dialog = await screen.findByRole("dialog", {
+    name: "Đăng xuất khỏi mọi thiết bị?",
+  });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Đăng xuất mọi nơi" }),
+  );
+  expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+  expect(authApi.logoutAll).toHaveBeenCalledTimes(1);
   expect(sessionStorage.getItem("smart-learning-rag.access-token")).toBeNull();
 });

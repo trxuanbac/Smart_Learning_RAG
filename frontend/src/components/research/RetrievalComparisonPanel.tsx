@@ -240,7 +240,7 @@ export function RetrievalComparisonPanel() {
   }
   return (
     <section
-      className="surface p-4 sm:p-5 space-y-4"
+      className="surface research-compare p-4 sm:p-5 space-y-4"
       aria-labelledby={headingId}
     >
       <div>

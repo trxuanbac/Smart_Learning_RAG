@@ -19,7 +19,7 @@ function Harness() {
         label="Ngôn ngữ"
         value={value}
         options={OPTIONS}
-        onChange={setValue}
+        onValueChange={setValue}
       />
     </label>
   );

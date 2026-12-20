@@ -1,0 +1,387 @@
+/* Security tab: a 3D padlock whose shackle closes as the account is better
+   protected, a progress ring on its body, and the checklist it comes from;
+   password fields gain a show/hide toggle, a strength meter and a live
+   match note. */
+
+/* ---------- overview card ---------- */
+.sec-overview {
+  --tone: #f2b84b;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  margin: 0 4px 26px 0;
+  padding: 18px 22px 18px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 12% 50%,
+      color-mix(in srgb, var(--tone) 30%, transparent) 0 90px,
+      transparent 140px
+    ),
+    var(--surface);
+  box-shadow: 5px 6px 0 var(--ink);
+  animation: sec-in 460ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+
+.sec-overview[data-level="good"] {
+  --tone: #8fcf9f;
+}
+
+.sec-overview[data-level="low"] {
+  --tone: #eba58f;
+}
+
+@keyframes sec-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- the padlock ---------- */
+.sec-lock-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  perspective: 600px;
+}
+
+.sec-lock {
+  position: relative;
+  width: 92px;
+  height: 118px;
+  transform: rotateY(-16deg) rotateX(6deg);
+  transform-style: preserve-3d;
+  animation: sec-float 4.2s ease-in-out infinite;
+}
+
+@keyframes sec-float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+.sec-shackle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 58px;
+  height: 64px;
+  border: 9px solid #9aa3ad;
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  background: none;
+  box-shadow:
+    inset 2px 0 0 rgb(255 255 255 / 0.5),
+    0 0 0 2px var(--ink);
+  translate: -50% 0;
+  transform-origin: 82% 100%;
+  transition:
+    transform 700ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    translate 700ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Not fully protected: the shackle stands open. */
+.sec-overview:not([data-level="good"]) .sec-shackle {
+  translate: -50% -14px;
+  transform: rotateY(160deg);
+}
+
+.sec-body {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: 70px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.55), transparent 45%),
+    var(--tone);
+  box-shadow:
+    6px 6px 0 -1px color-mix(in srgb, var(--tone) 60%, #3a2a12),
+    6px 6px 0 1px var(--ink);
+  transition: background-color 400ms ease;
+}
+
+.sec-ring {
+  --size: 44px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(
+    #1f1f1f calc(var(--fill, 0) * 360deg),
+    rgb(255 255 255 / 0.65) 0
+  );
+  animation: sec-ring 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both 200ms;
+}
+
+@property --fill {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes sec-ring {
+  from {
+    --fill: 0;
+  }
+}
+
+.sec-ring-value {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: #1f1f1f;
+  font: 800 11px/1 var(--font-mono);
+}
+
+.sec-keyhole {
+  position: absolute;
+  bottom: 7px;
+  width: 6px;
+  height: 9px;
+  border-radius: 3px 3px 1px 1px;
+  background: rgb(31 31 31 / 0.65);
+}
+
+.sec-floor {
+  position: absolute;
+  bottom: 6px;
+  width: 90px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(31 31 31 / 0.22), transparent 70%);
+}
+
+/* ---------- summary ---------- */
+.sec-kicker {
+  color: var(--ink-muted);
+  font: 700 11px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sec-verdict {
+  display: inline-block;
+  margin: 4px 0 12px;
+  padding: 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  background: linear-gradient(
+      transparent 55%,
+      color-mix(in srgb, var(--tone) 70%, transparent) 55% 92%,
+      transparent 92%
+    )
+    no-repeat;
+}
+
+.sec-checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sec-checks li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 10px;
+  animation: sec-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sec-checks li:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.sec-checks li:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.sec-checks li[data-done] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--learn-good, #2f8f5b) 55%, transparent);
+  background: color-mix(in srgb, var(--learn-good, #2f8f5b) 8%, transparent);
+}
+
+.sec-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--ink-muted);
+}
+
+.sec-checks li[data-done] .sec-check {
+  background: var(--learn-good, #2f8f5b);
+  color: #fff;
+}
+
+.sec-checks strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.sec-checks small {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ---------- password fields ---------- */
+.pw-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.pw-field {
+  position: relative;
+  display: block;
+}
+
+html:root:root body .pw-field input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.pw-toggle:hover,
+.pw-toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+  color: #1f1f1f;
+}
+
+.pw-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--yellow) 85%, transparent);
+  outline-offset: 1px;
+}
+
+.pw-meter {
+  --c: #d9534f;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.pw-meter[data-score="2"] {
+  --c: #e08a2c;
+}
+
+.pw-meter[data-score="3"] {
+  --c: #c9a227;
+}
+
+.pw-meter[data-score="4"] {
+  --c: var(--learn-good, #2f8f5b);
+}
+
+.pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.pw-bars i {
+  height: 6px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: var(--pill);
+  transition: background-color 220ms ease;
+}
+
+.pw-meter[data-score="1"] .pw-bars i:nth-child(-n + 1),
+.pw-meter[data-score="2"] .pw-bars i:nth-child(-n + 2),
+.pw-meter[data-score="3"] .pw-bars i:nth-child(-n + 3),
+.pw-meter[data-score="4"] .pw-bars i {
+  background: var(--c);
+}
+
+.pw-meter-text {
+  color: var(--ink-muted);
+}
+
+.pw-meter-text strong {
+  color: var(--ink);
+}
+
+.pw-match {
+  color: #b4532f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pw-match[data-ok] {
+  color: var(--learn-good, #2f8f5b);
+}
+
+/* ---------- phones and motion ---------- */
+@media (max-width: 640px) {
+  .sec-overview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 14px;
+    background:
+      radial-gradient(
+        circle at 50% 70px,
+        color-mix(in srgb, var(--tone) 30%, transparent) 0 70px,
+        transparent 110px
+      ),
+      var(--surface);
+  }
+
+  .sec-summary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-overview,
+  .sec-lock,
+  .sec-ring,
+  .sec-checks li {
+    animation: none;
+  }
+
+  .sec-shackle,
+  .pw-bars i {
+    transition: none;
+  }
+}
