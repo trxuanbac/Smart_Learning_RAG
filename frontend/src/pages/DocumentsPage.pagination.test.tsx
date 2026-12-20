@@ -74,3 +74,37 @@ test("library searches all authorized server pages and resets the selected page"
     expect.objectContaining({ offset: 0 }),
   );
 });
+
+test("student file type filter resets pagination and can be cleared with matching results", async () => {
+  vi.mocked(documentApi.listPage).mockImplementation(async (options) => ({
+    items: [
+      {
+        ...document,
+        id: options?.file_type === "DOCX" ? "d2" : "d1",
+        file_name: options?.file_type === "DOCX" ? "Notes.docx" : "First.pdf",
+      },
+    ],
+    total: options?.file_type ? 1 : 21,
+    offset: options?.offset ?? 0,
+    limit: 20,
+  }));
+  render(
+    <MemoryRouter>
+      <DocumentsPage />
+    </MemoryRouter>,
+  );
+  await screen.findByText("First.pdf");
+  await userEvent.click(screen.getByRole("button", { name: "Sau" }));
+  await screen.findByText("21–21 / 21 tài liệu");
+  await userEvent.selectOptions(screen.getByLabelText("Loại tệp"), "DOCX");
+  await screen.findByText("Notes.docx");
+  expect(documentApi.listPage).toHaveBeenLastCalledWith(
+    expect.objectContaining({ file_type: "DOCX", offset: 0 }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
+  await screen.findByText("First.pdf");
+  expect(screen.getByLabelText("Loại tệp")).toHaveValue("");
+  const request = vi.mocked(documentApi.listPage).mock.lastCall?.[0];
+  expect(request?.offset).toBe(0);
+  expect(request?.file_type).toBeUndefined();
+});

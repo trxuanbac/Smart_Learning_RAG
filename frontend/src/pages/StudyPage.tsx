@@ -1,4 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
@@ -17,10 +23,8 @@ import {
   type StudySet,
 } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
-import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import {
-  DashboardSkeleton,
   EmptyState,
   ErrorNotice,
   SkeletonRows,
@@ -31,10 +35,15 @@ import { formatDate } from "../utils/format";
 import { sourceLocation } from "../utils/documentFormat";
 import { clock, dueLabel } from "../utils/studyTiming";
 import { pushToast } from "../utils/toastStore";
-import { Stat } from "../components/learning/LecturerHome";
 import { isDone } from "../utils/studentTasks";
+import { toneOf } from "../utils/coverTone";
+import { lean, settle } from "../utils/pointerLean";
 import "../components/learning/learning.css";
 import "../components/learning/lecturer-home.css";
+import "./covers.css";
+import "./subjects.css";
+import "./study-decks.css";
+import "../components/learning/dashboard-3d.css";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -129,50 +138,57 @@ export function StudyPage() {
   const [sets, progress] = data.data ?? [];
   return (
     <div className="study-page">
-      <PageHeader
-        eyebrow="ÔN TẬP"
-        title="Góc ôn tập"
-        description="Luyện bộ câu hỏi giảng viên chia sẻ; mỗi đáp án kèm trang nguồn để đối chiếu. Câu làm sai được hẹn ôn lại ngay, rồi sau 1, 3 và 7 ngày cho tới khi bạn nhớ chắc."
-      />
+      <header className="subject-hero study-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">ÔN TẬP</p>
+          <h1>
+            <span className="subject-hl">Góc ôn tập</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Luyện bộ câu hỏi giảng viên chia sẻ; mỗi đáp án kèm trang nguồn để
+            đối chiếu. Câu làm sai được hẹn ôn lại ngay, rồi sau 1, 3 và 7 ngày
+            cho tới khi bạn nhớ chắc.
+          </p>
+        </div>
+        {/* Dashes hold the figures' place while loading: nothing jumps. */}
+        <dl className="subject-tally" aria-label="Tiến độ của bạn">
+          <div>
+            <dt>Lượt luyện</dt>
+            <dd>{progress?.attempt_count ?? "–"}</dd>
+          </div>
+          <div>
+            <dt>Điểm trung bình</dt>
+            <dd>
+              {progress?.average_percent == null
+                ? "–"
+                : `${progress.average_percent}%`}
+            </dd>
+          </div>
+          <div>
+            <dt>Cao nhất</dt>
+            <dd>
+              {progress?.best_percent == null
+                ? "–"
+                : `${progress.best_percent}%`}
+            </dd>
+          </div>
+          <div data-hot={(progress?.mastered_count ?? 0) > 0 || undefined}>
+            <dt>Câu đã nhớ chắc</dt>
+            <dd>{progress ? (progress.mastered_count ?? 0) : "–"}</dd>
+          </div>
+        </dl>
+      </header>
       {opening.error && <ErrorNotice message={opening.error} />}
       {data.error ? (
         <ErrorNotice message={data.error} retry={data.reload} />
       ) : !sets || !progress ? (
         // Shaped like the page, so nothing jumps when the data lands; a
         // reload after a round keeps the old figures on screen meanwhile.
-        <DashboardSkeleton stats={4} label="Đang tải góc ôn tập…" />
+        <section className="class-card">
+          <SkeletonRows rows={4} label="Đang tải góc ôn tập…" />
+        </section>
       ) : (
         <>
-          <dl className="lh-stats" aria-label="Tiến độ của bạn">
-            <Stat
-              label="Lượt luyện"
-              value={progress.attempt_count}
-              note={`${sets.filter(isDone).length}/${sets.length} bộ đã làm`}
-            />
-            <Stat
-              label="Điểm trung bình"
-              value={
-                progress.average_percent === null
-                  ? "–"
-                  : `${progress.average_percent}%`
-              }
-              note="các lượt trắc nghiệm"
-            />
-            <Stat
-              label="Cao nhất"
-              value={
-                progress.best_percent === null
-                  ? "–"
-                  : `${progress.best_percent}%`
-              }
-              note="một lượt tốt nhất"
-            />
-            <Stat
-              label="Câu đã nhớ chắc"
-              value={progress.mastered_count ?? 0}
-              note="đúng bốn lần liên tiếp"
-            />
-          </dl>
           <ReviewCallout progress={progress} onStart={setRound} />
           <div className="study-grid">
             <SetsPanel sets={sets} onStart={setRound} />
@@ -292,9 +308,9 @@ function SetsPanel({
             : "Bạn chưa làm bộ nào."}
         </p>
       ) : (
-        <ul className="set-list" key={filter}>
-          {shown.map((set) => (
-            <SetRow key={set.id} set={set} onStart={onStart} />
+        <ul className="dk-grid" key={filter}>
+          {shown.map((set, index) => (
+            <SetRow key={set.id} set={set} index={index} onStart={onStart} />
           ))}
         </ul>
       )}
@@ -340,7 +356,17 @@ function ScoreTrend({ attempts }: { attempts: StudyAttempt[] }) {
   );
 }
 
-/** Missed questions due today, plus how many wait for a later day. */
+/** How many cards a compartment shows standing up: enough to read a
+ * pile's size at a glance without a hundred cards in the box. */
+function pile(count: number) {
+  return Math.min(5, count);
+}
+
+/**
+ * Missed questions as a card box with three compartments: due today,
+ * waiting for a later day, mastered. The piles stand in the box in 3D; the
+ * front of each compartment carries its count, so nothing is colour alone.
+ */
 function ReviewCallout({
   progress,
   onStart,
@@ -352,52 +378,96 @@ function ReviewCallout({
   const upcoming = progress.upcoming_count ?? 0;
   const mastered = progress.mastered_count ?? 0;
   if (!queue.length && !upcoming && !mastered) return null;
+  const slots = [
+    { key: "due", label: "Đến hạn hôm nay", count: queue.length },
+    { key: "later", label: "Hẹn ngày tới", count: upcoming },
+    { key: "known", label: "Đã nhớ chắc", count: mastered },
+  ];
   return (
-    <div className="review-callout">
-      <p>
-        {queue.length
-          ? `${queue.length} câu đến hạn ôn lại hôm nay.`
-          : "Không có câu nào đến hạn ôn hôm nay."}
-      </p>
-      {(upcoming > 0 || mastered > 0) && (
-        <p className="muted text-xs">
-          {[
-            upcoming > 0 && progress.next_review_at
-              ? `${upcoming} câu sẽ ôn lại vào các ngày tới (lần tới ${dueLabel(progress.next_review_at)}).`
-              : "",
-            mastered > 0 ? `${mastered} câu bạn đã nhớ chắc.` : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+    <section className="rv" aria-labelledby="rv-title">
+      <div className="rv-text">
+        <h2 id="rv-title" className="rv-title">
+          Hộp thẻ hẹn ôn
+        </h2>
+        <p className="rv-lead">
+          {queue.length
+            ? `${queue.length} câu đến hạn ôn lại hôm nay.`
+            : "Không có câu nào đến hạn ôn hôm nay."}
         </p>
-      )}
-      {queue.length > 0 && (
-        <Button
-          onClick={() =>
-            onStart({
-              title: "Ôn lại câu đã sai",
-              items: queue.map((entry) => entry.item),
-              reviewSets: queue.map((entry) => entry.study_set_id),
-            })
-          }
-        >
-          <RotateCcw size={15} aria-hidden="true" /> Ôn lại ngay
-        </Button>
-      )}
-    </div>
+        {(upcoming > 0 || mastered > 0) && (
+          <p className="muted text-xs">
+            {[
+              upcoming > 0 && progress.next_review_at
+                ? `${upcoming} câu sẽ ôn lại vào các ngày tới (lần tới ${dueLabel(progress.next_review_at)}).`
+                : "",
+              mastered > 0 ? `${mastered} câu bạn đã nhớ chắc.` : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
+        )}
+        {queue.length > 0 && (
+          <Button
+            onClick={() =>
+              onStart({
+                title: "Ôn lại câu đã sai",
+                items: queue.map((entry) => entry.item),
+                reviewSets: queue.map((entry) => entry.study_set_id),
+              })
+            }
+          >
+            <RotateCcw size={15} aria-hidden="true" /> Ôn lại ngay
+          </Button>
+        )}
+      </div>
+      <div className="rv-scene" aria-hidden="true">
+        <div className="rv-box">
+          {slots.map((slot) => (
+            <div
+              key={slot.key}
+              className="rv-slot"
+              data-slot={slot.key}
+              data-empty={slot.count === 0 || undefined}
+            >
+              <span className="rv-cards">
+                {Array.from({ length: pile(slot.count) }, (_, index) => (
+                  <span
+                    key={index}
+                    className="rv-card"
+                    style={{ "--k": index } as CSSProperties}
+                  />
+                ))}
+              </span>
+              <span className="rv-front">
+                <strong>{slot.count}</strong>
+                <span>{slot.label}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
+/**
+ * A study set as a deck of index cards: the top card carries the set, the
+ * cards under it show how thick the set is. The deck leans after the mouse
+ * and fans out on hover; its colour is the subject's.
+ */
 function SetRow({
   set,
+  index,
   onStart,
 }: {
   set: StudySet;
+  index: number;
   onStart: (round: Round) => void;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const overdue = set.due_at ? new Date(set.due_at) < new Date() : false;
+  const done = isDone(set);
   async function start() {
     setPending(true);
     setError("");
@@ -412,63 +482,87 @@ function SetRow({
     }
   }
   return (
-    <li>
-      <div className="set-main">
-        <span className="set-state">
-          <VerifyIcon size={14} /> {set.subject_code}
-          {isDone(set) && (
-            <span
-              className="set-best"
-              data-good={(set.my_best_percent ?? 0) >= 80 || undefined}
-            >
-              {`Cao nhất ${set.my_best_percent ?? 0}%`}
-            </span>
-          )}
-        </span>
-        <strong>{set.title}</strong>
-        <span className="muted text-xs">
-          {`${set.item_count} câu`}
-          {set.created_by_name ? ` · ${set.created_by_name}` : ""}
-          {` · ${formatDate(set.updated_at)}`}
-        </span>
-        {(set.class_group_name || set.time_limit_minutes || set.due_at) && (
-          <span className="set-tags">
-            {set.class_group_name && (
-              <span className="set-tag">{set.class_group_name}</span>
-            )}
-            {set.time_limit_minutes && (
-              <span className="set-tag">
-                <Timer size={12} aria-hidden="true" />
-                {`${set.time_limit_minutes} phút`}
-              </span>
-            )}
-            {set.due_at && (
-              <span className="set-tag" data-overdue={overdue || undefined}>
-                {overdue
-                  ? `Quá hạn ${dueLabel(set.due_at)}`
-                  : `Hạn ${dueLabel(set.due_at)}`}
-              </span>
-            )}
-          </span>
-        )}
-        {set.description && <span className="text-sm">{set.description}</span>}
-        {error && <ErrorNotice message={error} />}
-      </div>
-      <div className="set-actions">
-        {/* The label stays while opening, so the button keeps its width. */}
-        <Button
-          variant={isDone(set) ? "outline" : "primary"}
-          onClick={() => void start()}
-          disabled={pending}
-          aria-busy={pending || undefined}
-          data-pending={pending || undefined}
+    <li className="dk-item" style={{ "--i": index } as CSSProperties}>
+      <div className="dk-stage" onPointerMove={lean} onPointerLeave={settle}>
+        <div
+          className="dk-deck"
+          data-tone={toneOf(set.subject_id)}
+          data-done={done || undefined}
+          data-overdue={(overdue && !done) || undefined}
+          data-thick={Math.min(3, Math.max(1, Math.ceil(set.item_count / 5)))}
         >
-          {isDone(set)
-            ? "Làm lại"
-            : set.time_limit_minutes
-              ? "Làm bài"
-              : "Luyện tập"}
-        </Button>
+          <span className="dk-sheet" aria-hidden="true" />
+          <span className="dk-sheet" aria-hidden="true" />
+          <span className="dk-sheet" aria-hidden="true" />
+          <article className="dk-card">
+            <header className="dk-band">
+              <span className="set-state">
+                <VerifyIcon size={14} /> {set.subject_code}
+              </span>
+              <span className="dk-count">{`${set.item_count} câu`}</span>
+            </header>
+            <div className="dk-body">
+              {done && (
+                <span
+                  className="set-best dk-stamp"
+                  data-good={(set.my_best_percent ?? 0) >= 80 || undefined}
+                >
+                  {`Cao nhất ${set.my_best_percent ?? 0}%`}
+                </span>
+              )}
+              <strong className="dk-title">{set.title}</strong>
+              <span className="muted text-xs">
+                {set.created_by_name ? `${set.created_by_name} · ` : ""}
+                {formatDate(set.updated_at)}
+              </span>
+              {(set.class_group_name ||
+                set.time_limit_minutes ||
+                set.due_at) && (
+                <span className="set-tags">
+                  {set.class_group_name && (
+                    <span className="set-tag">{set.class_group_name}</span>
+                  )}
+                  {set.time_limit_minutes && (
+                    <span className="set-tag">
+                      <Timer size={12} aria-hidden="true" />
+                      {`${set.time_limit_minutes} phút`}
+                    </span>
+                  )}
+                  {set.due_at && (
+                    <span
+                      className="set-tag"
+                      data-overdue={overdue || undefined}
+                    >
+                      {overdue
+                        ? `Quá hạn ${dueLabel(set.due_at)}`
+                        : `Hạn ${dueLabel(set.due_at)}`}
+                    </span>
+                  )}
+                </span>
+              )}
+              {set.description && (
+                <span className="dk-desc text-sm">{set.description}</span>
+              )}
+              {error && <ErrorNotice message={error} />}
+            </div>
+            <div className="dk-actions">
+              {/* The label stays while opening, so the button keeps its width. */}
+              <Button
+                variant={done ? "outline" : "primary"}
+                onClick={() => void start()}
+                disabled={pending}
+                aria-busy={pending || undefined}
+                data-pending={pending || undefined}
+              >
+                {done
+                  ? "Làm lại"
+                  : set.time_limit_minutes
+                    ? "Làm bài"
+                    : "Luyện tập"}
+              </Button>
+            </div>
+          </article>
+        </div>
       </div>
     </li>
   );

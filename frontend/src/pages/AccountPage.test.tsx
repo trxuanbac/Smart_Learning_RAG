@@ -4,10 +4,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, vi } from "vitest";
 import { AuthProvider } from "../contexts/AuthContext";
 import { authApi } from "../api/authApi";
-import { operationsApi } from "../api/operationsApi";
 import { WorkspaceLayout } from "../layouts/WorkspaceLayout";
 import { AccountPage } from "./AccountPage";
-vi.mock("../api/operationsApi", () => ({ operationsApi: { usage: vi.fn() } }));
 vi.mock("../api/authApi", () => ({
   authApi: {
     me: vi.fn(),
@@ -34,16 +32,6 @@ beforeEach(() => {
     google_linked: false,
     password_reset_enabled: false,
   });
-  vi.mocked(operationsApi.usage).mockResolvedValue({
-    enabled: false,
-    window_date: "2026-10-24",
-    resets_at: "2026-10-25T00:00:00Z",
-    chats: { used: 0, limit: null, remaining: null },
-    summaries: { used: 0, limit: null, remaining: null },
-    documents: { used: 0, limit: null, remaining: null },
-    storage_bytes: { used: 0, limit: null, remaining: null },
-    counting_policy: "ACCEPTED_ATTEMPTS_INCLUDING_FAILURES",
-  });
 });
 function show() {
   render(
@@ -69,7 +57,7 @@ async function editName() {
   return screen.findByLabelText("Họ và tên");
 }
 
-test("settings initially show profile and defer unrelated security and usage reads", async () => {
+test("settings initially show profile and defer the security read", async () => {
   show();
   expect(
     await screen.findByRole("heading", { name: "Cài đặt", level: 1 }),
@@ -82,11 +70,24 @@ test("settings initially show profile and defer unrelated security and usage rea
   expect(screen.queryByLabelText("Họ và tên")).not.toBeInTheDocument();
   expect(screen.queryByText("Hạn mức sử dụng")).not.toBeInTheDocument();
   expect(authApi.account).not.toHaveBeenCalled();
-  expect(operationsApi.usage).not.toHaveBeenCalled();
-  await selectTab("Mức sử dụng");
-  expect(
-    await screen.findByText(/Hạn mức thao tác hiện chưa bật/),
-  ).toBeVisible();
+  expect(screen.queryByRole("tab", { name: "Mức sử dụng" })).toBeNull();
+});
+
+test("appearance switches colour mode and language from previews", async () => {
+  show();
+  await selectTab("Giao diện");
+  const dark = await screen.findByRole("radio", { name: /Tối/ });
+  await userEvent.click(dark);
+  expect(dark).toBeChecked();
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  await userEvent.click(screen.getByRole("radio", { name: /Sáng/ }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  const english = screen.getByRole("radio", { name: /English/ });
+  await userEvent.click(english);
+  expect(english).toBeChecked();
+  const vietnamese = screen.getByRole("radio", { name: /Tiếng Việt/ });
+  await userEvent.click(vietnamese);
+  expect(vietnamese).toBeChecked();
 });
 
 test("editing a display name updates the real profile and closes the editor", async () => {
@@ -165,7 +166,7 @@ test("arrow and boundary keys select and focus the correct settings tab", async 
     "true",
   );
   await userEvent.keyboard("{End}");
-  expect(screen.getByRole("tab", { name: "Mức sử dụng" })).toHaveFocus();
+  expect(screen.getByRole("tab", { name: "Giao diện" })).toHaveFocus();
   await userEvent.keyboard("{Home}");
   expect(profile).toHaveFocus();
   expect(profile).toHaveAttribute("aria-selected", "true");

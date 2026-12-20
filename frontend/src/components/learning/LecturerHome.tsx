@@ -35,6 +35,7 @@ import { DailyChart } from "./DailyChart";
 import { WeekPanel } from "./WeekPanel";
 import "./learning.css";
 import "./lecturer-home.css";
+import "./dashboard-3d.css";
 
 const ATTENTION_LIMIT = 6;
 /** Days of class activity on the home chart. */

@@ -193,10 +193,34 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Click citations to verify answers directly against the original page.",
   "Quản lý hồ sơ, đăng nhập và hạn mức tại mục Tài khoản.":
     "Manage your profile, security, and daily quotas in Account Settings.",
-  "Quản lý tài khoản và cách bạn sử dụng không gian học tập.":
-    "Manage your account preferences, security, and workspace usage.",
-  "Hồ sơ, bảo mật và mức sử dụng tài khoản.":
-    "Profile details, sign-in security, and account quotas.",
+  "Quản lý hồ sơ, bảo mật và giao diện của không gian học tập.":
+    "Manage your profile, security and how the workspace looks.",
+  "Hồ sơ, bảo mật và giao diện của tài khoản.":
+    "Profile details, sign-in security and appearance.",
+  "Giao diện": "Appearance",
+  "Chọn cách không gian học tập hiển thị trên thiết bị này.":
+    "Choose how the workspace looks on this device.",
+  "Chế độ màu": "Colour mode",
+  Sáng: "Light",
+  Tối: "Dark",
+  "Giấy kem, mực đen": "Cream paper, black ink",
+  "Dịu mắt khi học buổi tối": "Easy on the eyes at night",
+  "Ngôn ngữ": "Language",
+  "Đang có câu trả lời được tạo; đổi ngôn ngữ sau khi trả lời xong.":
+    "An answer is being written; change the language once it finishes.",
+  "Nội dung tài liệu giữ nguyên ngôn ngữ gốc.":
+    "Document content stays in its original language.",
+  "Thẻ thành viên": "Member card",
+  "Ảnh đại diện": "Profile photo",
+  "Tải ảnh lên": "Upload photo",
+  "Đổi ảnh": "Change photo",
+  "Gỡ ảnh": "Remove photo",
+  "Đang tải lên…": "Uploading…",
+  "Đang gỡ…": "Removing…",
+  "Đã cập nhật ảnh đại diện.": "Profile photo updated.",
+  "Đã gỡ ảnh đại diện.": "Profile photo removed.",
+  "JPG, PNG hoặc WebP. Ảnh được cắt vuông và thu nhỏ trước khi gửi; chỉ bạn nhìn thấy ảnh này.":
+    "JPG, PNG or WebP. The photo is cropped square and shrunk before upload; only you can see it.",
   "Nhóm cài đặt": "Settings sections",
   "Đóng cài đặt": "Close settings",
   "Hồ sơ": "Profile",
@@ -1003,6 +1027,22 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Đang mở bộ ôn tập…": "Opening the study set…",
   "Câu hỏi ôn tập": "Review question",
   "Danh sách môn học": "Subject list",
+  "Tất cả ngành": "All majors",
+  "Bộ ôn tập chưa làm": "Study sets to do",
+  "Danh mục học tập": "Learning catalogue",
+  "Hộp thẻ hẹn ôn": "Review card box",
+  "Đến hạn hôm nay": "Due today",
+  "Hẹn ngày tới": "Coming days",
+  "Đã nhớ chắc": "Mastered",
+  "Chọn tài liệu của bạn": "Choose your document",
+  MÔN: "SUBJECT",
+  "Chưa phân công": "Not assigned",
+  "Chưa có sinh viên": "No students yet",
+  GV: "Lecturer",
+  Lớp: "Class",
+  "Tham gia lớp": "Join class",
+  "Cần đăng ký để xem tài liệu và hỏi đáp.":
+    "Enrol to see the documents and ask questions.",
   "Tìm mã hoặc tên môn": "Search code or name",
   "Tìm môn học": "Search subjects",
   "Không có môn học khớp": "No matching subjects",
@@ -1648,6 +1688,7 @@ const VI_TO_EN_PATTERNS: Array<
   [/^(\d+) phút$/u, "$1 min"],
   [/^Quá hạn (.+)$/u, "Overdue $1"],
   [/^Hạn (\d.+)$/u, "Due $1"],
+  [/^Từ (\d{2}\/\d{4})$/u, "Since $1"],
   [/^Còn (\d+:\d{2})$/u, "$1 left"],
   [/^Nộp bài \(còn (\d+) câu chưa làm\)$/u, "Hand in ($1 unanswered)"],
   [

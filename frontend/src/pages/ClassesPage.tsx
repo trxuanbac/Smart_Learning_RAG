@@ -39,6 +39,7 @@ import { ClassGroupsPanel } from "../components/learning/ClassGroupsPanel";
 import { StudySetExportMenu } from "../components/learning/StudySetExportMenu";
 import { dueLabel } from "../utils/studyTiming";
 import "../components/learning/learning.css";
+import "../components/learning/dashboard-3d.css";
 
 const RANGES = [7, 30, 90] as const;
 const PIN_LIMIT = 8;

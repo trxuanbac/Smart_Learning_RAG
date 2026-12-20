@@ -833,13 +833,13 @@ export function HelpCenterDialog({
                         <div>
                           <strong>
                             {isEn
-                              ? "Manage Account & Quotas"
-                              : "Quản lý tài khoản & hạn mức"}
+                              ? "Account & Appearance"
+                              : "Tài khoản & giao diện"}
                           </strong>
                           <p>
                             {isEn
-                              ? "Inspect daily Q&A quotas, storage limits, and password security inside Account Settings."
-                              : "Quản lý hồ sơ, đăng nhập và hạn mức sử dụng hàng ngày tại mục Tài khoản."}
+                              ? "Edit your profile, sign-in security, colour mode and language in Account Settings."
+                              : "Sửa hồ sơ, bảo mật đăng nhập, chế độ màu và ngôn ngữ tại mục Tài khoản."}
                           </p>
                         </div>
                         <span className="help-pill">

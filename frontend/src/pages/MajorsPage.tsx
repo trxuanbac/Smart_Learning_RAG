@@ -1,15 +1,31 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { majorApi } from "../api/majorApi";
-import type { Major } from "../types/domain";
+import { subjectApi } from "../api/subjectApi";
+import type { Major, Subject } from "../types/domain";
 import { useAsync } from "../hooks/useAsync";
 import { PageHeader } from "../components/PageHeader";
 import { MajorForm } from "../components/CatalogForms";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
+import { Book } from "./MajorsBrowserPage";
 export function MajorsPage() {
   const majors = useAsync(() => majorApi.list());
+  const subjects = useAsync(() =>
+    typeof subjectApi?.list === "function"
+      ? subjectApi.list().catch(() => [] as Subject[])
+      : Promise.resolve([] as Subject[]),
+  );
+  const byMajor = useMemo(() => {
+    const map = new Map<string, Subject[]>();
+    for (const subject of subjects.data ?? [])
+      map.set(subject.major_id, [
+        ...(map.get(subject.major_id) ?? []),
+        subject,
+      ]);
+    return map;
+  }, [subjects.data]);
   const [editing, setEditing] = useState<Major | null | undefined>();
   const [deleting, setDeleting] = useState<Major | null>(null);
   return (
@@ -36,53 +52,41 @@ export function MajorsPage() {
           onCancel={() => setEditing(undefined)}
         />
       )}
-      <section className="panel">
+      <section className="mj-admin">
         {majors.loading ? (
           <Loading />
         ) : majors.error ? (
           <ErrorNotice message={majors.error} retry={majors.reload} />
         ) : majors.data?.length ? (
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mã ngành</th>
-                  <th>Tên ngành</th>
-                  <th>Mô tả</th>
-                  <th className="text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {majors.data.map((major) => (
-                  <tr key={major.id}>
-                    <td className="font-medium">{major.code}</td>
-                    <td className="font-medium min-w-40">{major.name}</td>
-                    <td className="muted max-w-96 break-words">
-                      {major.description || "—"}
-                    </td>
-                    <td>
-                      <div className="row-actions justify-end">
-                        <Button
-                          variant="ghost"
-                          onClick={() => setEditing(major)}
-                        >
-                          <Pencil size={14} />
-                          Sửa
-                        </Button>
-                        <button
-                          className="icon-button danger"
-                          onClick={() => setDeleting(major)}
-                          aria-label={`Xóa ngành ${major.name}`}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          // Each major is a book on the shelf; edit and delete sit under it.
+          <ul
+            className="mj-shelf mj-shelf-admin"
+            aria-label="Danh sách ngành học"
+          >
+            {majors.data.map((major, index) => (
+              <Book
+                key={major.id}
+                major={major}
+                subjects={byMajor.get(major.id) ?? []}
+                index={Math.min(index, 8)}
+                actions={
+                  <div className="row-actions mj-actions">
+                    <Button variant="outline" onClick={() => setEditing(major)}>
+                      <Pencil size={14} />
+                      Sửa
+                    </Button>
+                    <button
+                      className="icon-button danger"
+                      onClick={() => setDeleting(major)}
+                      aria-label={`Xóa ngành ${major.name}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                }
+              />
+            ))}
+          </ul>
         ) : (
           <EmptyState
             art="documents"

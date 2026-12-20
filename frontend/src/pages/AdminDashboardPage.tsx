@@ -40,6 +40,7 @@ import { formatDate } from "../utils/format";
 import "../components/learning/learning.css";
 import "../components/learning/lecturer-home.css";
 import "./dashboard.css";
+import "../components/learning/dashboard-3d.css";
 
 const STATUSES = ["READY", "PROCESSING", "UPLOADED", "FAILED"] as const;
 /** Days of system-wide questions on the activity chart. */

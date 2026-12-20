@@ -104,7 +104,8 @@ it("generates from one document's pages, edits by hand and saves a draft", async
   await user.click(await screen.findByRole("checkbox", { name: "Mang.pdf" }));
   await user.type(screen.getByLabelText("Từ trang"), "2");
   await user.type(screen.getByLabelText("Đến trang"), "4");
-  await user.selectOptions(screen.getByLabelText("Số câu cần sinh"), "20");
+  await user.click(screen.getByRole("combobox", { name: "Số câu cần sinh" }));
+  await user.click(screen.getByRole("option", { name: "20" }));
   await user.click(screen.getByRole("button", { name: "Sinh câu hỏi" }));
   expect(await screen.findByText("Câu sinh 1?")).toBeInTheDocument();
   const draft = calls.find((call) => call.url.endsWith("/study-sets/draft"));
@@ -277,7 +278,10 @@ it("assigns a set to a group with a time limit, due date and levels", async () =
   expect(
     screen.getAllByText("Ghi nhớ").find((node) => node.tagName === "SPAN"),
   ).toHaveAttribute("data-level", "remember");
-  await user.selectOptions(await screen.findByLabelText(/^Giao cho/), "g1");
+  await user.click(await screen.findByRole("combobox", { name: "Giao cho" }));
+  await user.click(
+    await screen.findByRole("option", { name: "Nhóm sáng · 12 học viên" }),
+  );
   const minutes = screen.getByLabelText("Thời gian làm bài (phút)");
   await user.type(minutes, "500");
   await user.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
@@ -288,7 +292,8 @@ it("assigns a set to a group with a time limit, due date and levels", async () =
   await user.type(minutes, "45");
   await user.type(screen.getByLabelText("Hạn hoàn thành"), "2027-01-10T23:30");
   await user.click(screen.getByRole("button", { name: /Sửa/ }));
-  await user.selectOptions(screen.getByLabelText("Mức độ"), "apply");
+  await user.click(screen.getByRole("combobox", { name: "Mức độ" }));
+  await user.click(screen.getByRole("option", { name: "Vận dụng" }));
   await user.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
   await waitFor(() =>
     expect(calls.some((call) => call.method === "PATCH")).toBe(true),

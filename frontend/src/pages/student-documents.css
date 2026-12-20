@@ -1,0 +1,327 @@
+/* Measure the space beside the navigation, which can expand independently. */
+.student-documents {
+  container: library / inline-size;
+  --library-inset: 20px;
+}
+
+.student-documents .collection-toolbar {
+  padding: var(--library-inset);
+  border-bottom: 0;
+}
+.student-documents .segmented button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.student-documents .collection-search {
+  min-width: 0;
+  flex: 1 1 210px;
+}
+.student-documents .search-input::placeholder {
+  color: var(--color-muted-foreground);
+}
+.student-documents .collection-filters .compact-select {
+  min-width: 0;
+  font-size: 13px;
+  flex: 1 1 auto;
+  text-overflow: ellipsis;
+}
+.student-documents #subject-filter {
+  width: clamp(160px, 19cqi, 220px);
+}
+.student-documents .collection-filters .button {
+  width: 40px;
+  padding: 0;
+}
+html:root:root
+  body
+  .student-documents
+  select:has(option:checked:not([value=""])) {
+  background-color: var(--cream-soft);
+  border-color: var(--brown);
+}
+
+.student-documents .collection-summary {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--library-inset) 16px;
+  min-height: 50px;
+}
+.student-documents .collection-result-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--pill);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+html:root:root body .student-documents .student-clear-filters {
+  color: var(--brown);
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 13px;
+  min-height: 34px;
+}
+
+/* Four stable columns. Retrying a job cannot squeeze the other rows. */
+.student-documents .document-library-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+html:root:root body .student-documents .document-library-table th {
+  padding: 11px 10px;
+  background: color-mix(in srgb, var(--cream-soft) 48%, var(--surface));
+  border-block: 1px solid var(--line);
+}
+.student-documents th:first-child {
+  width: auto;
+  min-width: 0;
+}
+.student-documents th:nth-child(2) {
+  width: 22%;
+}
+.student-documents th:nth-child(3) {
+  width: 19%;
+}
+.student-documents th:last-child {
+  width: 210px;
+}
+html:root:root body .student-documents .document-library-table td {
+  padding: 16px 10px;
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+html:root:root
+  body
+  .student-documents
+  .document-library-table
+  :is(th, td):first-child {
+  padding-left: var(--library-inset);
+}
+html:root:root
+  body
+  .student-documents
+  .document-library-table
+  :is(th, td):last-child {
+  padding-right: var(--library-inset);
+}
+.student-documents .document-file-name {
+  max-width: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.student-documents .document-file-details,
+.student-doc-scope p {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.student-doc-scope span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.student-doc-scope svg {
+  color: var(--brown);
+}
+.student-documents .document-library-table .badge {
+  font-size: 12px;
+  padding: 3px 9px;
+}
+
+/* Keep the existing PDF and Word colours, including their dark variants. */
+html:root:root body .student-documents .file-symbol {
+  width: 42px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+}
+.student-documents .collection-row-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px;
+}
+html:root:root body .student-documents .collection-row-actions .button {
+  font-size: 13px;
+  padding: 6px 11px;
+  min-height: var(--action-height, 36px);
+}
+html:root:root body .student-documents .document-ask:enabled {
+  background: var(--pill);
+}
+.student-documents .document-retry {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+}
+html:root:root body .student-documents .table-footer {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+@container library (max-width: 930px) {
+  .student-documents .collection-filters {
+    flex: 1 1 100%;
+  }
+  .student-documents .collection-filters .compact-select {
+    max-width: none;
+  }
+}
+
+/* Reflow one semantic row instead of duplicating the action buttons. */
+@container library (max-width: 820px) {
+  .student-documents .collection-surface {
+    --action-height: 44px;
+  }
+  .student-documents .document-library-table,
+  .student-documents .document-library-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .student-documents .document-library-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .student-documents .document-library-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px var(--library-inset);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  html:root:root
+    body
+    .student-documents
+    .document-library-table
+    tr
+    td:nth-child(n) {
+    display: block;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    width: auto;
+    white-space: normal;
+  }
+  .student-documents .document-library-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .student-documents .document-library-table td:last-child::before {
+    content: none;
+  }
+  .student-documents .document-library-table td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 230px;
+  }
+  .student-documents .document-library-table td:last-child {
+    grid-column: 1 / -1;
+  }
+  .student-documents .document-file-name {
+    display: block;
+  }
+  .student-documents .collection-row-actions .document-ask {
+    margin-right: auto;
+  }
+  .student-documents .document-retry {
+    flex-basis: auto;
+    margin: 0;
+  }
+  html:root:root
+    body
+    .student-documents
+    :is(.button, .segmented button, .icon-button, .compact-select),
+  html:root:root
+    body
+    .student-documents
+    .collection-toolbar
+    .collection-search
+    input.search-input[type="search"] {
+    min-height: 44px;
+  }
+  .student-documents .collection-row-actions .icon-button,
+  .student-documents .collection-filters .button {
+    width: 44px;
+  }
+}
+@container library (max-width: 540px) {
+  .student-documents .collection-surface {
+    --library-inset: 14px;
+  }
+  .student-documents .collection-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .student-documents .segmented button {
+    padding-inline: 5px;
+  }
+  .student-documents .collection-search {
+    grid-area: 1 / 1 / 2 / -1;
+    order: 0;
+    margin-right: 52px;
+  }
+  .student-documents .collection-filters {
+    display: contents;
+  }
+  .student-documents .collection-filters .button {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .student-documents .collection-filters .compact-select,
+  .student-documents #subject-filter {
+    width: 100%;
+  }
+  .student-documents .collection-summary {
+    border-top: 1px solid var(--line);
+    padding-block: 4px;
+    min-height: 54px;
+  }
+  .student-documents .collection-summary h2 {
+    display: none;
+  }
+  .student-documents .document-library-table tbody tr {
+    gap: 10px;
+    padding-block: 16px;
+  }
+  .student-documents .document-library-table td:nth-child(3):has(> div) {
+    grid-area: auto / 1 / auto / -1;
+    max-width: none;
+  }
+  .student-documents .document-library-table td:nth-child(2):has(+ td > div) {
+    grid-column: 1 / -1;
+  }
+  .student-documents .document-library-table td:nth-child(3) > div {
+    max-width: none;
+  }
+  .student-documents .document-retry {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  .student-documents .table-footer {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}
+
+@container library (max-width: 355px) {
+  .student-documents .segmented button svg {
+    display: none;
+  }
+  .student-documents .collection-filters .compact-select {
+    padding-inline: 7px 24px;
+    font-size: 12px;
+  }
+}

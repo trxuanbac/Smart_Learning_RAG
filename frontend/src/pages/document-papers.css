@@ -1,0 +1,301 @@
+/* Student library as sheaves of paper on the desk: each document a stack of
+   sheets held by a binder clip, a folded corner, a tab in the subject's
+   major colour. Hovering picks the top sheet up in 3D and fans the sheets
+   beneath. The markup stays a table, so it reads the same to assistive
+   tech and keeps its rows; only the look changes. */
+
+html:root:root body .student-documents .table-scroll:has(.doc-papers) {
+  overflow: visible;
+}
+
+html:root:root body .student-documents .doc-papers {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+html:root:root body .student-documents .doc-papers thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html:root:root body .student-documents .doc-papers tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 40px 30px;
+  padding: 30px var(--library-inset) 26px;
+  perspective: 1200px;
+}
+
+html:root:root body .student-documents .doc-papers tbody tr {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+  min-height: 250px;
+  padding: 28px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 27px,
+        color-mix(in srgb, #5b8fb9 12%, transparent) 27px 28px
+      )
+      0 74px / 100% calc(100% - 74px) no-repeat,
+    var(--surface);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.04),
+    0 10px 22px -18px rgb(40 25 5 / 0.5);
+  transform-origin: 50% 100%;
+  transition:
+    transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 460ms ease;
+  animation: paper-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* The sheets beneath. */
+html:root:root body .student-documents .doc-papers tbody tr::before,
+html:root:root body .student-documents .doc-papers tbody tr::after {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  content: "";
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root body .student-documents .doc-papers tbody tr::before {
+  transform: translate(4px, 5px) rotate(1.2deg);
+}
+
+html:root:root body .student-documents .doc-papers tbody tr::after {
+  z-index: -2;
+  transform: translate(-3px, 9px) rotate(-1.4deg);
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotateX(18deg);
+  }
+}
+
+html:root:root body .student-documents .doc-papers tr td:nth-child(n) {
+  display: block;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: normal;
+}
+
+html:root:root body .student-documents .doc-papers td:first-child > .flex {
+  align-items: flex-start;
+}
+
+/* Scope and status share one line under the title. */
+html:root:root body .student-documents .doc-papers td:nth-child(2) {
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--line);
+}
+
+html:root:root body .student-documents .doc-papers td:last-child {
+  margin-top: auto;
+}
+
+html:root:root body .student-documents .doc-papers .collection-row-actions {
+  justify-content: flex-start;
+}
+
+html:root:root
+  body
+  .student-documents
+  .doc-papers
+  .collection-row-actions
+  .document-ask {
+  margin-right: auto;
+}
+
+html:root:root body .student-documents .doc-papers .document-file-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+html:root:root body .student-documents .doc-papers .file-symbol {
+  flex: none;
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Decoration: the clip, the fold and the tab. */
+.paper-deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A black binder clip with its two wire handles. */
+.paper-clip {
+  position: absolute;
+  top: -11px;
+  left: 26px;
+  width: 38px;
+  height: 20px;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(180deg, #4a4744, #23211f 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 2px 3px rgb(0 0 0 / 0.25);
+  transform-origin: 50% 100%;
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.paper-clip::before {
+  position: absolute;
+  bottom: 13px;
+  left: 6px;
+  width: 26px;
+  height: 18px;
+  border: 2px solid #a9a39a;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  content: "";
+}
+
+:root[data-theme="dark"] .paper-clip {
+  background: linear-gradient(180deg, #8a857e, #55514c 70%);
+}
+
+/* The folded top-right corner. */
+.paper-fold {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  border-radius: 0 4px 0 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: linear-gradient(
+    225deg,
+    var(--surface) 0 50%,
+    color-mix(in srgb, var(--ink) 9%, var(--surface)) 50%
+  );
+  box-shadow: -2px 2px 3px -1px rgb(0 0 0 / 0.15);
+}
+
+/* The subject tab peeking out over the top edge. */
+.paper-tab {
+  position: absolute;
+  top: -16px;
+  right: 44px;
+  z-index: -3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 58px;
+  height: 30px;
+  padding: 3px 10px 0;
+  border: 1px solid
+    color-mix(in srgb, var(--nb-ink, var(--ink)) 30%, transparent);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--nb-cover, var(--pill));
+  color: var(--nb-ink, var(--ink));
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.paper-tab::before {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  content: attr(data-label);
+}
+
+/* Picking the top sheet up. */
+@media (hover: hover) {
+  html:root:root body .student-documents .doc-papers tbody tr:hover,
+  html:root:root body .student-documents .doc-papers tbody tr:focus-within {
+    transform: translateY(-8px) rotateX(7deg) translateZ(14px);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.04),
+      0 26px 34px -22px rgb(40 25 5 / 0.55);
+  }
+
+  html:root:root body .student-documents .doc-papers tbody tr:hover::before {
+    transform: translate(12px, 10px) rotate(4deg);
+  }
+
+  html:root:root body .student-documents .doc-papers tbody tr:hover::after {
+    transform: translate(-10px, 14px) rotate(-4.5deg);
+  }
+
+  html:root:root
+    body
+    .student-documents
+    .doc-papers
+    tbody
+    tr:hover
+    .paper-clip {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+
+  html:root:root body .student-documents .doc-papers tbody tr:hover .paper-tab {
+    transform: translateY(-5px);
+  }
+
+  html:root:root
+    body
+    .student-documents
+    .doc-papers
+    tbody
+    tr:hover
+    .file-symbol {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}
+
+@container library (max-width: 540px) {
+  html:root:root body .student-documents .doc-papers tbody {
+    gap: 34px;
+    padding-inline: 8px;
+  }
+
+  html:root:root body .student-documents .doc-papers tbody tr {
+    min-height: 0;
+    padding: 26px 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root:root body .student-documents .doc-papers tbody tr {
+    animation: none;
+  }
+
+  html:root:root body .student-documents .doc-papers tbody tr,
+  html:root:root body .student-documents .doc-papers tbody tr::before,
+  html:root:root body .student-documents .doc-papers tbody tr::after,
+  .paper-clip,
+  .paper-tab {
+    transition: none;
+  }
+}

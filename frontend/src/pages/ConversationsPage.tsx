@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import "./collections.css";
+import "./subjects.css";
+import "../components/qa-desk.css";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, Search, Trash2 } from "lucide-react";
 import { ChatAskIcon } from "../components/icons/TopicIcons";
@@ -12,7 +14,6 @@ import {
 import type { Conversation, ConversationScope } from "../types/domain";
 import { roleHome } from "../utils/roles";
 import { formatDate } from "../utils/format";
-import { PageHeader } from "../components/PageHeader";
 import { NewConversationForm } from "../components/NewConversationForm";
 import { scopeLabel } from "../components/DocumentStatus";
 import { Button } from "../components/ui/Button";
@@ -49,20 +50,35 @@ export function ConversationsPage({
   const filtered = !!(q || scope);
   return (
     <div className="collection-page conversation-collection">
-      <PageHeader
-        eyebrow="HỎI ĐÁP CÓ NGUỒN"
-        title={startNew ? "Hỏi đáp tài liệu" : "Lịch sử hội thoại"}
-        description="Chọn tài liệu hoặc môn học, đặt câu hỏi và kiểm chứng câu trả lời từ nguồn."
-        action={
-          // The open form already is the new conversation; no second button.
-          !creating && (
+      <header className="subject-hero qa-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">HỎI ĐÁP CÓ NGUỒN</p>
+          <h1>
+            <span className="subject-hl">
+              {startNew ? "Hỏi đáp tài liệu" : "Lịch sử hội thoại"}
+            </span>
+          </h1>
+          <p className="subject-hero-lead">
+            Chọn tài liệu hoặc môn học, đặt câu hỏi và kiểm chứng câu trả lời từ
+            nguồn.
+          </p>
+        </div>
+        <div className="qa-hero-side">
+          <dl className="subject-tally">
+            <div>
+              <dt>Hội thoại</dt>
+              <dd>{conversations.data?.total ?? "–"}</dd>
+            </div>
+          </dl>
+          {/* The open form already is the new conversation; no second button. */}
+          {!creating && (
             <Button onClick={() => setCreating(true)}>
               <Plus size={16} />
               Hội thoại mới
             </Button>
-          )
-        }
-      />
+          )}
+        </div>
+      </header>
       {creating && (
         <NewConversationForm
           onCreated={(conversation) =>
@@ -139,41 +155,45 @@ export function ConversationsPage({
             retry={conversations.reload}
           />
         ) : conversations.data?.items.length ? (
-          conversations.data.items.map((conversation) => (
-            <div
-              key={conversation.id}
-              className="resource-row conversation-library-row ti-host"
-            >
-              <span className="subject-icon" aria-hidden="true">
-                <ChatAskIcon size={20} />
-              </span>
-              <Link
-                className="conversation-library-link"
-                to={`${base}/conversations/${conversation.id}`}
+          <div className="qa-bubbles">
+            {conversations.data.items.map((conversation, index) => (
+              <div
+                key={conversation.id}
+                className="resource-row conversation-library-row ti-host"
+                data-scope={conversation.scope}
+                style={{ "--i": index } as CSSProperties}
               >
-                <h3 title={conversation.title}>{conversation.title}</h3>
-                <p className="conversation-library-metadata">
-                  <span className="conversation-scope">
-                    {scopeLabel[conversation.scope]}
-                  </span>
-                  <span>Cập nhật {formatDate(conversation.updated_at)}</span>
-                </p>
-              </Link>
-              <div className="collection-row-actions">
-                <ConversationActions
-                  conversation={conversation}
-                  onRenamed={conversations.reload}
-                />
-                <button
-                  className="icon-button danger"
-                  onClick={() => setDeleting(conversation)}
-                  aria-label={`Xóa ${conversation.title}`}
+                <span className="subject-icon" aria-hidden="true">
+                  <ChatAskIcon size={20} />
+                </span>
+                <Link
+                  className="conversation-library-link"
+                  to={`${base}/conversations/${conversation.id}`}
                 >
-                  <Trash2 size={16} />
-                </button>
+                  <h3 title={conversation.title}>{conversation.title}</h3>
+                  <p className="conversation-library-metadata">
+                    <span className="conversation-scope">
+                      {scopeLabel[conversation.scope]}
+                    </span>
+                    <span>Cập nhật {formatDate(conversation.updated_at)}</span>
+                  </p>
+                </Link>
+                <div className="collection-row-actions">
+                  <ConversationActions
+                    conversation={conversation}
+                    onRenamed={conversations.reload}
+                  />
+                  <button
+                    className="icon-button danger"
+                    onClick={() => setDeleting(conversation)}
+                    aria-label={`Xóa ${conversation.title}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         ) : (
           <EmptyState
             art={filtered ? "search" : "chat"}

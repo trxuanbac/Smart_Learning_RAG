@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
+import { flushSync } from "react-dom";
 import {
   Link,
   useNavigate,
@@ -27,7 +34,6 @@ import {
 } from "../api/learningApi";
 import { documentApi } from "../api/documentApi";
 import { useAsync } from "../hooks/useAsync";
-import { PageHeader } from "../components/PageHeader";
 import { Button, buttonClass } from "../components/ui/Button";
 import {
   EmptyState,
@@ -35,6 +41,7 @@ import {
   SkeletonRows,
 } from "../components/ui/Feedback";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { PaperSelect } from "../components/ui/PaperSelect";
 import { VerifyIcon } from "../components/icons/TopicIcons";
 import { pushToast } from "../utils/toastStore";
 import { sourceLocation } from "../utils/documentFormat";
@@ -45,11 +52,32 @@ import {
   toLocalInput,
 } from "../utils/studyTiming";
 import "../components/learning/learning.css";
+import "./subjects.css";
+import "./study-composer.css";
 
 const LETTERS = ["A", "B", "C", "D"];
 const MAX_ITEMS = 100;
 // One draft request; the server asks the model in rounds of ten.
 const DRAFT_COUNTS = [5, 10, 15, 20, 25, 30];
+const LEVEL_OPTIONS = (["remember", "understand", "apply"] as const).map(
+  (value) => ({ value, label: LEVEL_LABEL[value] }),
+);
+
+/** Swap the list with a view transition so a moved card slides into its
+ * new place; without support, or with reduced motion, it just swaps. */
+function reflow(update: () => void) {
+  const doc = window.document as unknown as {
+    startViewTransition?: (callback: () => void) => unknown;
+  };
+  if (
+    typeof doc.startViewTransition !== "function" ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
+    update();
+    return;
+  }
+  doc.startViewTransition(() => flushSync(update));
+}
 
 function newId(): string {
   return `item-${Math.random().toString(36).slice(2, 10)}`;
@@ -177,7 +205,7 @@ export function StudySetEditorPage() {
     const next = [...items];
     const [item] = next.splice(index, 1);
     next.splice(index + step, 0, item);
-    change(next);
+    reflow(() => change(next));
   }
 
   function addManual() {
@@ -314,37 +342,77 @@ export function StudySetEditorPage() {
       <Link className="composer-back" to={backTo}>
         <ArrowLeft size={15} aria-hidden="true" /> Lớp của tôi
       </Link>
-      <PageHeader
-        eyebrow="BỘ ÔN TẬP"
-        title={editing ? "Sửa bộ ôn tập" : "Soạn bộ ôn tập"}
-        description="Sinh câu hỏi từ tài liệu đã chia sẻ cho môn hoặc tự viết, sửa từng câu rồi lưu bản nháp hay phát hành cho học viên. Mỗi câu giữ trang nguồn để học viên mở lại."
-      />
+      <header className="subject-hero composer-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">BỘ ÔN TẬP</p>
+          <h1>
+            <span className="subject-hl">
+              {editing ? "Sửa bộ ôn tập" : "Soạn bộ ôn tập"}
+            </span>
+          </h1>
+          <p className="subject-hero-lead">
+            Sinh câu hỏi từ tài liệu đã chia sẻ cho môn hoặc tự viết, sửa từng
+            câu rồi lưu bản nháp hay phát hành cho học viên. Mỗi câu giữ trang
+            nguồn để học viên mở lại.
+          </p>
+        </div>
+        {/* How the set is balanced across levels, at a glance. */}
+        <dl
+          className="subject-tally composer-tally"
+          aria-label="Cơ cấu bộ ôn tập"
+        >
+          <div>
+            <dt>Câu hỏi</dt>
+            <dd>{items.length}</dd>
+          </div>
+          {(["remember", "understand", "apply"] as const).map((key) => (
+            <div key={key} data-level={key}>
+              <dt>{LEVEL_LABEL[key]}</dt>
+              <dd>{items.filter((item) => item.level === key).length}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
       <div className="composer-grid">
         <div className="composer-main">
-          <section className="class-card" aria-labelledby="composer-info">
+          <section
+            className="class-card composer-cover"
+            aria-labelledby="composer-info"
+          >
+            <span
+              className="composer-stamp"
+              data-published={published || undefined}
+              aria-hidden="true"
+            >
+              {published ? "Đã phát hành" : "Bản nháp"}
+            </span>
             <h2 id="composer-info" className="class-card-title">
               Thông tin bộ ôn tập
             </h2>
             <div className="composer-fields">
               <label>
                 <span>Môn</span>
-                <select
+                <PaperSelect
+                  label="Môn"
                   value={subjectId}
                   disabled={editing || items.length > 0}
-                  onChange={(event) => setSubjectId(event.target.value)}
-                >
-                  {editing && existing.data && !subject && (
-                    <option value={existing.data.subject_id}>
-                      {`${existing.data.subject_code} · ${existing.data.subject_name}`}
-                    </option>
-                  )}
-                  {subjects.map((row) => (
-                    <option key={row.subject_id} value={row.subject_id}>
-                      {`${row.subject_code} · ${row.subject_name}`}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSubjectId}
+                  options={[
+                    ...(editing && existing.data && !subject
+                      ? [
+                          {
+                            value: existing.data.subject_id,
+                            label: `${existing.data.subject_code} · ${existing.data.subject_name}`,
+                          },
+                        ]
+                      : []),
+                    ...subjects.map((row) => ({
+                      value: row.subject_id,
+                      label: `${row.subject_code} · ${row.subject_name}`,
+                    })),
+                  ]}
+                />
                 {!editing && items.length > 0 && (
                   <small className="muted">
                     Xóa hết câu hỏi để đổi môn: câu hỏi phải trích tài liệu của
@@ -379,20 +447,21 @@ export function StudySetEditorPage() {
               </label>
               <label>
                 <span>Giao cho</span>
-                <select
+                <PaperSelect
+                  label="Giao cho"
                   value={groupId}
-                  onChange={(event) => {
-                    setGroupId(event.target.value);
+                  onChange={(next) => {
+                    setGroupId(next);
                     setDirty(true);
                   }}
-                >
-                  <option value="">Cả môn (mọi học viên)</option>
-                  {(groups.data ?? []).map((group) => (
-                    <option key={group.id} value={group.id}>
-                      {`${group.name} · ${group.member_count} học viên`}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "Cả môn (mọi học viên)" },
+                    ...(groups.data ?? []).map((group) => ({
+                      value: group.id,
+                      label: `${group.name} · ${group.member_count} học viên`,
+                    })),
+                  ]}
+                />
                 {!groups.loading && (groups.data ?? []).length === 0 && (
                   <small className="muted">
                     Tạo nhóm lớp ở trang Lớp của tôi để giao riêng cho một nhóm.
@@ -649,7 +718,15 @@ function GeneratePanel({
     <section
       className="class-card composer-generate"
       aria-labelledby="gen-title"
+      data-running={running || undefined}
     >
+      {/* A deck of blank cards; it shuffles while questions are drafted. */}
+      <span className="gen-deck" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
       <h2 id="gen-title" className="class-card-title">
         <Sparkles size={16} aria-hidden="true" /> Sinh câu hỏi từ tài liệu
       </h2>
@@ -740,42 +817,39 @@ function GeneratePanel({
           <div className="composer-pages">
             <label>
               <span>Số câu cần sinh</span>
-              <select
-                value={count}
-                onChange={(event) => setCount(Number(event.target.value))}
-              >
-                {DRAFT_COUNTS.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
+              <PaperSelect
+                label="Số câu cần sinh"
+                value={String(count)}
+                onChange={(next) => setCount(Number(next))}
+                options={DRAFT_COUNTS.map((value) => ({
+                  value: String(value),
+                  label: String(value),
+                }))}
+              />
             </label>
             <label>
               <span>Mức độ câu hỏi</span>
-              <select
+              <PaperSelect
+                label="Mức độ câu hỏi"
                 value={level}
-                onChange={(event) =>
-                  setLevel(event.target.value as QuestionLevel | "mixed")
-                }
-              >
-                <option value="mixed">Trộn các mức</option>
-                <option value="remember">Ghi nhớ</option>
-                <option value="understand">Hiểu</option>
-                <option value="apply">Vận dụng</option>
-              </select>
+                onChange={(next) => setLevel(next as QuestionLevel | "mixed")}
+                options={[
+                  { value: "mixed", label: "Trộn các mức" },
+                  ...LEVEL_OPTIONS,
+                ]}
+              />
             </label>
             <label>
               <span>Ngôn ngữ câu hỏi</span>
-              <select
+              <PaperSelect
+                label="Ngôn ngữ câu hỏi"
                 value={language}
-                onChange={(event) =>
-                  setLanguage(event.target.value as "vi" | "en")
-                }
-              >
-                <option value="vi">Tiếng Việt</option>
-                <option value="en">Tiếng Anh</option>
-              </select>
+                onChange={(next) => setLanguage(next as "vi" | "en")}
+                options={[
+                  { value: "vi", label: "Tiếng Việt" },
+                  { value: "en", label: "Tiếng Anh" },
+                ]}
+              />
             </label>
           </div>
           {failure && <ErrorNotice message={failure} />}
@@ -850,6 +924,13 @@ function ItemCard({
       className="composer-item"
       data-open={open || undefined}
       data-invalid={(problem && !open) || undefined}
+      data-level={item.level ?? undefined}
+      style={
+        {
+          "--i": Math.min(index, 10),
+          viewTransitionName: `q-${item.id.replace(/[^\w-]/g, "")}`,
+        } as CSSProperties
+      }
     >
       <div className="composer-item-head">
         <span className="composer-number">
@@ -945,19 +1026,17 @@ function ItemCard({
           </fieldset>
           <label className="composer-level">
             <span>Mức độ</span>
-            <select
+            <PaperSelect
+              label="Mức độ"
               value={item.level ?? ""}
-              onChange={(event) =>
-                onChange({
-                  level: (event.target.value || null) as QuestionLevel | null,
-                })
+              onChange={(next) =>
+                onChange({ level: (next || null) as QuestionLevel | null })
               }
-            >
-              <option value="">Chưa phân loại</option>
-              <option value="remember">Ghi nhớ</option>
-              <option value="understand">Hiểu</option>
-              <option value="apply">Vận dụng</option>
-            </select>
+              options={[
+                { value: "", label: "Chưa phân loại" },
+                ...LEVEL_OPTIONS,
+              ]}
+            />
           </label>
           <label>
             <span>Giải thích (hiện sau khi học viên trả lời)</span>
@@ -973,23 +1052,25 @@ function ItemCard({
           <div className="composer-pages composer-source">
             <label>
               <span>Tài liệu nguồn</span>
-              <select
+              <PaperSelect
+                label="Tài liệu nguồn"
                 value={item.source.document_id}
-                onChange={(event) =>
-                  setSource(event.target.value, item.source.page_number)
-                }
-              >
-                {!known && (
-                  <option value={item.source.document_id}>
-                    {item.source.document_name || "Chọn tài liệu"}
-                  </option>
-                )}
-                {documents.map((document) => (
-                  <option key={document.id} value={document.id}>
-                    {document.file_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(next) => setSource(next, item.source.page_number)}
+                options={[
+                  ...(known
+                    ? []
+                    : [
+                        {
+                          value: item.source.document_id,
+                          label: item.source.document_name || "Chọn tài liệu",
+                        },
+                      ]),
+                  ...documents.map((document) => ({
+                    value: document.id,
+                    label: document.file_name,
+                  })),
+                ]}
+              />
             </label>
             <label>
               <span>Trang / đoạn</span>

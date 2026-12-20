@@ -30,6 +30,7 @@ import { teachingApi } from "../api/learningApi";
 import { StudyQuizStudio } from "../components/StudyQuizStudio";
 import type { MessageSource } from "../types/domain";
 import "../components/chat-interface.css";
+import "../components/chat-notebook.css";
 export function ChatPage() {
   const { conversationId } = useParams();
   return conversationId ? (

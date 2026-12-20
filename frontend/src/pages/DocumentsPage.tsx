@@ -1,13 +1,31 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import "./collections.css";
+import "./student-documents.css";
+import "./covers.css";
+import "./document-papers.css";
+import "./ledger-3d.css";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Download, RefreshCw, Trash2 } from "lucide-react";
+import {
+  BookOpen,
+  Download,
+  Files,
+  Globe,
+  LockKeyhole,
+  RefreshCw,
+  Trash2,
+  UserRound,
+  X,
+} from "lucide-react";
 import {
   ChatAskIcon,
   SemanticSearchIcon,
   UploadIcon,
 } from "../components/icons/TopicIcons";
-import { documentApi, type DocumentUploadResult } from "../api/documentApi";
+import {
+  documentApi,
+  type DocumentFilters,
+  type DocumentUploadResult,
+} from "../api/documentApi";
 import { ApiError } from "../api/http";
 import { subjectApi } from "../api/subjectApi";
 import { teachingApi } from "../api/learningApi";
@@ -16,7 +34,9 @@ import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { useDocumentProcessing } from "../hooks/useDocumentProcessing";
 import { useDebouncedValue } from "../hooks/useCollectionPage";
+import { cn } from "../utils/cn";
 import { roleHome } from "../utils/roles";
+import { toneOf } from "../utils/coverTone";
 import { formatBytes, formatDate, saveBlob } from "../utils/format";
 import { documentFormat } from "../utils/documentFormat";
 import type { Document, DocumentProcessingStatus } from "../types/domain";
@@ -37,6 +57,84 @@ import {
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { PaginationControls } from "../components/PaginationControls";
 import { AdminDocumentsPage } from "./AdminDocumentsPage";
+
+function DocumentFileSymbol({
+  format,
+  student,
+}: {
+  format: string;
+  student: boolean;
+}) {
+  return (
+    <span className="file-symbol" data-format={format}>
+      {student ? (
+        <svg
+          width="42"
+          height="48"
+          viewBox="0 0 42 48"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 2h18l11 11v29a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
+            fill="currentColor"
+            fillOpacity=".07"
+          />
+          <path
+            d="M25 2v8a3 3 0 0 0 3 3h8M10 13h7M10 19h17"
+            strokeLinecap="round"
+          />
+
+          <rect
+            x={format === "DOCX" ? 5 : 13}
+            y="24"
+            width={format === "DOCX" ? 36 : 28}
+            height="16"
+            rx="3"
+            fill="currentColor"
+            stroke="none"
+          />
+          <text
+            x={format === "DOCX" ? 23 : 27}
+            y="35.5"
+            textAnchor="middle"
+            fill="var(--surface)"
+            stroke="none"
+          >
+            {format}
+          </text>
+        </svg>
+      ) : (
+        format
+      )}
+    </span>
+  );
+}
+
+const scopeIcons = { PRIVATE: LockKeyhole, SUBJECT: BookOpen, PUBLIC: Globe };
+
+function StudentDocumentScope({
+  document,
+  subject,
+}: {
+  document: Document;
+  subject?: string;
+}) {
+  const Icon = scopeIcons[document.visibility];
+  return (
+    <div className="student-doc-scope">
+      <span>
+        <Icon size={15} aria-hidden="true" />
+        {visibilityLabel[document.visibility]}
+      </span>
+      {subject && <p>{subject}</p>}
+    </div>
+  );
+}
+
 export function DocumentsPage({
   personalOnly = false,
 }: {
@@ -59,6 +157,8 @@ function ExistingDocumentsPage({
   const base = roleHome[user.role];
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const student = user.role === "STUDENT";
+  const [fileType, setFileType] = useState<DocumentFilters["file_type"]>();
   const [mine, setMine] = useState(false);
   const [status, setStatus] = useState(() => params.get("status") ?? "");
   const [search, setSearch] = useState("");
@@ -92,11 +192,20 @@ function ExistingDocumentsPage({
       processing_status: status
         ? (status as DocumentProcessingStatus)
         : undefined,
+      file_type: fileType,
       q: q || undefined,
     },
     user.id,
   );
   const visible = documents.data;
+  const filtered = !!(q || status || subjectId || mine || fileType);
+  function clearFilters() {
+    setSearch("");
+    setStatus("");
+    setMine(false);
+    setFileType(undefined);
+    setParams({});
+  }
   function uploaded(document: DocumentUploadResult) {
     documents.upsert(document);
     setNotice("");
@@ -178,20 +287,26 @@ function ExistingDocumentsPage({
     }
   }
   return (
-    <div className="collection-page document-collection">
+    <div
+      className={cn(
+        "collection-page document-collection",
+        student && "student-documents",
+      )}
+    >
       <PageHeader
         eyebrow="THƯ VIỆN"
         title={personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
         description={
           personalOnly
             ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
-            : user.role === "STUDENT"
+            : student
               ? "Tài liệu môn học được chia sẻ và những tài liệu riêng tư của bạn."
               : "Tải PDF hoặc Word lên, theo dõi xử lý và quản lý tài liệu trong phạm vi quyền hạn."
         }
         action={
           <Button
             disabled={uploadPending}
+            aria-expanded={uploading}
             onClick={() => {
               setUploading((value) => !value);
               setError("");
@@ -234,20 +349,24 @@ function ExistingDocumentsPage({
       >
         <div className="collection-toolbar">
           {!personalOnly && (
-            <div className="segmented" aria-label="Phạm vi tài liệu">
+            <div
+              className="segmented"
+              role="group"
+              aria-label="Phạm vi tài liệu"
+            >
               <button
                 aria-pressed={!mine}
                 className={!mine ? "selected" : ""}
                 onClick={() => setMine(false)}
               >
-                Tất cả
+                {student && <Files size={16} aria-hidden="true" />} Tất cả
               </button>
               <button
                 aria-pressed={mine}
                 className={mine ? "selected" : ""}
                 onClick={() => setMine(true)}
               >
-                Của tôi
+                {student && <UserRound size={16} aria-hidden="true" />} Của tôi
               </button>
             </div>
           )}
@@ -312,6 +431,29 @@ function ExistingDocumentsPage({
                 </select>
               </>
             )}
+            {student && (
+              <>
+                <label className="sr-only" htmlFor="file-type-filter">
+                  Loại tệp
+                </label>
+                <select
+                  id="file-type-filter"
+                  className="compact-select"
+                  value={fileType ?? ""}
+                  onChange={(event) =>
+                    setFileType(
+                      (event.target.value ||
+                        undefined) as DocumentFilters["file_type"],
+                    )
+                  }
+                >
+                  <option value="">PDF và Word</option>
+                  <option value="PDF">PDF</option>
+                  <option value="DOC">DOC</option>
+                  <option value="DOCX">DOCX</option>
+                </select>
+              </>
+            )}
             <label className="sr-only" htmlFor="status-filter">
               Lọc trạng thái
             </label>
@@ -331,6 +473,7 @@ function ExistingDocumentsPage({
             <Button
               variant="ghost"
               onClick={documents.reload}
+              title="Làm mới tài liệu"
               aria-label="Làm mới tài liệu"
             >
               <RefreshCw size={16} />
@@ -358,14 +501,24 @@ function ExistingDocumentsPage({
           <h2>Danh sách tài liệu</h2>
           <p
             className="collection-result-count"
+            aria-live="polite"
             data-testid="library-result-count"
           >
             {documents.total !== undefined
-              ? `${documents.total} tài liệu${q || status || subjectId || mine ? " phù hợp" : ""}`
+              ? `${documents.total} tài liệu${filtered ? " phù hợp" : ""}`
               : documents.error
                 ? "Chưa tải được số kết quả"
                 : "Đang tải…"}
           </p>
+          {student && filtered && !!visible?.length && (
+            <Button
+              className="student-clear-filters"
+              variant="ghost"
+              onClick={clearFilters}
+            >
+              <X size={15} aria-hidden="true" /> Xóa bộ lọc
+            </Button>
+          )}
         </div>
         {documents.loading && !documents.error ? (
           <SkeletonRows label="Đang tải tài liệu…" />
@@ -378,137 +531,191 @@ function ExistingDocumentsPage({
             aria-label="Danh sách tài liệu"
             tabIndex={0}
           >
-            <table className="document-library-table">
+            <table
+              className={cn(
+                "document-library-table",
+                student ? "doc-papers" : "ledger-3d",
+              )}
+            >
               <thead>
                 <tr>
                   <th>Tài liệu</th>
                   <th>Phạm vi</th>
                   <th>Trạng thái</th>
-                  <th>Ngày tải lên</th>
-                  <th className="text-right">Thao tác</th>
+                  {!student && <th>Ngày tải lên</th>}
+                  <th className={student ? "text-left" : "text-right"}>
+                    Thao tác
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {visible.map((document) => (
-                  <tr key={document.id}>
-                    <td>
-                      <div className="flex gap-3 items-center">
-                        <span
-                          className="file-symbol"
-                          data-format={documentFormat(document.file_name)}
-                        >
-                          {documentFormat(document.file_name)}
-                        </span>
-                        <div className="document-file-metadata">
-                          <p
-                            className="document-file-name"
-                            title={document.file_name}
-                          >
-                            {document.file_name}
-                          </p>
-                          <p className="document-file-details">
-                            {formatBytes(document.file_size)}
-                            {document.uploader_id === user.id
-                              ? " · Của bạn"
-                              : ""}
-                            {document.subject_id &&
-                              ` · ${subjects.data?.find((subject) => subject.id === document.subject_id)?.code ?? "Môn học"}`}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="badge">
-                        {visibilityLabel[document.visibility]}
-                      </span>
-                    </td>
-                    <td>
-                      <DocumentStatus status={document.processing_status} />
-                      <DocumentProcessingDetails document={document} />
-                    </td>
-                    <td className="muted whitespace-nowrap">
-                      {formatDate(document.created_at)}
-                    </td>
-                    <td>
-                      <div className="row-actions collection-row-actions justify-end">
-                        {document.processing_status === "FAILED" &&
-                          (document.uploader_id === user.id ||
-                            user.role === "ADMIN") && (
-                            <Button
-                              variant="outline"
-                              disabled={!!pending}
-                              onClick={() => void retry(document)}
-                              aria-label={`Thử xử lý lại ${document.file_name}`}
+                {visible.map((document, index) => {
+                  const subject = subjects.data?.find(
+                    (item) => item.id === document.subject_id,
+                  );
+                  return (
+                    <tr
+                      key={document.id}
+                      style={
+                        student
+                          ? ({ "--i": Math.min(index, 8) } as CSSProperties)
+                          : undefined
+                      }
+                    >
+                      <td>
+                        {student && (
+                          // A sheaf of paper: binder clip, folded corner and
+                          // a tab in the subject's major colour. Decoration
+                          // only; the same facts are read out in the cells.
+                          <span className="paper-deco" aria-hidden="true">
+                            <span className="paper-clip" />
+                            <span className="paper-fold" />
+                            <span
+                              className="paper-tab"
+                              data-tone={
+                                subject ? toneOf(subject.major_id) : undefined
+                              }
+                              data-label={
+                                subject?.code ??
+                                (document.visibility === "PRIVATE"
+                                  ? "Riêng tư"
+                                  : "Chung")
+                              }
+                            />
+                          </span>
+                        )}
+                        <div className="flex gap-3 items-center">
+                          <DocumentFileSymbol
+                            format={documentFormat(document.file_name)}
+                            student={student}
+                          />
+                          <div className="document-file-metadata">
+                            <p
+                              className="document-file-name"
+                              title={document.file_name}
                             >
-                              <RefreshCw size={14} />
-                              {pending === document.id
-                                ? "Đang gửi…"
-                                : "Thử xử lý lại"}
+                              {document.file_name}
+                            </p>
+                            <p className="document-file-details">
+                              {formatBytes(document.file_size)}
+                              {student && (
+                                <>
+                                  {" · "}
+                                  <span className="sr-only">Ngày tải lên </span>
+                                  {formatDate(document.created_at)}
+                                </>
+                              )}
+                              {document.uploader_id === user.id
+                                ? " · Của bạn"
+                                : ""}
+                              {document.subject_id &&
+                                ` · ${subject?.code ?? "Môn học"}`}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        {student ? (
+                          <StudentDocumentScope
+                            document={document}
+                            subject={subject?.name}
+                          />
+                        ) : (
+                          <span className="badge">
+                            {visibilityLabel[document.visibility]}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <DocumentStatus status={document.processing_status} />
+                        {(!student ||
+                          document.processing_status !== "READY" ||
+                          (document.processing_attempts ?? 0) > 1) && (
+                          <DocumentProcessingDetails document={document} />
+                        )}
+                      </td>
+                      {!student && (
+                        <td className="muted whitespace-nowrap">
+                          {formatDate(document.created_at)}
+                        </td>
+                      )}
+                      <td>
+                        <div className="row-actions collection-row-actions justify-end">
+                          {document.processing_status === "FAILED" &&
+                            (document.uploader_id === user.id ||
+                              user.role === "ADMIN") && (
+                              <Button
+                                className="document-retry"
+                                variant="outline"
+                                disabled={!!pending}
+                                onClick={() => void retry(document)}
+                                aria-label={`Thử xử lý lại ${document.file_name}`}
+                              >
+                                <RefreshCw size={14} />
+                                {pending === document.id
+                                  ? "Đang gửi…"
+                                  : "Thử xử lý lại"}
+                              </Button>
+                            )}
+                          {user.role !== "ADMIN" && (
+                            <Button
+                              className="document-ask"
+                              variant="outline"
+                              disabled={
+                                document.processing_status !== "READY" ||
+                                !!pending
+                              }
+                              onClick={() => void ask(document)}
+                            >
+                              <ChatAskIcon size={15} />
+                              Hỏi đáp
                             </Button>
                           )}
-                        {user.role !== "ADMIN" && (
-                          <Button
-                            variant="outline"
-                            disabled={
-                              document.processing_status !== "READY" ||
-                              !!pending
-                            }
-                            onClick={() => void ask(document)}
-                          >
-                            <ChatAskIcon size={15} />
-                            Hỏi đáp
-                          </Button>
-                        )}
-                        <button
-                          className="icon-button"
-                          onClick={() => void download(document)}
-                          disabled={!!pending}
-                          aria-label={`Tải ${document.file_name}`}
-                        >
-                          <Download size={16} />
-                        </button>
-                        {(document.uploader_id === user.id ||
-                          user.role === "ADMIN") && (
                           <button
-                            className="icon-button danger"
-                            onClick={() => setDeleting(document)}
+                            className="icon-button"
+                            onClick={() => void download(document)}
                             disabled={!!pending}
-                            aria-label={`Xóa ${document.file_name}`}
+                            title="Tải xuống"
+                            aria-label={`Tải ${document.file_name}`}
                           >
-                            <Trash2 size={16} />
+                            <Download size={16} />
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {(document.uploader_id === user.id ||
+                            user.role === "ADMIN") && (
+                            <button
+                              className="icon-button danger"
+                              onClick={() => setDeleting(document)}
+                              disabled={!!pending}
+                              title="Xóa tài liệu"
+                              aria-label={`Xóa ${document.file_name}`}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         ) : (
           <EmptyState
-            art={q || status || subjectId || mine ? "search" : "documents"}
+            art={filtered ? "search" : "documents"}
             title={
-              q || status || subjectId || mine
+              filtered
                 ? "Không có tài liệu phù hợp"
                 : "Chưa có tài liệu trong danh sách"
             }
             description={
-              q || status || subjectId || mine
+              filtered
                 ? "Thử tên khác hoặc xóa bộ lọc để xem lại danh sách."
                 : "Tải PDF hoặc Word lên để đọc, theo dõi xử lý và bắt đầu hỏi đáp."
             }
           >
-            {q || status || subjectId || mine ? (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSearch("");
-                  setStatus("");
-                  setMine(false);
-                  setParams({});
-                }}
-              >
+            {filtered ? (
+              <Button variant="outline" onClick={clearFilters}>
                 Xóa bộ lọc
               </Button>
             ) : (
@@ -518,14 +725,16 @@ function ExistingDocumentsPage({
             )}
           </EmptyState>
         )}
-        <PaginationControls
-          total={documents.total}
-          offset={documents.offset}
-          limit={documents.limit}
-          onOffsetChange={documents.setOffset}
-          loading={documents.refreshing}
-          noun="tài liệu"
-        />
+        {(!student || documents.total !== 0) && (
+          <PaginationControls
+            total={documents.total}
+            offset={documents.offset}
+            limit={documents.limit}
+            onOffsetChange={documents.setOffset}
+            loading={documents.refreshing}
+            noun="tài liệu"
+          />
+        )}
       </section>
       <ConfirmDialog
         open={deleting !== null}

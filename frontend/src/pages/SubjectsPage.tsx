@@ -1,16 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  BookOpen,
-  ArrowRight,
-  CheckCircle2,
-  ListChecks,
-  Lock,
-  Search,
-  UserCheck,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ListChecks, Lock, Search, UserPlus } from "lucide-react";
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import { conversationApi } from "../api/conversationApi";
@@ -19,18 +10,27 @@ import type { SubjectMembership } from "../types/domain";
 import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../contexts/AuthContext";
 import { roleHome } from "../utils/roles";
-import { PageHeader } from "../components/PageHeader";
-import { Button, buttonClass } from "../components/ui/Button";
+import { Button } from "../components/ui/Button";
 import { EmptyState, ErrorNotice } from "../components/ui/Feedback";
 import { pendingSets } from "../utils/studentTasks";
+import { toneOf } from "../utils/coverTone";
+import "./covers.css";
 import "./subjects.css";
 
-/** Each subject keeps one cover colour, picked from its code. */
-const TONES = 5;
-function toneOf(code: string) {
-  let hash = 0;
-  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % TONES;
+// Filtering slides the notebooks into their new places instead of jumping,
+// where the browser can animate it; elsewhere it simply updates.
+function reflow(update: () => void) {
+  const doc = document as Document & {
+    startViewTransition?: (callback: () => void) => unknown;
+  };
+  if (
+    !doc.startViewTransition ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
+    update();
+    return;
+  }
+  doc.startViewTransition(() => flushSync(update));
 }
 
 export function SubjectsPage() {
@@ -38,8 +38,12 @@ export function SubjectsPage() {
   const majorId = params.get("major_id") || "";
   const [viewFilter, setViewFilter] = useState<"all" | "mine">("all");
   const [query, setQuery] = useState("");
+  // What the list is filtered by; it follows the box through a transition.
+  const [filterText, setFilterText] = useState("");
   const [pending, setPending] = useState("");
   const [enrollPending, setEnrollPending] = useState("");
+  // The subject just enrolled in gets its stamp pressed on, once.
+  const [stamped, setStamped] = useState("");
   const [error, setError] = useState("");
   const { currentUser } = useAuth();
   const role = currentUser!.role;
@@ -91,7 +95,7 @@ export function SubjectsPage() {
   }, [subjects.data, membershipBySubject, role]);
 
   const displayedSubjects = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("vi");
+    const needle = filterText.trim().toLocaleLowerCase("vi");
     return (subjects.data ?? []).filter((subject) => {
       if (viewFilter === "mine") {
         const m = membershipBySubject.get(subject.id);
@@ -105,7 +109,12 @@ export function SubjectsPage() {
           .includes(needle)
       );
     });
-  }, [subjects.data, viewFilter, membershipBySubject, role, query]);
+  }, [subjects.data, viewFilter, membershipBySubject, role, filterText]);
+
+  const waitingTotal = displayedSubjects.reduce(
+    (sum, subject) => sum + (openSets.get(subject.id) ?? 0),
+    0,
+  );
 
   async function ask(id: string, name: string) {
     setPending(id);
@@ -136,6 +145,7 @@ export function SubjectsPage() {
         await subjectApi.unenroll(subjectId);
       } else {
         await subjectApi.enroll(subjectId);
+        setStamped(subjectId);
       }
       memberships.reload();
     } catch (failure) {
@@ -173,35 +183,72 @@ export function SubjectsPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="DANH MỤC HỌC TẬP"
-        title="Môn học"
-        description="Khám phá tài liệu theo ngành, đăng ký lớp học phần và bắt đầu hỏi đáp trong phạm vi môn học."
-      />
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">Danh mục học tập</p>
+          <h1>
+            Môn <span className="subject-hl">học</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Khám phá tài liệu theo ngành, đăng ký lớp học phần và bắt đầu hỏi
+            đáp trong phạm vi môn học.
+          </p>
+        </div>
+        <dl className="subject-tally">
+          <div>
+            <dt>Môn học</dt>
+            <dd>{displayedSubjects.length}</dd>
+          </div>
+          {role !== "ADMIN" && (
+            <div>
+              <dt>
+                {role === "LECTURER" ? "Môn phụ trách" : "Môn đã đăng ký"}
+              </dt>
+              <dd>{mySubjectCount}</dd>
+            </div>
+          )}
+          {role === "STUDENT" ? (
+            <div data-hot={waitingTotal > 0 || undefined}>
+              <dt>Bộ ôn tập chưa làm</dt>
+              <dd>{waitingTotal}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>Ngành học</dt>
+              <dd>{majors.data?.length ?? 0}</dd>
+            </div>
+          )}
+        </dl>
+      </header>
       {error && <ErrorNotice message={error} />}
-      <div className="toolbar">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="filter-label">
-            Ngành học
-            <select
-              value={majorId}
-              onChange={(event) =>
-                setParams(
-                  event.target.value ? { major_id: event.target.value } : {},
-                )
-              }
+      <div className="subject-filters">
+        <div className="subject-majors" role="group" aria-label="Ngành học">
+          <button
+            type="button"
+            className="subject-chip"
+            aria-pressed={!majorId}
+            onClick={() => setParams({})}
+          >
+            Tất cả ngành
+          </button>
+          {majors.data?.map((major) => (
+            <button
+              key={major.id}
+              type="button"
+              className="subject-chip"
+              data-tone={toneOf(major.id)}
+              aria-pressed={majorId === major.id}
+              onClick={() => setParams({ major_id: major.id })}
             >
-              <option value="">Tất cả ngành học</option>
-              {majors.data?.map((major) => (
-                <option key={major.id} value={major.id}>
-                  {major.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              <span className="subject-swatch" aria-hidden="true" />
+              {major.name}
+            </button>
+          ))}
+        </div>
+        <div className="subject-tabline">
           {role !== "ADMIN" && (
             <div
-              className="segmented"
+              className="subject-tabs"
               role="tablist"
               aria-label="Bộ lọc môn học của tôi"
             >
@@ -209,48 +256,54 @@ export function SubjectsPage() {
                 type="button"
                 role="tab"
                 aria-selected={viewFilter === "all"}
-                onClick={() => setViewFilter("all")}
-                className={viewFilter === "all" ? "selected" : ""}
+                onClick={() => reflow(() => setViewFilter("all"))}
               >
-                Tất cả ({subjects.data?.length ?? 0})
+                Tất cả <span>{subjects.data?.length ?? 0}</span>
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewFilter === "mine"}
-                onClick={() => setViewFilter("mine")}
-                className={viewFilter === "mine" ? "selected" : ""}
+                onClick={() => reflow(() => setViewFilter("mine"))}
               >
-                {role === "LECTURER" ? "Môn phụ trách" : "Môn đã đăng ký"} (
-                {mySubjectCount})
+                {role === "LECTURER" ? "Môn phụ trách" : "Môn đã đăng ký"}{" "}
+                <span>{mySubjectCount}</span>
               </button>
             </div>
           )}
           <div className="subject-search" role="search">
-            <Search size={15} aria-hidden="true" />
+            <Search size={16} aria-hidden="true" />
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                setQuery(next);
+                reflow(() => setFilterText(next));
+              }}
               placeholder="Tìm mã hoặc tên môn"
               aria-label="Tìm môn học"
             />
           </div>
         </div>
-        <span className="muted text-sm">
-          {displayedSubjects.length} môn học
-        </span>
       </div>
       {majors.error && (
         <ErrorNotice message={majors.error} retry={majors.reload} />
       )}
       {subjects.loading && !subjects.data ? (
         <ul className="subject-grid" aria-hidden="true">
-          {[0, 1, 2].map((index) => (
-            <li key={index} className="subject-card subject-card-ghost">
-              <span className="skeleton subject-ghost-band" />
-              <span className="skeleton skeleton-line" />
-              <span className="skeleton skeleton-line short" />
+          {[0, 1, 2, 3].map((index) => (
+            <li key={index} className="subject-entry subject-entry-ghost">
+              <div className="nb">
+                <div className="nb-cover">
+                  <span className="skeleton subject-ghost-code" />
+                  <div className="nb-label">
+                    <span className="skeleton skeleton-line" />
+                    <span className="skeleton skeleton-line" />
+                    <span className="skeleton skeleton-line short" />
+                  </div>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -258,7 +311,7 @@ export function SubjectsPage() {
         <ErrorNotice message={subjects.error} retry={subjects.reload} />
       ) : displayedSubjects.length ? (
         <ul className="subject-grid" aria-label="Danh sách môn học">
-          {displayedSubjects.map((subject) => {
+          {displayedSubjects.map((subject, index) => {
             const membership = membershipBySubject.get(subject.id);
             const restricted = membership?.restricted ?? false;
             const enrolled = membership?.enrolled ?? false;
@@ -277,16 +330,30 @@ export function SubjectsPage() {
                 ?.name ?? "Ngành học";
 
             return (
-              <li key={subject.id}>
-                <article
-                  className="subject-card"
-                  data-tone={toneOf(subject.code)}
-                >
-                  <header className="subject-band">
-                    <span className="subject-code">{subject.code}</span>
+              <li
+                key={subject.id}
+                className="subject-entry"
+                style={
+                  {
+                    "--i": Math.min(index, 8),
+                    viewTransitionName: `subject-${subject.id}`,
+                  } as CSSProperties
+                }
+              >
+                <div className="nb" data-tone={toneOf(subject.major_id)}>
+                  <div className="nb-page" aria-hidden="true" />
+                  <div className="nb-cover">
+                    <span className="nb-rings" aria-hidden="true" />
+                    <div className="nb-top">
+                      <span className="subject-code">{subject.code}</span>
+                      <span className="nb-major">{majorName}</span>
+                    </div>
                     {role === "STUDENT" && enrolled ? (
-                      <span className="subject-status" data-kind="enrolled">
-                        <CheckCircle2 size={12} aria-hidden="true" />
+                      <span
+                        className="subject-status"
+                        data-kind="enrolled"
+                        data-fresh={stamped === subject.id || undefined}
+                      >
                         Đã đăng ký
                       </span>
                     ) : restricted ? (
@@ -300,128 +367,133 @@ export function SubjectsPage() {
                     ) : (
                       <span className="subject-status">Môn mở</span>
                     )}
-                    <BookOpen
-                      className="subject-glyph"
-                      size={22}
-                      aria-hidden="true"
-                    />
-                  </header>
-                  <div className="subject-body">
-                    {isAssignedLecturer && (
-                      <span className="subject-status" data-kind="lead">
-                        <UserCheck size={12} aria-hidden="true" />
-                        Giảng viên phụ trách
-                      </span>
-                    )}
-                    <h3>{subject.name}</h3>
-                    <p className="subject-major">{majorName}</p>
-                    {subject.description && (
-                      <p className="subject-desc">{subject.description}</p>
-                    )}
-                    {(lecturers.length > 0 || students > 0 || waiting > 0) && (
-                      <ul className="subject-meta">
-                        {lecturers.length > 0 && (
-                          <li>
-                            <UserCheck size={13} aria-hidden="true" />
+                    <div className="nb-label">
+                      <h3 className="nb-row">
+                        <span className="nb-key" aria-hidden="true">
+                          Môn
+                        </span>
+                        <span className="nb-value">{subject.name}</span>
+                      </h3>
+                      <p className="nb-row">
+                        <span className="nb-key">GV</span>
+                        <span className="nb-value">
+                          {lecturers.length > 0 ? (
                             <strong>
                               {lecturers.map((l) => l.full_name).join(", ")}
                             </strong>
-                          </li>
-                        )}
-                        {students > 0 && (
-                          <li>
-                            <Users size={13} aria-hidden="true" />
-                            {`${students} sinh viên đăng ký`}
-                          </li>
-                        )}
-                        {waiting > 0 && (
-                          <li data-open>
-                            <ListChecks size={13} aria-hidden="true" />
-                            <Link to={`${base}/study`}>
-                              {`${waiting} bộ ôn tập chưa làm`}
-                            </Link>
-                          </li>
-                        )}
-                      </ul>
-                    )}
+                          ) : (
+                            <span className="nb-blank">Chưa phân công</span>
+                          )}
+                        </span>
+                      </p>
+                      <p className="nb-row">
+                        <span className="nb-key">Lớp</span>
+                        <span className="nb-value">
+                          {students > 0
+                            ? `${students} sinh viên đăng ký`
+                            : "Chưa có sinh viên"}
+                          {isAssignedLecturer && (
+                            <span className="subject-lead">
+                              Giảng viên phụ trách
+                            </span>
+                          )}
+                        </span>
+                      </p>
+                      {subject.description && (
+                        <p className="subject-desc">{subject.description}</p>
+                      )}
+                      {role === "STUDENT" && !canAccess && (
+                        <p className="subject-note">
+                          Cần đăng ký để xem tài liệu và hỏi đáp.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <footer className="subject-actions">
-                    <Button
-                      variant={canAccess ? "primary" : "outline"}
-                      onClick={() => void ask(subject.id, subject.name)}
-                      disabled={!!pending || !canAccess}
+                  {waiting > 0 && (
+                    <Link className="subject-todo" to={`${base}/study`}>
+                      <ListChecks size={14} aria-hidden="true" />
+                      <span>{`${waiting} bộ ôn tập chưa làm`}</span>
+                    </Link>
+                  )}
+                </div>
+                <div className="subject-actions">
+                  <Button
+                    className="subject-ask"
+                    variant={canAccess ? "primary" : "outline"}
+                    onClick={() => void ask(subject.id, subject.name)}
+                    disabled={!!pending || !canAccess}
+                    title={
+                      !canAccess
+                        ? "Đăng ký học phần hoặc liên hệ giảng viên để mở hỏi đáp môn học này"
+                        : undefined
+                    }
+                  >
+                    {pending === subject.id
+                      ? "Đang tạo…"
+                      : !canAccess
+                        ? "Cần đăng ký"
+                        : "Hỏi đáp"}
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Button>
+                  <Link
+                    to={`${base}/documents?subject_id=${subject.id}`}
+                    className="subject-link"
+                  >
+                    Tài liệu
+                  </Link>
+                  {role === "STUDENT" && (
+                    <button
+                      type="button"
+                      className="subject-link subject-enroll"
+                      // A restricted subject needs this before anything
+                      // else works, so there it carries the weight.
+                      data-needed={(!enrolled && !canAccess) || undefined}
+                      disabled={enrollPending === subject.id || closed}
+                      onClick={() =>
+                        void toggleEnrollment(subject.id, enrolled)
+                      }
                       title={
-                        !canAccess
-                          ? "Đăng ký học phần hoặc liên hệ giảng viên để mở hỏi đáp môn học này"
-                          : undefined
+                        closed ? "Lớp học phần đã đóng tự đăng ký" : undefined
                       }
                     >
-                      {pending === subject.id
-                        ? "Đang tạo…"
-                        : !canAccess
-                          ? "Cần đăng ký"
-                          : "Hỏi đáp"}
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Button>
-                    <Link
-                      to={`${base}/documents?subject_id=${subject.id}`}
-                      className={buttonClass("outline")}
-                    >
-                      Tài liệu
-                    </Link>
-                    {role === "STUDENT" && (
-                      <Button
-                        className="subject-enroll"
-                        // The filled button is enrolling only when the
-                        // subject cannot be asked about without it.
-                        variant={
-                          enrolled ? "ghost" : canAccess ? "outline" : "primary"
-                        }
-                        disabled={enrollPending === subject.id || closed}
-                        onClick={() =>
-                          void toggleEnrollment(subject.id, enrolled)
-                        }
-                        title={
-                          closed ? "Lớp học phần đã đóng tự đăng ký" : undefined
-                        }
-                      >
-                        {enrolled ? (
-                          enrollPending === subject.id ? (
-                            "Đang hủy…"
-                          ) : (
-                            "Hủy đăng ký"
-                          )
+                      {enrolled ? (
+                        enrollPending === subject.id ? (
+                          "Đang hủy…"
                         ) : (
-                          <>
-                            <UserPlus size={14} aria-hidden="true" />
-                            {enrollPending === subject.id
-                              ? "Đang đăng ký…"
-                              : closed
-                                ? "Đóng tự ĐK"
-                                : "Đăng ký học phần"}
-                          </>
-                        )}
-                      </Button>
-                    )}
-                    {role === "LECTURER" && isAssignedLecturer && (
-                      <Button
-                        className="subject-enroll"
-                        variant="outline"
-                        disabled={enrollPending === subject.id}
-                        onClick={() =>
-                          void toggleLecturerSelfEnroll(
-                            subject.id,
-                            membership?.allow_self_enroll ?? true,
-                          )
-                        }
-                      >
-                        {membership?.allow_self_enroll === false
-                          ? "Mở tự ĐK"
-                          : "Khóa tự ĐK"}
-                      </Button>
-                    )}
-                  </footer>
-                </article>
+                          "Hủy đăng ký"
+                        )
+                      ) : (
+                        <>
+                          <UserPlus size={14} aria-hidden="true" />
+                          {enrollPending === subject.id
+                            ? "Đang đăng ký…"
+                            : closed
+                              ? "Đóng tự ĐK"
+                              : restricted
+                                ? "Đăng ký học phần"
+                                : "Tham gia lớp"}
+                        </>
+                      )}
+                    </button>
+                  )}
+                  {role === "LECTURER" && isAssignedLecturer && (
+                    <button
+                      type="button"
+                      className="subject-link subject-enroll"
+                      disabled={enrollPending === subject.id}
+                      onClick={() =>
+                        void toggleLecturerSelfEnroll(
+                          subject.id,
+                          membership?.allow_self_enroll ?? true,
+                        )
+                      }
+                    >
+                      {membership?.allow_self_enroll === false
+                        ? "Mở tự ĐK"
+                        : "Khóa tự ĐK"}
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}

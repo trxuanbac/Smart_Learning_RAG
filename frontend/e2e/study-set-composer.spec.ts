@@ -119,7 +119,8 @@ test("lecturer generates, levels and publishes a timed set for a group", async (
 
   await page.goto("/lecturer/study-sets/new?subject_id=s1");
   await page.getByRole("checkbox", { name: "Mang.pdf" }).check();
-  await page.getByLabel("Mức độ câu hỏi").selectOption("apply");
+  await page.getByRole("combobox", { name: "Mức độ câu hỏi" }).click();
+  await page.getByRole("option", { name: "Vận dụng" }).click();
   await page.getByRole("button", { name: "Sinh câu hỏi" }).click();
   await expect(
     page.getByText("Giao thức định tuyến số 1 dùng thuật toán nào?"),
@@ -131,7 +132,8 @@ test("lecturer generates, levels and publishes a timed set for a group", async (
   });
 
   await page.getByLabel("Tên bộ ôn tập").fill("Kiểm tra định tuyến");
-  await page.getByLabel(/^Giao cho/).selectOption("g1");
+  await page.getByRole("combobox", { name: "Giao cho" }).click();
+  await page.getByRole("option", { name: "Nhóm sáng · 12 học viên" }).click();
   await page.getByLabel("Thời gian làm bài (phút)").fill("15");
   await page.getByLabel("Hạn hoàn thành").fill("2027-01-10T23:30");
   await page.getByRole("button", { name: "Lưu và phát hành" }).click();

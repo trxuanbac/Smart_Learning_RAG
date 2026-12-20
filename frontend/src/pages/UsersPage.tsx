@@ -21,6 +21,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Loading, ErrorNotice, EmptyState } from "../components/ui/Feedback";
+import "./ledger-3d.css";
 interface Change {
   user: User;
   role?: UserRole;
@@ -120,7 +121,7 @@ export function UsersPage() {
           <ErrorNotice message={users.error} retry={users.reload} />
         ) : visible?.length ? (
           <div className="table-scroll">
-            <table>
+            <table className="ledger-3d">
               <thead>
                 <tr>
                   <th>Người dùng</th>
@@ -133,7 +134,11 @@ export function UsersPage() {
               </thead>
               <tbody>
                 {visible.map((user) => (
-                  <tr key={user.id}>
+                  <tr
+                    key={user.id}
+                    className="ledger-row"
+                    data-role={user.role}
+                  >
                     <td>
                       <p className="font-medium break-words">
                         {user.full_name}

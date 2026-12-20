@@ -1,21 +1,19 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import {
-  ChartNoAxesColumnIncreasing,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { Palette, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { AccountProfilePanel } from "../components/account/AccountProfilePanel";
 import { AccountSecurityPanel } from "../components/account/AccountSecurityPanel";
-import { AccountUsagePanel } from "../components/AccountUsagePanel";
+import { AccountAppearancePanel } from "../components/account/AccountAppearancePanel";
+import { UserAvatar } from "../components/account/UserAvatar";
 import type { User } from "../types/domain";
 import { roleLabel } from "../utils/roles";
 import "../styles/account.css";
+import "../styles/account-card.css";
 
 const sections = [
   { id: "profile", label: "Hồ sơ", icon: UserRound },
   { id: "security", label: "Bảo mật", icon: ShieldCheck },
-  { id: "usage", label: "Mức sử dụng", icon: ChartNoAxesColumnIncreasing },
+  { id: "appearance", label: "Giao diện", icon: Palette },
 ] as const;
 type Section = (typeof sections)[number]["id"];
 
@@ -28,7 +26,7 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
       {!embedded && (
         <header className="settings-page-heading">
           <h1>Cài đặt</h1>
-          <p>Quản lý tài khoản và cách bạn sử dụng không gian học tập.</p>
+          <p>Quản lý hồ sơ, bảo mật và giao diện của không gian học tập.</p>
         </header>
       )}
       <AccountSettingsContent key={currentUser.id} user={currentUser} />
@@ -78,8 +76,6 @@ function AccountSettingsContent({ user }: { user: User }) {
     buttons.current[next]?.focus();
   }
 
-  const initial = user.full_name.slice(0, 1).toUpperCase();
-
   return (
     <div className="settings-layout">
       <aside className="settings-sidebar">
@@ -113,9 +109,7 @@ function AccountSettingsContent({ user }: { user: User }) {
         </div>
         <div className="settings-sidebar-footer">
           <div className="settings-user-chip">
-            <span className="settings-user-avatar" aria-hidden="true">
-              {initial}
-            </span>
+            <UserAvatar user={user} className="settings-user-avatar" />
             <div className="settings-user-meta">
               <p className="settings-user-name" title={user.full_name}>
                 {user.full_name}
@@ -148,11 +142,11 @@ function AccountSettingsContent({ user }: { user: User }) {
           <section
             className="settings-panel"
             role="tabpanel"
-            id={`${id}-usage-panel`}
-            aria-labelledby={`${id}-usage-tab`}
-            hidden={active !== "usage"}
+            id={`${id}-appearance-panel`}
+            aria-labelledby={`${id}-appearance-tab`}
+            hidden={active !== "appearance"}
           >
-            {visited.has("usage") && <AccountUsagePanel accountId={user.id} />}
+            {visited.has("appearance") && <AccountAppearancePanel />}
           </section>
         </div>
       </div>
