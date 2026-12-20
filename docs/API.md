@@ -7,6 +7,7 @@ Duy nhất prefix nghiệp vụ `/api/v1`. Bearer JWT cho mọi endpoint trừ r
 | POST `/api/v1/auth/register` | Public | RegisterRequest | 201 UserResponse | 409 duplicate email; 422 validation; 500 |
 | POST `/api/v1/auth/login` | Public | LoginRequest | 200 TokenResponse | 401 bad/disabled account; 422; 500 |
 | GET `/api/v1/auth/me` | Any active user | Path/query only | 200 UserResponse | 401, 403 if role denied, 422, 500 |
+| PUT/GET/DELETE `/api/v1/auth/me/avatar` | Any active user, own account only | PUT multipart `file` (JPEG/PNG/WebP by signature, ≤ 512 KB) | PUT/DELETE 200 UserResponse; GET 200 image bytes (`no-store`, `nosniff`) | 400, 401, 404 when no photo, 422 |
 | GET `/api/v1/users` | ADMIN | Query `q?`, `role?` (STUDENT/LECTURER/ADMIN), `is_active?`, `offset`, `limit`; `X-Total-Count` theo bộ lọc | 200 list[UserResponse] | 401, 403 if role denied, 422, 500 |
 | GET `/api/v1/users/{user_id}` | ADMIN | Path/query only | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
 | PATCH `/api/v1/users/{user_id}/role` | ADMIN | UserRoleUpdate | 200 UserResponse | 401, 403, 404, 409, 422, 500 |

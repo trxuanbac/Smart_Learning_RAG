@@ -21,6 +21,8 @@ export interface User {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  /** Set while the account has its own profile photo; changes on each upload. */
+  avatar_updated_at?: string | null;
 }
 export interface AccessToken {
   access_token: string;

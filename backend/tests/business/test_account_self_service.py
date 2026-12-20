@@ -37,6 +37,7 @@ def test_account_capabilities_and_name_only_update(client, headers, accounts):
         "is_active",
         "created_at",
         "updated_at",
+        "avatar_updated_at",
     }
     for field, value in [
         ("role", "ADMIN"),
