@@ -874,23 +874,6 @@ html:root:root body .auth-showcase-meter > span {
   background: var(--bar);
 }
 
-html:root:root body .demo-role-bar {
-  background: var(--cream-soft);
-  border: 1.5px dashed var(--orange);
-}
-
-html:root:root body .demo-role-pill {
-  background: var(--surface);
-  border: var(--outline);
-  border-radius: 999px;
-  color: var(--ink);
-}
-
-html:root:root body .demo-role-pill:hover:not(:disabled) {
-  background: var(--pill);
-  border-color: var(--ink);
-}
-
 /* Skeleton shimmer in the peach family. */
 html:root:root body .skeleton {
   background: linear-gradient(

@@ -1,10 +1,23 @@
-import { BookOpenCheck, GraduationCap, ShieldCheck, Zap } from "lucide-react";
+import {
+  BookOpenCheck,
+  ChevronsLeft,
+  GraduationCap,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { demoAuthApi, type DemoAccountInfo } from "../../api/demoAuthApi";
 import { useAuth } from "../../contexts/AuthContext";
 import type { User, UserRole } from "../../types/domain";
-import { ErrorNotice } from "../ui/Feedback";
+import "./demo-dock.css";
 
+/**
+ * Dev-only quick sign-in, pinned to the top corner of the auth pages so it
+ * stays out of the real form. It renders nothing unless the backend reports
+ * demo login as enabled (APP_ENV=development with DEV_SEED_PASSWORD set).
+ * To drop it entirely, delete this file, demo-dock.css and its one use in
+ * LoginPage.
+ */
 const ROLE_META: Record<
   UserRole,
   { shortLabel: string; icon: typeof GraduationCap }
@@ -13,6 +26,16 @@ const ROLE_META: Record<
   LECTURER: { shortLabel: "Giảng viên", icon: BookOpenCheck },
   ADMIN: { shortLabel: "Quản trị", icon: ShieldCheck },
 };
+
+const STORAGE_KEY = "slr-demo-dock-collapsed";
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function DemoRoleBar({
   disabled,
@@ -27,6 +50,7 @@ export function DemoRoleBar({
   const [accounts, setAccounts] = useState<DemoAccountInfo[]>([]);
   const [activeRole, setActiveRole] = useState<UserRole | null>(null);
   const [error, setError] = useState("");
+  const [collapsed, setCollapsed] = useState(readCollapsed);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,6 +63,15 @@ export function DemoRoleBar({
   }, []);
 
   if (!accounts.length || !loginDemo) return null;
+
+  function toggle(next: boolean) {
+    setCollapsed(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      /* Private mode: the choice just lasts for this page. */
+    }
+  }
 
   async function quickEnter(role: UserRole) {
     if (!loginDemo || disabled || activeRole) return;
@@ -61,39 +94,73 @@ export function DemoRoleBar({
   }
 
   return (
-    <section
-      className="demo-role-bar"
+    <aside
+      className="demo-dock"
+      data-collapsed={collapsed || undefined}
       aria-label="Đăng nhập nhanh tài khoản Demo"
     >
-      <div className="demo-role-bar-header">
-        <span className="demo-role-bar-title">
-          <Zap size={12.5} aria-hidden="true" />
-          Vào nhanh Demo bảo vệ (Dev)
-        </span>
-        <span className="demo-role-bar-badge">1-Click</span>
-      </div>
-      <div className="demo-role-buttons">
-        {accounts.map((account) => {
-          const meta = ROLE_META[account.role];
-          const Icon = meta.icon;
-          const busy = activeRole === account.role;
-          return (
-            <button
-              key={account.role}
-              type="button"
-              className="demo-role-pill"
-              data-role={account.role}
-              disabled={disabled || activeRole !== null}
-              title={`${account.full_name} (${account.email})`}
-              onClick={() => void quickEnter(account.role)}
-            >
-              <Icon size={14} aria-hidden="true" />
-              <span>{busy ? "Đang vào…" : meta.shortLabel}</span>
-            </button>
-          );
-        })}
-      </div>
-      {error && <ErrorNotice message={error} />}
-    </section>
+      {collapsed ? (
+        <button
+          type="button"
+          className="demo-dock-tab"
+          aria-expanded={false}
+          aria-label="Mở thanh vào nhanh Demo"
+          title="Vào nhanh Demo (chỉ bản Dev)"
+          onClick={() => toggle(false)}
+        >
+          <span className="demo-dock-tape" aria-hidden="true" />
+          <Zap size={13} aria-hidden="true" />
+          DEV
+        </button>
+      ) : (
+        <div className="demo-dock-bar">
+          <span className="demo-dock-tape" aria-hidden="true" />
+          <span className="demo-dock-tag" title="Chỉ hiện ở bản Dev">
+            <Zap size={12} aria-hidden="true" />
+            DEV
+          </span>
+          <span className="demo-dock-label">Vào nhanh</span>
+          <div className="demo-dock-roles">
+            {accounts.map((account) => {
+              const meta = ROLE_META[account.role];
+              const Icon = meta.icon;
+              const busy = activeRole === account.role;
+              return (
+                <button
+                  key={account.role}
+                  type="button"
+                  className="demo-dock-role"
+                  data-role={account.role}
+                  data-busy={busy || undefined}
+                  disabled={disabled || activeRole !== null}
+                  title={`${account.full_name} (${account.email})`}
+                  onClick={() => void quickEnter(account.role)}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  <span className="demo-dock-role-text">
+                    {busy ? "Đang vào…" : meta.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className="demo-dock-collapse"
+            aria-expanded={true}
+            aria-label="Thu gọn thanh vào nhanh Demo"
+            title="Thu gọn"
+            onClick={() => toggle(true)}
+          >
+            <ChevronsLeft size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {error && (
+        <p className="demo-dock-error" role="alert">
+          {error}
+        </p>
+      )}
+    </aside>
   );
 }

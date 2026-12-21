@@ -341,7 +341,12 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Gửi lại hướng dẫn": "Resend instructions",
   "Nhận liên kết đặt lại mật khẩu qua email đã đăng ký.":
     "Receive a password reset link via your registered email.",
-  "Vào nhanh Demo bảo vệ (Dev)": "Quick Defense Demo Login (Dev)",
+  "Vào nhanh": "Quick sign-in",
+  "Vào nhanh Demo (chỉ bản Dev)": "Quick demo sign-in (dev build only)",
+  "Chỉ hiện ở bản Dev": "Shown in the dev build only",
+  "Mở thanh vào nhanh Demo": "Open the quick demo sign-in bar",
+  "Thu gọn thanh vào nhanh Demo": "Collapse the quick demo sign-in bar",
+  "Thu gọn": "Collapse",
   "Đăng nhập nhanh tài khoản Demo": "Quick Demo Account Login",
   "Đang vào…": "Signing in…",
   "Đang đăng ký…": "Creating account…",

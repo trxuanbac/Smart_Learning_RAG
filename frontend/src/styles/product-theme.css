@@ -445,36 +445,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-:root body .demo-role-bar {
-  background: #fafafa;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-
-:root body .demo-role-bar-title {
-  color: var(--color-foreground);
-}
-
-:root body .demo-role-bar-badge {
-  background: #ffffff;
-  border-color: var(--color-border);
-  color: var(--color-secondary-text);
-}
-
-:root body .demo-role-pill {
-  background: #ffffff;
-  border-color: var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-foreground);
-  box-shadow: none;
-}
-
-:root body .demo-role-pill:hover:not(:disabled) {
-  background: var(--color-surface-subtle);
-  border-color: var(--color-border-strong);
-  color: #09090b;
-}
-
 /* ==========================================================================
    Workspace Shell: Quiet Rail Sidebar + Crisp Topbar
    ========================================================================== */
@@ -1288,22 +1258,10 @@
 }
 
 :root[data-theme="dark"] body .auth-showcase-source,
-:root[data-theme="dark"] body .auth-pillar,
-:root[data-theme="dark"] body .demo-role-bar {
+:root[data-theme="dark"] body .auth-pillar {
   background: #141417;
   border-color: #27272a;
   color: #d4d4d8;
-}
-
-:root[data-theme="dark"] body .demo-role-pill {
-  background: #18181b;
-  border-color: #27272a;
-  color: #fafafa;
-}
-
-:root[data-theme="dark"] body .demo-role-pill:hover:not(:disabled) {
-  background: #27272a;
-  border-color: #3f3f46;
 }
 
 :root[data-theme="dark"] body .auth-mode-switch,
