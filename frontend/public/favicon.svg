@@ -1,12 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 62 62">
-  <g fill="none" stroke="#1f1f1f" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="10" y="43" width="44" height="13" rx="4" fill="#ffd565" />
-    <path d="M17 43v13" stroke-width="3" />
-    <rect x="13" y="18" width="38" height="25" rx="5" fill="#fff" />
-    <path d="M20 18v25" stroke-width="3" />
-    <ellipse cx="30" cy="27" rx="3.2" ry="3.8" fill="#1f1f1f" stroke="none" />
-    <ellipse cx="42" cy="27" rx="3.2" ry="3.8" fill="#1f1f1f" stroke="none" />
-    <path d="M32.2 35q3.8 3.6 7.6 0" stroke-width="3" />
-    <path d="M52 3l2.2 5.8L60 11l-5.8 2.2L52 19l-2.2-5.8L44 11l5.8-2.2z" fill="#ffd565" stroke-width="3" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 3 58 58">
+  <g stroke="#1f1f1f" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13.5" y="13.5" width="42" height="46" rx="7" fill="#1f1f1f" stroke="none" />
+    <rect x="10" y="10" width="42" height="46" rx="7" fill="#ffd565" stroke-width="4.4" />
+    <rect x="17" y="4.5" width="4.5" height="11" rx="2.25" fill="#fff" stroke-width="3.2" />
+    <rect x="25" y="4.5" width="4.5" height="11" rx="2.25" fill="#fff" stroke-width="3.2" />
+    <rect x="33" y="4.5" width="4.5" height="11" rx="2.25" fill="#fff" stroke-width="3.2" />
+    <rect x="41" y="4.5" width="4.5" height="11" rx="2.25" fill="#fff" stroke-width="3.2" />
+    <rect x="16.5" y="20" width="29" height="12" rx="3.5" fill="#fff" stroke-width="3.4" />
+    <ellipse cx="25" cy="41.5" rx="2.6" ry="3.2" fill="#1f1f1f" stroke="none" />
+    <ellipse cx="37" cy="41.5" rx="2.6" ry="3.2" fill="#1f1f1f" stroke="none" />
+    <ellipse cx="19.8" cy="46.5" rx="2.8" ry="1.8" fill="#ff9e9e" stroke="none" />
+    <ellipse cx="42.2" cy="46.5" rx="2.8" ry="1.8" fill="#ff9e9e" stroke="none" />
+    <path d="M28 45.5q3 3.4 6 0" fill="none" stroke-width="3.2" />
   </g>
 </svg>

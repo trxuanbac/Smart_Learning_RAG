@@ -1,16 +1,18 @@
 /* ==========================================================================
-   Brand logo (components/icons/BrandLogo.tsx)
+   Brand logo (components/icons/BrandLogo.tsx): a yellow spiral notebook
+   with a paper label and a smiling face, on a hard ink shadow.
 
-   The logo brings its own white, yellow and ink, so the brand mark that
+   The logo brings its own paper colours and ink, so the brand mark that
    holds it drops the yellow coin it used to draw around a line icon.
    ========================================================================== */
 
 .brand-logo {
+  --bl-shadow: #1f1f1f;
   overflow: visible;
   flex-shrink: 0;
 }
 
-.brand-logo * {
+.brand-logo :is(.bl-hop, .bl-eye) {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -23,21 +25,30 @@
   fill: #ffd565;
 }
 
+.brand-logo .bl-sh {
+  fill: var(--bl-shadow);
+}
+
 .brand-logo .bl-eye {
   fill: #1f1f1f;
   stroke: none;
 }
 
 .brand-logo .bl-cheek {
-  fill: #ffb4b4;
+  fill: #ff9e9e;
   stroke: none;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
-/* Too small to read: drop the cheeks and the page line. */
+/* Too small to read: drop the cheeks and the label line. */
 .brand-logo[width="16"] :is(.bl-cheek, .bl-detail),
 .brand-logo[width="18"] :is(.bl-cheek, .bl-detail) {
   display: none;
+}
+
+/* On a dark ground an ink shadow disappears; lift it to graphite. */
+:root[data-theme="dark"] .brand-logo {
+  --bl-shadow: #55555e;
 }
 
 html:root:root body .brand-mark.brand-mark-logo,
@@ -50,13 +61,9 @@ html:root:root body .message-avatar.assistant.message-avatar-logo {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hover on the brand link: the top book hops, the sparkle twinkles. */
+  /* Hover on the brand link: the notebook hops and blinks. */
   :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-hop {
     animation: bl-hop 720ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-star {
-    animation: bl-twinkle 720ms ease-in-out;
   }
 
   :is(.brand:hover, .brand:focus-visible) .brand-logo .bl-eye,
@@ -67,10 +74,6 @@ html:root:root body .message-avatar.assistant.message-avatar-logo {
   /* Live (an answer is on its way): it keeps hopping gently. */
   .brand-logo[data-live] .bl-hop {
     animation: bl-hop 1.6s ease-in-out infinite;
-  }
-
-  .brand-logo[data-live] .bl-star {
-    animation: bl-twinkle 1.6s ease-in-out infinite;
   }
 }
 
@@ -85,23 +88,13 @@ html:root:root body .brand:hover .brand-mark.brand-mark-logo {
     transform: none;
   }
   40% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
   62% {
     transform: translateY(1px);
   }
   78% {
     transform: none;
-  }
-}
-
-@keyframes bl-twinkle {
-  0%,
-  100% {
-    transform: none;
-  }
-  50% {
-    transform: scale(1.25) rotate(45deg);
   }
 }
 

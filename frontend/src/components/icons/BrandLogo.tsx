@@ -1,17 +1,18 @@
 import type { SVGProps } from "react";
 
 /**
- * The app logo: a stack of two books, the white one on top smiling, with a
- * yellow sparkle (styles/brand-logo.css). White body, ink outline and one
- * yellow accent, like the rest of the warm theme. The top book hops and the
- * sparkle twinkles when the pointer reaches the brand link; `live` keeps it
- * moving, for the assistant avatar while an answer is being written.
- * public/favicon.svg is the same drawing without motion.
+ * The app logo: a yellow spiral notebook with a paper label and a smiling
+ * face, on a hard ink shadow like the paper cards of the warm theme
+ * (styles/brand-logo.css). On hover of the brand link the notebook hops and
+ * blinks; `live` keeps it moving, for the assistant avatar while an answer
+ * is being written. public/brand/notebook.svg (and favicon.svg) is the same drawing without motion.
  */
 type BrandLogoProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
   size?: number;
   live?: boolean;
 };
+
+const RINGS = [17, 25, 33, 41];
 
 export function BrandLogo({
   size = 32,
@@ -19,6 +20,8 @@ export function BrandLogo({
   className,
   ...rest
 }: BrandLogoProps) {
+  // Thicker ink when drawn small so the notebook still reads at 16–24px.
+  const k = size < 28 ? 1.25 : 1;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -27,7 +30,6 @@ export function BrandLogo({
       viewBox="0 0 64 64"
       fill="none"
       stroke="#1f1f1f"
-      strokeWidth={size < 28 ? 4.6 : 4}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className ? `brand-logo ${className}` : "brand-logo"}
@@ -36,23 +38,53 @@ export function BrandLogo({
       focusable="false"
       {...rest}
     >
-      <rect className="bl-y" x={10} y={43} width={44} height={13} rx={4} />
-      <path d="M17 43v13" strokeWidth={2.6} />
-      <path className="bl-detail" d="M22 49.5h26" strokeWidth={2.6} />
-      <g className="bl-hop">
-        <rect className="bl-w" x={13} y={18} width={38} height={25} rx={5} />
-        <path d="M20 18v25" strokeWidth={2.6} />
-        <ellipse className="bl-eye" cx={30} cy={29} rx={2.1} ry={2.8} />
-        <ellipse className="bl-eye" cx={42} cy={29} rx={2.1} ry={2.8} />
-        <ellipse className="bl-cheek" cx={25.4} cy={33.4} rx={3.2} ry={2.1} />
-        <ellipse className="bl-cheek" cx={46.6} cy={33.4} rx={3.2} ry={2.1} />
-        <path d="M32.6 32.6q3.4 3.6 6.8 0" strokeWidth={2.8} />
-      </g>
-      <path
-        className="bl-star bl-y"
-        d="M52 3l2.2 5.8L60 11l-5.8 2.2L52 19l-2.2-5.8L44 11l5.8-2.2z"
-        strokeWidth={2.6}
+      <rect
+        className="bl-sh"
+        x={13.5}
+        y={13.5}
+        width={42}
+        height={46}
+        rx={7}
+        stroke="none"
       />
+      <g className="bl-hop">
+        <rect
+          className="bl-y"
+          x={10}
+          y={10}
+          width={42}
+          height={46}
+          rx={7}
+          strokeWidth={3.6 * k}
+        />
+        {RINGS.map((x) => (
+          <rect
+            key={x}
+            className="bl-w"
+            x={x}
+            y={4.5}
+            width={4.5}
+            height={11}
+            rx={2.25}
+            strokeWidth={2.6 * k}
+          />
+        ))}
+        <rect
+          className="bl-w"
+          x={16.5}
+          y={20}
+          width={29}
+          height={12}
+          rx={3.5}
+          strokeWidth={2.8 * k}
+        />
+        <path className="bl-detail" d="M21 26h15" strokeWidth={2.6 * k} />
+        <ellipse className="bl-eye" cx={25} cy={41.5} rx={2.1} ry={2.7} />
+        <ellipse className="bl-eye" cx={37} cy={41.5} rx={2.1} ry={2.7} />
+        <ellipse className="bl-cheek" cx={19.8} cy={46} rx={2.8} ry={1.8} />
+        <ellipse className="bl-cheek" cx={42.2} cy={46} rx={2.8} ry={1.8} />
+        <path d="M28.5 45q2.5 3 5 0" strokeWidth={2.6 * k} />
+      </g>
     </svg>
   );
 }

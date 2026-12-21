@@ -1,6 +1,7 @@
 /**
- * "Sách" — the Smart Learning RAG mascot: a yellow book with ink limbs, drawn
- * in the same ink-line manner as the rest of the warm theme. Decorative only.
+ * "Vở" — the Smart Learning RAG mascot: the logo's yellow spiral notebook
+ * (paper label, smiling face, hard ink shadow) with ink limbs, drawn in the
+ * same ink-line manner as the rest of the warm theme. Decorative only.
  * Colours read the --art-* custom properties so the drawing follows dark mode.
  */
 export type MascotPose = "wave" | "cheer" | "read" | "think" | "sad";
@@ -60,66 +61,70 @@ export function Mascot({
     >
       {/* legs */}
       <path
-        d="M50 108 L46 128 M70 108 L74 128"
+        d="M48 104 L45 127 M68 104 L71 127"
         stroke={ink}
         strokeWidth={3}
         strokeLinecap="round"
       />
-      <ellipse cx={44} cy={130} rx={7} ry={4} fill={ink} />
-      <ellipse cx={76} cy={130} rx={7} ry={4} fill={ink} />
-      {/* page block behind the cover */}
-      <rect
-        x={36}
-        y={28}
-        width={60}
-        height={84}
-        rx={9}
-        fill={paper}
-        stroke={ink}
-        strokeWidth={2.5}
-      />
-      <path
-        d="M90 40 v60 M86 40 v60"
-        stroke={ink}
-        strokeWidth={1.5}
-        opacity={0.35}
-      />
-      {/* cover */}
+      <ellipse cx={43} cy={129} rx={7} ry={4} fill={ink} />
+      <ellipse cx={73} cy={129} rx={7} ry={4} fill={ink} />
+      {/* hard shadow, then the notebook cover */}
+      <rect x={34} y={30} width={60} height={80} rx={11} fill={ink} />
       <rect
         x={28}
-        y={22}
+        y={24}
         width={60}
-        height={88}
-        rx={10}
+        height={80}
+        rx={11}
         fill={cover}
         stroke={ink}
-        strokeWidth={2.5}
+        strokeWidth={2.6}
       />
-      <path d="M38 26 v80" stroke={ink} strokeWidth={2} opacity={0.4} />
+      {/* spiral rings over the top edge */}
+      {[37, 49, 61, 73].map((x) => (
+        <rect
+          key={x}
+          x={x}
+          y={15}
+          width={6.5}
+          height={17}
+          rx={3.25}
+          fill={paper}
+          stroke={ink}
+          strokeWidth={2.2}
+        />
+      ))}
+      {/* paper label */}
       <rect
-        x={50}
-        y={34}
-        width={28}
-        height={8}
-        rx={4}
+        x={38}
+        y={39}
+        width={40}
+        height={17}
+        rx={5}
         fill={paper}
         stroke={ink}
-        strokeWidth={2}
+        strokeWidth={2.2}
+      />
+      <path
+        d="M45 47.5 h22"
+        stroke={ink}
+        strokeWidth={2.2}
+        strokeLinecap="round"
       />
       {/* face */}
-      <circle cx={52} cy={64} r={3.4} fill={ink} />
-      <circle cx={70} cy={64} r={3.4} fill={ink} />
-      <circle cx={53.2} cy={62.8} r={1} fill={paper} />
-      <circle cx={71.2} cy={62.8} r={1} fill={paper} />
+      <circle className="mascot-eye" cx={51} cy={72} r={3.4} fill={ink} />
+      <circle className="mascot-eye" cx={65} cy={72} r={3.4} fill={ink} />
+      <circle cx={52.2} cy={70.8} r={1} fill={paper} />
+      <circle cx={66.2} cy={70.8} r={1} fill={paper} />
       <path
-        d={sad ? "M55 78 q6 -6 12 0" : "M55 73 q6 7 12 0"}
+        d={sad ? "M52 86 q6 -6 12 0" : "M52 80 q6 7 12 0"}
         fill="none"
         stroke={ink}
         strokeWidth={2.5}
         strokeLinecap="round"
       />
-      <ellipse cx={45} cy={73} rx={4} ry={2.6} fill={blush} opacity={0.75} />
-      <ellipse cx={77} cy={73} rx={4} ry={2.6} fill={blush} opacity={0.75} />
+      <ellipse cx={42} cy={81} rx={4.2} ry={2.6} fill={blush} opacity={0.8} />
+      <ellipse cx={74} cy={81} rx={4.2} ry={2.6} fill={blush} opacity={0.8} />
       {pose === "think" && (
         <path
           d="M100 22 q0 -8 8 -8 q8 0 8 8 q0 6 -8 8 v5 M108 42 v1"
