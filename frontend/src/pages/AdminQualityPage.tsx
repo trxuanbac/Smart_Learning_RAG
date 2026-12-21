@@ -5,11 +5,12 @@ import type {
   AdminQualitySnapshot,
   QualityDaily,
 } from "../api/adminQualityApi";
-import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { useAsync } from "../hooks/useAsync";
 import "./admin-quality.css";
+import "./subjects.css";
+import "./admin-pages.css";
 
 const count = (value: number | null) =>
   value === null ? "Chưa đo" : value.toLocaleString("vi-VN");
@@ -65,9 +66,11 @@ function DailyQualityChart({ daily }: { daily: QualityDaily[] }) {
           UTC · dữ liệu trong khoảng đã chọn
         </span>
       </div>
-      <p className="muted text-sm">
-        Câu trả lời đã lưu · Lượt AI được quan sát · Lỗi AI
-      </p>
+      <ul className="quality-legend">
+        <li data-series="answer">Câu trả lời đã lưu</li>
+        <li data-series="request">Lượt AI được quan sát</li>
+        <li data-series="error">Lỗi AI</li>
+      </ul>
       {active.length ? (
         <div className="quality-chart">
           {active.map((row) => (
@@ -365,20 +368,25 @@ export function AdminQualityPage() {
     setBounds({ start: start.toISOString(), end: end.toISOString() });
   }
   return (
-    <>
-      <PageHeader
-        title="Chất lượng AI"
-        description="Phản hồi, trích dẫn và số đo từ các lượt gọi AI thực tế."
-        action={
-          <Button
-            variant="outline"
-            disabled={state.loading}
-            onClick={state.reload}
-          >
-            Làm mới
-          </Button>
-        }
-      />
+    <div className="quality-page">
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">NGHIÊN CỨU</p>
+          <h1>
+            <span className="subject-hl">Chất lượng AI</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Phản hồi, trích dẫn và số đo từ các lượt gọi AI thực tế.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          disabled={state.loading}
+          onClick={state.reload}
+        >
+          Làm mới
+        </Button>
+      </header>
       <form className="quality-filters panel" onSubmit={apply}>
         <label htmlFor="quality-from">
           Từ ngày (UTC)
@@ -424,6 +432,6 @@ export function AdminQualityPage() {
           state.data && <QualityOverview data={state.data} />
         )}
       </div>
-    </>
+    </div>
   );
 }

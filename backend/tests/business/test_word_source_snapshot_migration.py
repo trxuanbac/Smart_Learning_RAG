@@ -103,8 +103,9 @@ def test_word_source_snapshot_migration_preserves_legacy_rows_and_unicode_roundt
 
 def test_three_new_migrations_form_a_single_linear_head() -> None:
     scripts = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
-    # The learning-roles and class-groups revisions follow; the chain stays linear.
-    assert scripts.get_heads() == ["7d2e9a41c3b8"]
+    # The learning-roles, class-groups and avatar revisions follow; the chain stays linear.
+    assert scripts.get_heads() == ["a7c3e5f19b24"]
+    assert scripts.get_revision("a7c3e5f19b24").down_revision == "7d2e9a41c3b8"
     assert scripts.get_revision("7d2e9a41c3b8").down_revision == "1c7e4b92d5a0"
     assert scripts.get_revision("1c7e4b92d5a0").down_revision == "d3f71a2c9b60"
     assert scripts.get_revision("d3f71a2c9b60").down_revision == "c9e51b7d2a83"

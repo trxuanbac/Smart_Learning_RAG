@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
 import { UsersPage } from "./UsersPage";
+import { changeValue } from "../test/choose";
 const admin = {
   id: "11111111-1111-4111-8111-111111111111",
   full_name: "Quản trị",
@@ -48,7 +49,7 @@ function setup() {
 }
 test("inactive user's document actions carry explicit tab and immutable uploader ID", async () => {
   setup();
-  const link = await screen.findByRole("button", {
+  const link = await screen.findByRole("link", {
     name: `Xem tài liệu riêng tư của ${owner.full_name}`,
   });
   fireEvent.click(link);
@@ -62,9 +63,7 @@ test("user directory searches on backend and shows actual paged total", async ()
   const fetcher = setup();
   await screen.findByText(owner.email);
   expect(screen.getByText("41 tài khoản")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Tìm người dùng"), {
-    target: { value: "another@example.test" },
-  });
+  changeValue(screen.getByLabelText("Tìm người dùng"), "another@example.test");
   await waitFor(() =>
     expect(
       fetcher.mock.calls.some(
@@ -80,4 +79,23 @@ test("user directory searches on backend and shows actual paged total", async ()
       "http://localhost",
     ).searchParams.get("limit"),
   ).toBe("20");
+});
+
+test("role and status filters are sent to the server", async () => {
+  const fetcher = setup();
+  await screen.findByText(owner.email);
+  fireEvent.click(screen.getByRole("button", { name: "Giảng viên" }));
+  changeValue(screen.getByLabelText("Trạng thái tài khoản"), "locked");
+  await waitFor(() =>
+    expect(
+      fetcher.mock.calls.some((call) => {
+        const params = new URL(String(call[0]), "http://localhost")
+          .searchParams;
+        return (
+          params.get("role") === "LECTURER" &&
+          params.get("is_active") === "false"
+        );
+      }),
+    ).toBe(true),
+  );
 });

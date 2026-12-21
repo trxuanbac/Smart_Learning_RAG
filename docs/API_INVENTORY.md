@@ -8,6 +8,9 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | POST | `/api/v1/auth/login` | Login |
 | GET | `/api/v1/auth/me` | Me |
 | PATCH | `/api/v1/auth/me` | Update Me |
+| PUT | `/api/v1/auth/me/avatar` | Upload Avatar |
+| GET | `/api/v1/auth/me/avatar` | Get Avatar |
+| DELETE | `/api/v1/auth/me/avatar` | Delete Avatar |
 | POST | `/api/v1/auth/logout` | Logout |
 | POST | `/api/v1/auth/logout-all` | Logout All |
 | GET | `/api/v1/auth/account` | Account |

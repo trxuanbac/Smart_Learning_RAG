@@ -249,6 +249,28 @@ test("help opens the 2-column Help Center modal with search, tabs, shortcuts, an
     within(help).getByRole("heading", { name: "Phím tắt bàn phím" }),
   ).toBeInTheDocument();
 
+  // Arrow keys move between index tabs.
+  await userEvent.keyboard("{ArrowDown}");
+  expect(
+    within(help).getByRole("tab", { name: "Quyền riêng tư" }),
+  ).toHaveFocus();
+  expect(
+    within(help).getByRole("heading", { name: "Ai thấy được gì" }),
+  ).toBeInTheDocument();
+
+  // Search reads every line, accents optional, and only shows this role's content.
+  await userEvent.type(
+    within(help).getByRole("searchbox", { name: "Tìm kiếm mục trợ giúp" }),
+    "the nho",
+  );
+  expect(
+    within(help).getByRole("heading", { name: "Thẻ nhớ" }),
+  ).toBeInTheDocument();
+  expect(within(help).queryByText("Soạn bộ ôn tập")).not.toBeInTheDocument();
+  await userEvent.clear(
+    within(help).getByRole("searchbox", { name: "Tìm kiếm mục trợ giúp" }),
+  );
+
   // Close restores focus to profile menu trigger
   await userEvent.click(
     within(help).getByRole("button", { name: "Đóng trợ giúp" }),

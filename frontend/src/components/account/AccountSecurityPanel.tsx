@@ -7,6 +7,9 @@ import { Button } from "../ui/Button";
 import { ErrorNotice, Loading } from "../ui/Feedback";
 import { PasswordChangeForm } from "./PasswordChangeForm";
 import { EmailVerificationRow } from "./EmailVerificationRow";
+import { SecurityOverview } from "./SecurityOverview";
+import { SessionsRow } from "./SessionsRow";
+import "../../styles/account-security.css";
 
 /** Show only sign-in methods and security actions supported by the server. */
 export function AccountSecurityPanel() {
@@ -69,6 +72,7 @@ export function AccountSecurityPanel() {
         />
       ) : capabilities ? (
         <div>
+          <SecurityOverview capabilities={capabilities} />
           <EmailVerificationRow
             capabilities={capabilities}
             email={auth.currentUser?.email ?? ""}
@@ -155,6 +159,7 @@ export function AccountSecurityPanel() {
               </div>
             </div>
           )}
+          <SessionsRow />
           {!capabilities.has_password && !capabilities.google_linked && (
             <p className="account-help">
               Chưa có phương thức đăng nhập khả dụng. Liên hệ quản trị viên để

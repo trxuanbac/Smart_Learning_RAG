@@ -17,6 +17,7 @@ import "./styles/site.css";
 import "./styles/animated-icons.css";
 import "./styles/topic-icons.css";
 import "./styles/brand-logo.css";
+import "./styles/dialogs.css";
 import "./utils/themeStore";
 import { installRipple } from "./utils/ripple";
 installRipple();

@@ -14,6 +14,7 @@ import type { Subject } from "../../types/domain";
 import { statusLabel, visibilityLabel } from "../DocumentStatus";
 import { Button } from "../ui/Button";
 import { OwnerPicker } from "./OwnerPicker";
+import { PaperSelect } from "../ui/PaperSelect";
 
 export type SetAdminDocumentQuery = (
   patch: Partial<AdminDocumentQuery>,
@@ -150,7 +151,7 @@ export function AdminDocumentToolbar({
           <label className="sr-only" htmlFor="admin-document-status">
             Lọc trạng thái
           </label>
-          <select
+          <PaperSelect
             id="admin-document-status"
             className="compact-select"
             value={query.processing_status}
@@ -167,7 +168,7 @@ export function AdminDocumentToolbar({
                 {label}
               </option>
             ))}
-          </select>
+          </PaperSelect>
           <Button
             variant="outline"
             aria-expanded={advanced}
@@ -192,7 +193,7 @@ export function AdminDocumentToolbar({
         <div id="admin-document-advanced" className="admin-doc-advanced">
           <label>
             Phạm vi chia sẻ
-            <select
+            <PaperSelect
               className="compact-select"
               value={query.tab === "private" ? "PRIVATE" : query.visibility}
               disabled={query.tab === "private"}
@@ -215,11 +216,11 @@ export function AdminDocumentToolbar({
                     {label}
                   </option>
                 ))}
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Môn học
-            <select
+            <PaperSelect
               className="compact-select"
               value={query.subject_id}
               disabled={query.tab === "private"}
@@ -236,11 +237,11 @@ export function AdminDocumentToolbar({
                     {subject.code} · {subject.name}
                   </option>
                 ))}
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Loại tệp
-            <select
+            <PaperSelect
               className="compact-select"
               value={query.file_type}
               onChange={(event) =>
@@ -254,7 +255,7 @@ export function AdminDocumentToolbar({
               <option value="PDF">PDF</option>
               <option value="DOC">DOC</option>
               <option value="DOCX">DOCX</option>
-            </select>
+            </PaperSelect>
           </label>
           <label>
             Tải lên từ ngày (giờ Việt Nam)

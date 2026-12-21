@@ -14,6 +14,7 @@ import { QualityHistory } from "./answer-quality/QualityHistory";
 import { QualityReviewForm } from "./answer-quality/QualityReviewForm";
 import { QualitySummaryView } from "./answer-quality/QualitySummaryView";
 import "./answer-quality/answer-quality.css";
+import { PaperSelect } from "../ui/PaperSelect";
 
 function validState(value: AnswerQualityState): boolean {
   return (
@@ -253,7 +254,7 @@ export function AnswerQualityPanel({ runId }: { runId: string }) {
           <div className="quality-selector-row">
             <label>
               Câu hỏi cần đánh giá
-              <select
+              <PaperSelect
                 aria-label="Câu hỏi đánh giá chất lượng"
                 disabled={busy || dirty}
                 value={selected}
@@ -269,7 +270,7 @@ export function AnswerQualityPanel({ runId }: { runId: string }) {
                     {item.question_id} · {item.question}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             <p className="muted text-xs">
               Phiên bản đánh giá {state.revision}

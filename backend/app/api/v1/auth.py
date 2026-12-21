@@ -1,6 +1,6 @@
 """Thin authentication routes."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 from fastapi.security import HTTPAuthorizationCredentials
 from app.api.dependencies import bearer
@@ -26,6 +26,7 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.services.auth_service import AuthService
+from app.services.avatar import AVATAR_MAX_BYTES, read_avatar, remove_avatar, save_avatar
 from app.services.demo_auth_service import ensure_demo_seed_and_login, get_demo_auth_config
 from app.core.exceptions import ForbiddenError, ServiceUnavailableError
 from app.core.google_auth import (
@@ -114,6 +115,40 @@ def update_me(
     service: AuthService = Depends(get_auth_service),
 ) -> User:
     return service.update_profile(user, data)
+
+
+@router.put("/me/avatar", response_model=UserResponse)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    # Read one byte past the limit so an oversized upload is refused without
+    # buffering all of it.
+    data = await file.read(AVATAR_MAX_BYTES + 1)
+    return save_avatar(db, user, data)
+
+
+@router.get("/me/avatar")
+def get_avatar(user: User = Depends(get_current_user)) -> Response:
+    data, mime = read_avatar(user)
+    return Response(
+        content=data,
+        media_type=mime,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )
+
+
+@router.delete("/me/avatar", response_model=UserResponse)
+def delete_avatar(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    return remove_avatar(db, user)
 
 
 @router.post("/change-password", status_code=204)

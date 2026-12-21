@@ -36,7 +36,7 @@ export function AccountSettingsDialog({
         >
           <Dialog.Title className="sr-only">Cài đặt</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Hồ sơ, bảo mật và mức sử dụng tài khoản.
+            Hồ sơ, bảo mật và giao diện của tài khoản.
           </Dialog.Description>
           <Dialog.Close asChild>
             <button

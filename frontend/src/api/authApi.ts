@@ -32,6 +32,18 @@ export const authApi = {
     }),
   updateProfile: (full_name: string) =>
     apiRequest<User>("/auth/me", { method: "PATCH", body: { full_name } }),
+  uploadAvatar: (image: Blob) => {
+    const body = new FormData();
+    body.append("file", image, "avatar");
+    return apiRequest<User>("/auth/me/avatar", { method: "PUT", body });
+  },
+  removeAvatar: () => apiRequest<User>("/auth/me/avatar", { method: "DELETE" }),
+  avatar: (signal?: AbortSignal) =>
+    apiRequest<Blob>("/auth/me/avatar", {
+      responseType: "blob",
+      cache: "no-store",
+      signal,
+    }),
   changePassword: (current_password: string, new_password: string) =>
     apiRequest<void>("/auth/change-password", {
       method: "POST",

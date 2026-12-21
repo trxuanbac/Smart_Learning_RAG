@@ -148,6 +148,9 @@ class StudySetResponse(BaseModel):
     due_at: datetime | None = None
     # Students who made at least one round; only managers of the subject see it.
     taker_count: int | None = None
+    # The caller's own finished quiz rounds on the set; only in the list.
+    my_attempt_count: int | None = None
+    my_best_percent: int | None = None
     items: list[StudyItem] | None = None
 
 

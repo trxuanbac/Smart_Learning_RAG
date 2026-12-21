@@ -1,6 +1,7 @@
 /** Document lifecycle fixtures never submit app data or call a model. */
 import { expect, test, type Page } from "@playwright/test";
 import type { Document } from "../src/types/domain";
+import { chooseOption } from "./choose";
 
 function fixtureDocument(overrides: Partial<Document> = {}): Document {
   return {
@@ -194,7 +195,7 @@ test("metadata failures preserve a filtered row until it reaches READY", async (
     }),
   });
   await page.goto("/student/documents");
-  await page.getByLabel("Lọc trạng thái").selectOption("PROCESSING");
+  await chooseOption(page.getByLabel("Lọc trạng thái"), "PROCESSING");
   state.metadataStatus = 503;
   await expect(page.getByText(/Chưa cập nhật được tiến độ/)).toBeVisible({
     timeout: 6_000,
@@ -206,7 +207,10 @@ test("metadata failures preserve a filtered row until it reaches READY", async (
     processing_stage: "READY",
     processing_attempts: 1,
   });
-  await page.getByLabel("Lọc trạng thái").selectOption("READY");
+  await chooseOption(page.getByLabel("Lọc trạng thái"), "READY");
   await expect(page.getByRole("button", { name: "Hỏi đáp" })).toBeEnabled();
-  await expect(page.getByLabel("Lọc trạng thái")).toHaveValue("READY");
+  await expect(page.getByLabel("Lọc trạng thái")).toHaveAttribute(
+    "data-value",
+    "READY",
+  );
 });

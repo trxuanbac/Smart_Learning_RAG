@@ -18,8 +18,16 @@ class UserRepository(BaseRepository[User]):
         return list(self.session.scalars(select(User).where(User.id.in_(identifiers))))
 
     @staticmethod
-    def _search_query(q: str | None = None):
+    def _search_query(
+        q: str | None = None,
+        role: UserRole | None = None,
+        is_active: bool | None = None,
+    ):
         query = select(User)
+        if role is not None:
+            query = query.where(User.role == role)
+        if is_active is not None:
+            query = query.where(User.is_active.is_(is_active))
         if q:
             query = query.where(
                 or_(
@@ -29,18 +37,28 @@ class UserRepository(BaseRepository[User]):
             )
         return query
 
-    def search(self, *, q: str | None = None, offset: int = 0, limit: int = 100) -> list[User]:
+    def search(
+        self,
+        *,
+        q: str | None = None,
+        offset: int = 0,
+        limit: int = 100,
+        role: UserRole | None = None,
+        is_active: bool | None = None,
+    ) -> list[User]:
+        query = self._search_query(q, role, is_active)
         return list(
-            self.session.scalars(
-                self._search_query(q).order_by(User.created_at, User.id).offset(offset).limit(limit)
-            )
+            self.session.scalars(query.order_by(User.created_at, User.id).offset(offset).limit(limit))
         )
 
-    def count_search(self, q: str | None = None) -> int:
-        return (
-            self.session.scalar(select(func.count()).select_from(self._search_query(q).subquery()))
-            or 0
-        )
+    def count_search(
+        self,
+        q: str | None = None,
+        role: UserRole | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        query = self._search_query(q, role, is_active)
+        return self.session.scalar(select(func.count()).select_from(query.subquery())) or 0
 
     def get_by_email(self, email: str) -> User | None:
         return self.session.scalar(select(User).where(User.email == email))

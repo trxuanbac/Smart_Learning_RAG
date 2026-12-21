@@ -7,6 +7,7 @@ import {
   DocumentActionsMenu,
   type AdminDocumentActions,
 } from "./DocumentActionsMenu";
+import "../../pages/ledger-3d.css";
 
 export function AdminDocumentList({
   documents,
@@ -25,7 +26,7 @@ export function AdminDocumentList({
 
   return (
     <div className="admin-doc-table-wrap">
-      <table className="admin-doc-table">
+      <table className="admin-doc-table ledger-3d">
         <caption className="sr-only">
           Danh sách tài liệu và người tải lên
         </caption>

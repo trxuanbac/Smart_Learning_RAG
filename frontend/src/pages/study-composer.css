@@ -1,0 +1,579 @@
+/* Study-set composer as an exam-writing desk. The set's details are the
+   cover of an exam paper with a rubber stamp for its state; every question
+   is an index card with its number on a tab and a band in its level's
+   colour, lifting on hover and standing out while it is being edited;
+   moved cards slide into place. The AI panel shuffles a deck of cards
+   while it drafts, and the save bar is a solid block. */
+
+.composer-page {
+  --lv-none: #e6c998;
+  --lv-remember: #b9d2df;
+  --lv-understand: #c5d6ad;
+  --lv-apply: #eabfb2;
+}
+
+:root[data-theme="dark"] .composer-page {
+  --lv-none: color-mix(in srgb, #e6c998 40%, #1c1a18);
+  --lv-remember: color-mix(in srgb, #b9d2df 40%, #1c1a18);
+  --lv-understand: color-mix(in srgb, #c5d6ad 40%, #1c1a18);
+  --lv-apply: color-mix(in srgb, #eabfb2 40%, #1c1a18);
+}
+
+/* ---------- head: the level mix beside the title ---------- */
+.composer-tally > div[data-level] {
+  position: relative;
+}
+
+.composer-tally > div[data-level]::before {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--lv);
+  content: "";
+}
+
+.composer-tally > div[data-level="remember"] {
+  --lv: var(--lv-remember);
+}
+
+.composer-tally > div[data-level="understand"] {
+  --lv: var(--lv-understand);
+}
+
+.composer-tally > div[data-level="apply"] {
+  --lv: var(--lv-apply);
+}
+
+/* ---------- details: the cover of an exam paper ---------- */
+html:root:root body .composer-page .composer-cover {
+  position: relative;
+  border: 2px solid var(--ink);
+  background:
+    linear-gradient(var(--ink) 0 0) 0 0 / 100% 6px no-repeat,
+    var(--surface);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.composer-stamp {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  padding: 4px 12px;
+  border: 2.5px solid #b4432f;
+  border-radius: 8px;
+  color: #b4432f;
+  font: 800 12px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  rotate: -8deg;
+  animation: composer-stamp 560ms cubic-bezier(0.3, 1.6, 0.5, 1) both 200ms;
+  pointer-events: none;
+}
+
+.composer-stamp[data-published] {
+  border-color: var(--learn-good);
+  color: var(--learn-good);
+}
+
+@keyframes composer-stamp {
+  from {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+/* ---------- questions: index cards ---------- */
+html:root:root body .composer-page .composer-items {
+  gap: 26px;
+  padding: 14px 8px 8px 2px;
+  perspective: 1200px;
+}
+
+html:root:root body .composer-page .composer-item {
+  --lv: var(--lv-none);
+  position: relative;
+  margin-top: 4px;
+  padding: 18px 18px 14px;
+  border: 2px solid var(--ink);
+  border-top: 8px solid var(--lv);
+  border-radius: 4px 14px 14px 14px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 25px,
+      color-mix(in srgb, var(--ink) 6%, transparent) 25px 26px
+    ),
+    var(--surface);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform-origin: 50% 100%;
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: composer-card-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+html:root:root body .composer-page .composer-item[data-level="remember"] {
+  --lv: var(--lv-remember);
+}
+
+html:root:root body .composer-page .composer-item[data-level="understand"] {
+  --lv: var(--lv-understand);
+}
+
+html:root:root body .composer-page .composer-item[data-level="apply"] {
+  --lv: var(--lv-apply);
+}
+
+@keyframes composer-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotateX(-22deg);
+  }
+}
+
+/* The number rides on a tab above the card. */
+html:root:root body .composer-page .composer-number {
+  position: absolute;
+  top: -8px;
+  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 2px;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--lv);
+  color: #1f1f1f;
+  font: 800 11.5px/18px var(--font-mono);
+  translate: 0 -100%;
+}
+
+:root[data-theme="dark"] body .composer-page .composer-number {
+  color: var(--ink);
+}
+
+html:root:root body .composer-page .composer-number .level-badge {
+  border-color: color-mix(in srgb, #1f1f1f 35%, transparent);
+  background: rgb(255 255 255 / 0.55);
+  font-family: var(--font-sans);
+}
+
+html:root:root body .composer-page .composer-item-head {
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
+html:root:root body .composer-page .composer-item:hover:not([data-open]) {
+  box-shadow: 7px 8px 0 var(--ink);
+  transform: translate(-2px, -3px) rotateX(4deg);
+}
+
+/* The card being edited comes forward, on plain paper. */
+html:root:root body .composer-page .composer-item[data-open] {
+  z-index: 1;
+  border-color: var(--ink);
+  border-top-color: var(--lv);
+  background: var(--surface);
+  box-shadow:
+    9px 10px 0 var(--ink),
+    0 0 0 5px color-mix(in srgb, var(--yellow) 55%, transparent);
+  transform: translate(-3px, -4px);
+}
+
+html:root:root body .composer-page .composer-item[data-invalid] {
+  border-color: var(--learn-bad);
+  border-top-color: var(--lv);
+  box-shadow: 4px 4px 0 var(--learn-bad);
+}
+
+/* Options are slips of paper; the right one carries a green check. */
+html:root:root body .composer-page .composer-answers li {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: var(--surface);
+}
+
+html:root:root body .composer-page .composer-answers li[data-correct] {
+  border-color: var(--learn-good);
+  background: var(--learn-good-soft);
+  box-shadow: 2px 2px 0 var(--learn-good);
+}
+
+html:root:root body .composer-page .composer-letter {
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+}
+
+html:root:root body .composer-page .composer-add {
+  margin-top: 6px;
+  border-style: dashed;
+}
+
+/* Moved cards slide into place (see reflow in the page). */
+::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- AI drafting: a deck that shuffles while it works ---------- */
+html:root:root body .composer-page .composer-generate {
+  position: relative;
+  overflow: visible;
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.gen-deck {
+  position: absolute;
+  top: -18px;
+  right: 18px;
+  width: 38px;
+  height: 48px;
+  perspective: 400px;
+}
+
+.gen-deck i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background:
+    linear-gradient(var(--lv-remember) 0 7px, transparent 7px), var(--surface);
+  transform: rotate(calc(var(--k) * 5deg - 7deg))
+    translate(calc(var(--k) * 2px), calc(var(--k) * -2px));
+}
+
+.gen-deck i:nth-child(1) {
+  --k: 0;
+}
+
+.gen-deck i:nth-child(2) {
+  --k: 1;
+  background:
+    linear-gradient(var(--lv-understand) 0 7px, transparent 7px), var(--surface);
+}
+
+.gen-deck i:nth-child(3) {
+  --k: 2;
+  background:
+    linear-gradient(var(--lv-apply) 0 7px, transparent 7px), var(--surface);
+}
+
+.gen-deck i:nth-child(4) {
+  --k: 3;
+  background:
+    linear-gradient(var(--yellow) 0 7px, transparent 7px), var(--surface);
+}
+
+.composer-generate[data-running] .gen-deck i {
+  animation: gen-shuffle 1.4s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  animation-delay: calc(var(--k) * 0.18s);
+}
+
+@keyframes gen-shuffle {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  35% {
+    translate: -26px -10px;
+    rotate: -18deg;
+  }
+
+  60% {
+    translate: 4px -4px;
+    rotate: 6deg;
+  }
+}
+
+html:root:root body .composer-page .composer-generate .class-card-title {
+  padding-right: 54px;
+}
+
+/* ---------- picking things: tactile controls instead of browser defaults ---------- */
+.composer-page {
+  --tick-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%231f1f1f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --tick-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Opening or closing a card eases its contents in rather than snapping. */
+html:root:root body .composer-page :is(.composer-edit, .composer-view) {
+  animation: composer-open 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes composer-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Text fields and selects: ink outline, yellow halo on focus. */
+html:root:root
+  body
+  .composer-page
+  :is(input:not([type="radio"], [type="checkbox"]), textarea, select) {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+html:root:root
+  body
+  .composer-page
+  :is(input:not([type="radio"], [type="checkbox"]), textarea, select):hover {
+  border-color: var(--ink);
+}
+
+html:root:root
+  body
+  .composer-page
+  :is(
+    input:not([type="radio"], [type="checkbox"]),
+    textarea,
+    select
+  ):focus-visible {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow:
+    3px 3px 0 var(--ink),
+    0 0 0 4px color-mix(in srgb, var(--yellow) 60%, transparent);
+}
+
+/* The right answer: a round stamp that pops green with a tick. */
+html:root:root body .composer-page .composer-option {
+  padding: 4px 6px 4px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+html:root:root body .composer-page .composer-option:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+html:root:root
+  body
+  .composer-page
+  .composer-option:has(input[type="radio"]:checked) {
+  border-color: var(--learn-good);
+  background: var(--learn-good-soft);
+  box-shadow: 3px 3px 0 var(--learn-good);
+}
+
+html:root:root
+  body
+  .composer-page
+  .composer-option:has(input[type="radio"]:checked)
+  .composer-letter {
+  border-color: var(--learn-good);
+  background: var(--learn-good);
+  color: #fff;
+}
+
+html:root:root body .composer-page .composer-option input[type="radio"] {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface) center / 0 no-repeat;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+html:root:root body .composer-page .composer-option input[type="radio"]:hover {
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+html:root:root
+  body
+  .composer-page
+  .composer-option
+  input[type="radio"]:checked {
+  border-color: var(--learn-good);
+  background: var(--tick-light) center / 16px no-repeat var(--learn-good);
+  animation: composer-pop 360ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+html:root:root
+  body
+  .composer-page
+  :is(
+    .composer-option input[type="radio"],
+    .composer-docs input
+  ):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--yellow) 80%, transparent);
+  outline-offset: 2px;
+}
+
+@keyframes composer-pop {
+  0% {
+    scale: 0.6;
+  }
+
+  60% {
+    scale: 1.18;
+  }
+}
+
+/* Source documents: paper slips that light up like a highlighted line. */
+html:root:root body .composer-page .composer-docs {
+  gap: 8px;
+  padding: 4px 6px 6px 2px;
+}
+
+html:root:root body .composer-page .composer-docs label {
+  align-items: center;
+  padding: 9px 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+html:root:root body .composer-page .composer-docs label:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+html:root:root body .composer-page .composer-docs label:active {
+  box-shadow: 0 0 0 var(--ink);
+  transform: translate(1px, 1px);
+}
+
+html:root:root body .composer-page .composer-docs label:has(input:checked) {
+  border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--yellow) 45%, var(--surface));
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 600;
+}
+
+html:root:root body .composer-page .composer-docs input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: var(--surface) center / 0 no-repeat;
+  cursor: pointer;
+  appearance: none;
+}
+
+html:root:root body .composer-page .composer-docs input:checked {
+  background: var(--tick-dark) center / 15px no-repeat var(--yellow);
+  animation: composer-pop 360ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .composer-page
+  .composer-docs
+  input:checked {
+  background-color: #f2b84b;
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .composer-page
+  .composer-docs
+  label:has(input:checked) {
+  background: color-mix(in srgb, var(--yellow) 18%, var(--surface));
+}
+
+/* Number and date fields: no system spinners, an ink calendar icon. */
+html:root:root body .composer-page input[type="number"] {
+  appearance: textfield;
+}
+
+html:root:root
+  body
+  .composer-page
+  input[type="number"]::-webkit-inner-spin-button,
+html:root:root
+  body
+  .composer-page
+  input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+html:root:root body .composer-page input[type="datetime-local"] {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+html:root:root
+  body
+  .composer-page
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  padding: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+html:root:root
+  body
+  .composer-page
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+  opacity: 1;
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .composer-page
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* ---------- save bar: a solid block ---------- */
+html:root:root body .composer-page .composer-bar {
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-stamp,
+  html:root:root body .composer-page .composer-item,
+  html:root:root body .composer-page :is(.composer-edit, .composer-view),
+  html:root:root
+    body
+    .composer-page
+    :is(.composer-option, .composer-docs)
+    input,
+  .composer-generate[data-running] .gen-deck i {
+    animation: none;
+  }
+
+  html:root:root body .composer-page .composer-item {
+    transition: none;
+  }
+}

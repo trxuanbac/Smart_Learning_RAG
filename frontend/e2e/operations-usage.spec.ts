@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [1440, 390]) {
-  test(`admin operations and own usage stay readable at ${width}px`, async ({
+  test(`admin operations stay readable and settings have no usage tab at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 950 });
@@ -120,45 +120,12 @@ for (const width of [1440, 390]) {
       settings.getByRole("heading", { name: "Cài đặt", exact: true }),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/operations$/);
+    // Usage quotas were removed from account settings.
     await expect(
-      settings.getByText("12 / 100 lượt", { exact: true }),
-    ).toBeHidden();
-    await settings
-      .getByRole("tab", { name: "Mức sử dụng", exact: true })
-      .click();
+      settings.getByRole("tab", { name: "Mức sử dụng", exact: true }),
+    ).toHaveCount(0);
     await expect(
-      settings.getByText("12 / 100 lượt", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      settings.getByText("2 / 10 lượt", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      settings.getByText("3 / 50 tài liệu", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      settings.getByRole("button", { name: "Làm mới", exact: true }),
-    ).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    const details = settings.getByText("Cách tính lượt và dung lượng", {
-      exact: true,
-    });
-    // On small screens the settings body scrolls; the explanation must be reachable.
-    await details.scrollIntoViewIfNeeded();
-    await expect(details).toBeInViewport();
-    await page.screenshot({
-      path: `test-results/account-settings-usage-${width}.png`,
-      fullPage: true,
-    });
-    // Chromium exposes a native <summary> as generic, not as an ARIA button.
-    await details.click();
-    await expect(settings.getByText(/thất bại hoặc bị dừng/)).toBeVisible();
-    // The policy sentence only: in UTC the reset time also reads "00:00 UTC".
-    await expect(
-      settings.getByText(/đặt lại mỗi ngày lúc 00:00 UTC/),
+      settings.getByRole("tab", { name: "Giao diện", exact: true }),
     ).toBeVisible();
   });
 }

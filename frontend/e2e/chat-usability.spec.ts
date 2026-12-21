@@ -7,6 +7,7 @@ import type {
   Message,
   Subject,
 } from "../src/types/domain";
+import { chooseOption, openList } from "./choose";
 
 const draftPrefix = "smart-learning-rag.chat-draft.";
 const firstId = "draft-one";
@@ -289,7 +290,7 @@ async function fixture(
 }
 
 async function switchConversation(page: Page, width: number, id: string) {
-  if (width < 760) await page.getByLabel("Chuyển hội thoại").selectOption(id);
+  if (width < 760) await chooseOption(page.getByLabel("Chuyển hội thoại"), id);
   else
     await page
       .getByRole("navigation", { name: "Danh sách hội thoại" })
@@ -427,32 +428,36 @@ for (const width of [1440, 390]) {
       name: "Phạm vi hỏi đáp",
       exact: true,
     });
-    await scope.selectOption("DOCUMENT");
+    await chooseOption(scope, "DOCUMENT");
     const target = page.getByRole("combobox", {
       name: "Tài liệu sẵn sàng",
       exact: true,
     });
     await expect(
-      target.getByRole("option", {
+      (await openList(target)).getByRole("option", {
         name: /Giáo trình.pdf.*AI101.*Theo môn học/,
       }),
     ).toHaveCount(1);
     await expect(
-      target.getByRole("option", { name: /Giáo trình.pdf.*NET101.*Công khai/ }),
+      (await openList(target)).getByRole("option", {
+        name: /Giáo trình.pdf.*NET101.*Công khai/,
+      }),
     ).toHaveCount(1);
     const search = page.getByRole("searchbox", {
       name: "Tìm nguồn hỏi đáp",
       exact: true,
     });
     await search.fill("tri tue");
-    await expect(target.getByRole("option", { name: /NET101/ })).toHaveCount(0);
-    await target.selectOption("document-ai");
+    await expect(
+      (await openList(target)).getByRole("option", { name: /NET101/ }),
+    ).toHaveCount(0);
+    await chooseOption(target, "document-ai");
     const title = page.getByLabel("Tên hội thoại (không bắt buộc)", {
       exact: true,
     });
     await title.fill("Ôn tập cần giữ tên");
     await search.fill("mang");
-    await expect(target).toHaveValue("document-ai");
+    await expect(target).toHaveAttribute("data-value", "document-ai");
     await expect(page.getByText(/Nguồn đã chọn được giữ nguyên/)).toBeVisible();
     await expect(title).toHaveValue("Ôn tập cần giữ tên");
     await search.press("Enter");
@@ -465,12 +470,12 @@ for (const width of [1440, 390]) {
       .getByRole("button", { name: "Xóa tìm kiếm", exact: true })
       .click();
     await expect(search).toHaveValue("");
-    await expect(target).toHaveValue("document-ai");
-    await scope.selectOption("PRIVATE_DOCUMENT");
-    await expect(target).toHaveValue("");
+    await expect(target).toHaveAttribute("data-value", "document-ai");
+    await chooseOption(scope, "PRIVATE_DOCUMENT");
+    await expect(target).toHaveAttribute("data-value", "");
     await expect(title).toHaveValue("Ôn tập cần giữ tên");
-    await expect(target.getByRole("option")).toHaveCount(2);
-    await target.selectOption("document-private");
+    await expect((await openList(target)).getByRole("option")).toHaveCount(2);
+    await chooseOption(target, "document-private");
     await noHorizontalOverflow(page);
     await page.screenshot({
       path: `test-results/chat-usability-sources-${width}.png`,
@@ -588,9 +593,10 @@ for (const width of [1440, 390]) {
       await expect(
         page.getByRole("button", { name: "Mở rộng thanh bên", exact: true }),
       ).toBeVisible();
-    await page
-      .getByRole("combobox", { name: "Phạm vi hỏi đáp", exact: true })
-      .selectOption("PRIVATE_DOCUMENT");
+    await chooseOption(
+      page.getByRole("combobox", { name: "Phạm vi hỏi đáp", exact: true }),
+      "PRIVATE_DOCUMENT",
+    );
     await expect(
       page.getByText("Chưa có tài liệu phù hợp", { exact: true }),
     ).toBeVisible();
@@ -705,8 +711,8 @@ test("tablet chat keeps conversation context and switching available in a narrow
     page.getByRole("navigation", { name: "Danh sách hội thoại" }),
   ).toBeHidden();
   const selector = page.getByLabel("Chuyển hội thoại");
-  await expect(selector).toHaveValue(firstId);
-  await selector.selectOption(secondId);
+  await expect(selector).toHaveAttribute("data-value", firstId);
+  await chooseOption(selector, secondId);
   await expect(header.getByRole("heading")).toHaveText(
     "Ôn tập mạng — kiểm thử",
   );

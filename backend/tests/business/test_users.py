@@ -62,3 +62,26 @@ def test_admin_disables_account_and_token_immediately_stops_working(
     )
     assert response.status_code == 200
     assert client.get("/api/v1/auth/me", headers=headers["student"]).status_code == 401
+
+
+def test_admin_filters_users_by_role_and_status(client, headers, accounts) -> None:
+    def listed(**params):
+        response = client.get("/api/v1/users", headers=headers["admin"], params=params)
+        assert response.status_code == 200
+        return response
+
+    students = listed(role="STUDENT")
+    assert {row["role"] for row in students.json()} == {"STUDENT"}
+    assert students.headers["X-Total-Count"] == str(len(students.json()))
+    assert listed(is_active="false").json() == []
+
+    target = accounts["student"].id
+    client.patch(
+        f"/api/v1/users/{target}/status",
+        headers=headers["admin"],
+        json={"is_active": False},
+    )
+    locked = listed(is_active="false")
+    assert [row["id"] for row in locked.json()] == [str(target)]
+    assert locked.headers["X-Total-Count"] == "1"
+    assert listed(role="ADMIN", is_active="false").json() == []

@@ -7,6 +7,9 @@ import { roleLabel } from "../../utils/roles";
 import { Button, buttonClass } from "../ui/Button";
 import { tokenStore } from "../../utils/tokenStore";
 import { ErrorNotice } from "../ui/Feedback";
+import { MemberCard } from "./MemberCard";
+import { UserAvatar } from "./UserAvatar";
+import { AvatarUploadRow } from "./AvatarUploadRow";
 
 /** Readable identity rows with an explicit, reversible display-name editor. */
 export function AccountProfilePanel({ user }: { user: User }) {
@@ -55,12 +58,14 @@ export function AccountProfilePanel({ user }: { user: User }) {
         <h2>Hồ sơ cá nhân</h2>
         <p>Thông tin của bạn trong không gian học tập.</p>
       </header>
+      <MemberCard user={user} />
       {saved && (
         <p role="status" className="account-success">
           Đã cập nhật hồ sơ.
         </p>
       )}
       {error && <ErrorNotice message={error} />}
+      <AvatarUploadRow user={user} />
       <div className="settings-row">
         <span className="settings-row-label">Tên hiển thị</span>
         <div className="settings-row-content">
@@ -109,9 +114,7 @@ export function AccountProfilePanel({ user }: { user: User }) {
           ) : (
             <div className="settings-row-inline">
               <div className="settings-profile-identity">
-                <span className="settings-avatar" aria-hidden="true">
-                  {user.full_name.slice(0, 1).toUpperCase()}
-                </span>
+                <UserAvatar user={user} className="settings-avatar" />
                 <p className="settings-row-value">{user.full_name}</p>
               </div>
               <button

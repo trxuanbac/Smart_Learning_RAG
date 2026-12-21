@@ -7,7 +7,8 @@ Duy nhất prefix nghiệp vụ `/api/v1`. Bearer JWT cho mọi endpoint trừ r
 | POST `/api/v1/auth/register` | Public | RegisterRequest | 201 UserResponse | 409 duplicate email; 422 validation; 500 |
 | POST `/api/v1/auth/login` | Public | LoginRequest | 200 TokenResponse | 401 bad/disabled account; 422; 500 |
 | GET `/api/v1/auth/me` | Any active user | Path/query only | 200 UserResponse | 401, 403 if role denied, 422, 500 |
-| GET `/api/v1/users` | ADMIN | Path/query only | 200 list[UserResponse] | 401, 403 if role denied, 422, 500 |
+| PUT/GET/DELETE `/api/v1/auth/me/avatar` | Any active user, own account only | PUT multipart `file` (JPEG/PNG/WebP by signature, ≤ 512 KB) | PUT/DELETE 200 UserResponse; GET 200 image bytes (`no-store`, `nosniff`) | 400, 401, 404 when no photo, 422 |
+| GET `/api/v1/users` | ADMIN | Query `q?`, `role?` (STUDENT/LECTURER/ADMIN), `is_active?`, `offset`, `limit`; `X-Total-Count` theo bộ lọc | 200 list[UserResponse] | 401, 403 if role denied, 422, 500 |
 | GET `/api/v1/users/{user_id}` | ADMIN | Path/query only | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
 | PATCH `/api/v1/users/{user_id}/role` | ADMIN | UserRoleUpdate | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
 | PATCH `/api/v1/users/{user_id}/status` | ADMIN | UserStatusUpdate | 200 UserResponse | 401, 403, 404, 409, 422, 500 |
@@ -171,7 +172,7 @@ Router [learning.py](../backend/app/api/v1/learning.py); 27 endpoint (19 từ 17
 
 | Method / Path | Quyền | Body / query | Response |
 | --- | --- | --- | --- |
-| GET `/api/v1/study-sets?subject_id=` | Mọi tài khoản; chỉ thấy bộ đã phát hành của môn đọc được, hoặc mọi bộ của môn mình quản lý | `subject_id?` | 200 list[StudySetResponse] (không kèm `items`); người quản lý môn nhận thêm `taker_count` = số sinh viên đã làm bộ (người khác nhận `null`) |
+| GET `/api/v1/study-sets?subject_id=` | Mọi tài khoản; chỉ thấy bộ đã phát hành của môn đọc được, hoặc mọi bộ của môn mình quản lý | `subject_id?` | 200 list[StudySetResponse] (không kèm `items`); người quản lý môn nhận thêm `taker_count` = số sinh viên đã làm bộ (người khác nhận `null`); mọi người gọi nhận `my_attempt_count` (số lượt trắc nghiệm của chính mình) và `my_best_percent` (điểm cao nhất, `null` khi chưa làm) |
 | GET `/api/v1/study-sets/{id}` | Như trên; không thấy → 404 | — | 200 StudySetResponse kèm `items` |
 | POST `/api/v1/study-sets/draft` | ADMIN, hoặc LECTURER được chia sẻ tài liệu vào môn | `{subject_id, document_ids[≤20]?, topic?, page_from?, page_to?, question_count 3..30, level mixed\|remember\|understand\|apply, answer_language, avoid_questions[≤100]?, used_chunk_ids[≤100]?}`; câu nhận đúng `level` đã chọn, đoạn bìa/mục lục/giới thiệu chương bị bỏ qua; khoảng trang chỉ khi chọn đúng 1 tài liệu | 200 `{subject_id, answer_language, topic, items[]}`, `Cache-Control: no-store`; không lưu gì; sinh theo lượt tối đa 10 câu, mỗi lượt đọc đoạn chưa được trích và bỏ câu trùng `avoid_questions`; 409 khi phạm vi không còn câu mới; 409 nếu tài liệu không thuộc môn, chưa READY hoặc PRIVATE; tính vào hạn mức hỏi đáp |
 | POST `/api/v1/study-sets` | ADMIN, hoặc LECTURER được chia sẻ tài liệu vào môn | `{subject_id, title, description?, items[1..100], published?, class_group_id?, time_limit_minutes 1..180?, due_at? (có múi giờ)}`; nhóm phải thuộc cùng môn (400) | 201; 403 nếu nguồn là tài liệu PRIVATE; 400 nếu nguồn thuộc môn khác hoặc số trang/đoạn vượt quá tài liệu |

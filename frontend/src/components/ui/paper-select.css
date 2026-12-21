@@ -1,0 +1,222 @@
+/* PaperSelect: the closed control is a paper field with an ink edge; the
+   open list is a small stack of slips that drops out of it, with the chosen
+   slip highlighted and the one under the pointer lifted. */
+
+html:root:root body .paper-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* Like a native select: as wide as its text unless the layout stretches it
+     (a column-flex label or grid cell does). */
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px 8px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.paper-select-value {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.paper-select-value > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-select-value > .paper-select-sizer {
+  height: 0;
+  visibility: hidden;
+}
+
+/* The sizer's text lives in CSS so it is never page text. */
+.paper-select-sizer::before {
+  content: attr(data-label);
+}
+
+.paper-select svg {
+  flex: none;
+  color: var(--ink-muted);
+  transition: rotate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root body .paper-select:hover:not(:disabled) {
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+html:root:root body .paper-select:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 65%, transparent);
+}
+
+html:root:root body .paper-select[data-open] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+.paper-select[data-open] svg {
+  color: var(--ink);
+  rotate: 180deg;
+}
+
+html:root:root body .paper-select:disabled {
+  border-style: dashed;
+  background: var(--pill);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- the list ---------- */
+.paper-select-list {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 5px 6px 0 var(--ink);
+  list-style: none;
+  transform-origin: var(--origin, top) left;
+  animation: paper-drop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  overscroll-behavior: contain;
+}
+
+@keyframes paper-drop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.7) translateY(-4px);
+  }
+}
+
+.paper-select-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  animation: paper-slip 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes paper-slip {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.paper-select-list li[data-active] {
+  border-color: var(--ink);
+  background: var(--cream-soft, #fff8e7);
+  transform: translateX(3px);
+}
+
+.paper-select-list li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--yellow) 55%, var(--surface));
+  font-weight: 700;
+}
+
+.paper-select-list li[aria-selected="true"][data-active] {
+  background: color-mix(in srgb, var(--yellow) 70%, var(--surface));
+}
+
+.paper-select-list li svg {
+  flex: none;
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .paper-select-list
+  li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+}
+
+html:root:root[data-theme="dark"] body .paper-select-list li[data-active] {
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+}
+
+/* Group captions (from <optgroup>) and unavailable choices. */
+.paper-select-list .paper-select-group {
+  padding: 8px 10px 2px;
+  border: 0;
+  color: var(--ink-muted);
+  font: 700 11px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+.paper-select-list li[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The hidden field that submits the value and carries `required`. */
+html:root:root body .paper-select-proxy {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  max-width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-select-list,
+  .paper-select-list li {
+    animation: none;
+  }
+
+  html:root:root body .paper-select,
+  .paper-select svg {
+    transition: none;
+  }
+}

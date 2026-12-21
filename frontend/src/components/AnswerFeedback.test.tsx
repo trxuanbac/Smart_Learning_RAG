@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AnswerFeedback } from "./AnswerFeedback";
 import { conversationApi } from "../api/conversationApi";
 import type { Message } from "../types/domain";
+import { chooseOption } from "../test/choose";
 
 vi.mock("../api/conversationApi", () => ({
   conversationApi: { saveFeedback: vi.fn(), deleteFeedback: vi.fn() },
@@ -57,7 +58,8 @@ test("opens an optional negative detail form without sending until saved; reload
     screen.getByRole("button", { name: "Câu trả lời chưa hữu ích" }),
   );
   expect(conversationApi.saveFeedback).not.toHaveBeenCalled();
-  await user.selectOptions(
+  await chooseOption(
+    user,
     screen.getByLabelText("Điểm cần cải thiện"),
     "WRONG_SOURCES",
   );

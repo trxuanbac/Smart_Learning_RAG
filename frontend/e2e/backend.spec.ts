@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { chooseOption } from "./choose";
 const enabled = process.env.RUN_REAL_BACKEND === "1";
 const password = "Browser-only-test-password-123!";
 const fixture = enabled
@@ -77,10 +78,10 @@ test.describe("real backend integration", () => {
     await page
       .getByRole("button", { name: "Thêm môn học", exact: true })
       .click();
-    await page
-      .getByRole("combobox", { name: "Ngành học", exact: true })
-      .first()
-      .selectOption({ label: `${majorCode} · Ngành kiểm thử browser` });
+    await chooseOption(
+      page.getByRole("combobox", { name: "Ngành học", exact: true }).first(),
+      `${majorCode} · Ngành kiểm thử browser`,
+    );
     await page.getByLabel("Mã môn học", { exact: true }).fill("BSAI");
     await page.getByLabel("Tên môn học", { exact: true }).fill(subjectName);
     await page
@@ -89,19 +90,22 @@ test.describe("real backend integration", () => {
     await expect(page.getByText(subjectName, { exact: true })).toBeVisible();
     await page.goto("/admin/users");
     const candidate = page.getByLabel("Vai trò của Ứng viên kiểm thử");
-    await candidate.selectOption("LECTURER");
-    await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
-    await expect(candidate).toHaveValue("LECTURER");
+    await chooseOption(candidate, "LECTURER");
+    await page
+      .getByRole("button", { name: "Đổi vai trò", exact: true })
+      .click();
+    await expect(candidate).toHaveAttribute("data-value", "LECTURER");
     await logout(page);
     await login(page, "candidate@browser.example", "lecturer");
     await page.goto("/lecturer/documents");
     await page
       .getByRole("button", { name: "Tải tài liệu lên", exact: true })
       .click();
-    await page.getByLabel("Phạm vi chia sẻ").selectOption("SUBJECT");
-    await page
-      .getByRole("combobox", { name: "Môn học", exact: true })
-      .selectOption({ label: `BSAI · ${subjectName}` });
+    await chooseOption(page.getByLabel("Phạm vi chia sẻ"), "SUBJECT");
+    await chooseOption(
+      page.getByRole("combobox", { name: "Môn học", exact: true }),
+      `BSAI · ${subjectName}`,
+    );
     await page.getByLabel("Tệp PDF", { exact: false }).setInputFiles({
       name: "Giáo trình kiểm thử.pdf",
       mimeType: "application/pdf",

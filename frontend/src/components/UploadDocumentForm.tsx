@@ -13,6 +13,7 @@ import { visibilityLabel } from "./DocumentStatus";
 import { useDocumentUploadQueue } from "../hooks/useDocumentUploadQueue";
 import { UploadQueue } from "./UploadQueue";
 import "./upload-documents.css";
+import { PaperSelect } from "./ui/PaperSelect";
 export function UploadDocumentForm({
   role,
   subjects,
@@ -146,7 +147,7 @@ export function UploadDocumentForm({
           <div className="form-grid">
             <label>
               Phạm vi chia sẻ
-              <select
+              <PaperSelect
                 value={visibility}
                 disabled={scopeLocked}
                 onChange={(event) =>
@@ -158,12 +159,12 @@ export function UploadDocumentForm({
                     {visibilityLabel[value]}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             {visibility !== "PRIVATE" && (
               <label>
                 Môn học{visibility === "PUBLIC" && " (không bắt buộc)"}
-                <select
+                <PaperSelect
                   name="subject_id"
                   required={visibility === "SUBJECT"}
                   disabled={scopeLocked}
@@ -197,7 +198,7 @@ export function UploadDocumentForm({
                       </option>
                     ))
                   )}
-                </select>
+                </PaperSelect>
               </label>
             )}
           </div>

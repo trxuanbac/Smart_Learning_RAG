@@ -10,6 +10,10 @@ import { SubjectPolicyDialog } from "../components/SubjectPolicyDialog";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
+import { toneOf } from "../utils/coverTone";
+import "./covers.css";
+import "./ledger-3d.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 export function SubjectManagementPage() {
   const [majorId, setMajorId] = useState("");
@@ -69,7 +73,7 @@ export function SubjectManagementPage() {
       <div className="toolbar">
         <label className="filter-label">
           Ngành học
-          <select
+          <PaperSelect
             value={majorId}
             onChange={(event) => setMajorId(event.target.value)}
           >
@@ -79,7 +83,7 @@ export function SubjectManagementPage() {
                 {major.name}
               </option>
             ))}
-          </select>
+          </PaperSelect>
         </label>
       </div>
       {majors.error && (
@@ -92,7 +96,7 @@ export function SubjectManagementPage() {
           <ErrorNotice message={subjects.error} retry={subjects.reload} />
         ) : subjects.data?.length ? (
           <div className="table-scroll">
-            <table>
+            <table className="ledger-3d">
               <thead>
                 <tr>
                   <th>Mã môn</th>
@@ -106,7 +110,11 @@ export function SubjectManagementPage() {
                 {subjects.data.map((subject) => {
                   const m = membershipBySubject.get(subject.id);
                   return (
-                    <tr key={subject.id}>
+                    <tr
+                      key={subject.id}
+                      className="ledger-row"
+                      data-tone={toneOf(subject.major_id)}
+                    >
                       <td className="font-medium">{subject.code}</td>
                       <td className="font-medium min-w-48">
                         {subject.name}

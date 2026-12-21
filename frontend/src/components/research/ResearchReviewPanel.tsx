@@ -10,6 +10,7 @@ import { SourcePreview } from "../SourcePreview";
 import { Button } from "../ui/Button";
 import { EmptyState, ErrorNotice, Loading } from "../ui/Feedback";
 import "./research-review.css";
+import { PaperSelect } from "../ui/PaperSelect";
 
 const statusLabels: Record<ResearchReview["status"], string> = {
   UNREVIEWED: "Chưa được người dùng duyệt",
@@ -211,7 +212,7 @@ export function ResearchReviewPanel({
                 <>
                   <label className="research-review-question-select">
                     Câu hỏi cần đối chiếu
-                    <select
+                    <PaperSelect
                       value={selected}
                       disabled={saving}
                       onChange={(event) =>
@@ -235,7 +236,7 @@ export function ResearchReviewPanel({
                           </option>
                         );
                       })}
-                    </select>
+                    </PaperSelect>
                   </label>
                   <div className="research-review-evidence">
                     <div>

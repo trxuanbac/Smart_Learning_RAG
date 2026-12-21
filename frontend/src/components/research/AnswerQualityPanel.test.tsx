@@ -78,6 +78,7 @@ import type {
   AnswerQualityState,
   QualityReviewInput,
 } from "../../api/answerQualityApi";
+import { chooseOption } from "../../test/choose";
 
 const source = {
   document_id: "document",
@@ -195,7 +196,8 @@ test("does not auto-grade or call a judge and preserves zero versus blank human 
   expect(
     screen.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
   ).toHaveValue("");
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
     "0",
   );
@@ -222,7 +224,8 @@ test("approving a review requires explicit verification of original sources", as
   const api = transport();
   render(<AnswerQualityPanel runId={run.id} />);
   await ready();
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Trạng thái bản chấm" }),
     "APPROVED",
   );
@@ -236,7 +239,8 @@ test("approving a review requires explicit verification of original sources", as
       name: "Tôi đã đối chiếu câu trả lời, luận điểm và bằng chứng với tài liệu nguồn",
     }),
   );
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
     "1",
   );
@@ -281,7 +285,8 @@ test("claim annotations reject invented answer and evidence quotes before sendin
   fireEvent.change(screen.getByLabelText("Luận điểm 1: trích bằng chứng 1"), {
     target: { value: source.text },
   });
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByLabelText("Luận điểm 1: mức hỗ trợ"),
     "SUPPORTED",
   );
@@ -470,7 +475,8 @@ test("editing a review prevents question switches until the user deliberately di
   transport(state);
   render(<AnswerQualityPanel runId={run.id} />);
   await ready();
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
     "2",
   );
@@ -484,7 +490,8 @@ test("editing a review prevents question switches until the user deliberately di
   expect(
     screen.getByRole("combobox", { name: "Câu hỏi đánh giá chất lượng" }),
   ).toBeEnabled();
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Câu hỏi đánh giá chất lượng" }),
     "Q002",
   );
@@ -505,7 +512,8 @@ test("a stale write preserves the draft rather than overwriting another reviewer
   vi.stubGlobal("fetch", api);
   render(<AnswerQualityPanel runId={run.id} />);
   await ready();
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByRole("combobox", { name: "Chất lượng: Độ đúng" }),
     "0",
   );

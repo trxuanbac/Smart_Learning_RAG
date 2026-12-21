@@ -10,7 +10,8 @@ import {
   type ScoreInput,
   type StartResearchRun,
 } from "../api/researchApi";
-import { PageHeader } from "../components/PageHeader";
+import "./subjects.css";
+import "./admin-pages.css";
 import { Button } from "../components/ui/Button";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { ResearchDatasetWorkspace } from "../components/research/ResearchDatasetWorkspace";
@@ -218,11 +219,30 @@ export function ResearchPage() {
   }
   return (
     <div className="research-page">
-      <PageHeader
-        eyebrow="ĐÁNH GIÁ HỆ THỐNG"
-        title="Nghiên cứu RAG"
-        description="Chuẩn bị câu hỏi, so sánh truy xuất và kiểm chứng câu trả lời trên bản chụp dữ liệu riêng cho từng thử nghiệm."
-        action={
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">ĐÁNH GIÁ HỆ THỐNG</p>
+          <h1>
+            <span className="subject-hl">Nghiên cứu RAG</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Chuẩn bị câu hỏi, so sánh truy xuất và kiểm chứng câu trả lời trên
+            bản chụp dữ liệu riêng cho từng thử nghiệm.
+          </p>
+        </div>
+        <div className="ops-hero-side">
+          {!loading && !error && (
+            <dl className="subject-tally">
+              <div>
+                <dt>Bộ dữ liệu</dt>
+                <dd>{datasets.length}</dd>
+              </div>
+              <div>
+                <dt>Câu hỏi</dt>
+                <dd>{dataset?.questions.length ?? "–"}</dd>
+              </div>
+            </dl>
+          )}
           <Button
             variant="outline"
             disabled={busy || dirty || loading}
@@ -230,8 +250,8 @@ export function ResearchPage() {
           >
             Tải lại danh sách
           </Button>
-        }
-      />
+        </div>
+      </header>
       {loading ? (
         <Loading />
       ) : error ? (

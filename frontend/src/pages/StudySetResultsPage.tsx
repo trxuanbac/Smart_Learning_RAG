@@ -17,6 +17,7 @@ import {
 import { sourceLocation } from "../utils/documentFormat";
 import { LEVEL_LABEL, clock } from "../utils/studyTiming";
 import "../components/learning/learning.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -79,7 +80,7 @@ export function StudySetResultsPage() {
           <div className="results-toolbar">
             <label>
               <span>Nhóm lớp</span>
-              <select
+              <PaperSelect
                 value={groupId}
                 onChange={(event) => setGroupId(event.target.value)}
               >
@@ -89,7 +90,7 @@ export function StudySetResultsPage() {
                     {group.name}
                   </option>
                 ))}
-              </select>
+              </PaperSelect>
             </label>
             <div className="segmented" aria-label="Thứ tự câu">
               <button

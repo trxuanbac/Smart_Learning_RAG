@@ -30,6 +30,7 @@ import { AdminDocumentList } from "../components/admin-documents/AdminDocumentLi
 import { DocumentDetailDrawer } from "../components/admin-documents/DocumentDetailDrawer";
 import "./collections.css";
 import "../components/admin-documents/admin-documents.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 
 function processing(document: Document) {
   return (
@@ -513,7 +514,7 @@ export function AdminDocumentsPage() {
                 ? "Số người sở hữu mỗi trang"
                 : "Số tài liệu mỗi trang"}
             </label>
-            <select
+            <PaperSelect
               id="admin-doc-page-size"
               className="compact-select"
               value={limit}
@@ -527,7 +528,7 @@ export function AdminDocumentsPage() {
               <option value="20">20</option>
               <option value="50">50</option>
               <option value="100">100</option>
-            </select>
+            </PaperSelect>
           </div>
         </div>
       </section>

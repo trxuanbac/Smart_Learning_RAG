@@ -1,0 +1,232 @@
+/* Dev-only quick sign-in dock, pinned to the top-left corner of the auth
+   pages. Delete together with DemoRoleBar.tsx. */
+html:root:root body .demo-dock {
+  position: fixed;
+  top: 82px;
+  left: 20px;
+  z-index: 40;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: calc(100vw - 40px);
+  font-family: inherit;
+  animation: demo-dock-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes demo-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+html:root:root body .demo-dock-bar,
+html:root:root body .demo-dock-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+}
+
+html:root:root body .demo-dock-bar {
+  gap: 8px;
+  padding: 5px 5px 5px 16px;
+}
+
+/* Hazard tape on the left edge says "test-only" at a glance. */
+html:root:root body .demo-dock-tape {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--yellow) 0 5px,
+    var(--ink) 5px 10px
+  );
+}
+
+html:root:root body .demo-dock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--yellow);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #1f1f1f;
+}
+
+html:root:root body .demo-dock-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+html:root:root body .demo-dock-roles {
+  display: inline-flex;
+  gap: 4px;
+}
+
+html:root:root body .demo-dock .demo-dock-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 120ms ease;
+}
+
+html:root:root body .demo-dock .demo-dock-role:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--yellow);
+  color: #1f1f1f;
+  transform: translateY(-1px);
+}
+
+html:root:root
+  body
+  .demo-dock
+  .demo-dock-role[data-role="LECTURER"]:hover:not(:disabled) {
+  background: var(--peach);
+}
+
+html:root:root
+  body
+  .demo-dock
+  .demo-dock-role[data-role="ADMIN"]:hover:not(:disabled) {
+  background: var(--pill);
+  color: var(--ink);
+}
+
+html:root:root body .demo-dock .demo-dock-role:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+html:root:root body .demo-dock .demo-dock-role:focus-visible,
+html:root:root body .demo-dock .demo-dock-collapse:focus-visible,
+html:root:root body .demo-dock .demo-dock-tab:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+html:root:root body .demo-dock .demo-dock-role:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+html:root:root body .demo-dock .demo-dock-role[data-busy] {
+  opacity: 1;
+  border-color: var(--ink);
+  background: var(--yellow);
+  color: #1f1f1f;
+}
+
+html:root:root body .demo-dock .demo-dock-collapse {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+html:root:root body .demo-dock .demo-dock-collapse:hover {
+  background: var(--cream-soft);
+  color: var(--ink);
+}
+
+html:root:root body .demo-dock .demo-dock-tab {
+  gap: 5px;
+  padding: 6px 11px 6px 16px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+html:root:root body .demo-dock .demo-dock-tab:hover {
+  transform: translateX(3px);
+}
+
+html:root:root body .demo-dock-error {
+  max-width: 360px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1.5px solid var(--learn-bad);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--learn-bad);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  html:root:root body .auth-shell:has(.demo-dock) .auth-page {
+    padding-bottom: 84px;
+  }
+
+  html:root:root body .demo-dock {
+    top: auto;
+    bottom: 14px;
+    left: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  html:root:root body .demo-dock-label {
+    display: none;
+  }
+
+  html:root:root body .demo-dock .demo-dock-role {
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+  }
+
+  /* Icon-only on phones; the name stays for screen readers. */
+  html:root:root body .demo-dock-role-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root:root body .demo-dock,
+  html:root:root body .demo-dock .demo-dock-role,
+  html:root:root body .demo-dock .demo-dock-tab {
+    animation: none;
+    transition: none;
+  }
+}

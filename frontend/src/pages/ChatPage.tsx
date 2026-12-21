@@ -30,6 +30,8 @@ import { teachingApi } from "../api/learningApi";
 import { StudyQuizStudio } from "../components/StudyQuizStudio";
 import type { MessageSource } from "../types/domain";
 import "../components/chat-interface.css";
+import "../components/chat-notebook.css";
+import { PaperSelect } from "../components/ui/PaperSelect";
 export function ChatPage() {
   const { conversationId } = useParams();
   return conversationId ? (
@@ -221,7 +223,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                   <div className="mobile-conversation-toolbar">
                     <label className="mobile-conversations">
                       Chuyển hội thoại
-                      <select
+                      <PaperSelect
                         value={conversationId}
                         disabled={list.loading || !!list.error}
                         onChange={(event) =>
@@ -242,7 +244,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                             {item.title}
                           </option>
                         ))}
-                      </select>
+                      </PaperSelect>
                     </label>
                     {list.error && (
                       <ErrorNotice message={list.error} retry={list.reload} />

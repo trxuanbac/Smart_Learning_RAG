@@ -193,10 +193,34 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Click citations to verify answers directly against the original page.",
   "Quản lý hồ sơ, đăng nhập và hạn mức tại mục Tài khoản.":
     "Manage your profile, security, and daily quotas in Account Settings.",
-  "Quản lý tài khoản và cách bạn sử dụng không gian học tập.":
-    "Manage your account preferences, security, and workspace usage.",
-  "Hồ sơ, bảo mật và mức sử dụng tài khoản.":
-    "Profile details, sign-in security, and account quotas.",
+  "Quản lý hồ sơ, bảo mật và giao diện của không gian học tập.":
+    "Manage your profile, security and how the workspace looks.",
+  "Hồ sơ, bảo mật và giao diện của tài khoản.":
+    "Profile details, sign-in security and appearance.",
+  "Giao diện": "Appearance",
+  "Chọn cách không gian học tập hiển thị trên thiết bị này.":
+    "Choose how the workspace looks on this device.",
+  "Chế độ màu": "Colour mode",
+  Sáng: "Light",
+  Tối: "Dark",
+  "Giấy kem, mực đen": "Cream paper, black ink",
+  "Dịu mắt khi học buổi tối": "Easy on the eyes at night",
+  "Ngôn ngữ": "Language",
+  "Đang có câu trả lời được tạo; đổi ngôn ngữ sau khi trả lời xong.":
+    "An answer is being written; change the language once it finishes.",
+  "Nội dung tài liệu giữ nguyên ngôn ngữ gốc.":
+    "Document content stays in its original language.",
+  "Thẻ thành viên": "Member card",
+  "Ảnh đại diện": "Profile photo",
+  "Tải ảnh lên": "Upload photo",
+  "Đổi ảnh": "Change photo",
+  "Gỡ ảnh": "Remove photo",
+  "Đang tải lên…": "Uploading…",
+  "Đang gỡ…": "Removing…",
+  "Đã cập nhật ảnh đại diện.": "Profile photo updated.",
+  "Đã gỡ ảnh đại diện.": "Profile photo removed.",
+  "JPG, PNG hoặc WebP. Ảnh được cắt vuông và thu nhỏ trước khi gửi; chỉ bạn nhìn thấy ảnh này.":
+    "JPG, PNG or WebP. The photo is cropped square and shrunk before upload; only you can see it.",
   "Nhóm cài đặt": "Settings sections",
   "Đóng cài đặt": "Close settings",
   "Hồ sơ": "Profile",
@@ -317,7 +341,12 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Gửi lại hướng dẫn": "Resend instructions",
   "Nhận liên kết đặt lại mật khẩu qua email đã đăng ký.":
     "Receive a password reset link via your registered email.",
-  "Vào nhanh Demo bảo vệ (Dev)": "Quick Defense Demo Login (Dev)",
+  "Vào nhanh": "Quick sign-in",
+  "Vào nhanh Demo (chỉ bản Dev)": "Quick demo sign-in (dev build only)",
+  "Chỉ hiện ở bản Dev": "Shown in the dev build only",
+  "Mở thanh vào nhanh Demo": "Open the quick demo sign-in bar",
+  "Thu gọn thanh vào nhanh Demo": "Collapse the quick demo sign-in bar",
+  "Thu gọn": "Collapse",
   "Đăng nhập nhanh tài khoản Demo": "Quick Demo Account Login",
   "Đang vào…": "Signing in…",
   "Đang đăng ký…": "Creating account…",
@@ -1000,6 +1029,32 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Luyện bộ câu hỏi giảng viên chia sẻ; mỗi đáp án kèm trang nguồn để đối chiếu. Câu làm sai được gom lại để ôn tiếp.":
     "Practise question sets shared by your lecturers; every answer links to its source page. Questions you miss are gathered for review.",
   "Đang tải góc ôn tập…": "Loading study corner…",
+  "Đang mở bộ ôn tập…": "Opening the study set…",
+  "Câu hỏi ôn tập": "Review question",
+  "Danh sách môn học": "Subject list",
+  "Tất cả ngành": "All majors",
+  "Bộ ôn tập chưa làm": "Study sets to do",
+  "Danh mục học tập": "Learning catalogue",
+  "Hộp thẻ hẹn ôn": "Review card box",
+  "Đến hạn hôm nay": "Due today",
+  "Hẹn ngày tới": "Coming days",
+  "Đã nhớ chắc": "Mastered",
+  "Chọn tài liệu của bạn": "Choose your document",
+  MÔN: "SUBJECT",
+  "Chưa phân công": "Not assigned",
+  "Chưa có sinh viên": "No students yet",
+  GV: "Lecturer",
+  Lớp: "Class",
+  "Tham gia lớp": "Join class",
+  "Cần đăng ký để xem tài liệu và hỏi đáp.":
+    "Enrol to see the documents and ask questions.",
+  "Tìm mã hoặc tên môn": "Search code or name",
+  "Tìm môn học": "Search subjects",
+  "Không có môn học khớp": "No matching subjects",
+  "Thử tìm theo mã môn hoặc một phần tên môn.":
+    "Try a subject code or part of its name.",
+  "Phím ← → để chuyển thẻ, Space để lật.":
+    "Use ← → to move between cards and Space to flip.",
   "Tiến độ của bạn": "Your progress",
   "Lượt luyện": "Attempts",
   "Điểm trung bình": "Average score",
@@ -1119,8 +1174,14 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Phản hồi là ý kiến hiện tại của chủ hội thoại, tính theo ngày tạo câu trả lời. Liên kết nguồn và trích dẫn không phải điểm chính xác nội dung.":
     "Feedback is the conversation owner's current opinion, counted by answer date. Source links and citations are not a content accuracy score.",
   "UTC · dữ liệu trong khoảng đã chọn": "UTC · data in the selected range",
-  "Câu trả lời đã lưu · Lượt AI được quan sát · Lỗi AI":
-    "Saved answers · Observed AI calls · AI errors",
+  "Câu trả lời đã lưu": "Saved answers",
+  "Lượt AI được quan sát": "Observed AI calls",
+  "Lỗi AI": "AI errors",
+  "NGHIÊN CỨU": "RESEARCH",
+  "Khớp bộ lọc": "Matching",
+  "Hôm qua": "Yesterday",
+  "API có P95 trên 1 giây": "APIs with P95 over 1 second",
+  "Đoạn đã lưu": "Saved passages",
   "Chỉ hiện ngày có hoạt động. Mỗi lượt AI có thể là một bước tạo, sửa trích dẫn hoặc tóm tắt.":
     "Only days with activity are shown. Each AI call may be a generation, citation repair or summary step.",
   "Lượt AI quan sát": "Observed AI calls",
@@ -1429,6 +1490,90 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "No study set is due this week.",
   "Học viên đang hỏi về": "What learners ask about",
   "Trang được trích nhiều": "Most cited pages",
+  // Student home
+  "Xem tài liệu": "View documents",
+  "Việc hôm nay": "Today's tasks",
+  "Bộ ôn tập được giao": "Assigned study sets",
+  "Kết quả gần đây": "Recent results",
+  "Toàn bộ tiến độ": "All progress",
+  "Mở sổ tay": "Open notebook",
+  "Lịch sử": "History",
+  "Hỏi giáo trình": "Ask the textbook",
+  "Bộ chưa làm": "Sets to do",
+  "Câu cần ôn hôm nay": "Due for review today",
+  "Câu đã nhớ chắc": "Mastered questions",
+  "đúng nhiều lần liên tiếp": "correct several times in a row",
+  "theo lịch ôn cách quãng": "on the spaced review schedule",
+  "Tiến độ học tập": "Study progress",
+  "Chưa làm": "Not done",
+  "Đã làm": "Done",
+  "Quá hạn": "Overdue",
+  "Ôn ngay": "Review now",
+  "Đến hạn hôm nay theo lịch ôn cách quãng":
+    "Due today on the spaced review schedule",
+  "Thẻ ghi nhớ": "Flashcards",
+  "Ôn lại": "Review",
+  "Bộ mới": "New set",
+  "Đang chuẩn bị việc học hôm nay…": "Getting today's study ready…",
+  "Bạn đã xong việc hôm nay. Hỏi giáo trình để hiểu sâu thêm.":
+    "You're done for today. Ask the textbook to go deeper.",
+  "Bạn đã làm hết bộ được giao và không có câu đến hạn ôn.":
+    "You've done every assigned set and nothing is due for review.",
+  "Khi giảng viên giao bộ câu hỏi cho môn của bạn, bộ đó sẽ hiện ở đây. Bạn vẫn có thể tự tạo câu hỏi ôn từ một hội thoại.":
+    "When a lecturer assigns a set for your subject, it appears here. You can still make practice questions from a conversation.",
+  "Chọn môn học hoặc tài liệu rồi đặt câu hỏi; câu trả lời kèm trang nguồn để bạn đối chiếu.":
+    "Pick a subject or document and ask; answers come with source pages to check.",
+  "Chưa có lượt luyện nào. Làm một bộ ôn tập, điểm và câu cần ôn lại sẽ hiện ở đây.":
+    "No practice rounds yet. Take a study set and your scores and questions to review will show here.",
+  // Study corner, admin home, users
+  "các lượt trắc nghiệm": "quiz rounds",
+  "một lượt tốt nhất": "best single round",
+  "đúng bốn lần liên tiếp": "right four times in a row",
+  "Lọc bộ ôn tập": "Filter study sets",
+  "Bạn đã làm hết các bộ được giao.": "You've done every assigned set.",
+  "Bạn chưa làm bộ nào.": "You haven't taken a set yet.",
+  "Điểm các lượt gần đây": "Recent round scores",
+  "Xuất Word hoặc in": "Export to Word or print",
+  "Hoạt động hỏi đáp": "Q&A activity",
+  "Câu hỏi của sinh viên mỗi ngày": "Student questions per day",
+  "Thao tác gần đây": "Recent actions",
+  "Nhật ký": "Log",
+  "Ngành và môn học": "Majors and subjects",
+  "Tạo ngành, môn và liên kết với nhau":
+    "Create majors and subjects and link them",
+  "Chưa có thao tác nào.": "No actions yet.",
+  "Sẵn sàng truy xuất": "Ready for retrieval",
+  "danh mục đào tạo": "programme catalogue",
+  "Đang tổng hợp tình trạng hệ thống…": "Gathering system status…",
+  "Không có tài liệu chờ, tài khoản bị khóa hay môn thiếu tài liệu.":
+    "No waiting documents, locked accounts or subjects without documents.",
+  "Mở lại khi người dùng cần truy cập trở lại":
+    "Unlock when the person needs access again",
+  Xem: "View",
+  "Tải lên": "Upload",
+  "Máy chủ đang tách trang và tạo chỉ mục":
+    "The server is splitting pages and indexing",
+  "Lọc theo vai trò": "Filter by role",
+  "Trạng thái tài khoản": "Account status",
+  "Tài liệu đã tải lên": "Uploaded documents",
+  "Thử đổi từ khóa, vai trò hoặc trạng thái.":
+    "Try another keyword, role or status.",
+  // Student notebook home
+  "Tiến độ": "Progress",
+  "lượt luyện": "practice rounds",
+  "điểm trung bình": "average score",
+  "câu đã nhớ chắc": "questions mastered",
+  "câu hẹn ôn sau": "scheduled for later",
+  "hôm nay có": "today you have",
+  "cần làm.": "to do.",
+  "Đang mở trang vở hôm nay…": "Opening today's page…",
+  "hôm nay không còn việc nào.": "nothing left to do today.",
+  "Lịch và ghi chú": "Calendar and notes",
+  "Đã làm hôm nay": "Done today",
+  "Chưa lưu trích dẫn nào. Khi đọc câu trả lời, bấm lưu ở một nguồn để giữ lại đoạn cần nhớ.":
+    "No saved citations yet. While reading an answer, save a source to keep the passage you need.",
+  "Chưa có bộ ôn tập. Khi giảng viên giao bộ câu hỏi cho môn của bạn, bộ đó sẽ hiện ở đây.":
+    "No study sets yet. When a lecturer assigns a set for your subject, it appears here.",
 };
 
 const PAGINATION_NOUNS: Record<string, string> = {
@@ -1448,6 +1593,54 @@ const VI_TO_EN_PATTERNS: Array<
   [RegExp, string | ((...args: string[]) => string)]
 > = [
   // Specific patterns first so generic Xóa/Tải/Cập nhật rules don't half-translate.
+  [/^(\d+) bộ ôn tập chưa làm$/u, "$1 study sets to do"],
+  // Student notebook home
+  [/^Chào (.+),$/u, "Hi $1,"],
+  [/^(\d+) việc$/u, "$1 things"],
+  [/^Đã làm (\d+)\/(\d+) bộ được giao$/u, "Done $1/$2 assigned sets"],
+  // Study corner, admin home, users
+  [/^(\d+)\/(\d+) bộ đã làm$/u, "$1/$2 sets done"],
+  [/^Tất cả \((\d+)\)$/u, "All ($1)"],
+  [/^Chưa làm \((\d+)\)$/u, "Not done ($1)"],
+  [/^Đã làm \((\d+)\)$/u, "Done ($1)"],
+  [/^(\d+) lượt · thang 100%$/u, "$1 rounds · out of 100%"],
+  [
+    /^(\d+) ngày · mọi môn · chỉ tính sinh viên$/u,
+    "$1 days · all subjects · students only",
+  ],
+  [/^trong (\d+) ngành$/u, "in $1 majors"],
+  [/^(\d+) giảng viên · (\d+) sinh viên$/u, "$1 lecturers · $2 students"],
+  [/^(\d+)% sẵn sàng truy xuất$/u, "$1% ready for retrieval"],
+  [
+    /^(\d+) tài liệu xử lý lỗi cần thử lại; học viên chưa hỏi được trên các tài liệu này\.$/u,
+    "$1 documents failed and need a retry; learners cannot ask about them yet.",
+  ],
+  [/^(\d+) tài khoản đang bị khóa$/u, "$1 accounts are locked"],
+  [
+    /^(\S+): (\d+)% câu trả lời được đánh giá hữu ích$/u,
+    "$1: $2% of answers rated helpful",
+  ],
+  [
+    /^(\d+) lượt đánh giá · xem câu trả lời chưa tốt$/u,
+    "$1 ratings · see the weak answers",
+  ],
+  [/^(\S+) chưa có tài liệu$/u, "$1 has no documents"],
+  [/^(\d+) tài liệu đang chờ xử lý$/u, "$1 documents waiting to process"],
+  // Student home
+  [
+    /^Hôm nay có (\d+) việc nên làm: bộ ôn tập được giao và câu cần ôn lại\.$/u,
+    "$1 things to do today: assigned study sets and questions to review.",
+  ],
+  [/^trên (\d+) bộ được giao$/u, "of $1 assigned sets"],
+  [/^(\d+) câu hẹn ôn sau$/u, "$1 scheduled for later"],
+  [/^(\d+) lượt luyện$/u, "$1 practice rounds"],
+  [/^Ôn lại (\d+) câu đã sai$/u, "Review $1 missed questions"],
+  [/^Cao nhất (\d+)%$/u, "Best $1%"],
+  [/^Bộ mới của (.+)$/u, "New set from $1"],
+  [/^(\d+)\/(\d+) câu đúng$/u, "$1/$2 correct"],
+  [/^(\d+) bộ chưa làm$/u, "$1 sets to do"],
+  [/^(\S+) · Đã làm$/u, "$1 · Done"],
+  [/^(\S+) · Chưa làm$/u, "$1 · Not done"],
   // Lecturer home: activity, week, topics
   [
     /^(\d+) ngày · mọi môn phụ trách · ẩn danh$/u,
@@ -1506,6 +1699,7 @@ const VI_TO_EN_PATTERNS: Array<
   [/^(\d+) phút$/u, "$1 min"],
   [/^Quá hạn (.+)$/u, "Overdue $1"],
   [/^Hạn (\d.+)$/u, "Due $1"],
+  [/^Từ (\d{2}\/\d{4})$/u, "Since $1"],
   [/^Còn (\d+:\d{2})$/u, "$1 left"],
   [/^Nộp bài \(còn (\d+) câu chưa làm\)$/u, "Hand in ($1 unanswered)"],
   [

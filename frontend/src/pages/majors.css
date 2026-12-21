@@ -1,0 +1,397 @@
+/* Majors as hardcover books on a wooden shelf. Each book is a real box in
+   3D (cover, spine, page edge, top, back) turned to show its spine; it
+   follows the pointer and swings round to face you on hover. The colours
+   are the major's, the same as its notebooks on the subjects page. */
+
+.mj-shelf {
+  --w: 236px;
+  --h: 326px;
+  --d: 48px;
+  --row: calc(var(--h) + 128px);
+  --plank: calc(36px + var(--h) - 4px);
+  display: grid;
+  grid-auto-rows: var(--row);
+  background: linear-gradient(
+      180deg,
+      transparent 0 var(--plank),
+      #c9965c var(--plank) calc(var(--plank) + 5px),
+      #a8733c calc(var(--plank) + 5px) calc(var(--plank) + 18px),
+      #7d5226 calc(var(--plank) + 18px) calc(var(--plank) + 20px),
+      rgb(60 35 10 / 0.22) calc(var(--plank) + 20px),
+      transparent calc(var(--plank) + 40px)
+    )
+    0 0 / 100% var(--row) repeat-y;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  margin: 8px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.mj-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding: 36px 20px 30px;
+  perspective: 1500px;
+}
+
+:root[data-theme="dark"] .mj-shelf {
+  background-image: linear-gradient(
+    180deg,
+    transparent 0 var(--plank),
+    #6e4d2c var(--plank) calc(var(--plank) + 5px),
+    #4f3520 calc(var(--plank) + 5px) calc(var(--plank) + 18px),
+    #2c1d10 calc(var(--plank) + 18px) calc(var(--plank) + 20px),
+    rgb(0 0 0 / 0.45) calc(var(--plank) + 20px),
+    transparent calc(var(--plank) + 40px)
+  );
+}
+
+.mj-stage {
+  position: relative;
+  z-index: 1;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  animation: mj-in 820ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* Pulled out onto the shelf, one after another. */
+@keyframes mj-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -40px, -120px) rotateX(-12deg) rotateY(70deg);
+  }
+}
+
+.mj-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, -7deg)) rotateY(var(--ry, 34deg));
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mj-stage[data-live] .mj-book {
+  transition-duration: 140ms;
+  transition-timing-function: linear;
+}
+
+.mj-face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.mj-front {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 20px 30px;
+  border-radius: 3px 10px 10px 3px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.16) 0 3px,
+      rgb(255 255 255 / 0.18) 3px 5px,
+      transparent 5px 15px,
+      rgb(0 0 0 / 0.1) 15px 16px,
+      transparent 16px
+    ),
+    linear-gradient(160deg, rgb(255 255 255 / 0.18), transparent 45%),
+    var(--nb-cover);
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+/* Light on the laminated cover, following the pointer. */
+.mj-front::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--sx, 30%) var(--sy, 20%),
+    rgb(255 255 255 / 0.32),
+    transparent 55%
+  );
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+  content: "";
+}
+
+.mj-stage[data-live] .mj-front::before {
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .mj-front::before {
+  background: radial-gradient(
+    circle at var(--sx, 30%) var(--sy, 20%),
+    rgb(255 255 255 / 0.14),
+    transparent 55%
+  );
+}
+
+/* A printed band near the foot of the cover, as on a textbook. */
+.mj-front::after {
+  position: absolute;
+  right: 0;
+  bottom: 54px;
+  left: 16px;
+  height: 6px;
+  border-top: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.35;
+  content: "";
+}
+
+.mj-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+.mj-code {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+html:root:root body .mj-front h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.mj-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0.85;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mj-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mj-codes li {
+  padding: 2px 7px;
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mj-count {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 30px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mj-front:has(.mj-codes) {
+  padding-bottom: 80px;
+}
+
+.mj-spine {
+  top: 0;
+  left: calc((var(--w) - var(--d)) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--d);
+  height: var(--h);
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 18px,
+      rgb(0 0 0 / 0.18) 18px 20px,
+      transparent 20px calc(100% - 20px),
+      rgb(0 0 0 / 0.18) calc(100% - 20px) calc(100% - 18px),
+      transparent calc(100% - 18px)
+    ),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.18),
+      rgb(255 255 255 / 0.12) 40%,
+      rgb(0 0 0 / 0.12)
+    ),
+    var(--nb-cover);
+  color: var(--nb-ink);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.mj-spine::before {
+  overflow: hidden;
+  max-height: calc(var(--h) - 56px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  content: attr(data-label);
+}
+
+.mj-edge {
+  top: 4px;
+  left: calc((var(--w) - var(--d)) / 2);
+  width: calc(var(--d) - 4px);
+  height: calc(var(--h) - 8px);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.12), transparent 30%),
+    repeating-linear-gradient(90deg, #f7f2e7 0 2px, #e4dccb 2px 3px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 4px));
+}
+
+.mj-top {
+  top: calc((var(--h) - var(--d)) / 2);
+  left: 4px;
+  width: calc(var(--w) - 8px);
+  height: calc(var(--d) - 4px);
+  background: repeating-linear-gradient(180deg, #f7f2e7 0 2px, #e4dccb 2px 3px);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px));
+}
+
+.mj-back {
+  inset: 0;
+  border-radius: 10px 3px 3px 10px;
+  background: var(--nb-cover);
+  filter: brightness(0.85);
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+:root[data-theme="dark"] :is(.mj-edge, .mj-top) {
+  filter: brightness(0.72);
+}
+
+/* Soft contact shadow on the plank. */
+.mj-shadow {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: calc(var(--w) * 0.9);
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(40 25 5 / 0.38), transparent 70%);
+  transform: translateX(-50%) translateZ(-30px);
+  pointer-events: none;
+}
+
+html:root:root body .mj-open {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brown) 50%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+html:root:root body .mj-open svg {
+  transition: translate 220ms ease;
+}
+
+html:root:root body .mj-item:hover .mj-open svg,
+html:root:root body .mj-open:focus-visible svg {
+  translate: 4px 0;
+}
+
+html:root:root body .mj-open:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* Pointer devices: the book swings round to face you and follows the
+   pointer (the script sets --rx and --ry while it is over the book). */
+@media (hover: hover) {
+  .mj-stage:hover .mj-book,
+  .mj-item:focus-within .mj-book {
+    --ry: 0deg;
+  }
+
+  .mj-stage:hover .mj-book {
+    transform: translateZ(24px) rotateX(var(--rx, 0deg)) rotateY(var(--ry));
+  }
+}
+
+@media (hover: none) {
+  .mj-book {
+    --ry: 22deg;
+  }
+}
+
+.mj-item-ghost .mj-front {
+  background: var(--pill);
+}
+
+@media (max-width: 560px) {
+  .mj-shelf {
+    --w: 210px;
+    --h: 296px;
+    --d: 42px;
+  }
+
+  .mj-code {
+    font-size: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-stage {
+    animation: none;
+  }
+
+  .mj-book {
+    transition: none;
+  }
+}
+
+/* Admin catalogue: the same shelf, with edit and delete under each book. */
+.mj-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+html:root:root body .mj-actions .icon-button {
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+}

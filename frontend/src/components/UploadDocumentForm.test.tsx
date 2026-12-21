@@ -5,6 +5,7 @@ import { documentApi } from "../api/documentApi";
 import { ApiError } from "../api/http";
 import type { Document } from "../types/domain";
 import { UploadDocumentForm } from "./UploadDocumentForm";
+import { chooseOption } from "../test/choose";
 
 vi.mock("../api/documentApi", () => ({
   documentApi: { upload: vi.fn() },
@@ -123,11 +124,12 @@ test("uploads sequentially and locks shared scope and file controls while sendin
   );
   const { onPendingChange } = openForm();
   choose([file("Một.pdf"), file("Hai.docx")]);
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByLabelText("Phạm vi chia sẻ"),
     "SUBJECT",
   );
-  await userEvent.selectOptions(screen.getByLabelText("Môn học"), "network");
+  await chooseOption(userEvent, screen.getByLabelText("Môn học"), "network");
   await userEvent.click(screen.getByRole("button", { name: "Lưu 2 tài liệu" }));
   expect(documentApi.upload).toHaveBeenCalledTimes(1);
   expect(screen.getByLabelText("Phạm vi chia sẻ")).toBeDisabled();
@@ -281,11 +283,12 @@ test("a partial failure retry retains the captured subject after the controls ar
     .mockRejectedValueOnce(new ApiError(400, "Thử lại sau."))
     .mockResolvedValueOnce(saved("Two.pdf"));
   choose([file("One.pdf"), file("Two.doc")]);
-  await userEvent.selectOptions(
+  await chooseOption(
+    userEvent,
     screen.getByLabelText("Phạm vi chia sẻ"),
     "SUBJECT",
   );
-  await userEvent.selectOptions(screen.getByLabelText("Môn học"), "network");
+  await chooseOption(userEvent, screen.getByLabelText("Môn học"), "network");
   await userEvent.click(screen.getByRole("button", { name: "Lưu 2 tài liệu" }));
   expect(screen.getByLabelText("Môn học")).toBeDisabled();
   await userEvent.click(screen.getByRole("button", { name: "Thử lại 1 tệp" }));

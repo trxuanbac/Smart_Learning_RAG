@@ -1,0 +1,517 @@
+/* Study corner in 3D. Each study set is a deck of index cards in the
+   subject's colour: it leans after the mouse and fans out on hover. Missed
+   questions live in a card box with three compartments (due today, later,
+   mastered) whose piles stand up in perspective. */
+
+/* ---------- decks ---------- */
+.dk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: 38px 30px;
+  margin: 4px 0 0;
+  padding: 16px 8px 14px;
+  list-style: none;
+}
+
+.dk-item {
+  perspective: 1100px;
+  min-width: 0;
+}
+
+.dk-stage {
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: dk-in 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes dk-in {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotateX(-28deg);
+  }
+}
+
+.dk-deck {
+  --dk-paper: #fffdf7;
+  --dk-edge: rgb(74 52 18 / 0.18);
+  --dk-rule: rgb(70 115 170 / 0.15);
+  --dk-margin: rgb(214 92 78 / 0.3);
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(8deg + var(--rx, 4deg)))
+    rotateY(calc(var(--ry, -24deg) * 0.45)) rotateZ(-0.6deg);
+  transition: transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] .dk-deck {
+  --dk-paper: color-mix(in srgb, var(--surface) 88%, #fff);
+  --dk-edge: rgb(255 255 255 / 0.12);
+  --dk-rule: rgb(150 190 235 / 0.1);
+  --dk-margin: rgb(240 120 100 / 0.26);
+}
+
+.dk-stage[data-live] .dk-deck {
+  transition-duration: 140ms;
+}
+
+/* The cards under the top one: how thick the set is, at a glance. */
+.dk-sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--dk-edge);
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--nb-cover) 0 12px, transparent 12px), var(--dk-paper);
+  box-shadow: 0 10px 18px -14px rgb(50 30 5 / 0.5);
+  transition: transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dk-sheet:nth-child(1) {
+  transform: translate3d(7px, 8px, -8px) rotate(1.6deg);
+}
+
+.dk-sheet:nth-child(2) {
+  transform: translate3d(13px, 15px, -16px) rotate(3.2deg);
+}
+
+.dk-sheet:nth-child(3) {
+  transform: translate3d(19px, 22px, -24px) rotate(4.8deg);
+}
+
+.dk-deck[data-thick="1"] .dk-sheet:nth-child(n + 2),
+.dk-deck[data-thick="2"] .dk-sheet:nth-child(3) {
+  display: none;
+}
+
+/* The top card: a ruled index card with a punched hole and a colour band. */
+html:root:root body .dk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 244px;
+  overflow: hidden;
+  border: 1px solid var(--dk-edge);
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 31px,
+      var(--dk-margin) 31px 32px,
+      transparent 32px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 25px,
+      var(--dk-rule) 25px 26px
+    ),
+    var(--dk-paper);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 22px 34px -22px rgb(60 38 8 / 0.55);
+  color: var(--ink);
+  transform: translateZ(0);
+  transition:
+    transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 560ms ease;
+}
+
+/* Light from where the mouse is. */
+.dk-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--sx, 30%) var(--sy, 0%),
+    rgb(255 255 255 / 0.45),
+    transparent 55%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+:root[data-theme="dark"] .dk-card::after {
+  background: radial-gradient(
+    circle at var(--sx, 30%) var(--sy, 0%),
+    rgb(255 255 255 / 0.1),
+    transparent 55%
+  );
+}
+
+.dk-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px 11px 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--nb-ink) 18%, transparent);
+  background: var(--nb-cover);
+  color: var(--nb-ink);
+}
+
+/* Punched hole of a card file. */
+.dk-band::before {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.3);
+  content: "";
+  translate: 0 -50%;
+}
+
+html:root:root body .dk-band .set-state {
+  color: inherit;
+}
+
+.dk-count {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nb-ink) 13%, transparent);
+  font: 700 11.5px/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.dk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 16px 8px 42px;
+  min-width: 0;
+}
+
+html:root:root body .dk-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dk-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The best score is stamped on the card, slightly askew. */
+html:root:root body .dk-stamp {
+  align-self: flex-start;
+  margin: 0 0 2px;
+  border: 1.5px solid currentColor;
+  rotate: -3deg;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  animation: dk-stamp 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 420ms);
+}
+
+@keyframes dk-stamp {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+
+.dk-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: 10px 14px 14px 42px;
+  border-top: 1px dashed var(--dk-edge);
+}
+
+html:root:root body .dk-actions > .button {
+  white-space: nowrap;
+}
+
+/* A set past its deadline gets a red edge and a red corner fold. */
+html:root:root body .dk-deck[data-overdue] .dk-card {
+  border-color: color-mix(in srgb, var(--learn-bad) 55%, transparent);
+}
+
+.dk-deck[data-overdue] .dk-card::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(
+    225deg,
+    var(--surface) 0 50%,
+    var(--learn-bad) 50%
+  );
+  content: "";
+}
+
+/* A finished set rests a little lower: the ones to do stand out. */
+.dk-deck[data-done] .dk-band {
+  background: color-mix(in srgb, var(--nb-cover) 70%, var(--dk-paper));
+}
+
+@media (hover: hover) {
+  .dk-stage:hover .dk-card,
+  .dk-stage:focus-within .dk-card {
+    transform: translate3d(0, -8px, 26px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 38px 46px -26px rgb(60 38 8 / 0.6);
+  }
+
+  .dk-stage:hover .dk-card::after {
+    opacity: 1;
+  }
+
+  .dk-stage:hover .dk-sheet:nth-child(1),
+  .dk-stage:focus-within .dk-sheet:nth-child(1) {
+    transform: translate3d(-18px, 10px, -8px) rotate(-6deg);
+  }
+
+  .dk-stage:hover .dk-sheet:nth-child(2),
+  .dk-stage:focus-within .dk-sheet:nth-child(2) {
+    transform: translate3d(20px, 12px, -14px) rotate(6.5deg);
+  }
+
+  .dk-stage:hover .dk-sheet:nth-child(3),
+  .dk-stage:focus-within .dk-sheet:nth-child(3) {
+    transform: translate3d(6px, 24px, -20px) rotate(11deg);
+  }
+}
+
+/* ---------- card box of missed questions ---------- */
+.rv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 1.15fr);
+  align-items: center;
+  gap: 18px 30px;
+  padding: 22px 26px 18px;
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 85% 0%, rgb(255 255 255 / 0.45), transparent 50%),
+    var(--yellow);
+  color: #1f1f1f;
+  animation: dk-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both 120ms;
+}
+
+@keyframes dk-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.rv-text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+html:root:root body .rv-title {
+  margin: 0;
+  color: #1f1f1f;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rv-lead {
+  font-weight: 700;
+}
+
+html:root:root body .rv .muted {
+  color: #3d3d45;
+}
+
+.rv-text > .button {
+  margin-top: 8px;
+}
+
+.rv-scene {
+  display: flex;
+  justify-content: center;
+  padding-top: 26px;
+  perspective: 800px;
+}
+
+.rv-box {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+  padding: 0 8px 8px;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, #a8733c, #7d5226);
+  box-shadow: 0 24px 26px -18px rgb(60 30 0 / 0.55);
+  transform: rotateX(18deg);
+  transform-origin: 50% 100%;
+}
+
+.rv-slot {
+  --rv-band: #e0705a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 132px;
+}
+
+.rv-slot[data-slot="later"] {
+  --rv-band: #6f9bc4;
+}
+
+.rv-slot[data-slot="known"] {
+  --rv-band: #4f9a6c;
+}
+
+/* Back wall of the compartment, behind its pile. */
+.rv-slot::before {
+  position: absolute;
+  inset: 26px 4px 30px;
+  border-radius: 8px 8px 0 0;
+  background: #6b4420;
+  content: "";
+}
+
+.rv-cards {
+  position: absolute;
+  inset: 14px 18% 30px;
+}
+
+.rv-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--rv-band) 0 9px, transparent 9px),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 11px,
+      rgb(70 115 170 / 0.18) 11px 12px
+    ),
+    #fffdf7;
+  box-shadow: 0 -2px 6px rgb(0 0 0 / 0.18);
+  transform: translateY(calc(var(--k) * 6px))
+    rotate(calc((var(--k) - 2) * 3deg)) rotateX(-8deg);
+  animation: rv-drop 520ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  animation-delay: calc(var(--k) * 70ms + 260ms);
+}
+
+@keyframes rv-drop {
+  from {
+    opacity: 0;
+    translate: 0 -70px;
+  }
+}
+
+/* The top card of today's pile peeks out now and then: it is waiting. */
+.rv-slot[data-slot="due"] .rv-card:last-child {
+  animation:
+    rv-drop 520ms cubic-bezier(0.3, 1.3, 0.5, 1) both
+      calc(var(--k) * 70ms + 260ms),
+    rv-peek 3.2s ease-in-out 1.4s infinite;
+}
+
+@keyframes rv-peek {
+  0%,
+  55%,
+  100% {
+    translate: 0 0;
+  }
+
+  70% {
+    translate: 0 -18px;
+  }
+}
+
+.rv:hover .rv-slot[data-slot="due"] .rv-card:last-child {
+  translate: 0 -24px;
+  animation-play-state: paused;
+}
+
+.rv-slot[data-empty] .rv-cards::before {
+  position: absolute;
+  inset: 22px 0 0;
+  border: 1.5px dashed rgb(255 240 220 / 0.45);
+  border-radius: 6px;
+  content: "";
+}
+
+/* Front of the compartment: the count, so the pile is never colour alone. */
+.rv-front {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 4px 7px;
+  border-top: 3px solid #e3b57a;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #d9a96a, #c4925a);
+  color: #3b2410;
+  text-align: center;
+}
+
+.rv-front strong {
+  font: 800 20px/1 var(--font-mono);
+}
+
+.rv-front span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 760px) {
+  .rv {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 16px 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dk-grid {
+    gap: 30px;
+    padding-inline: 4px;
+  }
+
+  .rv-slot {
+    height: 116px;
+  }
+
+  .rv-front span {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-stage,
+  .dk-stamp,
+  .rv,
+  .rv-card,
+  .rv-slot[data-slot="due"] .rv-card:last-child {
+    animation: none;
+  }
+
+  .dk-deck,
+  .dk-sheet,
+  html:root:root body .dk-card {
+    transition: none;
+  }
+}

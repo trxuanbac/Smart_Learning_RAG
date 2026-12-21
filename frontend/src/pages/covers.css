@@ -1,0 +1,129 @@
+/* Cover colours, one per major, shared by the subject notebooks, the major
+   chips on the subjects page, the books on the majors shelf, the document
+   tabs and the study-set decks. */
+:is(
+  .nb,
+  .subject-chip,
+  .mj-book,
+  .paper-tab,
+  .dk-deck,
+  .qa-object,
+  .ledger-row
+) {
+  --nb-cover: #e6c998;
+  --nb-ink: #4a3412;
+}
+
+[data-tone="1"]:is(
+  .nb,
+  .subject-chip,
+  .mj-book,
+  .paper-tab,
+  .dk-deck,
+  .qa-object
+) {
+  --nb-cover: #b9d2df;
+  --nb-ink: #1f3f52;
+}
+
+[data-tone="2"]:is(
+  .nb,
+  .subject-chip,
+  .mj-book,
+  .paper-tab,
+  .dk-deck,
+  .qa-object
+) {
+  --nb-cover: #c5d6ad;
+  --nb-ink: #2f4419;
+}
+
+[data-tone="3"]:is(
+  .nb,
+  .subject-chip,
+  .mj-book,
+  .paper-tab,
+  .dk-deck,
+  .qa-object
+) {
+  --nb-cover: #eabfb2;
+  --nb-ink: #5a2618;
+}
+
+[data-tone="4"]:is(
+  .nb,
+  .subject-chip,
+  .mj-book,
+  .paper-tab,
+  .dk-deck,
+  .qa-object
+) {
+  --nb-cover: #d1c5e2;
+  --nb-ink: #3a2b57;
+}
+
+:root[data-theme="dark"]
+  :is(
+    .nb,
+    .subject-chip,
+    .mj-book,
+    .paper-tab,
+    .dk-deck,
+    .qa-object,
+    .ledger-row
+  ) {
+  --nb-cover: color-mix(in srgb, #e6c998 30%, #1c1a18);
+  --nb-ink: #f1dfbf;
+}
+
+:root[data-theme="dark"]
+  [data-tone="1"]:is(
+    .nb,
+    .subject-chip,
+    .mj-book,
+    .paper-tab,
+    .dk-deck,
+    .qa-object
+  ) {
+  --nb-cover: color-mix(in srgb, #b9d2df 26%, #1c1a18);
+  --nb-ink: #cfe4ef;
+}
+
+:root[data-theme="dark"]
+  [data-tone="2"]:is(
+    .nb,
+    .subject-chip,
+    .mj-book,
+    .paper-tab,
+    .dk-deck,
+    .qa-object
+  ) {
+  --nb-cover: color-mix(in srgb, #c5d6ad 26%, #1c1a18);
+  --nb-ink: #dbe8c6;
+}
+
+:root[data-theme="dark"]
+  [data-tone="3"]:is(
+    .nb,
+    .subject-chip,
+    .mj-book,
+    .paper-tab,
+    .dk-deck,
+    .qa-object
+  ) {
+  --nb-cover: color-mix(in srgb, #eabfb2 26%, #1c1a18);
+  --nb-ink: #f4d3c9;
+}
+
+:root[data-theme="dark"]
+  [data-tone="4"]:is(
+    .nb,
+    .subject-chip,
+    .mj-book,
+    .paper-tab,
+    .dk-deck,
+    .qa-object
+  ) {
+  --nb-cover: color-mix(in srgb, #d1c5e2 26%, #1c1a18);
+  --nb-ink: #e2d9f0;
+}

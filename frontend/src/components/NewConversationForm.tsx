@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { FileText, Lock } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { documentApi } from "../api/documentApi";
@@ -11,7 +12,12 @@ import { scopeLabel, visibilityLabel } from "./DocumentStatus";
 import { roleHome } from "../utils/roles";
 import { Button } from "./ui/Button";
 import { ErrorNotice, Loading } from "./ui/Feedback";
+import { toneOf } from "../utils/coverTone";
+import { lean, settle } from "../utils/pointerLean";
+import "../pages/covers.css";
 import "./new-conversation.css";
+import "./qa-desk.css";
+import { PaperSelect } from "./ui/PaperSelect";
 
 /** Match Vietnamese source names without requiring accents or exact casing. */
 function searchText(value: string): string {
@@ -21,6 +27,91 @@ function searchText(value: string): string {
     .replace(/[đĐ]/g, "d")
     .toLocaleLowerCase("vi")
     .trim();
+}
+
+/**
+ * The chosen source as a small object on the desk: a notebook for a
+ * subject, a PDF sheet for one document, a locked folder for a private
+ * one. It is decoration only; the form below says the same in words.
+ */
+function SourcePreview({
+  scope,
+  code,
+  name,
+  tone,
+}: {
+  scope: ConversationScope;
+  code?: string;
+  name?: string;
+  tone?: number;
+}) {
+  const ready = Boolean(name);
+  return (
+    <div
+      className="qa-stage"
+      aria-hidden="true"
+      onPointerMove={lean}
+      onPointerLeave={settle}
+    >
+      <div
+        key={scope}
+        className="qa-object"
+        data-scope={scope}
+        data-ready={ready || undefined}
+        data-tone={tone}
+      >
+        {scope === "SUBJECT" ? (
+          <span className="qa-nb">
+            <span className="qa-nb-pages" />
+            <span className="qa-nb-cover">
+              <span className="qa-nb-rings" />
+              <span className="qa-code">{code ?? "MÔN"}</span>
+              <span className="qa-name" key={name ?? ""}>
+                {name ?? "Chọn môn học"}
+              </span>
+            </span>
+          </span>
+        ) : scope === "DOCUMENT" ? (
+          <span className="qa-doc">
+            <span className="qa-doc-under" />
+            <span className="qa-doc-sheet">
+              <span className="qa-doc-fold" />
+              <span className="qa-doc-badge">
+                <FileText size={14} /> PDF
+              </span>
+              <span className="qa-name" key={name ?? ""}>
+                {name ?? "Chọn tài liệu"}
+              </span>
+              {code && <span className="qa-code">{code}</span>}
+              <span className="qa-doc-lines" />
+            </span>
+          </span>
+        ) : (
+          <span className="qa-folder">
+            <span className="qa-folder-back" />
+            <span className="qa-folder-paper" />
+            <span className="qa-folder-front">
+              <span className="qa-folder-lock">
+                <Lock size={14} /> Riêng tư
+              </span>
+              <span className="qa-name" key={name ?? ""}>
+                {name ?? "Chọn tài liệu của bạn"}
+              </span>
+            </span>
+          </span>
+        )}
+        <span className="qa-bubble" data-kind="q">
+          ?
+        </span>
+        <span className="qa-bubble" data-kind="a">
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
+      <span className="qa-floor" />
+    </div>
+  );
 }
 
 export function NewConversationForm({
@@ -91,6 +182,18 @@ export function NewConversationForm({
   const selectedOutsideSearch =
     selectedChoice && !filteredChoices.some((item) => item.id === targetId);
   const sourceLabel = scope === "SUBJECT" ? "môn học" : "tài liệu";
+  const pickedSubject =
+    scope === "SUBJECT" && selectedChoice
+      ? resources.data?.[0].find((item) => item.id === selectedChoice.id)
+      : undefined;
+  const pickedDocument =
+    scope !== "SUBJECT" && selectedChoice
+      ? resources.data?.[1].find((item) => item.id === selectedChoice.id)
+      : undefined;
+  const documentSubject = pickedDocument?.subject_id
+    ? resources.data?.[0].find((item) => item.id === pickedDocument.subject_id)
+    : undefined;
+  const toneSource = pickedSubject ?? documentSubject;
   const base = currentUser ? roleHome[currentUser.role] : "";
   const libraryPath =
     scope === "SUBJECT"
@@ -139,141 +242,150 @@ export function NewConversationForm({
       ) : resources.error ? (
         <ErrorNotice message={resources.error} retry={resources.reload} />
       ) : (
-        <form onSubmit={submit} className="new-conversation-form">
-          {error && <ErrorNotice message={error} />}
-          <fieldset disabled={pending}>
-            <div className="new-conversation-scope-row">
-              <label>
-                Phạm vi hỏi đáp
-                <select
-                  value={scope}
-                  onChange={(event) => {
-                    setScope(event.target.value as ConversationScope);
-                    setTargetId("");
-                    setQuery("");
-                    setError("");
-                  }}
+        <div className="qa-desk">
+          <SourcePreview
+            scope={scope}
+            code={pickedSubject?.code ?? documentSubject?.code}
+            name={pickedSubject?.name ?? pickedDocument?.file_name}
+            tone={toneSource ? toneOf(toneSource.major_id) : undefined}
+          />
+          <form onSubmit={submit} className="new-conversation-form">
+            {error && <ErrorNotice message={error} />}
+            <fieldset disabled={pending}>
+              <div className="new-conversation-scope-row">
+                <label>
+                  Phạm vi hỏi đáp
+                  <PaperSelect
+                    value={scope}
+                    onChange={(event) => {
+                      setScope(event.target.value as ConversationScope);
+                      setTargetId("");
+                      setQuery("");
+                      setError("");
+                    }}
+                  >
+                    {Object.entries(scopeLabel).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </PaperSelect>
+                </label>
+                <label>
+                  Tìm nguồn hỏi đáp
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      // Enter in a search field refines sources; it must not
+                      // implicitly submit the surrounding creation form.
+                      if (event.key === "Enter") event.preventDefault();
+                    }}
+                    placeholder={
+                      scope === "SUBJECT"
+                        ? "Tìm tên hoặc mã môn học…"
+                        : "Tìm tên PDF hoặc môn học…"
+                    }
+                    aria-describedby={descriptionId}
+                  />
+                </label>
+              </div>
+              <div className="new-conversation-source">
+                <label>
+                  {scope === "SUBJECT" ? "Môn học" : "Tài liệu sẵn sàng"}
+                  <PaperSelect
+                    name="target"
+                    required
+                    value={selectedChoice?.id ?? ""}
+                    disabled={!choices.length}
+                    onChange={(event) => setTargetId(event.target.value)}
+                    aria-describedby={
+                      selectedOutsideSearch
+                        ? `${descriptionId} ${selectedHintId}`
+                        : descriptionId
+                    }
+                  >
+                    <option value="">Chọn {sourceLabel}</option>
+                    {selectedOutsideSearch && (
+                      <option value={selectedChoice.id}>
+                        {selectedChoice.label} (Đang chọn)
+                      </option>
+                    )}
+                    {filteredChoices.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </PaperSelect>
+                </label>
+                <p
+                  id={descriptionId}
+                  className="new-conversation-source-count"
+                  role="status"
                 >
-                  {Object.entries(scopeLabel).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  {filteredChoices.length} / {choices.length} {sourceLabel}
+                  {scope !== "SUBJECT" && " sẵn sàng"}
+                </p>
+                {selectedOutsideSearch && (
+                  <p id={selectedHintId} className="new-conversation-selected">
+                    Nguồn đã chọn được giữ nguyên:{" "}
+                    <strong>{selectedChoice.label}</strong>. Đổi lựa chọn bên
+                    trên nếu bạn muốn dùng nguồn khác.
+                  </p>
+                )}
+                {!choices.length ? (
+                  <div className="new-conversation-empty">
+                    <strong>Chưa có {sourceLabel} phù hợp</strong>
+                    <p>
+                      {scope === "SUBJECT"
+                        ? "Kiểm tra danh sách môn học được phép truy cập trước khi bắt đầu."
+                        : "Chỉ PDF đã xử lý xong và bạn được phép truy cập mới xuất hiện ở đây."}
+                    </p>
+                    <Link to={libraryPath} className="text-link">
+                      {scope === "SUBJECT"
+                        ? "Xem môn học"
+                        : "Mở thư viện tài liệu"}
+                    </Link>
+                  </div>
+                ) : !filteredChoices.length ? (
+                  <div className="new-conversation-empty">
+                    <strong>Không tìm thấy nguồn phù hợp</strong>
+                    <p>
+                      Thử tên PDF, tên hoặc mã môn học. Bạn có thể tìm không
+                      dấu.
+                    </p>
+                    <Button variant="outline" onClick={() => setQuery("")}>
+                      Xóa tìm kiếm
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
               <label>
-                Tìm nguồn hỏi đáp
+                Tên hội thoại (không bắt buộc)
                 <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    // Enter in a search field refines sources; it must not
-                    // implicitly submit the surrounding creation form.
-                    if (event.key === "Enter") event.preventDefault();
-                  }}
-                  placeholder={
-                    scope === "SUBJECT"
-                      ? "Tìm tên hoặc mã môn học…"
-                      : "Tìm tên PDF hoặc môn học…"
-                  }
-                  aria-describedby={descriptionId}
+                  name="title"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  maxLength={200}
+                  placeholder="Ví dụ: Ôn tập chương 1"
                 />
               </label>
-            </div>
-            <div className="new-conversation-source">
-              <label>
-                {scope === "SUBJECT" ? "Môn học" : "Tài liệu sẵn sàng"}
-                <select
-                  name="target"
-                  required
-                  value={selectedChoice?.id ?? ""}
-                  disabled={!choices.length}
-                  onChange={(event) => setTargetId(event.target.value)}
-                  aria-describedby={
-                    selectedOutsideSearch
-                      ? `${descriptionId} ${selectedHintId}`
-                      : descriptionId
-                  }
-                >
-                  <option value="">Chọn {sourceLabel}</option>
-                  {selectedOutsideSearch && (
-                    <option value={selectedChoice.id}>
-                      {selectedChoice.label} (Đang chọn)
-                    </option>
-                  )}
-                  {filteredChoices.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p
-                id={descriptionId}
-                className="new-conversation-source-count"
-                role="status"
-              >
-                {filteredChoices.length} / {choices.length} {sourceLabel}
-                {scope !== "SUBJECT" && " sẵn sàng"}
+              <p className="muted text-xs">
+                Câu trả lời chỉ sử dụng tài liệu trong phạm vi bạn chọn và được
+                phép truy cập.
               </p>
-              {selectedOutsideSearch && (
-                <p id={selectedHintId} className="new-conversation-selected">
-                  Nguồn đã chọn được giữ nguyên:{" "}
-                  <strong>{selectedChoice.label}</strong>. Đổi lựa chọn bên trên
-                  nếu bạn muốn dùng nguồn khác.
-                </p>
-              )}
-              {!choices.length ? (
-                <div className="new-conversation-empty">
-                  <strong>Chưa có {sourceLabel} phù hợp</strong>
-                  <p>
-                    {scope === "SUBJECT"
-                      ? "Kiểm tra danh sách môn học được phép truy cập trước khi bắt đầu."
-                      : "Chỉ PDF đã xử lý xong và bạn được phép truy cập mới xuất hiện ở đây."}
-                  </p>
-                  <Link to={libraryPath} className="text-link">
-                    {scope === "SUBJECT"
-                      ? "Xem môn học"
-                      : "Mở thư viện tài liệu"}
-                  </Link>
-                </div>
-              ) : !filteredChoices.length ? (
-                <div className="new-conversation-empty">
-                  <strong>Không tìm thấy nguồn phù hợp</strong>
-                  <p>
-                    Thử tên PDF, tên hoặc mã môn học. Bạn có thể tìm không dấu.
-                  </p>
-                  <Button variant="outline" onClick={() => setQuery("")}>
-                    Xóa tìm kiếm
-                  </Button>
-                </div>
-              ) : null}
-            </div>
-            <label>
-              Tên hội thoại (không bắt buộc)
-              <input
-                name="title"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                maxLength={200}
-                placeholder="Ví dụ: Ôn tập chương 1"
-              />
-            </label>
-            <p className="muted text-xs">
-              Câu trả lời chỉ sử dụng tài liệu trong phạm vi bạn chọn và được
-              phép truy cập.
-            </p>
-            <div className="new-conversation-actions">
-              <Button type="submit" disabled={pending || !selectedChoice}>
-                {pending ? "Đang tạo…" : "Tạo hội thoại"}
-              </Button>
-              <Button variant="outline" onClick={onCancel} disabled={pending}>
-                Hủy
-              </Button>
-            </div>
-          </fieldset>
-        </form>
+              <div className="new-conversation-actions">
+                <Button type="submit" disabled={pending || !selectedChoice}>
+                  {pending ? "Đang tạo…" : "Tạo hội thoại"}
+                </Button>
+                <Button variant="outline" onClick={onCancel} disabled={pending}>
+                  Hủy
+                </Button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
       )}
     </section>
   );

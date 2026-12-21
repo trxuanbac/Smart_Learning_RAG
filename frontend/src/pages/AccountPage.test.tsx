@@ -4,16 +4,15 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, vi } from "vitest";
 import { AuthProvider } from "../contexts/AuthContext";
 import { authApi } from "../api/authApi";
-import { operationsApi } from "../api/operationsApi";
 import { WorkspaceLayout } from "../layouts/WorkspaceLayout";
 import { AccountPage } from "./AccountPage";
-vi.mock("../api/operationsApi", () => ({ operationsApi: { usage: vi.fn() } }));
 vi.mock("../api/authApi", () => ({
   authApi: {
     me: vi.fn(),
     account: vi.fn(),
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
+    logoutAll: vi.fn(),
   },
 }));
 const user = {
@@ -33,16 +32,6 @@ beforeEach(() => {
     has_password: true,
     google_linked: false,
     password_reset_enabled: false,
-  });
-  vi.mocked(operationsApi.usage).mockResolvedValue({
-    enabled: false,
-    window_date: "2026-10-24",
-    resets_at: "2026-10-25T00:00:00Z",
-    chats: { used: 0, limit: null, remaining: null },
-    summaries: { used: 0, limit: null, remaining: null },
-    documents: { used: 0, limit: null, remaining: null },
-    storage_bytes: { used: 0, limit: null, remaining: null },
-    counting_policy: "ACCEPTED_ATTEMPTS_INCLUDING_FAILURES",
   });
 });
 function show() {
@@ -69,7 +58,7 @@ async function editName() {
   return screen.findByLabelText("Họ và tên");
 }
 
-test("settings initially show profile and defer unrelated security and usage reads", async () => {
+test("settings initially show profile and defer the security read", async () => {
   show();
   expect(
     await screen.findByRole("heading", { name: "Cài đặt", level: 1 }),
@@ -82,11 +71,24 @@ test("settings initially show profile and defer unrelated security and usage rea
   expect(screen.queryByLabelText("Họ và tên")).not.toBeInTheDocument();
   expect(screen.queryByText("Hạn mức sử dụng")).not.toBeInTheDocument();
   expect(authApi.account).not.toHaveBeenCalled();
-  expect(operationsApi.usage).not.toHaveBeenCalled();
-  await selectTab("Mức sử dụng");
-  expect(
-    await screen.findByText(/Hạn mức thao tác hiện chưa bật/),
-  ).toBeVisible();
+  expect(screen.queryByRole("tab", { name: "Mức sử dụng" })).toBeNull();
+});
+
+test("appearance switches colour mode and language from previews", async () => {
+  show();
+  await selectTab("Giao diện");
+  const dark = await screen.findByRole("radio", { name: /Tối/ });
+  await userEvent.click(dark);
+  expect(dark).toBeChecked();
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  await userEvent.click(screen.getByRole("radio", { name: /Sáng/ }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  const english = screen.getByRole("radio", { name: /English/ });
+  await userEvent.click(english);
+  expect(english).toBeChecked();
+  const vietnamese = screen.getByRole("radio", { name: /Tiếng Việt/ });
+  await userEvent.click(vietnamese);
+  expect(vietnamese).toBeChecked();
 });
 
 test("editing a display name updates the real profile and closes the editor", async () => {
@@ -165,7 +167,7 @@ test("arrow and boundary keys select and focus the correct settings tab", async 
     "true",
   );
   await userEvent.keyboard("{End}");
-  expect(screen.getByRole("tab", { name: "Mức sử dụng" })).toHaveFocus();
+  expect(screen.getByRole("tab", { name: "Giao diện" })).toHaveFocus();
   await userEvent.keyboard("{Home}");
   expect(profile).toHaveFocus();
   expect(profile).toHaveAttribute("aria-selected", "true");
@@ -211,5 +213,41 @@ test("password change from the security section clears the application session",
   vi.mocked(authApi.changePassword).mockResolvedValue(undefined);
   await userEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
   expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+  expect(sessionStorage.getItem("smart-learning-rag.access-token")).toBeNull();
+});
+
+test("the password form reveals characters, rates strength and checks the match", async () => {
+  show();
+  await selectTab("Bảo mật");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Đổi mật khẩu" }),
+  );
+  const fresh = screen.getByLabelText("Mật khẩu mới");
+  expect(fresh).toHaveAttribute("type", "password");
+  await userEvent.type(fresh, "abc");
+  expect(screen.getByText("Yếu")).toBeVisible();
+  const [, toggle] = screen.getAllByRole("button", { name: "Hiện ký tự" });
+  await userEvent.click(toggle);
+  expect(fresh).toHaveAttribute("type", "text");
+  await userEvent.type(screen.getByLabelText("Xác nhận mật khẩu mới"), "abd");
+  expect(screen.getByText("Chưa khớp với mật khẩu mới.")).toBeVisible();
+});
+
+test("signing out everywhere revokes all sessions and returns to sign-in", async () => {
+  show();
+  await selectTab("Bảo mật");
+  expect(await screen.findByText("Khá an toàn")).toBeVisible();
+  vi.mocked(authApi.logoutAll).mockResolvedValue(undefined);
+  await userEvent.click(
+    screen.getByRole("button", { name: "Đăng xuất mọi thiết bị" }),
+  );
+  const dialog = await screen.findByRole("dialog", {
+    name: "Đăng xuất khỏi mọi thiết bị?",
+  });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Đăng xuất mọi nơi" }),
+  );
+  expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+  expect(authApi.logoutAll).toHaveBeenCalledTimes(1);
   expect(sessionStorage.getItem("smart-learning-rag.access-token")).toBeNull();
 });

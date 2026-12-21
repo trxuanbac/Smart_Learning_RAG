@@ -1,0 +1,641 @@
+/* Q&A desk. The new-conversation form gets a small 3D object for the
+   chosen source (a notebook for a subject, a PDF sheet for one document,
+   a locked folder for a private one) with speech bubbles floating round
+   it; past conversations become speech-bubble cards in their scope's
+   colour that lift towards you on hover. */
+
+/* ---------- head ---------- */
+.qa-hero-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+/* ---------- desk: object beside the form ---------- */
+.qa-desk {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.75fr) minmax(0, 2fr);
+}
+
+.qa-desk > .new-conversation-form {
+  min-width: 0;
+}
+
+.qa-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  padding: 34px 26px 44px;
+  border-right: 1.5px dashed var(--line);
+  background: radial-gradient(
+    ellipse at 50% 88%,
+    color-mix(in srgb, var(--yellow) 38%, transparent),
+    transparent 62%
+  );
+  perspective: 900px;
+}
+
+.qa-object {
+  position: relative;
+  z-index: 1;
+  width: 158px;
+  height: 208px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(12deg + var(--rx, 0deg)))
+    rotateY(calc(-24deg + var(--ry, 0deg) * 0.9));
+  transition: transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: qa-swap 700ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+/* Changing the scope swings the new object in. */
+@keyframes qa-swap {
+  from {
+    opacity: 0;
+    transform: rotateX(12deg) rotateY(-120deg) translateY(-24px);
+  }
+}
+
+.qa-stage[data-live] .qa-object {
+  transition-duration: 140ms;
+}
+
+/* The object floats a little above the desk. */
+.qa-object > :first-child {
+  animation: qa-float 5s ease-in-out infinite;
+}
+
+@keyframes qa-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.qa-floor {
+  position: absolute;
+  bottom: 34px;
+  width: 170px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(60 40 10 / 0.32), transparent 70%);
+  animation: qa-shadow 5s ease-in-out infinite;
+}
+
+@keyframes qa-shadow {
+  50% {
+    scale: 0.88;
+    opacity: 0.75;
+  }
+}
+
+.qa-nb,
+.qa-doc,
+.qa-folder {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Name and code on whichever object is showing. */
+.qa-code {
+  font: 800 12px/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.qa-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  animation: qa-write 420ms ease-out both;
+}
+
+@keyframes qa-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.qa-object:not([data-ready]) .qa-name {
+  opacity: 0.55;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* Notebook: a paper cover on a wire binding over a block of pages. */
+.qa-nb-pages {
+  position: absolute;
+  inset: 4px 0 4px 6px;
+  border-radius: 4px 12px 12px 4px;
+  background:
+    repeating-linear-gradient(90deg, #fffdf7 0 2px, #e9e1d0 2px 3px) right /
+      12px 100% no-repeat,
+    #fffdf7;
+  box-shadow: 0 14px 22px -14px rgb(50 30 5 / 0.6);
+  transform: translateZ(-14px);
+}
+
+.qa-nb-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 14px 16px 30px;
+  border-radius: 4px 12px 12px 4px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 18px, transparent 18px),
+    var(--nb-cover);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 0 rgb(255 255 255 / 0.4) inset;
+  color: var(--nb-ink);
+  transform: translateZ(4px);
+}
+
+.qa-nb-cover .qa-name {
+  padding: 8px 9px;
+  border: 1px solid color-mix(in srgb, var(--nb-ink) 25%, transparent);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.72);
+  color: #2b2116;
+}
+
+:root[data-theme="dark"] .qa-nb-cover .qa-name {
+  background: rgb(0 0 0 / 0.25);
+  color: var(--nb-ink);
+}
+
+.qa-nb-rings {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 5px;
+  width: 11px;
+  background: radial-gradient(
+      circle at 50% 50%,
+      transparent 0 2.5px,
+      #6f6a63 2.5px 4px,
+      transparent 4px
+    )
+    0 0 / 11px 14px repeat-y;
+}
+
+/* Document: one PDF sheet on top of another, corner folded. */
+.qa-doc-under,
+.qa-doc-sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(74 52 18 / 0.18);
+  border-radius: 6px;
+  background: #fffdf7;
+}
+
+.qa-doc-under {
+  box-shadow: 0 16px 24px -16px rgb(50 30 5 / 0.6);
+  transform: translate3d(12px, 10px, -14px) rotate(5deg);
+}
+
+.qa-doc-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px 14px;
+  border-top: 8px solid var(--nb-cover);
+  color: #2b2116;
+  transform: translateZ(4px);
+}
+
+:root[data-theme="dark"] :is(.qa-doc-under, .qa-doc-sheet) {
+  border-color: rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--surface) 86%, #fff);
+}
+
+:root[data-theme="dark"] .qa-doc-sheet {
+  border-top-color: var(--nb-cover);
+  color: var(--ink);
+}
+
+.qa-doc-fold {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  border-bottom-left-radius: 4px;
+  background: linear-gradient(
+    225deg,
+    var(--surface) 0 50%,
+    rgb(0 0 0 / 0.12) 50%
+  );
+}
+
+.qa-doc-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #c8463b;
+  color: #fff;
+  font: 800 11px/1.2 var(--font-mono);
+}
+
+.qa-doc-lines {
+  flex: 1;
+  margin-top: 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 9px,
+    rgb(43 33 22 / 0.14) 9px 11px
+  );
+  mask: linear-gradient(90deg, #000 70%, transparent);
+}
+
+:root[data-theme="dark"] .qa-doc-lines {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 9px,
+    rgb(255 255 255 / 0.1) 9px 11px
+  );
+}
+
+/* Private: a kraft folder that opens a little on hover. */
+.qa-folder-back {
+  position: absolute;
+  inset: 20px 0 0;
+  border-radius: 4px 10px 10px 10px;
+  background: #b07d45;
+  transform: translateZ(-10px);
+}
+
+.qa-folder-back::before {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  width: 68px;
+  height: 18px;
+  border-radius: 8px 8px 0 0;
+  background: inherit;
+  content: "";
+}
+
+.qa-folder-paper {
+  position: absolute;
+  inset: 26px 14px 60px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 9px,
+        rgb(43 33 22 / 0.13) 9px 10px
+      )
+      0 14px / 100% auto no-repeat,
+    #fffdf7;
+  transform: translateZ(-2px);
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.qa-folder-front {
+  position: absolute;
+  inset: 62px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(180deg, #e8bb7c, #d19d5d);
+  box-shadow: 0 16px 24px -16px rgb(50 30 5 / 0.6);
+  color: #3f270d;
+  transform: translateZ(8px) rotateX(-6deg);
+  transform-origin: 50% 100%;
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.qa-folder-lock {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(63 39 13 / 0.15);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.qa-stage:hover .qa-folder-front {
+  transform: translateZ(8px) rotateX(-24deg);
+}
+
+.qa-stage:hover .qa-folder-paper,
+.qa-object[data-ready] .qa-folder-paper {
+  transform: translate3d(0, -16px, -2px);
+}
+
+/* Speech bubbles: the question always, the answer once a source is set. */
+.qa-bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+}
+
+.qa-bubble::after {
+  position: absolute;
+  bottom: -9px;
+  width: 12px;
+  height: 9px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  content: "";
+}
+
+.qa-bubble[data-kind="q"] {
+  top: -24px;
+  right: -30px;
+  width: 46px;
+  height: 40px;
+  background: var(--yellow);
+  color: #1f1f1f;
+  font-size: 22px;
+  font-weight: 900;
+  transform: translateZ(46px);
+  animation: qa-bob 3.6s ease-in-out infinite;
+}
+
+.qa-bubble[data-kind="q"]::after {
+  left: 8px;
+}
+
+.qa-bubble[data-kind="a"] {
+  bottom: 30px;
+  left: -38px;
+  width: 60px;
+  height: 34px;
+  transform: translateZ(64px) scale(0.4);
+  opacity: 0;
+  transition:
+    transform 460ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 200ms ease;
+}
+
+.qa-bubble[data-kind="a"]::after {
+  right: 10px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.qa-object[data-ready] .qa-bubble[data-kind="a"] {
+  transform: translateZ(64px);
+  opacity: 1;
+  animation: qa-bob 3.6s ease-in-out 1.2s infinite;
+}
+
+.qa-bubble i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: qa-dot 1.2s ease-in-out infinite;
+}
+
+.qa-bubble i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.qa-bubble i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes qa-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes qa-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+
+/* ---------- past conversations as speech bubbles ---------- */
+html:root:root body .collection-page .qa-bubbles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 26px 22px;
+  padding: 22px 20px 30px;
+  perspective: 1200px;
+}
+
+html:root:root body .collection-page .qa-bubbles > .conversation-library-row {
+  --qa-tint: #fff1c2;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 12px 16px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 20px 20px 20px 6px;
+  background: var(--qa-tint);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform-origin: 10% 100%;
+  transition:
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: qa-pop 560ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+html:root:root
+  body
+  .collection-page
+  .qa-bubbles
+  > .conversation-library-row[data-scope="DOCUMENT"] {
+  --qa-tint: #dcebf6;
+}
+
+html:root:root
+  body
+  .collection-page
+  .qa-bubbles
+  > .conversation-library-row[data-scope="PRIVATE_DOCUMENT"] {
+  --qa-tint: #ebe2f6;
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .collection-page
+  .qa-bubbles
+  > .conversation-library-row {
+  --qa-tint: color-mix(in srgb, #ffd565 16%, #1c1a18);
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .collection-page
+  .qa-bubbles
+  > .conversation-library-row[data-scope="DOCUMENT"] {
+  --qa-tint: color-mix(in srgb, #8cbbe0 18%, #1c1a18);
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .collection-page
+  .qa-bubbles
+  > .conversation-library-row[data-scope="PRIVATE_DOCUMENT"] {
+  --qa-tint: color-mix(in srgb, #b9a3e0 18%, #1c1a18);
+}
+
+/* The tail of the bubble: ink outline, then the fill inside it. */
+.qa-bubbles > .conversation-library-row::before,
+.qa-bubbles > .conversation-library-row::after {
+  position: absolute;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.qa-bubbles > .conversation-library-row::before {
+  bottom: -15px;
+  left: 18px;
+  width: 22px;
+  height: 15px;
+  background: var(--ink);
+}
+
+.qa-bubbles > .conversation-library-row::after {
+  bottom: -10px;
+  left: 20px;
+  width: 15px;
+  height: 10px;
+  background: var(--qa-tint);
+}
+
+@keyframes qa-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.86);
+  }
+}
+
+html:root:root body .qa-bubbles .subject-icon {
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+html:root:root body .qa-bubbles .conversation-library-link h3 {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html:root:root body .qa-bubbles .conversation-scope {
+  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+  background: rgb(255 255 255 / 0.55);
+}
+
+html:root:root[data-theme="dark"] body .qa-bubbles .conversation-scope {
+  background: rgb(0 0 0 / 0.2);
+}
+
+@media (hover: hover) {
+  html:root:root
+    body
+    .collection-page
+    .qa-bubbles
+    > .conversation-library-row:is(:hover, :focus-within) {
+    background: var(--qa-tint);
+    box-shadow: 7px 9px 0 var(--ink);
+    transform: translate3d(-2px, -6px, 18px) rotateX(9deg) rotateZ(-0.8deg);
+  }
+
+  html:root:root
+    body
+    .qa-bubbles
+    > .conversation-library-row:hover
+    .subject-icon {
+    transform: rotate(-12deg) scale(1.1);
+  }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 760px) {
+  .qa-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qa-stage {
+    min-height: 260px;
+    border-right: 0;
+    border-bottom: 1.5px dashed var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  html:root:root body .collection-page .qa-bubbles {
+    gap: 24px;
+    padding: 18px 12px 26px;
+  }
+
+  html:root:root body .collection-page .qa-bubbles > .conversation-library-row {
+    padding: 14px 8px 14px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-object,
+  .qa-object > :first-child,
+  .qa-floor,
+  .qa-name,
+  .qa-bubble,
+  .qa-bubble i,
+  .qa-object[data-ready] .qa-bubble[data-kind="a"],
+  html:root:root body .collection-page .qa-bubbles > .conversation-library-row {
+    animation: none;
+  }
+
+  .qa-object,
+  .qa-folder-front,
+  .qa-folder-paper,
+  .qa-bubble,
+  html:root:root body .collection-page .qa-bubbles > .conversation-library-row {
+    transition: none;
+  }
+}

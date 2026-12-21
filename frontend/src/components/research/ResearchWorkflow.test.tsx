@@ -16,6 +16,7 @@ import type {
   ResearchResults,
   ResearchDocument,
 } from "../../api/researchApi";
+import { changeValue } from "../../test/choose";
 
 const documents: ResearchDocument[] = [
   {
@@ -136,9 +137,7 @@ describe("research workflow", () => {
         onDownload={vi.fn()}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Nguồn câu hỏi 1"), {
-      target: { value: "d2" },
-    });
+    changeValue(screen.getByLabelText("Nguồn câu hỏi 1"), "d2");
     fireEvent.click(screen.getByRole("button", { name: "Lưu câu hỏi" }));
     await waitFor(() =>
       expect(save).toHaveBeenCalledWith(
@@ -152,6 +151,7 @@ describe("research workflow", () => {
         3,
       ),
     );
+    fireEvent.click(screen.getByLabelText("Nguồn câu hỏi 1"));
     expect(
       screen.getByRole("option", { name: /Mạng máy tính/ }),
     ).toBeInTheDocument();
@@ -166,12 +166,11 @@ describe("research workflow", () => {
     expect(
       screen.queryByDisplayValue("Câu trả lời thực tế"),
     ).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Độ đúng"), {
-      target: { value: "0" },
-    });
-    fireEvent.change(screen.getByLabelText("Ghi chú chấm điểm"), {
-      target: { value: "Cần kiểm tra nguồn" },
-    });
+    changeValue(screen.getByLabelText("Độ đúng"), "0");
+    changeValue(
+      screen.getByLabelText("Ghi chú chấm điểm"),
+      "Cần kiểm tra nguồn",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Lưu điểm" }));
     await waitFor(() =>
       expect(save).toHaveBeenCalledWith("q1", {
@@ -199,18 +198,12 @@ describe("research workflow", () => {
         onSelect={vi.fn()}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Loại đánh giá"), {
-      target: { value: "GENERATION" },
-    });
+    changeValue(screen.getByLabelText("Loại đánh giá"), "GENERATION");
     expect(
       screen.getByRole("button", { name: "Bắt đầu đánh giá" }),
     ).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Lượt truy xuất nguồn"), {
-      target: { value: "r1" },
-    });
-    fireEvent.change(screen.getByLabelText("Cấu hình đã đo"), {
-      target: { value: "c1" },
-    });
+    changeValue(screen.getByLabelText("Lượt truy xuất nguồn"), "r1");
+    changeValue(screen.getByLabelText("Cấu hình đã đo"), "c1");
     const startButton = screen.getByRole("button", {
       name: "Bắt đầu đánh giá",
     });
@@ -232,9 +225,7 @@ it("preserves unsaved human scores when optimistic revision saving fails", async
       new Error("Điểm đã thay đổi. Tải lại trước khi chấm tiếp."),
     );
   render(<ManualScoring results={results} onSave={save} />);
-  fireEvent.change(screen.getByLabelText("Độ đúng"), {
-    target: { value: "1" },
-  });
+  changeValue(screen.getByLabelText("Độ đúng"), "1");
   fireEvent.click(screen.getByRole("button", { name: "Lưu điểm" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Điểm đã thay đổi",

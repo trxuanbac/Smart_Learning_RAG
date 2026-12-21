@@ -8,6 +8,7 @@ import type {
   Subject,
   User,
 } from "../src/types/domain";
+import { chooseOption } from "./choose";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -593,16 +594,17 @@ test("owner picker pages and disambiguates duplicate names; URL and mine tab pre
       exact: true,
     }),
   ).toBeVisible();
-  await page
-    .getByLabel("Lọc trạng thái", { exact: true })
-    .selectOption("FAILED");
+  await chooseOption(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+    "FAILED",
+  );
   await expect(
     page.getByText("1–1 / 1 tài liệu", { exact: true }),
   ).toBeVisible();
   await page.goBack();
-  await expect(page.getByLabel("Lọc trạng thái", { exact: true })).toHaveValue(
-    "",
-  );
+  await expect(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+  ).toHaveAttribute("data-value", "");
   await expect(
     page.getByText("1–6 / 6 tài liệu", { exact: true }),
   ).toBeVisible();
@@ -636,7 +638,7 @@ test("document server pagination and page size reflect fixture totals", async ({
   await expect(
     page.getByText("21–30 / 30 tài liệu", { exact: true }),
   ).toBeVisible();
-  await page.getByLabel("Số tài liệu mỗi trang").selectOption("50");
+  await chooseOption(page.getByLabel("Số tài liệu mỗi trang"), "50");
   await expect(
     page.getByText("1–30 / 30 tài liệu", { exact: true }),
   ).toBeVisible();
@@ -658,7 +660,7 @@ test("user directory links identify the UUID and keep shared and private scopes 
   ).toBeVisible();
   const userRow = page.getByRole("row").filter({ hasText: primary.email });
   await userRow
-    .getByRole("button", {
+    .getByRole("link", {
       name: `Xem tài liệu dùng chung của ${primary.full_name}`,
       exact: true,
     })
@@ -677,7 +679,7 @@ test("user directory links identify the UUID and keep shared and private scopes 
     page.getByText("1–1 / 1 tài khoản", { exact: true }),
   ).toBeVisible();
   await userRow
-    .getByRole("button", {
+    .getByRole("link", {
       name: `Xem tài liệu riêng tư của ${primary.full_name}`,
       exact: true,
     })
@@ -702,18 +704,20 @@ test("status, type, subject and inclusive Vietnam dates remain authoritative aft
   await expect(
     page.getByText("1–6 / 6 tài liệu", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByLabel("Lọc trạng thái", { exact: true })
-    .selectOption("READY");
+  await chooseOption(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+    "READY",
+  );
   await expect(
     page.getByText("1–5 / 5 tài liệu", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Bộ lọc nâng cao", exact: true })
     .click();
-  await page
-    .getByRole("combobox", { name: "Loại tệp", exact: true })
-    .selectOption("DOCX");
+  await chooseOption(
+    page.getByRole("combobox", { name: "Loại tệp", exact: true }),
+    "DOCX",
+  );
   await expect(
     page.getByText("1–3 / 3 tài liệu", { exact: true }),
   ).toBeVisible();
@@ -730,13 +734,15 @@ test("status, type, subject and inclusive Vietnam dates remain authoritative aft
     page.getByText("1–1 / 1 tài liệu", { exact: true }),
   ).toBeVisible();
   await expect(namedRow(page, "Trong ngày cuối.docx")).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Môn học", exact: true })
-    .selectOption(subject.id);
+  await chooseOption(
+    page.getByRole("combobox", { name: "Môn học", exact: true }),
+    subject.id,
+  );
   await expect(rows(page)).toHaveCount(1);
-  await page
-    .getByRole("combobox", { name: "Phạm vi chia sẻ", exact: true })
-    .selectOption("SUBJECT");
+  await chooseOption(
+    page.getByRole("combobox", { name: "Phạm vi chia sẻ", exact: true }),
+    "SUBJECT",
+  );
   await expect(rows(page)).toHaveCount(1);
   // The previous filter already shows one row: wait for the new request.
   await expect
@@ -751,27 +757,29 @@ test("status, type, subject and inclusive Vietnam dates remain authoritative aft
       subject_id: subject.id,
       visibility: "SUBJECT",
     });
-  await page.getByLabel("Lọc trạng thái", { exact: true }).selectOption("");
+  await chooseOption(page.getByLabel("Lọc trạng thái", { exact: true }), "");
   await expect(
     page.getByText("1–2 / 2 tài liệu", { exact: true }),
   ).toBeVisible();
   await expect(namedRow(page, "Giáo trình gốc.docx")).toBeVisible();
-  await page
-    .getByLabel("Lọc trạng thái", { exact: true })
-    .selectOption("FAILED");
+  await chooseOption(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+    "FAILED",
+  );
   await expect(
     page.getByText("1–1 / 1 tài liệu", { exact: true }),
   ).toBeVisible();
   await expect(namedRow(page, "Giáo trình gốc.docx")).toBeVisible();
-  await page
-    .getByLabel("Lọc trạng thái", { exact: true })
-    .selectOption("READY");
+  await chooseOption(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+    "READY",
+  );
   await expect(namedRow(page, "Trong ngày cuối.docx")).toBeVisible();
   await page.reload();
   await expect(namedRow(page, "Trong ngày cuối.docx")).toBeVisible();
-  await expect(page.getByLabel("Lọc trạng thái", { exact: true })).toHaveValue(
-    "READY",
-  );
+  await expect(
+    page.getByLabel("Lọc trạng thái", { exact: true }),
+  ).toHaveAttribute("data-value", "READY");
   await page
     .getByRole("button", { name: "Xóa tất cả bộ lọc", exact: true })
     .click();

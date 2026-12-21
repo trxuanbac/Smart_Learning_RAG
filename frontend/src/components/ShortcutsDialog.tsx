@@ -86,6 +86,9 @@ export function ShortcutsDialog() {
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-content shortcuts-dialog">
           <div className="shortcuts-dialog-header">
+            <span className="shortcuts-sticker" aria-hidden="true">
+              <Keyboard size={18} />
+            </span>
             <Dialog.Title className="text-lg font-semibold">
               Phím tắt bàn phím
             </Dialog.Title>
@@ -103,8 +106,15 @@ export function ShortcutsDialog() {
               <li key={item.label}>
                 <span>{item.label}</span>
                 <span className="shortcuts-keys">
-                  {item.keys.map((key) => (
-                    <kbd key={key}>{key}</kbd>
+                  {item.keys.map((key, index) => (
+                    <span key={key} className="shortcuts-combo">
+                      {index > 0 && (
+                        <span className="shortcuts-plus" aria-hidden="true">
+                          +
+                        </span>
+                      )}
+                      <kbd>{key}</kbd>
+                    </span>
                   ))}
                 </span>
               </li>

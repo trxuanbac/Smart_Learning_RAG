@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import { MajorForm, SubjectForm } from "./CatalogForms";
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
+import { chooseOption } from "../test/choose";
 vi.mock("../api/majorApi", () => ({
   majorApi: { create: vi.fn(), update: vi.fn() },
 }));
@@ -38,7 +39,7 @@ test("subject form displays backend validation failures without pretending succe
   );
   const saved = vi.fn();
   render(<SubjectForm majors={[major]} onSaved={saved} onCancel={() => {}} />);
-  await userEvent.selectOptions(screen.getByLabelText("Ngành học"), "major1");
+  await chooseOption(userEvent, screen.getByLabelText("Ngành học"), "major1");
   await userEvent.type(screen.getByLabelText("Mã môn học"), "AI");
   await userEvent.type(
     screen.getByLabelText("Tên môn học"),

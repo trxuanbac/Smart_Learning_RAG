@@ -229,8 +229,8 @@ for (const width of [1440, 390]) {
       name: "Bảo mật",
       exact: true,
     });
-    const usageTab = settings.getByRole("tab", {
-      name: "Mức sử dụng",
+    const appearanceTab = settings.getByRole("tab", {
+      name: "Giao diện",
       exact: true,
     });
     await profileTab.focus();
@@ -252,8 +252,8 @@ for (const width of [1440, 390]) {
       fullPage: true,
     });
     await page.keyboard.press("End");
-    await expect(usageTab).toBeFocused();
-    await expect(usageTab).toHaveAttribute("aria-selected", "true");
+    await expect(appearanceTab).toBeFocused();
+    await expect(appearanceTab).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Home");
     await expect(profileTab).toBeFocused();
     await expect(profileTab).toHaveAttribute("aria-selected", "true");

@@ -2,7 +2,18 @@
 
 from datetime import datetime
 from typing import Any
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Enum, Integer, JSON, String, text, true
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Integer,
+    JSON,
+    LargeBinary,
+    String,
+    text,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.enums import UserRole
 from app.db.base import Base, IdentityMixin, UpdatedAtMixin
@@ -45,5 +56,12 @@ class User(IdentityMixin, UpdatedAtMixin, Base):
         DateTime(timezone=True), nullable=True
     )
     password_reset_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Own profile photo: a small square image re-encoded in the browser. The
+    # bytes are deferred so ordinary user queries never load them.
+    avatar_image: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    avatar_mime: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    avatar_updated_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

@@ -692,6 +692,11 @@ fieldset:disabled {
   min-width: 0;
 }
 .google-button-host {
+  /* Google's iframe is a light document; matching its scheme keeps the
+     frame transparent instead of painting a white box in dark mode. */
+  color-scheme: light;
+  display: flex;
+  justify-content: center;
   width: 100%;
   min-height: 44px;
   max-width: 100%;

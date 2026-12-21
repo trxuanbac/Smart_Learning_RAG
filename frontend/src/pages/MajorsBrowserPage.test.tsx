@@ -4,6 +4,14 @@ import { vi } from "vitest";
 import { MajorsBrowserPage } from "./MajorsBrowserPage";
 import { majorApi } from "../api/majorApi";
 vi.mock("../api/majorApi", () => ({ majorApi: { list: vi.fn() } }));
+vi.mock("../api/subjectApi", () => ({
+  subjectApi: {
+    list: vi.fn().mockResolvedValue([
+      { id: "s1", major_id: "m1", code: "ML", name: "Học máy" },
+      { id: "s2", major_id: "m1", code: "AI", name: "Trí tuệ nhân tạo" },
+    ]),
+  },
+}));
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({ currentUser: { role: "STUDENT" } }),
 }));
@@ -28,4 +36,7 @@ test("loads actual majors and links to the existing subject page with an ID filt
     "href",
     "/student/subjects?major_id=m1",
   );
+  // Each major stands as a book listing the subjects inside it.
+  expect(await screen.findByText("2 môn học")).toBeInTheDocument();
+  expect(screen.getByText("ML")).toBeInTheDocument();
 });

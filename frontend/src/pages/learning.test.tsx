@@ -8,6 +8,7 @@ import { NotebookPage } from "./NotebookPage";
 import { AuditPage } from "./AuditPage";
 import { NotebookProvider } from "../components/learning/NotebookContext";
 import { SourceCard } from "../components/SourceCard";
+import { chooseOption } from "../test/choose";
 
 const auth = vi.hoisted(() => ({ role: "LECTURER" }));
 vi.mock("../contexts/AuthContext", () => ({
@@ -300,6 +301,78 @@ it("notebook lists saved sources with their question and note", async () => {
   );
 });
 
+it("notebook expands long passages and adds a note where there is none", async () => {
+  auth.role = "STUDENT";
+  const long = "Đoạn dài. ".repeat(40);
+  const calls = serve((url, init) =>
+    url.includes("/notebook/n2") && init?.method === "PATCH"
+      ? Response.json({})
+      : url.includes("/notebook")
+        ? Response.json(
+            [
+              {
+                id: "n2",
+                message_id: "m2",
+                message_source_id: "src2",
+                conversation_id: "c2",
+                document_id: "d2",
+                document_name: "Dai.pdf",
+                page_number: 9,
+                chunk_id: null,
+                question: "Đoạn dài là gì?",
+                excerpt: long,
+                note: null,
+                created_at: "2026-12-17T08:00:00Z",
+                updated_at: "2026-12-17T08:00:00Z",
+              },
+            ],
+            { headers: { "X-Total-Count": "1" } },
+          )
+        : undefined,
+  );
+  render(
+    <MemoryRouter>
+      <NotebookPage />
+    </MemoryRouter>,
+  );
+  const more = await screen.findByRole("button", { name: "Xem cả đoạn" });
+  expect(more).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(more);
+  expect(screen.getByRole("button", { name: "Thu gọn" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  expect(screen.queryByRole("button", { name: "Sửa ghi chú" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Thêm ghi chú" }));
+  await userEvent.type(screen.getByLabelText("Ghi chú"), "Ôn lại");
+  await userEvent.click(screen.getByRole("button", { name: "Lưu ghi chú" }));
+  await waitFor(() =>
+    expect(calls.some((call) => call.method === "PATCH")).toBe(true),
+  );
+});
+
+it("an empty notebook explains how to save a passage", async () => {
+  auth.role = "STUDENT";
+  serve((url) =>
+    url.includes("/notebook")
+      ? Response.json([], { headers: { "X-Total-Count": "0" } })
+      : undefined,
+  );
+  render(
+    <MemoryRouter>
+      <NotebookPage />
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByRole("heading", { name: "Sổ tay còn trống" }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(screen.getByRole("link", { name: "Mở hội thoại" })).toHaveAttribute(
+    "href",
+    "/student/conversations",
+  );
+});
+
 it("audit log filters by action group", async () => {
   auth.role = "ADMIN";
   const calls = serve((url) =>
@@ -331,7 +404,10 @@ it("audit log filters by action group", async () => {
     await screen.findByText("Đổi vai trò Lan thành LECTURER"),
   ).toBeInTheDocument();
   expect(screen.getByText("Đổi vai trò")).toBeInTheDocument();
-  await userEvent.selectOptions(screen.getByLabelText("Loại thao tác"), "user");
+  expect(
+    screen.getByRole("heading", { name: /17\/12\/2026.*1 thao tác/ }),
+  ).toBeInTheDocument();
+  await chooseOption(userEvent, screen.getByLabelText("Loại thao tác"), "user");
   await waitFor(() =>
     expect(calls.some((call) => call.url.includes("action=user"))).toBe(true),
   );

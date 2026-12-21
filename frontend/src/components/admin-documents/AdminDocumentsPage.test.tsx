@@ -13,6 +13,7 @@ import { DocumentsPage } from "../../pages/DocumentsPage";
 import { documentApi } from "../../api/documentApi";
 import { userApi } from "../../api/userApi";
 import type { Document, User } from "../../types/domain";
+import { changeValue } from "../../test/choose";
 
 const adminId = "10000000-0000-4000-8000-000000000001";
 const ownerId = "10000000-0000-4000-8000-000000000002";
@@ -131,9 +132,7 @@ test("admin defaults to shared scope and preserves its implicit union after clea
       expect.objectContaining({ shared_only: true }),
     ),
   );
-  fireEvent.change(screen.getByLabelText("Lọc trạng thái"), {
-    target: { value: "FAILED" },
-  });
+  changeValue(screen.getByLabelText("Lọc trạng thái"), "FAILED");
   await screen.findByRole("button", { name: "Xóa tất cả bộ lọc" });
   await userEvent.click(
     screen.getByRole("button", { name: "Xóa tất cả bộ lọc" }),
@@ -200,18 +199,16 @@ test("advanced file and Vietnam date filters remain in the URL and page size cha
   await userEvent.click(
     await screen.findByRole("button", { name: /Bộ lọc nâng cao/ }),
   );
-  fireEvent.change(screen.getByLabelText("Loại tệp"), {
-    target: { value: "DOCX" },
-  });
-  fireEvent.change(screen.getByLabelText("Tải lên từ ngày (giờ Việt Nam)"), {
-    target: { value: "2026-10-01" },
-  });
-  fireEvent.change(screen.getByLabelText("Tải lên đến ngày (giờ Việt Nam)"), {
-    target: { value: "2026-10-27" },
-  });
-  fireEvent.change(screen.getByLabelText("Số tài liệu mỗi trang"), {
-    target: { value: "50" },
-  });
+  changeValue(screen.getByLabelText("Loại tệp"), "DOCX");
+  changeValue(
+    screen.getByLabelText("Tải lên từ ngày (giờ Việt Nam)"),
+    "2026-10-01",
+  );
+  changeValue(
+    screen.getByLabelText("Tải lên đến ngày (giờ Việt Nam)"),
+    "2026-10-27",
+  );
+  changeValue(screen.getByLabelText("Số tài liệu mỗi trang"), "50");
   await waitFor(() =>
     expect(documentApi.listPage).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -341,9 +338,9 @@ test("owner picker searches server pages by email and includes inactive identiti
   await userEvent.click(
     await screen.findByRole("button", { name: "Chọn người sở hữu" }),
   );
-  fireEvent.change(
+  changeValue(
     screen.getByLabelText("Tìm người sở hữu theo tên hoặc email"),
-    { target: { value: "an@example.test" } },
+    "an@example.test",
   );
   const pick = await screen.findByRole("button", {
     name: /Nguyễn An.*an@example.test.*Đã khóa/,
@@ -488,7 +485,7 @@ test("a pending filename draft is cancelled when browser Back restores a differe
     </MemoryRouter>,
   );
   const search = await screen.findByLabelText("Tìm tài liệu");
-  fireEvent.change(search, { target: { value: "stale-draft" } });
+  changeValue(search, "stale-draft");
   fireEvent.click(screen.getByRole("button", { name: "Quay lại URL" }));
   await waitFor(() =>
     expect(screen.getByTestId("location")).toHaveTextContent(
