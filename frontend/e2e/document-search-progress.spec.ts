@@ -214,6 +214,15 @@ async function fixture(page: Page) {
     if (path === "/conversations/search-source/messages") return json([]);
     if (path === "/usage/me") return json({});
     if (path === "/notebook/saved") return json({});
+    // Library header counts; not what this spec checks.
+    if (path === "/documents/status-counts")
+      return json({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      });
     unexpected.push(`Unknown GET ${path}`);
     return route.fulfill({
       headers,

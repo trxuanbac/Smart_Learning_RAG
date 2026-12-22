@@ -247,6 +247,20 @@ async function fixture(page: Page) {
       (owner) => path === `/documents/private-owners/${owner.id}`,
     );
     if (privateOwner && method === "GET") return json(summary(privateOwner));
+    if (path === "/documents/status-counts" && method === "GET") {
+      const shared = state.documents.filter(
+        (item) => item.visibility !== "PRIVATE",
+      );
+      const stage = (status: string) =>
+        shared.filter((item) => item.processing_status === status).length;
+      return json({
+        total: shared.length,
+        uploaded: stage("UPLOADED"),
+        processing: stage("PROCESSING"),
+        ready: stage("READY"),
+        failed: stage("FAILED"),
+      });
+    }
     if (path === "/documents" && method === "GET") {
       state.lists.push(new URLSearchParams(params));
       const q = (params.get("q") ?? "").toLocaleLowerCase("vi");

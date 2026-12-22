@@ -8,7 +8,9 @@
   .paper-tab,
   .dk-deck,
   .qa-object,
-  .ledger-row
+  .ledger-row,
+  .sm-card,
+  .adl-subject
 ) {
   --nb-cover: #e6c998;
   --nb-ink: #4a3412;
@@ -20,7 +22,10 @@
   .mj-book,
   .paper-tab,
   .dk-deck,
-  .qa-object
+  .qa-object,
+  .ledger-row,
+  .sm-card,
+  .adl-subject
 ) {
   --nb-cover: #b9d2df;
   --nb-ink: #1f3f52;
@@ -32,7 +37,10 @@
   .mj-book,
   .paper-tab,
   .dk-deck,
-  .qa-object
+  .qa-object,
+  .ledger-row,
+  .sm-card,
+  .adl-subject
 ) {
   --nb-cover: #c5d6ad;
   --nb-ink: #2f4419;
@@ -44,7 +52,10 @@
   .mj-book,
   .paper-tab,
   .dk-deck,
-  .qa-object
+  .qa-object,
+  .ledger-row,
+  .sm-card,
+  .adl-subject
 ) {
   --nb-cover: #eabfb2;
   --nb-ink: #5a2618;
@@ -56,7 +67,10 @@
   .mj-book,
   .paper-tab,
   .dk-deck,
-  .qa-object
+  .qa-object,
+  .ledger-row,
+  .sm-card,
+  .adl-subject
 ) {
   --nb-cover: #d1c5e2;
   --nb-ink: #3a2b57;
@@ -70,7 +84,9 @@
     .paper-tab,
     .dk-deck,
     .qa-object,
-    .ledger-row
+    .ledger-row,
+    .sm-card,
+    .adl-subject
   ) {
   --nb-cover: color-mix(in srgb, #e6c998 30%, #1c1a18);
   --nb-ink: #f1dfbf;
@@ -83,7 +99,10 @@
     .mj-book,
     .paper-tab,
     .dk-deck,
-    .qa-object
+    .qa-object,
+    .ledger-row,
+    .sm-card,
+    .adl-subject
   ) {
   --nb-cover: color-mix(in srgb, #b9d2df 26%, #1c1a18);
   --nb-ink: #cfe4ef;
@@ -96,7 +115,10 @@
     .mj-book,
     .paper-tab,
     .dk-deck,
-    .qa-object
+    .qa-object,
+    .ledger-row,
+    .sm-card,
+    .adl-subject
   ) {
   --nb-cover: color-mix(in srgb, #c5d6ad 26%, #1c1a18);
   --nb-ink: #dbe8c6;
@@ -109,7 +131,10 @@
     .mj-book,
     .paper-tab,
     .dk-deck,
-    .qa-object
+    .qa-object,
+    .ledger-row,
+    .sm-card,
+    .adl-subject
   ) {
   --nb-cover: color-mix(in srgb, #eabfb2 26%, #1c1a18);
   --nb-ink: #f4d3c9;
@@ -122,7 +147,10 @@
     .mj-book,
     .paper-tab,
     .dk-deck,
-    .qa-object
+    .qa-object,
+    .ledger-row,
+    .sm-card,
+    .adl-subject
   ) {
   --nb-cover: color-mix(in srgb, #d1c5e2 26%, #1c1a18);
   --nb-ink: #e2d9f0;

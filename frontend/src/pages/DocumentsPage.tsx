@@ -1,9 +1,11 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import "./collections.css";
 import "./student-documents.css";
 import "./covers.css";
 import "./document-papers.css";
 import "./ledger-3d.css";
+import "./subjects.css";
+import "./document-ledger.css";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
@@ -37,9 +39,14 @@ import { useDebouncedValue } from "../hooks/useCollectionPage";
 import { cn } from "../utils/cn";
 import { roleHome } from "../utils/roles";
 import { toneOf } from "../utils/coverTone";
+import { useDocumentTally } from "../hooks/useDocumentTally";
 import { formatBytes, formatDate, saveBlob } from "../utils/format";
 import { documentFormat } from "../utils/documentFormat";
-import type { Document, DocumentProcessingStatus } from "../types/domain";
+import type {
+  Document,
+  DocumentProcessingStatus,
+  Subject,
+} from "../types/domain";
 import { PageHeader } from "../components/PageHeader";
 import {
   DocumentStatus,
@@ -59,59 +66,74 @@ import { PaginationControls } from "../components/PaginationControls";
 import { AdminDocumentsPage } from "./AdminDocumentsPage";
 import { PaperSelect } from "../components/ui/PaperSelect";
 
-function DocumentFileSymbol({
-  format,
-  student,
-}: {
-  format: string;
-  student: boolean;
-}) {
+function DocumentFileSymbol({ format }: { format: string }) {
   return (
     <span className="file-symbol" data-format={format}>
-      {student ? (
-        <svg
-          width="42"
-          height="48"
-          viewBox="0 0 42 48"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path
-            d="M7 2h18l11 11v29a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
-            fill="currentColor"
-            fillOpacity=".07"
-          />
-          <path
-            d="M25 2v8a3 3 0 0 0 3 3h8M10 13h7M10 19h17"
-            strokeLinecap="round"
-          />
+      <svg
+        width="42"
+        height="48"
+        viewBox="0 0 42 48"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M7 2h18l11 11v29a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
+          fill="currentColor"
+          fillOpacity=".07"
+        />
+        <path
+          d="M25 2v8a3 3 0 0 0 3 3h8M10 13h7M10 19h17"
+          strokeLinecap="round"
+        />
 
-          <rect
-            x={format === "DOCX" ? 5 : 13}
-            y="24"
-            width={format === "DOCX" ? 36 : 28}
-            height="16"
-            rx="3"
-            fill="currentColor"
-            stroke="none"
-          />
-          <text
-            x={format === "DOCX" ? 23 : 27}
-            y="35.5"
-            textAnchor="middle"
-            fill="var(--surface)"
-            stroke="none"
-          >
-            {format}
-          </text>
-        </svg>
-      ) : (
-        format
-      )}
+        <rect
+          x={format === "DOCX" ? 5 : 13}
+          y="24"
+          width={format === "DOCX" ? 36 : 28}
+          height="16"
+          rx="3"
+          fill="currentColor"
+          stroke="none"
+        />
+        <text
+          x={format === "DOCX" ? 23 : 27}
+          y="35.5"
+          textAnchor="middle"
+          fill="var(--surface)"
+          stroke="none"
+        >
+          {format}
+        </text>
+      </svg>
     </span>
+  );
+}
+
+/** Lecturer rows: the subject as a chip in its major's colour, then scope. */
+function StaffDocumentScope({
+  document,
+  subject,
+}: {
+  document: Document;
+  subject?: Subject;
+}) {
+  return (
+    <div className="ldl-scope">
+      {subject ? (
+        <span className="adl-subject" data-tone={toneOf(subject.major_id)}>
+          <span className="adl-subject-code">{subject.code}</span>
+          <span className="adl-subject-name">{subject.name}</span>
+        </span>
+      ) : document.subject_id ? (
+        <span className="adl-subject-name">Môn học không còn khả dụng</span>
+      ) : null}
+      <span className="badge adl-scope" data-scope={document.visibility}>
+        {visibilityLabel[document.visibility]}
+      </span>
+    </div>
   );
 }
 
@@ -162,8 +184,13 @@ function ExistingDocumentsPage({
   const [fileType, setFileType] = useState<DocumentFilters["file_type"]>();
   const [mine, setMine] = useState(false);
   const [status, setStatus] = useState(() => params.get("status") ?? "");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
   const q = useDebouncedValue(search.trim());
+  // Quick open (⌘K) lands here with ?q=<file name>; follow later jumps too.
+  const linkedQuery = params.get("q");
+  useEffect(() => {
+    if (linkedQuery !== null) setSearch(linkedQuery);
+  }, [linkedQuery]);
   const [uploading, setUploading] = useState(false);
   const [uploadPending, setUploadPending] = useState(false);
   const [error, setError] = useState("");
@@ -199,6 +226,11 @@ function ExistingDocumentsPage({
     user.id,
   );
   const visible = documents.data;
+  // Lecturer header: their own uploads by stage, refreshed as rows change.
+  const stageKey = (visible ?? [])
+    .map((item) => `${item.id}:${item.processing_status}`)
+    .join();
+  const tally = useDocumentTally(stageKey, { enabled: !student, mine: true });
   const filtered = !!(q || status || subjectId || mine || fileType);
   function clearFilters() {
     setSearch("");
@@ -294,30 +326,86 @@ function ExistingDocumentsPage({
         student && "student-documents",
       )}
     >
-      <PageHeader
-        eyebrow="THƯ VIỆN"
-        title={personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
-        description={
-          personalOnly
-            ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
-            : student
-              ? "Tài liệu môn học được chia sẻ và những tài liệu riêng tư của bạn."
-              : "Tải PDF hoặc Word lên, theo dõi xử lý và quản lý tài liệu trong phạm vi quyền hạn."
-        }
-        action={
-          <Button
-            disabled={uploadPending}
-            aria-expanded={uploading}
-            onClick={() => {
-              setUploading((value) => !value);
-              setError("");
-            }}
-          >
-            <UploadIcon size={17} />
-            Tải tài liệu lên
-          </Button>
-        }
-      />
+      {student ? (
+        <PageHeader
+          eyebrow="THƯ VIỆN"
+          title={personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
+          description={
+            personalOnly
+              ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
+              : "Tài liệu môn học được chia sẻ và những tài liệu riêng tư của bạn."
+          }
+          action={
+            <Button
+              disabled={uploadPending}
+              aria-expanded={uploading}
+              onClick={() => {
+                setUploading((value) => !value);
+                setError("");
+              }}
+            >
+              <UploadIcon size={17} />
+              Tải tài liệu lên
+            </Button>
+          }
+        />
+      ) : (
+        <header className="subject-hero ldl-hero">
+          <div className="subject-hero-text">
+            <p className="eyebrow">THƯ VIỆN</p>
+            <h1>
+              <span className="subject-hl">
+                {personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
+              </span>
+            </h1>
+            <p className="subject-hero-lead">
+              {personalOnly
+                ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
+                : "Tải PDF hoặc Word lên, theo dõi xử lý và quản lý tài liệu trong phạm vi quyền hạn."}
+            </p>
+          </div>
+          <div className="adl-hero-side">
+            {tally && (
+              <dl
+                className="subject-tally"
+                aria-label="Tài liệu bạn đã tải lên theo trạng thái"
+              >
+                {lecturer && teaching.data && (
+                  <div>
+                    <dt>Môn phụ trách</dt>
+                    <dd>{teachingIds.length}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Bạn đã tải</dt>
+                  <dd>{tally.total}</dd>
+                </div>
+                <div
+                  data-hot={tally.uploaded + tally.processing > 0 || undefined}
+                >
+                  <dt>Đang xử lý</dt>
+                  <dd>{tally.uploaded + tally.processing}</dd>
+                </div>
+                <div data-hot={tally.failed > 0 || undefined}>
+                  <dt>Xử lý lỗi</dt>
+                  <dd>{tally.failed}</dd>
+                </div>
+              </dl>
+            )}
+            <Button
+              disabled={uploadPending}
+              aria-expanded={uploading}
+              onClick={() => {
+                setUploading((value) => !value);
+                setError("");
+              }}
+            >
+              <UploadIcon size={17} />
+              Tải tài liệu lên
+            </Button>
+          </div>
+        </header>
+      )}
       {error && (
         <div className="mb-4">
           <ErrorNotice message={error} />
@@ -557,13 +645,19 @@ function ExistingDocumentsPage({
                   return (
                     <tr
                       key={document.id}
+                      className={student ? undefined : "ldl-row ledger-row"}
+                      data-tone={
+                        !student && subject
+                          ? toneOf(subject.major_id)
+                          : undefined
+                      }
                       style={
                         student
                           ? ({ "--i": Math.min(index, 8) } as CSSProperties)
                           : undefined
                       }
                     >
-                      <td>
+                      <td className={student ? undefined : "ldl-file-cell"}>
                         {student && (
                           // A sheaf of paper: binder clip, folded corner and
                           // a tab in the subject's major colour. Decoration
@@ -586,10 +680,19 @@ function ExistingDocumentsPage({
                           </span>
                         )}
                         <div className="flex gap-3 items-center">
-                          <DocumentFileSymbol
-                            format={documentFormat(document.file_name)}
-                            student={student}
-                          />
+                          {student ? (
+                            <DocumentFileSymbol
+                              format={documentFormat(document.file_name)}
+                            />
+                          ) : (
+                            <span
+                              className="adl-file"
+                              data-format={documentFormat(document.file_name)}
+                              aria-hidden="true"
+                            >
+                              {documentFormat(document.file_name)}
+                            </span>
+                          )}
                           <div className="document-file-metadata">
                             <p
                               className="document-file-name"
@@ -609,7 +712,8 @@ function ExistingDocumentsPage({
                               {document.uploader_id === user.id
                                 ? " · Của bạn"
                                 : ""}
-                              {document.subject_id &&
+                              {student &&
+                                document.subject_id &&
                                 ` · ${subject?.code ?? "Môn học"}`}
                             </p>
                           </div>
@@ -622,12 +726,13 @@ function ExistingDocumentsPage({
                             subject={subject?.name}
                           />
                         ) : (
-                          <span className="badge">
-                            {visibilityLabel[document.visibility]}
-                          </span>
+                          <StaffDocumentScope
+                            document={document}
+                            subject={subject}
+                          />
                         )}
                       </td>
-                      <td>
+                      <td className={student ? undefined : "ldl-status-cell"}>
                         <DocumentStatus status={document.processing_status} />
                         {(!student ||
                           document.processing_status !== "READY" ||
@@ -636,11 +741,11 @@ function ExistingDocumentsPage({
                         )}
                       </td>
                       {!student && (
-                        <td className="muted whitespace-nowrap">
+                        <td className="muted whitespace-nowrap ldl-date-cell">
                           {formatDate(document.created_at)}
                         </td>
                       )}
-                      <td>
+                      <td className={student ? undefined : "ldl-actions-cell"}>
                         <div className="row-actions collection-row-actions justify-end">
                           {document.processing_status === "FAILED" &&
                             (document.uploader_id === user.id ||

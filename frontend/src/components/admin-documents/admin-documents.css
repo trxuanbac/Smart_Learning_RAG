@@ -153,11 +153,11 @@
   white-space: nowrap;
 }
 .admin-doc-table th:first-child {
-  width: 24%;
+  width: 30%;
   padding-left: 20px;
 }
 .admin-doc-table th:nth-child(2) {
-  width: 20%;
+  width: 18%;
 }
 .admin-doc-table th:nth-child(3) {
   width: 12%;
@@ -166,7 +166,7 @@
   width: 12%;
 }
 .admin-doc-table th:nth-child(5) {
-  width: 16%;
+  width: 12%;
 }
 .admin-doc-table th:nth-child(6) {
   width: 11%;
@@ -1025,5 +1025,120 @@
     > .pdf-document-viewer {
     margin-top: 0;
     margin-bottom: 0;
+  }
+}
+
+/* --- Hero and ledger rows (warm redesign) ------------------------------- */
+
+html:root:root body .admin-doc-table td.admin-doc-file-cell {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+html:root:root body .admin-doc-table .adl-file-text {
+  min-width: 0;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-link {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-link > .adl-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--peach);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+html:root:root body .admin-doc-table .admin-doc-file-name {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 639px) {
+  /* Filters: owner on its own line, then status + advanced + refresh. */
+  html:root:root
+    body
+    .admin-doc-toolbar
+    .collection-filters
+    > .admin-doc-owner-trigger {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  html:root:root body .admin-doc-toolbar .collection-filters > .paper-select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  html:root:root
+    body
+    .admin-doc-toolbar
+    .collection-filters
+    > .button[aria-expanded] {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  html:root:root
+    body
+    .admin-doc-toolbar
+    .collection-filters
+    > .button:not([aria-expanded]):not(.admin-doc-owner-trigger) {
+    flex: 0 0 auto;
+  }
+
+  /* A document card: file and owner on top, the facts as one wrapped row. */
+  html:root:root body .admin-doc-table .admin-doc-row {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 12px 10px;
+  }
+  html:root:root body .admin-doc-table .admin-doc-row > td {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+  }
+  html:root:root
+    body
+    .admin-doc-table
+    .admin-doc-row
+    > td:is(.admin-doc-file-cell, .admin-doc-owner-cell) {
+    flex: 1 1 100%;
+  }
+  html:root:root body .admin-doc-table .admin-doc-row > td.admin-doc-file-cell {
+    display: grid;
+    padding-right: 40px;
+  }
+  html:root:root
+    body
+    .admin-doc-table
+    .admin-doc-row
+    > td.admin-doc-owner-cell {
+    padding-bottom: 12px;
+  }
+  html:root:root body .admin-doc-table .admin-doc-row > td.admin-doc-date-cell {
+    flex: 1 1 100%;
+    font-size: 11px;
+  }
+  html:root:root
+    body
+    .admin-doc-table
+    .admin-doc-row
+    > td.admin-doc-actions-cell {
+    position: absolute;
+    top: 14px;
+    right: 8px;
+  }
+  html:root:root body .admin-doc-subject-cell::before {
+    content: none;
   }
 }

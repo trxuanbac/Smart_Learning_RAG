@@ -22,7 +22,6 @@ import {
   type SubjectInsights,
 } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
-import { PageHeader } from "../components/PageHeader";
 import { Button, buttonClass } from "../components/ui/Button";
 import {
   EmptyState,
@@ -40,6 +39,7 @@ import { StudySetExportMenu } from "../components/learning/StudySetExportMenu";
 import { dueLabel } from "../utils/studyTiming";
 import "../components/learning/learning.css";
 import "../components/learning/dashboard-3d.css";
+import "./subjects.css";
 
 const RANGES = [7, 30, 90] as const;
 const PIN_LIMIT = 8;
@@ -59,11 +59,40 @@ export function ClassesPage() {
 
   return (
     <div className="classes-page">
-      <PageHeader
-        eyebrow="GIẢNG DẠY"
-        title="Lớp của tôi"
-        description="Lớp đang hỏi gì, trích trang nào nhiều nhất, câu trả lời nào chưa ổn. Số liệu ẩn danh: không hiển thị ai đã hỏi."
-      />
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">GIẢNG DẠY</p>
+          <h1>
+            <span className="subject-hl">Lớp của tôi</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Lớp đang hỏi gì, trích trang nào nhiều nhất, câu trả lời nào chưa
+            ổn. Số liệu ẩn danh: không hiển thị ai đã hỏi.
+          </p>
+        </div>
+        {rows.length > 0 && (
+          <dl className="subject-tally">
+            <div>
+              <dt>Môn phụ trách</dt>
+              <dd>{rows.length}</dd>
+            </div>
+            <div>
+              <dt>Câu hỏi 7 ngày</dt>
+              <dd>
+                {rows.reduce((sum, row) => sum + row.question_count_7d, 0)}
+              </dd>
+            </div>
+            <div>
+              <dt>Bộ ôn tập</dt>
+              <dd>{rows.reduce((sum, row) => sum + row.study_set_count, 0)}</dd>
+            </div>
+            <div>
+              <dt>Tài liệu</dt>
+              <dd>{rows.reduce((sum, row) => sum + row.document_count, 0)}</dd>
+            </div>
+          </dl>
+        )}
+      </header>
       {teaching.error ? (
         <ErrorNotice message={teaching.error} retry={teaching.reload} />
       ) : teaching.loading ? (

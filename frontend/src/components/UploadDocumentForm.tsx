@@ -73,7 +73,10 @@ export function UploadDocumentForm({
   }
   return (
     <section className="panel upload-panel">
-      <div className="section-header">
+      <div className="section-header upload-head">
+        <span className="upload-head-icon" aria-hidden="true">
+          <UploadIcon size={22} />
+        </span>
         <div>
           <h2>Tải tài liệu lên</h2>
           <p className="muted text-xs mt-1">
@@ -101,9 +104,25 @@ export function UploadDocumentForm({
               if (dropped.length) queue.addFiles(dropped);
             }}
           >
-            <UploadIcon size={26} className="text-primary" live={dragging} />
-            <span>Kéo thả hoặc chọn tệp PDF, Word</span>
+            <span className="upload-drop-icon" aria-hidden="true">
+              <UploadIcon size={28} live={dragging} />
+            </span>
+            <span className="upload-drop-text">
+              <span className="upload-drop-title">
+                Kéo thả hoặc chọn tệp PDF, Word
+              </span>
+              <span className="upload-drop-formats" aria-hidden="true">
+                <span data-format="PDF">PDF</span>
+                <span data-format="DOC">DOC</span>
+                <span data-format="DOCX">DOCX</span>
+                <span>Tối đa 20 tệp/đợt</span>
+              </span>
+            </span>
+            <span className="upload-drop-pick" aria-hidden="true">
+              Chọn tệp
+            </span>
             <input
+              className="upload-drop-input"
               name="file"
               type="file"
               aria-label="Tệp PDF hoặc Word"
@@ -115,7 +134,10 @@ export function UploadDocumentForm({
                 event.currentTarget.value = "";
               }}
             />
-            <span id={formatsId} className="muted text-xs font-normal">
+            <span
+              id={formatsId}
+              className="muted text-xs font-normal upload-drop-note"
+            >
               PDF, DOC, DOCX · Tối đa 20 tệp mỗi đợt. Có thể chọn thêm trước khi
               tải. Word được giữ nguyên tệp gốc và đọc văn bản trực tiếp để hỏi
               đáp. Nguồn Word được đối chiếu theo số đoạn; PDF theo số trang.
@@ -202,7 +224,7 @@ export function UploadDocumentForm({
               </label>
             )}
           </div>
-          <p className="muted text-xs">
+          <p className="muted text-xs upload-scope-note">
             {visibility === "PRIVATE"
               ? "Chỉ bạn và quản trị viên có quyền truy cập tài liệu riêng tư."
               : "Người dùng đã đăng nhập có thể xem tài liệu được chia sẻ."}
@@ -213,7 +235,7 @@ export function UploadDocumentForm({
               có phạm vi khác.
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 upload-actions">
             {(waiting.length > 0 || items.length === 0) && (
               <Button type="submit" disabled={pending}>
                 {pending

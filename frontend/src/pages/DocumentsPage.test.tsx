@@ -15,6 +15,13 @@ vi.mock("../api/documentApi", () => {
   const list = vi.fn();
   return {
     documentApi: {
+      statusCounts: async () => ({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      }),
       list,
       listPage: vi.fn(async (filters = {}) => {
         const items = await list(filters);

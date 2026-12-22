@@ -1,25 +1,227 @@
-.batch-file-picker {
-  margin-bottom: 1rem;
-  padding: 1.25rem;
-  border: 1.5px dashed #d4d4d8;
-  border-radius: var(--radius-control);
-  background: #fafafa;
+/* Upload card: a raised notebook card with a dashed drop tray. The native
+   file input stays in the label for keyboard, screen readers and tests;
+   only its default button is painted over by the "Chọn tệp" pill. */
+html:root:root body .upload-panel {
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+html:root:root body .upload-panel .upload-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.upload-head-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+  background: var(--peach);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+
+html:root:root body .batch-file-picker {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 1.25rem;
+  padding: 22px 24px 18px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--ink) 11%, transparent) 1px,
+        transparent 1.5px
+      )
+      0 0 / 16px 16px,
+    var(--cream-soft);
+  box-shadow: none;
+  font-weight: 400;
+  cursor: pointer;
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease;
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.batch-file-picker:hover,
-.batch-file-picker[data-dragging="true"] {
-  border-color: var(--color-accent);
-  background: #eef8f4;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+
+html:root:root body .batch-file-picker:hover,
+html:root:root body .batch-file-picker[data-dragging="true"] {
+  border-color: var(--orange);
+  background-color: var(--cream-soft);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-2px, -2px);
 }
-.batch-file-picker input {
-  width: 100%;
-  min-height: 44px;
-  padding-block: 0.5rem;
+
+html:root:root body .batch-file-picker[data-dragging="true"] {
+  border-style: solid;
+  background-color: var(--peach);
 }
+
+html:root:root body .batch-file-picker:focus-within {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+html:root:root body fieldset:disabled .batch-file-picker {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+
+.upload-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--orange);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-5deg);
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1.2);
+}
+
+.batch-file-picker:hover .upload-drop-icon,
+.batch-file-picker[data-dragging="true"] .upload-drop-icon {
+  transform: rotate(0) translateY(-3px);
+}
+
+.upload-drop-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-drop-title {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.upload-drop-formats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.upload-drop-formats > span {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.upload-drop-formats > span[data-format] {
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: #d9553f;
+  color: #fff;
+  font: 700 10.5px/1.3 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.upload-drop-formats > span[data-format^="DOC"] {
+  background: #3f6fd9;
+}
+
+.upload-drop-formats > span:last-child {
+  margin-left: 4px;
+}
+
+.upload-drop-pick {
+  padding: 10px 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.batch-file-picker:hover .upload-drop-pick {
+  background: var(--yellow);
+  color: #1f1f1f;
+}
+
+/* Visually hidden but still the labelled, focusable file control. */
+html:root:root body .batch-file-picker input.upload-drop-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html:root:root body .batch-file-picker .upload-drop-note {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+html:root:root body .upload-panel .form-grid {
+  margin-bottom: 4px;
+}
+
+html:root:root body .upload-panel .upload-actions {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 639px) {
+  html:root:root body .batch-file-picker {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 18px 16px 14px;
+  }
+  .upload-drop-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .upload-drop-pick {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  html:root:root body .upload-panel .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html:root:root body .upload-panel .upload-actions > .button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root:root body .batch-file-picker,
+  .upload-drop-icon {
+    transition: none;
+  }
+}
+
 .upload-queue {
   padding: 0;
   margin: 0;

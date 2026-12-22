@@ -1,10 +1,18 @@
-import { useMemo, useState } from "react";
-import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import {
+  GraduationCap,
+  Lock,
+  Pencil,
+  Plus,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import type { Subject, SubjectMembership } from "../types/domain";
 import { useAsync } from "../hooks/useAsync";
-import { PageHeader } from "../components/PageHeader";
 import { SubjectForm } from "../components/CatalogForms";
 import { SubjectPolicyDialog } from "../components/SubjectPolicyDialog";
 import { Button } from "../components/ui/Button";
@@ -12,11 +20,12 @@ import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { toneOf } from "../utils/coverTone";
 import "./covers.css";
-import "./ledger-3d.css";
-import { PaperSelect } from "../components/ui/PaperSelect";
+import "./subjects.css";
+import "./subject-admin.css";
 
 export function SubjectManagementPage() {
   const [majorId, setMajorId] = useState("");
+  const [query, setQuery] = useState("");
   const majors = useAsync(() => majorApi.list());
   const subjects = useAsync(
     () => subjectApi.list(majorId || undefined),
@@ -41,13 +50,52 @@ export function SubjectManagementPage() {
     return map;
   }, [memberships.data]);
 
+  const majorName = (id: string) =>
+    majors.data?.find((major) => major.id === id)?.name ?? "—";
+  const all = subjects.data ?? [];
+  const needle = query.trim().toLocaleLowerCase("vi");
+  const shown = needle
+    ? all.filter((subject) =>
+        `${subject.code} ${subject.name}`
+          .toLocaleLowerCase("vi")
+          .includes(needle),
+      )
+    : all;
+  const staffed = all.filter(
+    (subject) => membershipBySubject.get(subject.id)?.lecturers.length,
+  ).length;
+  const controlled = all.filter(
+    (subject) => membershipBySubject.get(subject.id)?.restricted,
+  ).length;
+
   return (
-    <>
-      <PageHeader
-        eyebrow="QUẢN TRỊ DANH MỤC"
-        title="Môn học"
-        description="Quản lý danh mục môn học theo ngành, phân công giảng viên phụ trách và kiểm soát đăng ký lớp học phần."
-        action={
+    <div className="sm-page">
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">QUẢN TRỊ DANH MỤC</p>
+          <h1>
+            <span className="subject-hl">Môn học</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Quản lý danh mục môn học theo ngành, phân công giảng viên phụ trách
+            và kiểm soát đăng ký lớp học phần.
+          </p>
+        </div>
+        <div className="sm-hero-side">
+          <dl className="subject-tally">
+            <div>
+              <dt>Môn học</dt>
+              <dd>{subjects.data ? all.length : "–"}</dd>
+            </div>
+            <div data-hot={all.length > staffed || undefined}>
+              <dt>Có giảng viên</dt>
+              <dd>{subjects.data ? `${staffed}/${all.length}` : "–"}</dd>
+            </div>
+            <div>
+              <dt>Kiểm soát lớp</dt>
+              <dd>{subjects.data ? controlled : "–"}</dd>
+            </div>
+          </dl>
           <Button
             onClick={() => setEditing(null)}
             disabled={!majors.data?.length}
@@ -55,8 +103,8 @@ export function SubjectManagementPage() {
             <Plus size={16} />
             Thêm môn học
           </Button>
-        }
-      />
+        </div>
+      </header>
       {editing !== undefined && (
         <SubjectForm
           key={editing?.id ?? "new"}
@@ -70,126 +118,135 @@ export function SubjectManagementPage() {
           onCancel={() => setEditing(undefined)}
         />
       )}
-      <div className="toolbar">
-        <label className="filter-label">
-          Ngành học
-          <PaperSelect
-            value={majorId}
-            onChange={(event) => setMajorId(event.target.value)}
+      <div className="sm-filters">
+        <div className="subject-majors" role="group" aria-label="Ngành học">
+          <button
+            type="button"
+            className="subject-chip"
+            aria-pressed={!majorId}
+            onClick={() => setMajorId("")}
           >
-            <option value="">Tất cả ngành học</option>
-            {majors.data?.map((major) => (
-              <option key={major.id} value={major.id}>
-                {major.name}
-              </option>
-            ))}
-          </PaperSelect>
+            Tất cả ngành
+          </button>
+          {majors.data?.map((major) => (
+            <button
+              key={major.id}
+              type="button"
+              className="subject-chip"
+              data-tone={toneOf(major.id)}
+              aria-pressed={majorId === major.id}
+              onClick={() => setMajorId(major.id)}
+            >
+              <span className="subject-swatch" aria-hidden="true" />
+              {major.name}
+            </button>
+          ))}
+        </div>
+        <label className="sm-search">
+          <Search size={16} aria-hidden="true" />
+          <span className="sr-only">Tìm môn học</span>
+          <input
+            type="search"
+            value={query}
+            maxLength={100}
+            placeholder="Tìm mã hoặc tên môn"
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </label>
       </div>
       {majors.error && (
         <ErrorNotice message={majors.error} retry={majors.reload} />
       )}
-      <section className="panel">
-        {subjects.loading ? (
-          <Loading />
-        ) : subjects.error ? (
-          <ErrorNotice message={subjects.error} retry={subjects.reload} />
-        ) : subjects.data?.length ? (
-          <div className="table-scroll">
-            <table className="ledger-3d">
-              <thead>
-                <tr>
-                  <th>Mã môn</th>
-                  <th>Tên môn học</th>
-                  <th>Ngành học</th>
-                  <th>Lớp học phần & Giảng viên</th>
-                  <th className="text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {subjects.data.map((subject) => {
-                  const m = membershipBySubject.get(subject.id);
-                  return (
-                    <tr
-                      key={subject.id}
-                      className="ledger-row"
-                      data-tone={toneOf(subject.major_id)}
-                    >
-                      <td className="font-medium">{subject.code}</td>
-                      <td className="font-medium min-w-48">
-                        {subject.name}
-                        <p className="muted text-xs mt-1 max-w-80 break-words">
-                          {subject.description}
-                        </p>
-                      </td>
-                      <td className="muted">
-                        {majors.data?.find(
-                          (major) => major.id === subject.major_id,
-                        )?.name ?? "—"}
-                      </td>
-                      <td>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {m?.restricted ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                                <Lock size={11} />
-                                Kiểm soát lớp
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)]">
-                                Môn mở
-                              </span>
-                            )}
-                            <span className="muted text-xs">
-                              {m?.student_count ?? 0} SV
-                            </span>
-                          </div>
-                          <span className="muted text-xs">
-                            {m?.lecturers.length
-                              ? `GV: ${m.lecturers.map((l) => l.full_name).join(", ")}`
-                              : "Chưa phân công GV"}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="row-actions justify-end">
-                          <Button
-                            variant="outline"
-                            onClick={() => setPolicySubject(subject)}
-                          >
-                            <ShieldCheck size={14} />
-                            Phân quyền
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={() => setEditing(subject)}
-                          >
-                            <Pencil size={14} />
-                            Sửa
-                          </Button>
-                          <button
-                            className="icon-button danger"
-                            onClick={() => setDeleting(subject)}
-                            aria-label={`Xóa môn ${subject.name}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <EmptyState
-            art="documents"
-            title="Chưa có môn học"
-            description="Tạo ngành học rồi thêm các môn học thuộc ngành tương ứng."
-          />
-        )}
-      </section>
+      {subjects.loading ? (
+        <Loading />
+      ) : subjects.error ? (
+        <ErrorNotice message={subjects.error} retry={subjects.reload} />
+      ) : shown.length ? (
+        <ul className="sm-list" aria-label="Danh sách môn học">
+          {shown.map((subject, index) => {
+            const m = membershipBySubject.get(subject.id);
+            const lecturers = m?.lecturers ?? [];
+            return (
+              <li
+                key={subject.id}
+                className="sm-card"
+                data-tone={toneOf(subject.major_id)}
+                style={{ "--i": index } as CSSProperties}
+              >
+                <div className="sm-cover" aria-hidden="true">
+                  <span className="sm-code">{subject.code}</span>
+                </div>
+                <div className="sm-body">
+                  <p className="sm-major">{majorName(subject.major_id)}</p>
+                  <h2 className="sm-name">
+                    <span className="sr-only">{subject.code} · </span>
+                    {subject.name}
+                  </h2>
+                  {subject.description && (
+                    <p className="sm-desc">{subject.description}</p>
+                  )}
+                  <ul className="sm-meta" aria-label="Lớp học phần">
+                    <li data-kind={m?.restricted ? "lock" : "open"}>
+                      {m?.restricted ? (
+                        <>
+                          <Lock size={12} aria-hidden="true" />
+                          Kiểm soát lớp
+                        </>
+                      ) : (
+                        "Môn mở"
+                      )}
+                    </li>
+                    <li>
+                      <Users size={12} aria-hidden="true" />
+                      {m?.student_count ?? 0} sinh viên
+                    </li>
+                    <li data-kind={lecturers.length ? "staff" : "warn"}>
+                      <GraduationCap size={12} aria-hidden="true" />
+                      {lecturers.length
+                        ? `GV: ${lecturers.map((l) => l.full_name).join(", ")}`
+                        : "Chưa phân công GV"}
+                    </li>
+                  </ul>
+                </div>
+                <div className="sm-actions">
+                  <Button
+                    variant="outline"
+                    onClick={() => setPolicySubject(subject)}
+                  >
+                    <ShieldCheck size={14} />
+                    Phân quyền
+                  </Button>
+                  <Button variant="ghost" onClick={() => setEditing(subject)}>
+                    <Pencil size={14} />
+                    Sửa
+                  </Button>
+                  <button
+                    type="button"
+                    className="icon-button danger"
+                    onClick={() => setDeleting(subject)}
+                    aria-label={`Xóa môn ${subject.name}`}
+                    title="Xóa môn học"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : all.length ? (
+        <EmptyState
+          art="search"
+          title="Không có môn khớp"
+          description="Thử mã hoặc tên môn khác, hoặc chọn Tất cả ngành."
+        />
+      ) : (
+        <EmptyState
+          art="documents"
+          title="Chưa có môn học"
+          description="Tạo ngành học rồi thêm các môn học thuộc ngành tương ứng."
+        />
+      )}
 
       <SubjectPolicyDialog
         subject={policySubject}
@@ -219,6 +276,6 @@ export function SubjectManagementPage() {
           }
         }}
       />
-    </>
+    </div>
   );
 }

@@ -14,7 +14,8 @@ from app.api.rag_dependencies import (
     build_indexing_service,
 )
 from app.core.config import Settings
-from app.core.enums import DocumentVisibility, DocumentProcessingStatus
+from app.core.enums import DocumentProcessingStatus, DocumentVisibility, UserRole
+from app.core.exceptions import ForbiddenError
 from app.models.document import Document
 from app.models.user import User
 from app.services.audit_log import AuditLog
@@ -24,7 +25,8 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.repositories.subject_repository import SubjectRepository
 from app.schemas.document import (
-    DocumentResponse, DocumentContentResponse, DocumentUploadResponse, PrivateDocumentOwnerResponse,
+    DocumentResponse, DocumentContentResponse, DocumentStatusCountsResponse,
+    DocumentUploadResponse, PrivateDocumentOwnerResponse,
 )
 from app.services.document_service import DocumentService
 from app.services.document_processing import LazyVectorStore
@@ -141,6 +143,37 @@ def list_documents(
     )
     return service.metadata_responses(
         service.list(user, offset=offset, limit=limit, **filters), user,
+    )
+
+
+@router.get("/status-counts", response_model=DocumentStatusCountsResponse)
+def document_status_counts(
+    mine: bool = False,
+    user: User = Depends(get_current_user),
+    service: DocumentService = Depends(get_document_service),
+) -> DocumentStatusCountsResponse:
+    """Count by processing stage for the library header.
+
+    ``mine`` counts the caller's own uploads and is open to every role. Without
+    it the admin overview counts shared documents only; private libraries are
+    never summed there.
+    """
+    if mine:
+        scope: dict[str, object] = {"uploader_id": user.id}
+    else:
+        if user.role != UserRole.ADMIN:
+            raise ForbiddenError("Insufficient permissions")
+        scope = {"shared_only": True}
+    counts = {
+        status: service.count(user, processing_status=status, **scope)
+        for status in DocumentProcessingStatus
+    }
+    return DocumentStatusCountsResponse(
+        total=sum(counts.values()),
+        uploaded=counts[DocumentProcessingStatus.UPLOADED],
+        processing=counts[DocumentProcessingStatus.PROCESSING],
+        ready=counts[DocumentProcessingStatus.READY],
+        failed=counts[DocumentProcessingStatus.FAILED],
     )
 
 

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { authApi } from "../api/authApi";
 import { RecoveryLayout } from "../components/auth/RecoveryLayout";
+import { PadlockArt } from "../components/ui/DialogArt";
 import { Button } from "../components/ui/Button";
 import { ErrorNotice } from "../components/ui/Feedback";
 import { tokenStore } from "../utils/tokenStore";
@@ -63,6 +64,7 @@ export function ResetPasswordPage() {
     <RecoveryLayout
       title="Đặt lại mật khẩu"
       description="Tạo mật khẩu mới để tiếp tục không gian học tập."
+      art={<PadlockArt unlock />}
     >
       {complete ? (
         <p role="status" className="account-success">

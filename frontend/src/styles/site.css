@@ -162,6 +162,25 @@ html:root:root body .mascot {
   html:root:root body .mascot[data-pose="wave"] path:last-of-type {
     transform-box: fill-box;
   }
+
+  /* Same blink as the logo notebook. */
+  html:root:root body .mascot .mascot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mascot-blink 4.2s ease-in-out infinite;
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: none;
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
 }
 
 @keyframes mascot-breathe {

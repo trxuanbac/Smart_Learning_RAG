@@ -162,7 +162,7 @@ Giữ `GET /api/v1/documents` trả array + `X-Total-Count`, tham số `offset/l
 
 Metadata thêm `uploader: {id,full_name,email,role,is_active}` chỉ cho ADMIN, vai trò khác nhận null. Không trả đường dẫn kho hoặc làm lộ email người tải qua màn học tập.
 
-API chỉ ADMIN: `GET /api/v1/documents/private-owners?q=&offset=&limit=` trả array + `X-Total-Count` người có PRIVATE; `GET /api/v1/documents/private-owners/{uploader_id}` trả `{uploader_id,full_name,email,role,is_active,document_count,storage_bytes}`. COUNT/SUM tính mọi trạng thái PRIVATE đang lưu; dung lượng từ `file_size` gốc, không phụ thuộc bộ lọc tài liệu. Người còn tồn tại nhưng không có PRIVATE trả0; người không tồn tại404.
+`GET /api/v1/documents/status-counts` trả `{total,uploaded,processing,ready,failed}`: mặc định chỉ ADMIN, đếm tài liệu dùng chung (PUBLIC/SUBJECT), không đếm PRIVATE, dùng cho đầu trang Quản lý tài liệu; với `?mine=true` mọi vai trò đều gọi được và chỉ đếm tài liệu do chính người gọi tải lên (mọi phạm vi), dùng cho đầu trang Tài liệu của giảng viên. API chỉ ADMIN: `GET /api/v1/documents/private-owners?q=&offset=&limit=` trả array + `X-Total-Count` người có PRIVATE; `GET /api/v1/documents/private-owners/{uploader_id}` trả `{uploader_id,full_name,email,role,is_active,document_count,storage_bytes}`. COUNT/SUM tính mọi trạng thái PRIVATE đang lưu; dung lượng từ `file_size` gốc, không phụ thuộc bộ lọc tài liệu. Người còn tồn tại nhưng không có PRIVATE trả0; người không tồn tại404.
 
 `GET /api/v1/users` giữ array và quyền ADMIN, bổ sung `q` tìm tên/email và `X-Total-Count` sau lọc. Không thay response thành envelope `items/page`. Các thống kê/metadata trên không tạo embedding, mở Chroma hoặc gọi LLM. Xem thiết kế và cách dùng.
 

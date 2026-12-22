@@ -212,6 +212,15 @@ async function fixture(page: Page) {
     }
     if (item && path === `/documents/${item.id}` && method === "GET")
       return json(item);
+    // Library header counts; not what this spec checks.
+    if (path === "/documents/status-counts")
+      return json({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      });
     state.unexpected.push(`${method} ${path}`);
     return json({ detail: "Unhandled synthetic request" }, 501);
   });

@@ -1,11 +1,11 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, ListChecks, Lock, Search, UserPlus } from "lucide-react";
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import { conversationApi } from "../api/conversationApi";
-import { studySetApi } from "../api/learningApi";
+import { studySetApi, teachingApi } from "../api/learningApi";
 import type { SubjectMembership } from "../types/domain";
 import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../contexts/AuthContext";
@@ -78,6 +78,20 @@ export function SubjectsPage() {
     return counts;
   }, [studySets.data]);
 
+  // A lecturer "teaches" a subject when assigned to it or when sharing
+  // documents in it: the same rule as the overview's "Môn phụ trách".
+  const teaching = useAsync(
+    () =>
+      role === "LECTURER" && typeof teachingApi?.subjects === "function"
+        ? teachingApi.subjects().catch(() => [])
+        : Promise.resolve([]),
+    [role],
+  );
+  const teachingIds = useMemo(
+    () => new Set((teaching.data ?? []).map((item) => item.subject_id)),
+    [teaching.data],
+  );
+
   const membershipBySubject = useMemo(() => {
     const map = new Map<string, SubjectMembership>();
     for (const item of memberships.data ?? []) {
@@ -86,22 +100,25 @@ export function SubjectsPage() {
     return map;
   }, [memberships.data]);
 
-  const mySubjectCount = useMemo(() => {
-    if (!subjects.data) return 0;
-    return subjects.data.filter((subject) => {
-      const m = membershipBySubject.get(subject.id);
-      return role === "LECTURER" ? !!m?.is_assigned_lecturer : !!m?.enrolled;
-    }).length;
-  }, [subjects.data, membershipBySubject, role]);
+  const isMine = useCallback(
+    (subjectId: string) => {
+      const m = membershipBySubject.get(subjectId);
+      return role === "LECTURER"
+        ? !!m?.is_assigned_lecturer || teachingIds.has(subjectId)
+        : !!m?.enrolled;
+    },
+    [membershipBySubject, role, teachingIds],
+  );
+
+  const mySubjectCount = useMemo(
+    () => (subjects.data ?? []).filter((subject) => isMine(subject.id)).length,
+    [subjects.data, isMine],
+  );
 
   const displayedSubjects = useMemo(() => {
     const needle = filterText.trim().toLocaleLowerCase("vi");
     return (subjects.data ?? []).filter((subject) => {
-      if (viewFilter === "mine") {
-        const m = membershipBySubject.get(subject.id);
-        if (!(role === "LECTURER" ? m?.is_assigned_lecturer : m?.enrolled))
-          return false;
-      }
+      if (viewFilter === "mine" && !isMine(subject.id)) return false;
       return (
         !needle ||
         `${subject.code} ${subject.name}`
@@ -109,7 +126,7 @@ export function SubjectsPage() {
           .includes(needle)
       );
     });
-  }, [subjects.data, viewFilter, membershipBySubject, role, filterText]);
+  }, [subjects.data, viewFilter, isMine, filterText]);
 
   const waitingTotal = displayedSubjects.reduce(
     (sum, subject) => sum + (openSets.get(subject.id) ?? 0),

@@ -26,7 +26,21 @@ export interface DocumentUploadResult extends Document {
   /** An identical original already exists for this account and sharing scope. */
   reused?: boolean;
 }
+/** Shared (PUBLIC/SUBJECT) documents per processing stage; admin only. */
+export interface DocumentStatusCounts {
+  total: number;
+  uploaded: number;
+  processing: number;
+  ready: number;
+  failed: number;
+}
 export const documentApi = {
+  /** Admin: shared documents. `mine`: the caller's own uploads, any role. */
+  statusCounts: (signal?: AbortSignal, mine = false) =>
+    apiRequest<DocumentStatusCounts>(
+      mine ? "/documents/status-counts?mine=true" : "/documents/status-counts",
+      { signal },
+    ),
   list: (filters: DocumentFilters = {}) =>
     collection<Document>("/documents", documentQuery(filters)),
   listPage: (options: DocumentFilters & PageOptions = {}) =>

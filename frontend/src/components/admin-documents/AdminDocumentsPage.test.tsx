@@ -49,6 +49,7 @@ vi.mock("../../api/userApi", () => ({
 vi.mock("../../api/documentApi", () => ({
   documentApi: {
     listPage: vi.fn(),
+    statusCounts: vi.fn(),
     privateOwnersPage: vi.fn(),
     privateOwner: vi.fn(),
     get: vi.fn(),
@@ -76,6 +77,13 @@ function renderPage(search = "") {
   );
 }
 beforeEach(() => {
+  vi.mocked(documentApi.statusCounts).mockResolvedValue({
+    total: 3,
+    uploaded: 0,
+    processing: 1,
+    ready: 1,
+    failed: 1,
+  });
   vi.mocked(documentApi.listPage).mockResolvedValue({
     items: [],
     total: 0,
@@ -499,4 +507,21 @@ test("a pending filename draft is cancelled when browser Back restores a differe
     "stale-draft",
   );
   expect(screen.getByLabelText("Tìm tài liệu")).toHaveValue("");
+});
+
+test("the hero counts shared documents by stage, and never on the private tab", async () => {
+  renderPage();
+  const tally = await screen.findByLabelText(
+    "Tài liệu dùng chung theo trạng thái",
+  );
+  expect(tally).toHaveTextContent("Dùng chung3Sẵn sàng1Đang xử lý1Xử lý lỗi1");
+  expect(documentApi.statusCounts).toHaveBeenCalledTimes(1);
+});
+
+test("the private owner directory does not ask for status counts", async () => {
+  renderPage("?tab=private");
+  expect(
+    await screen.findByRole("button", { name: /Nguyễn An.*an@example.test/ }),
+  ).toBeVisible();
+  expect(documentApi.statusCounts).not.toHaveBeenCalled();
 });
