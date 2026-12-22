@@ -71,6 +71,7 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | PUT | `/api/v1/subjects/{subject_id}/policy` | Update Subject Policy |
 | POST | `/api/v1/documents` | Upload Document |
 | GET | `/api/v1/documents` | List Documents |
+| GET | `/api/v1/documents/status-counts` | Document Status Counts |
 | GET | `/api/v1/documents/private-owners` | List Private Document Owners |
 | GET | `/api/v1/documents/private-owners/{uploader_id}` | Get Private Document Owner |
 | GET | `/api/v1/documents/{document_id}` | Get Document |

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi } from "../api/authApi";
 import { ApiError } from "../api/http";
 import { RecoveryLayout } from "../components/auth/RecoveryLayout";
+import { PadlockArt } from "../components/ui/DialogArt";
 import { Button } from "../components/ui/Button";
 import { ErrorNotice, Loading } from "../components/ui/Feedback";
 
@@ -57,6 +58,7 @@ export function ForgotPasswordPage() {
     <RecoveryLayout
       title="Quên mật khẩu"
       description="Nhận liên kết đặt lại mật khẩu qua email đã đăng ký."
+      art={<PadlockArt />}
     >
       {configError ? (
         <ErrorNotice

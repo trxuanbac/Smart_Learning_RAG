@@ -10,7 +10,6 @@ import { useAsync } from "../hooks/useAsync";
 import { useDocumentProcessing } from "../hooks/useDocumentProcessing";
 import type { Document, PrivateDocumentOwner, User } from "../types/domain";
 import { saveBlob } from "../utils/format";
-import { PageHeader } from "../components/PageHeader";
 import { PaginationControls } from "../components/PaginationControls";
 import { UploadDocumentForm } from "../components/UploadDocumentForm";
 import { Button } from "../components/ui/Button";
@@ -29,7 +28,10 @@ import {
 import { AdminDocumentList } from "../components/admin-documents/AdminDocumentList";
 import { DocumentDetailDrawer } from "../components/admin-documents/DocumentDetailDrawer";
 import "./collections.css";
+import "./subjects.css";
 import "../components/admin-documents/admin-documents.css";
+import "./document-ledger.css";
+import { useDocumentTally } from "../hooks/useDocumentTally";
 import { PaperSelect } from "../components/ui/PaperSelect";
 
 function processing(document: Document) {
@@ -113,6 +115,12 @@ export function AdminDocumentsPage() {
       controller.abort();
     };
   }, [ownerKey, privateOwner, uploaderId, query.tab, summaryVersion]);
+  const stageKey = (documents.data ?? [])
+    .map((item) => item.processing_status)
+    .join();
+  const tally = useDocumentTally(`${summaryVersion}|${stageKey}`, {
+    enabled: query.tab === "shared",
+  });
   const currentOwner = ownerResult.key === ownerKey ? ownerResult : undefined;
   const owner = currentOwner?.owner;
 
@@ -313,11 +321,42 @@ export function AdminDocumentsPage() {
     owner.document_count === 0;
   return (
     <div className="collection-page admin-documents-page">
-      <PageHeader
-        eyebrow="THƯ VIỆN"
-        title="Quản lý tài liệu"
-        description="Kiểm tra người sở hữu, phạm vi chia sẻ và tiến độ xử lý tài liệu."
-        action={
+      <header className="subject-hero adl-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">THƯ VIỆN</p>
+          <h1>
+            <span className="subject-hl">Quản lý tài liệu</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Kiểm tra người sở hữu, phạm vi chia sẻ và tiến độ xử lý tài liệu.
+          </p>
+        </div>
+        <div className="adl-hero-side">
+          {tally && (
+            <dl
+              className="subject-tally"
+              aria-label="Tài liệu dùng chung theo trạng thái"
+            >
+              <div>
+                <dt>Dùng chung</dt>
+                <dd>{tally.total}</dd>
+              </div>
+              <div>
+                <dt>Sẵn sàng</dt>
+                <dd>{tally.ready}</dd>
+              </div>
+              <div
+                data-hot={tally.uploaded + tally.processing > 0 || undefined}
+              >
+                <dt>Đang xử lý</dt>
+                <dd>{tally.uploaded + tally.processing}</dd>
+              </div>
+              <div data-hot={tally.failed > 0 || undefined}>
+                <dt>Xử lý lỗi</dt>
+                <dd>{tally.failed}</dd>
+              </div>
+            </dl>
+          )}
           <Button
             disabled={uploadPending}
             onClick={() => {
@@ -328,8 +367,8 @@ export function AdminDocumentsPage() {
             <Plus size={16} aria-hidden="true" />
             Tải tài liệu lên
           </Button>
-        }
-      />
+        </div>
+      </header>
       {error && !selected && (
         <div className="mb-4">
           <ErrorNotice message={error} />

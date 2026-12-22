@@ -285,3 +285,47 @@ def test_maximum_calendar_day_retains_safe_exclusive_boundary(client, headers) -
     assert response.status_code == 200
     assert response.json() == []
     assert response.headers["X-Total-Count"] == "0"
+
+
+def test_status_counts_cover_shared_documents_only_and_require_admin(
+    client, headers, accounts, db, subject, no_rag_providers,
+) -> None:
+    add_document(db, accounts["lecturer"], name="ready.pdf")
+    add_document(
+        db, accounts["lecturer"], name="subject.pdf", visibility="SUBJECT",
+        status="PROCESSING", subject_id=UUID(subject["id"]),
+    )
+    add_document(db, accounts["lecturer"], name="queued.docx", status="UPLOADED")
+    add_document(db, accounts["student"], name="broken.pdf", status="FAILED")
+    add_document(db, accounts["student"], name="mine.pdf", visibility="PRIVATE", status="FAILED")
+
+    response = client.get("/api/v1/documents/status-counts", headers=headers["admin"])
+    assert response.status_code == 200
+    assert response.json() == {
+        "total": 4, "uploaded": 1, "processing": 1, "ready": 1, "failed": 1,
+    }
+    for role in ("lecturer", "student"):
+        denied = client.get("/api/v1/documents/status-counts", headers=headers[role])
+        assert denied.status_code == 403
+
+
+def test_status_counts_mine_cover_only_the_callers_uploads(
+    client, headers, accounts, db, subject, no_rag_providers,
+) -> None:
+    add_document(db, accounts["lecturer"], name="ready.pdf")
+    add_document(
+        db, accounts["lecturer"], name="subject.pdf", visibility="SUBJECT",
+        status="PROCESSING", subject_id=UUID(subject["id"]),
+    )
+    add_document(db, accounts["lecturer"], name="notes.pdf", visibility="PRIVATE", status="FAILED")
+    add_document(db, accounts["student"], name="other.pdf", status="UPLOADED")
+
+    lecturer = client.get("/api/v1/documents/status-counts?mine=true", headers=headers["lecturer"])
+    assert lecturer.status_code == 200
+    assert lecturer.json() == {
+        "total": 3, "uploaded": 0, "processing": 1, "ready": 1, "failed": 1,
+    }
+    student = client.get("/api/v1/documents/status-counts?mine=true", headers=headers["student"])
+    assert student.json() == {
+        "total": 1, "uploaded": 1, "processing": 0, "ready": 0, "failed": 0,
+    }

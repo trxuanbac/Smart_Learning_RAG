@@ -25,6 +25,7 @@ import { LogoutPopover } from "../components/auth/LogoutPopover";
 import { AnswerLanguageSwitcher } from "../components/AnswerLanguageSwitcher";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { ShortcutsDialog } from "../components/ShortcutsDialog";
+import { QuickOpen } from "../components/QuickOpen";
 import { Toaster } from "../components/ui/Toaster";
 import { Button } from "../components/ui/Button";
 import { AnswerLanguageProvider } from "../contexts/AnswerLanguageContext";
@@ -236,6 +237,16 @@ export function WorkspaceLayout() {
               </span>
             </nav>
             <div className="workspace-topbar-actions">
+              <QuickOpen
+                base={base}
+                pages={[
+                  ...items.map((item) => ({
+                    label: item.label,
+                    to: `${base}${item.path}`,
+                  })),
+                  { label: "Cài đặt tài khoản", to: `${base}/account` },
+                ]}
+              />
               <ShortcutsDialog />
               <AnswerLanguageSwitcher />
               <ThemeToggle />

@@ -219,7 +219,7 @@ html:root:root body .auth-card3d .auth-mode-link:active {
 html:root:root
   body
   .auth-card3d
-  .auth-input-wrap
+  :is(.auth-input-wrap, label)
   > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
     [type="range"]
   ) {
@@ -237,7 +237,7 @@ html:root:root
 html:root:root
   body
   .auth-card3d
-  .auth-input-wrap
+  :is(.auth-input-wrap, label)
   > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
     [type="range"]
   ):hover {
@@ -247,7 +247,7 @@ html:root:root
 html:root:root
   body
   .auth-card3d
-  .auth-input-wrap
+  :is(.auth-input-wrap, label)
   > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
     [type="range"]
   ):focus {
@@ -329,6 +329,89 @@ html:root:root body .auth-card3d .button-primary[type="submit"]:disabled {
   box-shadow: none;
 }
 
+/* Recovery pages (forgot / reset / verify) reuse the card. */
+html:root:root body .recovery-shell {
+  max-width: 460px;
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+}
+
+html:root:root body .recovery-page {
+  padding-top: clamp(40px, 8vh, 84px);
+}
+
+html:root:root body .recovery-panel.auth-card3d {
+  gap: 20px;
+  padding: 34px 30px 28px;
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+html:root:root body .recovery-art {
+  display: grid;
+  place-items: center;
+  margin: 2px 0 -6px;
+}
+
+html:root:root body .recovery-panel h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+html:root:root body .recovery-panel header p {
+  text-align: center;
+}
+
+html:root:root body .recovery-panel :is(label, .field-label) {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+html:root:root body .recovery-panel fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html:root:root body .recovery-panel .button-primary {
+  width: 100%;
+}
+
+html:root:root body .recovery-panel .account-note {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--orange);
+  border-radius: 12px;
+  background: var(--cream-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+html:root:root body .recovery-panel .recovery-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: center;
+  font-weight: 600;
+}
+
+html:root:root body .recovery-panel .recovery-back svg {
+  transition: transform 180ms ease;
+}
+
+html:root:root body .recovery-panel .recovery-back:hover svg {
+  transform: translateX(-3px);
+}
+
 /* Dark mode: the stack keeps its colours but darker, the soft shadow deepens. */
 html:root:root[data-theme="dark"] body .auth-stage .auth-card3d {
   box-shadow:
@@ -392,4 +475,11 @@ html:root:root[data-theme="dark"] body .auth-card3d .auth-mode-link.active {
   html:root:root body .auth-card3d .button-primary[type="submit"] {
     transition: none;
   }
+}
+
+html:root:root body .recovery-panel .account-form > .text-link,
+html:root:root body .recovery-panel > .text-link:not(.recovery-back) {
+  justify-self: center;
+  font-size: 14px;
+  font-weight: 600;
 }

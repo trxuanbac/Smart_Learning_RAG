@@ -99,6 +99,15 @@ async function fixture(page: Page): Promise<State> {
       state.reads.push(path);
       return route.fulfill({ headers, contentType: mime, body: original });
     }
+    // Library header counts; not what this spec checks.
+    if (path === "/documents/status-counts")
+      return json({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      });
     state.unexpected.push(`Unhandled: ${path}`);
     return json({ detail: "Unknown synthetic API" }, 501);
   });

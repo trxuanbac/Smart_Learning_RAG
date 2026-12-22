@@ -98,6 +98,27 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
   "Thẻ nhớ": "Flashcards",
   "Hỏi theo môn học": "Ask by course",
   "Phím tắt bàn phím": "Keyboard shortcuts",
+  // ⌘K quick open and the redesigned admin pages
+  "Tìm nhanh": "Quick open",
+  "Tìm trang, môn học hoặc tài liệu": "Find a page, subject or document",
+  "Tìm trang, môn học hoặc tài liệu…": "Find a page, subject or document…",
+  Trang: "Pages",
+  "Không có kết quả khớp.": "No matches.",
+  "Đang tìm tài liệu…": "Searching documents…",
+  "Gõ tên để tìm cả tài liệu": "Type a name to search documents too",
+  chọn: "select",
+  mở: "open",
+  "Cài đặt tài khoản": "Account settings",
+  "Có giảng viên": "Staffed",
+  "Xử lý lỗi": "Failed",
+  "Tài liệu dùng chung theo trạng thái": "Shared documents by status",
+  "Tài liệu bạn đã tải lên theo trạng thái": "Your uploads by status",
+  "Bạn đã tải": "Your uploads",
+  "Chọn tệp": "Choose files",
+  "Tối đa 20 tệp/đợt": "Up to 20 files per batch",
+  "Không có môn khớp": "No matching subjects",
+  "Thử mã hoặc tên môn khác, hoặc chọn Tất cả ngành.":
+    "Try another code or name, or pick All majors.",
   "Tài liệu đã sẵn sàng hỏi đáp": "Document is ready for questions",
   "Xử lý tài liệu thất bại": "Document processing failed",
   "Đóng thông báo": "Dismiss notification",
@@ -1594,6 +1615,8 @@ const VI_TO_EN_PATTERNS: Array<
 > = [
   // Specific patterns first so generic Xóa/Tải/Cập nhật rules don't half-translate.
   [/^(\d+) bộ ôn tập chưa làm$/u, "$1 study sets to do"],
+  [/^(\d+) tài liệu khớp$/u, "$1 matching documents"],
+  [/^GV: (.+)$/u, "Lecturer: $1"],
   // Student notebook home
   [/^Chào (.+),$/u, "Hi $1,"],
   [/^(\d+) việc$/u, "$1 things"],

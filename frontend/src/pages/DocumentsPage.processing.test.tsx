@@ -16,6 +16,7 @@ vi.mock("../api/documentApi", () => {
   const list = vi.fn();
   return {
     documentApi: {
+      statusCounts: vi.fn(),
       list,
       listPage: vi.fn(),
       get: vi.fn(),
@@ -85,6 +86,13 @@ beforeEach(() => {
     };
   });
   vi.mocked(documentApi.get).mockResolvedValue(document());
+  vi.mocked(documentApi.statusCounts).mockResolvedValue({
+    total: 0,
+    uploaded: 0,
+    processing: 0,
+    ready: 0,
+    failed: 0,
+  });
   Object.defineProperty(window.document, "visibilityState", {
     configurable: true,
     value: "visible",
@@ -325,6 +333,30 @@ test.each([
     ).toBe(allowed);
   },
 );
+
+test("a lecturer's header counts their own uploads by stage", async () => {
+  auth.role = "LECTURER";
+  vi.mocked(documentApi.statusCounts).mockResolvedValue({
+    total: 5,
+    uploaded: 1,
+    processing: 1,
+    ready: 2,
+    failed: 1,
+  });
+  const view = await openPage();
+  const tally = view.container.querySelector("dl.subject-tally");
+  expect(tally).toHaveAccessibleName("Tài liệu bạn đã tải lên theo trạng thái");
+  expect(tally).toHaveTextContent("Bạn đã tải5Đang xử lý2Xử lý lỗi1");
+  expect(documentApi.statusCounts).toHaveBeenCalledWith(
+    expect.any(AbortSignal),
+    true,
+  );
+});
+
+test("students never ask for the upload tally", async () => {
+  await openPage();
+  expect(documentApi.statusCounts).not.toHaveBeenCalled();
+});
 
 test("polling waits for the in-flight batch and stops on hidden tab and unmount", async () => {
   const response = deferred<Document>();

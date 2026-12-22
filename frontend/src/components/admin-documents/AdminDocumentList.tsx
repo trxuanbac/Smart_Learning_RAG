@@ -7,7 +7,15 @@ import {
   DocumentActionsMenu,
   type AdminDocumentActions,
 } from "./DocumentActionsMenu";
+import { toneOf } from "../../utils/coverTone";
 import "../../pages/ledger-3d.css";
+import "../../pages/covers.css";
+import "../../pages/document-ledger.css";
+
+function initial(name?: string | null) {
+  const word = name?.trim().split(/\s+/).pop() ?? "";
+  return word ? word[0].toUpperCase() : "?";
+}
 
 export function AdminDocumentList({
   documents,
@@ -20,9 +28,7 @@ export function AdminDocumentList({
   actions: AdminDocumentActions;
   onOwner: (id: string) => void;
 }) {
-  const subjectNames = new Map(
-    subjects.map((subject) => [subject.id, subject.name]),
-  );
+  const subjectById = new Map(subjects.map((subject) => [subject.id, subject]));
 
   return (
     <div className="admin-doc-table-wrap">
@@ -45,21 +51,38 @@ export function AdminDocumentList({
         </thead>
         <tbody>
           {documents.map((document) => (
-            <tr key={document.id} className="admin-doc-row">
+            <tr
+              key={document.id}
+              className="admin-doc-row ledger-row"
+              data-tone={
+                document.subject_id && subjectById.has(document.subject_id)
+                  ? toneOf(subjectById.get(document.subject_id)!.major_id)
+                  : undefined
+              }
+            >
               <td className="admin-doc-file-cell" data-label="Tài liệu">
-                <button
-                  type="button"
-                  className="admin-doc-file-name"
-                  onClick={(event) =>
-                    actions.onDetails(document, event.currentTarget)
-                  }
+                <span
+                  className="adl-file"
+                  data-format={documentFormat(document.file_name)}
+                  aria-hidden="true"
                 >
-                  {document.file_name}
-                </button>
-                <div className="admin-doc-file-meta">
-                  <span>{documentFormat(document.file_name)}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{formatBytes(document.file_size)}</span>
+                  {documentFormat(document.file_name)}
+                </span>
+                <div className="adl-file-text">
+                  <button
+                    type="button"
+                    className="admin-doc-file-name"
+                    onClick={(event) =>
+                      actions.onDetails(document, event.currentTarget)
+                    }
+                  >
+                    {document.file_name}
+                  </button>
+                  <div className="admin-doc-file-meta">
+                    <span>{documentFormat(document.file_name)}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{formatBytes(document.file_size)}</span>
+                  </div>
                 </div>
               </td>
               <td className="admin-doc-owner-cell" data-label="Người tải lên">
@@ -68,6 +91,9 @@ export function AdminDocumentList({
                   className="admin-doc-owner-link"
                   onClick={() => onOwner(document.uploader_id)}
                 >
+                  <span className="adl-avatar" aria-hidden="true">
+                    {initial(document.uploader?.full_name)}
+                  </span>
                   <span className="admin-doc-owner-name">
                     {document.uploader?.full_name ??
                       "Chưa có thông tin người tải"}
@@ -83,13 +109,26 @@ export function AdminDocumentList({
                 )}
               </td>
               <td className="admin-doc-subject-cell" data-label="Môn học">
-                {document.subject_id
-                  ? (subjectNames.get(document.subject_id) ??
-                    "Môn học không còn khả dụng")
-                  : "—"}
+                {(() => {
+                  if (!document.subject_id) return "—";
+                  const subject = subjectById.get(document.subject_id);
+                  if (!subject) return "Môn học không còn khả dụng";
+                  return (
+                    <span
+                      className="adl-subject"
+                      data-tone={toneOf(subject.major_id)}
+                    >
+                      <span className="adl-subject-code">{subject.code}</span>
+                      <span className="adl-subject-name">{subject.name}</span>
+                    </span>
+                  );
+                })()}
               </td>
               <td className="admin-doc-visibility-cell" data-label="Phạm vi">
-                <span className="badge badge-neutral">
+                <span
+                  className="badge badge-neutral adl-scope"
+                  data-scope={document.visibility}
+                >
                   {visibilityLabel[document.visibility]}
                 </span>
               </td>

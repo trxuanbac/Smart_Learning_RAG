@@ -1,0 +1,212 @@
+/* Document ledgers (admin "Quản lý tài liệu" and the lecturer library):
+   the hero's side column, a paper file tile, the subject chip in its
+   major's colour, an initial avatar and scope colours. Lecturer rows reuse
+   ledger-3d.css; only their columns and phone card are set here. */
+
+.adl-hero-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+/* A sheet of paper with a folded corner and a format band. */
+.adl-file {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  place-items: end center;
+  width: 38px;
+  height: 46px;
+  padding-bottom: 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px 12px 6px 6px;
+  background:
+    linear-gradient(
+      225deg,
+      var(--cream-soft) 0 9px,
+      var(--ink) 9px 10.5px,
+      transparent 10.5px
+    ),
+    var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+  font: 700 9px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.adl-file::after {
+  content: "";
+  position: absolute;
+  inset: auto 5px 5px;
+  z-index: -1;
+  height: 13px;
+  border-radius: 3px;
+  background: #d9553f;
+}
+
+.adl-file[data-format^="DOC"]::after {
+  background: #3f6fd9;
+}
+
+.adl-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--peach);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.adl-subject {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.adl-subject-code {
+  padding: 2px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--nb-cover);
+  color: var(--nb-ink);
+  font: 700 11px/1.3 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.adl-subject-name {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+html:root:root body .adl-scope[data-scope="PRIVATE"] {
+  border-color: var(--orange);
+  background: var(--peach);
+}
+
+html:root:root body .adl-scope[data-scope="PUBLIC"] {
+  border-color: var(--learn-good, #2f8a57);
+  background: var(--learn-good-soft, #e3f3e8);
+}
+
+/* --- Lecturer library ---------------------------------------------------- */
+.ldl-scope {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+html:root:root body .document-library-table.ledger-3d .document-file-name {
+  max-width: none;
+  font-size: 14px;
+}
+
+@media (min-width: 640px) {
+  html:root:root body .document-library-table.ledger-3d th:nth-child(1) {
+    width: 38%;
+  }
+  html:root:root body .document-library-table.ledger-3d th:nth-child(2) {
+    width: 21%;
+  }
+  html:root:root body .document-library-table.ledger-3d th:nth-child(3) {
+    width: 15%;
+  }
+  html:root:root body .document-library-table.ledger-3d th:nth-child(4) {
+    width: 12%;
+  }
+}
+
+@media (max-width: 639px) {
+  /* A compact card: file on top, then subject, scope and status on one
+     wrapped line; actions sit on the card's last row. */
+  html:root:root body .document-library-table.ledger-3d > tbody > tr.ldl-row {
+    position: relative;
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 10px 8px;
+    margin: 0 0 14px;
+    padding: 14px 14px 12px 20px;
+    border: 1.5px solid var(--ink);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow:
+      inset 6px 0 0 var(--spine, transparent),
+      3px 3px 0 var(--ink);
+  }
+  html:root:root
+    body
+    .document-library-table.ledger-3d
+    > tbody
+    > tr.ldl-row
+    > td {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  html:root:root body .document-library-table.ledger-3d .ldl-file-cell {
+    flex: 1 1 100%;
+  }
+  html:root:root body .document-library-table.ledger-3d .ldl-scope {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  html:root:root body .document-library-table.ledger-3d .adl-subject {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  html:root:root body .document-library-table.ledger-3d .adl-subject-name {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html:root:root body .document-library-table.ledger-3d .ldl-date-cell {
+    flex: 1 1 100%;
+    font-size: 11px;
+  }
+  html:root:root body .document-library-table.ledger-3d .ldl-actions-cell {
+    flex: 1 1 100%;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  html:root:root
+    body
+    .document-library-table.ledger-3d
+    .ldl-actions-cell
+    .collection-row-actions {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  html:root:root
+    body
+    .document-library-table.ledger-3d
+    .ldl-actions-cell
+    .document-ask {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 639px) {
+  html:root:root body .adl-hero-side {
+    flex: 1 1 100%;
+  }
+  html:root:root body .adl-hero-side > :is(.subject-tally, .button) {
+    flex: 1 1 100%;
+  }
+}

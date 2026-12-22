@@ -17,12 +17,12 @@ import { PaginationControls } from "../components/PaginationControls";
 import type { User, UserRole } from "../types/domain";
 import { roleLabel } from "../utils/roles";
 import { formatDate } from "../utils/format";
-import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { NoteArt, PadlockArt } from "../components/ui/DialogArt";
 import { Loading, ErrorNotice, EmptyState } from "../components/ui/Feedback";
 import "./ledger-3d.css";
+import "./subjects.css";
 import { PaperSelect } from "../components/ui/PaperSelect";
 interface Change {
   user: User;
@@ -56,11 +56,24 @@ export function UsersPage() {
   }
   return (
     <>
-      <PageHeader
-        eyebrow="QUẢN TRỊ TRUY CẬP"
-        title="Người dùng"
-        description="Quản lý vai trò và trạng thái tài khoản. Tài khoản đăng ký công khai luôn là sinh viên."
-      />
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">QUẢN TRỊ TRUY CẬP</p>
+          <h1>
+            <span className="subject-hl">Người dùng</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Quản lý vai trò và trạng thái tài khoản. Tài khoản đăng ký công khai
+            luôn là sinh viên.
+          </p>
+        </div>
+        <dl className="subject-tally">
+          <div>
+            <dt>{q || roleFilter || status ? "Khớp bộ lọc" : "Tài khoản"}</dt>
+            <dd>{users.data?.total ?? "–"}</dd>
+          </div>
+        </dl>
+      </header>
       <div className="toolbar users-toolbar">
         <div className="segmented" role="group" aria-label="Lọc theo vai trò">
           {(

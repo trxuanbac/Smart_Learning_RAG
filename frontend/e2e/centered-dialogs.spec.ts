@@ -149,6 +149,15 @@ async function fixture(page: Page, role: User["role"] = "ADMIN") {
     if (path === "/auth/recovery/config" && method === "GET")
       return json({ enabled: false });
     if (path === "/notebook/saved" && method === "GET") return json({});
+    // Library header counts; not what this spec checks.
+    if (path === "/documents/status-counts")
+      return json({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      });
     state.unexpected.push(`${method} ${path}`);
     return json({ detail: "Unhandled synthetic request" }, 501);
   });
@@ -682,6 +691,10 @@ test("Google password-link confirmation stays centered with an error and cancels
         },
       });
     }
+    if (path === "/documents/status-counts")
+      return route.fulfill({
+        json: { total: 0, uploaded: 0, processing: 0, ready: 0, failed: 0 },
+      });
     unexpected.push(`${request.method()} ${path}`);
     return route.fulfill({
       status: 501,

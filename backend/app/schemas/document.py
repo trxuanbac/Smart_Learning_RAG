@@ -19,6 +19,16 @@ class DocumentUploader(BaseModel):
     is_active: bool
 
 
+class DocumentStatusCountsResponse(BaseModel):
+    """Shared (PUBLIC/SUBJECT) documents per processing stage, for the admin library."""
+
+    total: int
+    uploaded: int
+    processing: int
+    ready: int
+    failed: int
+
+
 class PrivateDocumentOwnerResponse(BaseModel):
     """All persisted PRIVATE originals belonging to one current account."""
 

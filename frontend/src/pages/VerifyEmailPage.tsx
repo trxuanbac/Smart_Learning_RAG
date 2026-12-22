@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { authApi } from "../api/authApi";
 import { RecoveryLayout } from "../components/auth/RecoveryLayout";
+import { NoteArt } from "../components/ui/DialogArt";
 import { Button } from "../components/ui/Button";
 import { ErrorNotice } from "../components/ui/Feedback";
 
@@ -69,6 +69,7 @@ export function VerifyEmailPage() {
     <RecoveryLayout
       title="Xác minh email"
       description="Xác nhận địa chỉ email liên kết với tài khoản của bạn."
+      art={<NoteArt mark="@" />}
     >
       {complete ? (
         <p role="status" className="account-success">
@@ -112,9 +113,6 @@ export function VerifyEmailPage() {
           </form>
         </>
       )}
-      <Link className="text-link" to="/login">
-        Quay lại đăng nhập
-      </Link>
     </RecoveryLayout>
   );
 }

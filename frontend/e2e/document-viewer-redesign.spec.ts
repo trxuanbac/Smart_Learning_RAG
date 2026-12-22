@@ -187,6 +187,15 @@ async function fixture(page: Page, approximate = false) {
           ],
         });
     }
+    // Library header counts; not what this spec checks.
+    if (path === "/documents/status-counts")
+      return json({
+        total: 0,
+        uploaded: 0,
+        processing: 0,
+        ready: 0,
+        failed: 0,
+      });
     state.unexpected.push(`${request.method()} ${path}`);
     return json({ detail: "Unknown synthetic API" }, 501);
   });
