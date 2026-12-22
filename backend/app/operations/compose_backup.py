@@ -1,6 +1,6 @@
 """Offline backups of an existing production Compose deployment.
 
-The host entrypoint uses only Python's standard library and Docker. The archive
+The host uses Python, Docker and (for encrypted publishing) the age CLI. The archive
 helper runs inside the existing backend image, without its service environment
 or network, and reuses the recovery archive format and validation.
 """
@@ -8,11 +8,12 @@ or network, and reuses the recovery archive format and validation.
 import argparse
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -189,7 +190,7 @@ def _snapshot(configuration: BackupConfiguration, docker: DockerCommandRunner) -
                 raise ComposeBackupError(
                     "Container project labels do not match the selected deployment"
                 )
-            if service not in {"postgres", *_WRITERS} or service in services:
+            if service not in {"postgres", "office", *_WRITERS} or service in services:
                 raise ComposeBackupError(
                     "Unknown or replicated Compose services require an explicit backup design"
                 )
@@ -507,6 +508,52 @@ def build_archive(
             os.link(staged, output)
 
 
+def encrypted_backup(
+    configuration: BackupConfiguration, recipient_file: Path, *,
+    stop_services: bool = False, services_stopped: bool = False,
+) -> dict[str, Any]:
+    """Stage a validated private snapshot, then publish only ciphertext."""
+    _check_files(configuration)
+    target = _real_path(configuration.output)
+    if target.suffix != ".age":
+        raise ComposeBackupError("Encrypted backup output must end in .age")
+    key = _real_path(recipient_file)
+    if (not key.is_file() or key.stat().st_size > 4096 or key.stat().st_uid != os.geteuid()
+            or key.stat().st_mode & 0o022):
+        raise ComposeBackupError("Use an owner-controlled age public recipient file")
+    recipient = key.read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"age1(?:[a-z0-9]{58}|pq1[a-z0-9]{1000,4000})", recipient):
+        raise ComposeBackupError("Expected one public age recipient")
+    executable = shutil.which("age")
+    if not executable:
+        raise ComposeBackupError("Install age on the deployment host before backup")
+    cmd = [executable, "-r", recipient]
+    # Check the binary and recipient before any downtime, without private data.
+    if subprocess.run(cmd, input=b"", capture_output=True, timeout=10).returncode:
+        raise ComposeBackupError("age refused the configured recipient")
+    if not (stop_services or services_stopped):
+        return backup_compose(configuration)
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".private-") as temp:
+        plain = Path(temp) / "snapshot.tar.gz"
+        snapshot = backup_compose(
+            replace(configuration, output=plain), stop_services=stop_services,
+            services_stopped=services_stopped,
+        )
+        sealed = Path(temp) / "snapshot.age"
+        with plain.open("rb") as source, os.fdopen(
+            os.open(sealed, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600), "wb",
+        ) as destination:
+            result = subprocess.run(
+                cmd, stdin=source, stdout=destination, stderr=subprocess.DEVNULL, timeout=3600,
+            )
+            if result.returncode or destination.tell() <= plain.stat().st_size:
+                raise ComposeBackupError("Encryption failed; no backup published")
+            os.fsync(destination.fileno())
+        os.link(sealed, target)
+    return snapshot
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Check or create a private offline backup of an existing production Compose deployment."
@@ -520,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
         default=Path("backups")
         / f"production-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}.tar.gz",
     )
+    parser.add_argument("--age-recipient-file", type=Path, help="File containing one public age recipient")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Read-only inspection (the default).")
     mode.add_argument(
@@ -537,6 +585,10 @@ def main(argv: list[str] | None = None) -> int:
         "--archive-helper", nargs=3, metavar=("NAME", "UID", "GID"), help=argparse.SUPPRESS
     )
     arguments = parser.parse_args(argv)
+    if arguments.output.suffix == ".age" and not arguments.age_recipient_file:
+        parser.error("An .age output requires --age-recipient-file")
+    if arguments.age_recipient_file and arguments.output.suffix != ".age":
+        arguments.output = arguments.output.with_name(arguments.output.name + ".age")
     try:
         if arguments.helper_check:
             from app.operations.offline_recovery import create_backup, validate_archive  # noqa: F401
@@ -557,11 +609,11 @@ def main(argv: list[str] | None = None) -> int:
         configuration = BackupConfiguration(
             arguments.compose_file, arguments.env_file, arguments.output, arguments.project
         )
-        snapshot = backup_compose(
-            configuration,
-            stop_services=arguments.stop_services,
-            services_stopped=arguments.services_stopped,
-        )
+        mode_options = dict(stop_services=arguments.stop_services, services_stopped=arguments.services_stopped)
+        if arguments.age_recipient_file:
+            snapshot = encrypted_backup(configuration, arguments.age_recipient_file, **mode_options)
+        else:
+            snapshot = backup_compose(configuration, **mode_options)
         if arguments.stop_services or arguments.services_stopped:
             print(f"Private offline backup created: {configuration.output.absolute()}")
         else:

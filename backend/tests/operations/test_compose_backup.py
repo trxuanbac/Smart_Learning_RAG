@@ -357,3 +357,37 @@ def test_already_stopped_services_stay_stopped_after_backup(configuration, tmp_p
     assert "database.dump" in validate_archive(configuration.output)["files"]
     assert docker.running == {"postgres"}
     assert all("start" not in command and "stop" not in command for command in docker.commands)
+
+
+def test_encrypted_backup_rejects_invalid_key_before_downtime(configuration, tmp_path):
+    public = tmp_path / "recipient.txt"
+    public.write_text("invalid")
+    public.chmod(0o600)
+    sealed = backup.replace(configuration, output=tmp_path / "private" / "snapshot.age")
+    with pytest.raises(backup.ComposeBackupError, match="recipient"):
+        backup.encrypted_backup(sealed, public, stop_services=True)
+    assert not sealed.output.parent.exists()
+
+
+def test_encrypted_backup_round_trip(configuration, tmp_path, monkeypatch):
+    import shutil
+
+    if not shutil.which("age") or not shutil.which("age-keygen"):
+        pytest.skip("Requires age and age-keygen")
+    docker = DockerFixture(tmp_path)
+    monkeypatch.setattr(backup, "Docker", lambda: docker)
+    key = tmp_path / "test.agekey"
+    public = tmp_path / "recipient.txt"
+    subprocess.run(["age-keygen", "-o", key], check=True, capture_output=True)
+    subprocess.run(["age-keygen", "-y", "-o", public, key], check=True)
+    public.chmod(0o600)
+    sealed = backup.replace(configuration, output=tmp_path / "private" / "snapshot.tar.gz.age")
+    backup.encrypted_backup(sealed, public, stop_services=True)
+    assert list(sealed.output.parent.iterdir()) == [sealed.output]
+    assert sealed.output.stat().st_mode & 0o777 == 0o600
+    with pytest.raises(backup.ComposeBackupError, match="overwriting"):
+        backup.encrypted_backup(sealed, public, stop_services=True)
+    subprocess.run(["age", "-d", "-i", key, "-o", configuration.output, sealed.output], check=True)
+    configuration.output.chmod(0o600)
+    assert "database.dump" in validate_archive(configuration.output)["files"]
+    assert docker.running == {"postgres", "backend", "gateway"}

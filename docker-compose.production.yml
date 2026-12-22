@@ -28,12 +28,46 @@ services:
         max-file: '3'
     security_opt:
     - no-new-privileges:true
+  office:
+    image: ${BACKEND_IMAGE:-smart-learning-rag-backend:local}
+    command: ["python", "-m", "app.operations.office_worker"]
+    user: "10001:10001"
+    network_mode: none
+    read_only: true
+    init: true
+    tmpfs:
+    - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+    environment:
+      HOME: /tmp
+      WORD_CONVERSION_TIMEOUT_SECONDS: ${WORD_CONVERSION_TIMEOUT_SECONDS:-60}
+      WORD_PREVIEW_MAX_INPUT_MB: ${WORD_PREVIEW_MAX_INPUT_MB:-25}
+      WORD_PREVIEW_MAX_PAGES: ${WORD_PREVIEW_MAX_PAGES:-200}
+      WORD_PREVIEW_MAX_OUTPUT_MB: ${WORD_PREVIEW_MAX_OUTPUT_MB:-100}
+      WORD_PREVIEW_DPI: ${WORD_PREVIEW_DPI:-144}
+      LIBREOFFICE_BINARY: ${LIBREOFFICE_BINARY:-}
+    volumes:
+    - office_ipc:/app/office-ipc
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 1536m
+    cpus: 2
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: *id001
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; assert Path('/app/office-ipc/worker.sock').is_socket()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
   backend:
     # CD sets BACKEND_IMAGE to a prebuilt GHCR image; without it Compose builds locally.
     image: ${BACKEND_IMAGE:-smart-learning-rag-backend:local}
     build: ./backend
     environment:
       APP_ENV: production
+      OFFICE_WORKER_SOCKET: /app/office-ipc/worker.sock
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql+psycopg://smart_learning_rag:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/smart_learning_rag
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env.production}
@@ -118,7 +152,7 @@ services:
       RAG_HISTORY_MAX_QUESTIONS: ${RAG_HISTORY_MAX_QUESTIONS:-3}
       RAG_HISTORY_MAX_CHARACTERS: ${RAG_HISTORY_MAX_CHARACTERS:-2000}
       RAG_STREAMING_ENABLED: ${RAG_STREAMING_ENABLED:-true}
-      RAG_REQUIRE_CITATIONS: ${RAG_REQUIRE_CITATIONS:-false}
+      RAG_REQUIRE_CITATIONS: ${RAG_REQUIRE_CITATIONS:-true}
       RAG_CITATION_REPAIR_ATTEMPTS: ${RAG_CITATION_REPAIR_ATTEMPTS:-1}
       RAG_HYBRID_ENABLED: ${RAG_HYBRID_ENABLED:-false}
       RAG_LEXICAL_MAX_CHUNKS: ${RAG_LEXICAL_MAX_CHUNKS:-5000}
@@ -134,12 +168,15 @@ services:
     - python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers
       --forwarded-allow-ips 172.30.251.2
     volumes:
+    - office_ipc:/app/office-ipc:ro
     - upload_data:/app/data/uploads
     - chroma_data:/app/data/chroma
     - embedding_cache:/app/data/embedding_models
     - research_data:/app/data/research/runtime
     - ocr_models:/app/data/ocr
     depends_on:
+      office:
+        condition: service_healthy
       postgres:
         condition: service_healthy
     restart: unless-stopped
@@ -224,6 +261,7 @@ services:
     security_opt:
     - no-new-privileges:true
 volumes:
+  office_ipc: null
   postgres_data: null
   upload_data: null
   chroma_data: null

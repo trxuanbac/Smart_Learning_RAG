@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai và nghiệm thu môi trường
 
-Cập nhật: **2026-11-09**. Source có cấu hình host/Compose và backup tooling; **chưa xác minh public deployment, domain/TLS hoặc khả năng chịu tải của bản nâng cấp**. Chuỗi migration đã được diễn tập trên PostgreSQL 18.6 riêng; kiểm tra chỉ đọc database ứng dụng trả `connection refused`, nên chưa áp dụng vào dữ liệu thật. Các kết quả local/Docker lịch sử trong DEPLOYMENT giữ ngày/protocol gốc.
+Cập nhật ngày 22/12/2026. Đã đối chiếu migration với PostgreSQL cục bộ. Chưa triển khai công khai. DNS, TLS và tải trên máy đích cần nghiệm thu riêng.
 
 ## Chuẩn bị
 
@@ -29,7 +29,7 @@ Hai Compose đã truyền `QUALITY_JUDGE_*`, `EMAIL_VERIFICATION_*`, `AUTH_LOGIN
 
 `AUTH_LOGIN_THROTTLE_DIRECTORY` mặc định `/app/data/uploads/.auth_limits`, nằm trong volume `upload_data`, quyền thư mục 0700/tệp state 0600. Nếu đổi đường dẫn, giữ nó trong volume bền vững và ngoài vùng public. Khi cập nhật container cũ, bộ đếm ở `/app/data/auth_limits` chưa được chuyển tự động; ngừng các backend đang ghi và sao chép state cũ vào vị trí mới nếu cần giữ cửa sổ giới hạn hiện hành. Không chép đè state mới đang hoạt động.
 
-Head hiện tại là `d3f71a2c9b60`. Ba migration sau `a92d7ef403b1` bổ sung session/verification, Word structure và generation metadata. Downgrade `b7d23c1f90a4` từ chối nếu còn revocation không rỗng/bất thường; không xóa state để ép rollback. Ưu tiên sửa tiến hoặc khôi phục checkpoint đã được xem xét. [Script diễn tập](verification/master-upgrade-2026-11-09/migration_probe.py) chỉ nhận PostgreSQL cục bộ có database hậu tố `_test` và rỗng, kiểm tra dữ liệu mẫu qua upgrade/downgrade/re-upgrade.
+Ngày 22/12/2026, cả `alembic heads` và `alembic current` trên máy phát triển trả về `a7c3e5f19b24`. Khi cập nhật phiên bản, chạy lại hai lệnh trên để so sánh. Downgrade `b7d23c1f90a4` từ chối nếu còn revocation không rỗng/bất thường; không xóa state để ép rollback. Ưu tiên sửa tiến hoặc khôi phục checkpoint đã được xem xét. [Script diễn tập](verification/master-upgrade-2026-11-09/migration_probe.py) chỉ nhận PostgreSQL cục bộ có database hậu tố `_test` và rỗng, kiểm tra dữ liệu mẫu qua upgrade/downgrade/re-upgrade.
 
 ## Backup và kiểm chứng
 
@@ -42,6 +42,14 @@ Kiểm `/health` chỉ liveness; xác minh DB/migration, auth logout, upload→R
 TLS/domain thực, proxy trust, per-user/edge abuse limits, secret management, private filesystem permissions, dependency scan, Office sandbox, backup restore và load/quality/UAT cần chứng cứ tại môi trường đích. [SECURITY_REVIEW](SECURITY_REVIEW.md) và [KNOWN_LIMITATIONS](KNOWN_LIMITATIONS.md) ghi các khoảng trống hiện tại.
 
 ---
+
+## Bộ xử lý Word và email
+
+Trong Compose production, `office` dùng cùng image với backend. Hãy build lại image từ mã nguồn có thư mục `/app/office-ipc` thuộc UID 10001 và LibreOffice Writer cùng Python UNO. Dịch vụ chỉ gắn volume socket, chạy với hệ thống tệp gốc chỉ đọc, thư mục tạm trong RAM và `network_mode: none`. Backend gắn volume socket chỉ đọc. Hai tiến trình dùng cùng UID. Với triển khai ngoài Compose, đặt biến môi trường tiến trình `APP_ENV=production` và cung cấp socket tại `/app/office-ipc/worker.sock` hoặc đặt `OFFICE_WORKER_SOCKET` trỏ tới worker đã cô lập. Tệp DOC cũ và xem trước DOC/DOCX cần worker. Bộ trích xuất XML DOCX vẫn chạy trong backend.
+
+Cấu hình SMTP được tạo trống. Nếu cần email, đặt `SMTP_HOST`, `SMTP_FROM_EMAIL`, cổng và một chế độ TLS. Nếu nhà cung cấp yêu cầu đăng nhập, điền cả tên và mật khẩu trong cấu hình riêng. Chạy `backend/.venv/bin/python backend/scripts/check_production.py`. Bật `EMAIL_VERIFICATION_ENABLED=true` để thử nghiệm với tài khoản kiểm thử. Chỉ bật `EMAIL_VERIFICATION_REQUIRED` sau khi nhận được cả thư xác minh và thư đặt lại mật khẩu, kiểm tra liên kết và rà soát tài khoản cũ. Không đưa mật khẩu vào Git.
+
+Mặc định Compose production yêu cầu trích dẫn cho câu trả lời có nguồn. Kiểm tra các tệp cấu hình cũ vì giá trị `RAG_REQUIRE_CITATIONS=false` được khai báo rõ vẫn có hiệu lực. Việc xác nhận ID nguồn không đánh giá nội dung có thực sự hỗ trợ kết luận.
 
 ## Tự động triển khai (CD)
 
@@ -68,7 +76,8 @@ Bước build image luôn chạy, nên mỗi commit xanh trên `main` đều có
    ```
 
    Điền thêm `LLM_PROVIDER`, `LLM_MODEL_NAME` và khóa API tương ứng. Script triển khai chạy `check_production.py` bên trong image backend và dừng nếu còn mục FAIL.
-4. Tạo SSH key riêng cho CD: `ssh-keygen -t ed25519 -f cd_key -N ""`, thêm `cd_key.pub` vào `~/.ssh/authorized_keys` của user vận hành, lấy known_hosts bằng `ssh-keyscan -p 22 <host>`.
+4. Cài `age` trên máy chủ và chuẩn bị [khóa công khai cho bản sao lưu](BACKUP_RESTORE.md#sao-lưu-mã-hóa-khi-cập-nhật). Kiểm tra giải mã và khôi phục trong môi trường riêng trước khi bật CD.
+5. Tạo SSH key riêng cho CD: `ssh-keygen -t ed25519 -f cd_key -N ""`, thêm `cd_key.pub` vào `~/.ssh/authorized_keys` của user vận hành, lấy known_hosts bằng `ssh-keyscan -p 22 <host>`.
 
 ### Cấu hình trên GitHub (Settings → Secrets and variables → Actions)
 
@@ -82,13 +91,13 @@ Bước build image luôn chạy, nên mỗi commit xanh trên `main` đều có
 | Variable | `PUBLIC_DOMAIN` | Ví dụ `rag.ten-mien.vn` (dùng cho kiểm tra sau deploy) |
 | Variable | `DEPLOY_PATH` | Tùy chọn, mặc định `/opt/smart-learning-rag` |
 | Variable | `DEPLOY_PORT` | Tùy chọn, mặc định `22` |
-| Variable | `BACKUP_BEFORE_DEPLOY` | Tùy chọn, `1` để sao lưu offline trước mỗi lần deploy |
+| Variable | `BACKUP_BEFORE_DEPLOY` | Mặc định `1` để sao lưu mã hóa khi đã có container backend. Đặt `0` để chủ động bỏ qua |
 
 Nên tạo environment `production` (Settings → Environments) và thêm *Required reviewers* để mỗi lần deploy phải bấm duyệt.
 
 ### Một lần deploy diễn ra thế nào
 
-`scripts/deploy_production.sh` chạy trên máy chủ: checkout đúng commit, kéo hai image theo SHA, chạy preflight `check_production.py` trong image, (tùy chọn) sao lưu, `docker compose -f docker-compose.production.yml up -d --no-build`, rồi chờ `postgres`, `backend`, `frontend`, `gateway` khỏe. Backend tự chạy `alembic upgrade head` khi khởi động. Nếu phiên bản mới không khỏe trong 5 phút, script quay về commit và image của lần deploy thành công trước (ghi ở `.deploy/current.env`). Lưu ý: migration đã chạy không được tự hoàn tác, nên với migration không tương thích ngược hãy bật `BACKUP_BEFORE_DEPLOY`. Cuối cùng workflow gọi `https://PUBLIC_DOMAIN/api/v1/auth/google/config` để xác nhận site trả lời.
+`scripts/deploy_production.sh` chạy trên máy chủ: checkout đúng commit, kéo hai image theo SHA, chạy preflight `check_production.py` trong image, sao lưu nếu đã có backend và chưa tắt sao lưu, `docker compose -f docker-compose.production.yml up -d --no-build`, rồi chờ `postgres`, `office`, `backend`, `frontend`, `gateway` khỏe. Backend tự chạy `alembic upgrade head` khi khởi động. Nếu phiên bản mới không khỏe trong 5 phút, script quay về commit và image của lần deploy thành công trước (ghi ở `.deploy/current.env`). Lưu ý: migration đã chạy không được tự hoàn tác, nên với migration không tương thích ngược hãy bật `BACKUP_BEFORE_DEPLOY`. Cuối cùng workflow gọi `https://PUBLIC_DOMAIN/api/v1/auth/google/config` để xác nhận site trả lời.
 
 Có thể deploy tay một phiên bản bất kỳ bằng *Actions → Deliver smart-learning-rag → Run workflow*, hoặc trên máy chủ:
 

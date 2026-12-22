@@ -1,6 +1,23 @@
 # Báo cáo kiểm thử nâng cấp
 
-Cập nhật: **2026-11-04**. Phân loại: **IMPLEMENTED** = có code; **TESTED** = đã chạy test có phạm vi; **VERIFIED** = kết quả quan sát trực tiếp theo phạm vi; **BLOCKED** = cần dependency/dữ liệu/người tham gia chưa có. Test bằng fixture không biến thành kết quả nghiên cứu/UAT.
+Cập nhật ngày **22/12/2026**. Phân loại: **IMPLEMENTED** = có code; **TESTED** = đã chạy test có phạm vi; **VERIFIED** = kết quả quan sát trực tiếp theo phạm vi; **BLOCKED** = cần dependency/dữ liệu/người tham gia chưa có. Test bằng fixture không biến thành kết quả nghiên cứu/UAT.
+
+## Kiểm tra cục bộ ngày 22/12/2026
+
+| Hạng mục | Bằng chứng | Giới hạn |
+| --- | --- | --- |
+| Word | Đã dựng tài liệu DOCX mẫu nhiều trang qua Unix socket. Đã kiểm tra giới hạn khung dữ liệu, mất kết nối, dọn kết quả dở và cấu hình Compose | Chạy LibreOffice trên macOS. Image kiểm thử cũ trên máy không có LibreOffice. Chưa chạy trọn bộ container từ Dockerfile mới |
+| Sao lưu | PostgreSQL 18 tạm, mã hóa và giải mã bằng age 1.4.0, kiểm tra manifest, khôi phục vào database thứ hai, đối chiếu tên bảng và bản ghi mẫu | Image kiểm thử cũ có 8 bảng nghiệp vụ và 4 tệp trong bản sao lưu. Không dùng dữ liệu đang vận hành |
+| Phiên bản dữ liệu | `alembic heads` và `alembic current` cùng trả về `a7c3e5f19b24` trên máy phát triển | Chỉ đọc phiên bản, không chạy migration |
+| Email | Kiểm thử xác minh email và từ chối cấu hình SMTP thiếu thông tin | Chưa gửi thư thật |
+| Đánh giá AI | Đã kiểm tra cấu trúc của 15 câu hỏi chính và 30 câu hỏi holdout v2 trong `backend/data/research/evaluation/`. Đã kiểm thử chính sách xử lý câu trả lời thiếu trích dẫn | Thư mục PDF nghiên cứu cục bộ đang trống. Chưa đo chất lượng câu trả lời mới |
+| UAT | Đã tạo kho ghi nhận riêng tư bằng `scripts/uat.py init` trên máy phát triển | Chưa có người tham gia hoặc kết quả |
+
+### Thời gian phản hồi API
+
+Lúc 11 giờ 49 ngày 22/12/2026, công cụ `app.operations.load_probe` chạy trên loopback với một phiên demo sinh viên, tối đa 5 tác vụ đồng thời và giới hạn 20 yêu cầu mỗi giây. Mỗi endpoint nhận 25 lượt GET, gồm `/api/v1/auth/me`, `/api/v1/subjects`, `/api/v1/documents` và `/api/v1/conversations`.
+
+Cả 100 lượt đều trả HTTP 200 trong tổng thời gian 5,416 giây. Độ trễ khi nhận header có trung vị 37,276 ms, p95 là 306,012 ms và tối đa 713,155 ms. Không tính thời gian đọc toàn bộ nội dung. Chưa đo tải nhiều tài khoản, truy xuất vector, sinh câu trả lời hay đường truyền Internet.
 
 ## Kết quả được phép ghi nhận
 

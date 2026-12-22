@@ -1,6 +1,6 @@
 # Hạn chế và trạng thái chưa xác minh
 
-Cập nhật: **2026-11-09**. Danh sách này phân biệt giới hạn thiết kế hiện tại với việc chưa đủ bằng chứng triển khai; không thay kết quả nghiên cứu bằng ước đoán.
+Cập nhật: **2026-12-22**. Danh sách này phân biệt giới hạn thiết kế hiện tại với việc chưa đủ bằng chứng triển khai; không thay kết quả nghiên cứu bằng ước đoán.
 
 | Hạng mục                   | Giới hạn / bằng chứng còn thiếu                                                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -17,10 +17,10 @@ Cập nhật: **2026-11-09**. Danh sách này phân biệt giới hạn thiết 
 | Admin statistics           | Feedback là ý kiến owner hiện hành, không phải semantic gold. Aggregates không cấp quyền đọc private conversation; research reviews tách chat feedback                                                       |
 | SMTP                       | Có code/templates/token lifecycle/test; chưa có receipt thật. Verification enabled/required mặc định false; không tuyên bố verified email vì gửi mock thành công                                             |
 | UAT                        | Chưa có participant/observations thật. Tool offline chỉ ghi facilitator input; không có completion/satisfaction mới                                                                                          |
-| Hiệu năng                  | Chưa có end-to-end throughput/latency benchmark mới tại môi trường đích; timing của isolated probe có scope, không suy capacity toàn hệ thống                                                                |
+| Hiệu năng                  | Đã đo 100 lượt đọc metadata cục bộ. Chưa đo tải đầu cuối của RAG trên máy đích                                                                |
 | Storage / scaling          | SQL/file/Chroma không distributed transaction. Worker/FileLock cần shared local filesystem; chưa nghiệm thu nhiều replicas hoặc queue phân tán                                                               |
-| Runtime / deployment       | PostgreSQL 18.6/migration và LibreOffice đã kiểm bằng dữ liệu mẫu riêng. Database ứng dụng trả connection refused ngày 09/11, chưa được migrate. Chưa có public deployment/TLS/domain cho bản nâng cấp |
-| Office isolation           | LibreOffice/text parser chạy local; chưa OS/network sandbox hoàn chỉnh hoặc independent pentest                                                                                                              |
+| Runtime / deployment       | PostgreSQL 18.6/migration và LibreOffice đã kiểm bằng dữ liệu mẫu riêng. Database cục bộ đã khớp head ngày 22/12. Chưa có public deployment/TLS/domain cho bản nâng cấp |
+| Office isolation           | Compose production tách LibreOffice khỏi mạng và dữ liệu ứng dụng. Parser XML DOCX vẫn chạy trong backend. Cần nghiệm thu image mới trên máy đích.                                                                                                              |
 | Regression / bằng chứng cũ | Kết quả mới nằm trong TEST_REPORT. Manifest 155 protected hashes và backup 230 PNG ngày 01/11 nằm ở thư mục tạm cũ không còn tìm thấy; không khẳng định đã kiểm lại chúng. Browser chạy trên bản sao để giữ ảnh lịch sử |
 
 Nguồn và quy trình tiếp tục: [TEST_REPORT](TEST_REPORT.md), [AI_EVALUATION](EVALUATION.md), [HYBRID_SEARCH_EXPERIMENT](HYBRID_SEARCH_EXPERIMENT.md), UAT_REPORT, [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md), [SECURITY_REVIEW](SECURITY_REVIEW.md). Phần đã đo trước đây giữ nguyên protocol/ngày/bundle lịch sử; không ghi đè để tạo cảm giác kết quả nâng cấp đã được xác nhận.

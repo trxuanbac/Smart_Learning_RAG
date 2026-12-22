@@ -20,7 +20,7 @@ COPY --chown=app:app app ./app
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app scripts ./scripts
-RUN mkdir -p data/uploads data/chroma data/embedding_models data/research/runtime data/ocr data/word_previews \
+RUN mkdir -p office-ipc data/uploads data/chroma data/embedding_models data/research/runtime data/ocr data/word_previews \
     && chown -R app:app /app
 USER app
 EXPOSE 8000
