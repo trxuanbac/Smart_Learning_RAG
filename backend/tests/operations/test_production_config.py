@@ -33,7 +33,7 @@ def prepared(tmp_path: Path) -> Path:
         "GEMINI_API_KEY=synthetic-private-provider-key-012345\n"
         "GOOGLE_CLIENT_ID=123456-test.apps.googleusercontent.com\n"
         "EMBEDDING_MODEL_NAME=sentence-transformers/synthetic-model\n"
-        "RAG_CHUNK_SIZE=800\nRAG_CHUNK_OVERLAP=100\n"
+        "RAG_CHUNK_SIZE=800\nRAG_CHUNK_OVERLAP=100\nRAG_REQUIRE_CITATIONS=false\n"
         "DATABASE_URL=postgresql://old:private-old-password@localhost/old\n"
         "JWT_SECRET_KEY=private-old-jwt\n",
     )
@@ -55,6 +55,7 @@ def test_preparation_copies_only_intended_settings_and_uses_new_secrets(tmp_path
     assert env["EMBEDDING_MODEL_NAME"] == "sentence-transformers/synthetic-model"
     assert env["GEMINI_API_KEY"] == "synthetic-private-provider-key-012345"
     assert env["RAG_CHUNK_SIZE"] == "800"
+    assert env["RAG_REQUIRE_CITATIONS"] == "true"
     assert "DATABASE_URL" not in env and "private-old-password" not in output.read_text()
     assert "private-old-jwt" not in output.read_text()
     assert len(env["POSTGRES_PASSWORD"]) >= 48
@@ -215,3 +216,29 @@ def test_cli_invalid_config_never_prints_traceback_or_original_contents(tmp_path
     assert result.returncode == 1
     assert "Traceback" not in result.stderr
     assert "synthetic-private-invalid" not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("changes", [
+    {"EMAIL_VERIFICATION_ENABLED": "true"},
+    {"SMTP_HOST": "smtp.university.vn"},
+    {"SMTP_HOST": "smtp.university.vn", "SMTP_FROM_EMAIL": "login@university.vn", "SMTP_USERNAME": "test"},
+    {"SMTP_PASSWORD": "synthetic-password"},
+])
+def test_partial_production_mail_settings_fail_without_disclosing_input(tmp_path, changes):
+    path = prepared(tmp_path)
+    lines = [line for line in path.read_text().splitlines() if line.split("=")[0] not in changes]
+    path.write_text("\n".join(lines + [f"{key}={value}" for key, value in changes.items()]) + "\n")
+    checks = check_production_configuration(path)
+    assert any(c.name == "settings" and c.status == "FAIL" for c in checks)
+    assert "synthetic-password" not in repr(checks)
+
+
+def test_production_mail_status_requires_delivery_check(tmp_path):
+    path = prepared(tmp_path)
+    assert any(c.name == "email" and "SMTP disabled" in c.message for c in check_production_configuration(path))
+    path.write_text(path.read_text().replace("SMTP_HOST=''", "SMTP_HOST=smtp.university.vn")
+                    .replace("SMTP_FROM_EMAIL=''", "SMTP_FROM_EMAIL=login@university.vn")
+                    .replace("EMAIL_VERIFICATION_ENABLED='false'", "EMAIL_VERIFICATION_ENABLED=true"))
+    checks = check_production_configuration(path)
+    assert all(c.status != "FAIL" for c in checks)
+    assert any(c.name == "email" and c.status == "MANUAL" and "receipt" in c.message for c in checks)

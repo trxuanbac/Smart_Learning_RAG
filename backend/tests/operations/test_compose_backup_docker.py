@@ -13,7 +13,7 @@ import uuid
 import pytest
 import yaml
 
-from app.operations.compose_backup import BackupConfiguration, backup_compose
+from app.operations.compose_backup import BackupConfiguration, backup_compose, encrypted_backup
 from app.operations.offline_recovery import validate_archive
 
 
@@ -81,8 +81,27 @@ Path('/app/data/ocr/write-probe.txt').write_text('nonroot writable')
         backup = BackupConfiguration(compose_file, private_env, tmp_path / "backups" / "fixture.tar.gz", project)
         plan = backup_compose(backup)
         assert set(plan["running_writers"]) == {"backend", "frontend", "gateway"}
+        def table_names(database):
+            return run([*base, "exec", "-T", "postgres", "psql", "-U", "smart_learning_rag", "-d", database,
+                        "-At", "-c", "SELECT table_name FROM information_schema.tables WHERE table_schema='public' "
+                        "AND table_name <> 'alembic_version' ORDER BY table_name;"]).splitlines()
+
+        original_tables = table_names("smart_learning_rag")
+        assert b"majors" in original_tables
         started = time.monotonic()
-        backup_compose(backup, stop_services=True)
+        if shutil.which("age") and shutil.which("age-keygen"):
+            identity = tmp_path / "fixture.agekey"
+            recipient = tmp_path / "recipient.txt"
+            run(["age-keygen", "-o", str(identity)])
+            run(["age-keygen", "-y", "-o", str(recipient), str(identity)])
+            recipient.chmod(0o600)
+            sealed = BackupConfiguration(compose_file, private_env, backup.output.with_suffix(".gz.age"), project)
+            encrypted_backup(sealed, recipient, stop_services=True)
+            assert not backup.output.exists()
+            run(["age", "-d", "-i", str(identity), "-o", str(backup.output), str(sealed.output)])
+            backup.output.chmod(0o600)
+        else:
+            backup_compose(backup, stop_services=True)
         manifest = validate_archive(backup.output)
         assert {"database.dump", "uploads/fixture.pdf", "chroma/fixture-index.txt", "research_runtime/fixture.json"} == set(manifest["files"])
         after = backup_compose(BackupConfiguration(compose_file, private_env, tmp_path / "backups" / "next.tar.gz", project))
@@ -95,9 +114,8 @@ Path('/app/data/ocr/write-probe.txt').write_text('nonroot writable')
         run([*base, "exec", "-T", "postgres", "pg_restore", "-U", "smart_learning_rag", "-d", "smart_learning_rag_restore", "--single-transaction", "--exit-on-error", "--no-owner", "--no-privileges"], data=dump)
         restored = run([*base, "exec", "-T", "postgres", "psql", "-U", "smart_learning_rag", "-d", "smart_learning_rag_restore", "-At", "-c", "SELECT code FROM majors;"])
         assert restored.strip() == b"FIXTURE"
-        tables = run([*base, "exec", "-T", "postgres", "psql", "-U", "smart_learning_rag", "-d", "smart_learning_rag_restore", "-At", "-c", "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name <> 'alembic_version';"])
-        assert tables.strip() == b"8"
-        print(json.dumps({"real_compose_backup": "passed", "restored_business_tables": 8, "payload_files": len(manifest["files"]), "writers_resumed": 3, "elapsed_seconds": round(time.monotonic() - started, 2), "external_llm_calls": 0}))
+        assert table_names("smart_learning_rag_restore") == original_tables
+        print(json.dumps({"real_compose_backup": "passed", "restored_business_tables": len(original_tables), "payload_files": len(manifest["files"]), "writers_resumed": 3, "elapsed_seconds": round(time.monotonic() - started, 2), "external_llm_calls": 0}))
     finally:
         # Only this uniquely named synthetic project is ever removed.
         subprocess.run([*base, "down", "--volumes", "--remove-orphans"], capture_output=True, timeout=90)

@@ -5,7 +5,7 @@
 #   scripts/deploy_production.sh <commit-sha> <backend-image> <frontend-image>
 #
 # If REGISTRY_USER is set, a registry token is read from stdin for `docker login`.
-# BACKUP_BEFORE_DEPLOY=1 runs the offline Compose backup first (pauses app services).
+# Encrypted offline Compose backups are enabled by default (pauses app services).
 #
 # Steps: checkout -> pull images -> preflight -> (backup) -> up -> wait healthy.
 # On failure after `up`, the previous commit and images are restored.
@@ -38,7 +38,11 @@ up() { # <backend-image> <frontend-image>
 
 wait_healthy() {
   local deadline=$((SECONDS + ${HEALTH_TIMEOUT:-300})) service id status
-  for service in postgres backend frontend gateway; do
+  local services
+  services=$("${COMPOSE[@]}" config --services) || return 1
+  for service in postgres office backend frontend gateway; do
+    # Rollback may select an older revision without a dedicated Office service.
+    if [ "$service" = office ] && ! grep -qx office <<<"$services"; then continue; fi
     while :; do
       id=$("${COMPOSE[@]}" ps -q "$service")
       status=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" 2>/dev/null || echo missing)
@@ -67,10 +71,21 @@ docker run --rm --user "$(id -u):$(id -g)" \
   "$BACKEND_IMAGE" python scripts/check_production.py --env-file /check/.env.production --skip-docker \
   || { log "preflight failed; nothing restarted"; git checkout --quiet --detach "$previous_sha"; exit 1; }
 
-if [ "${BACKUP_BEFORE_DEPLOY:-0}" = "1" ] && [ -n "$("${COMPOSE[@]}" ps -q backend)" ]; then
-  log "offline backup before deploy"
-  (umask 077 && python3 backend/scripts/backup_compose.py --stop-services)
-fi
+case "${BACKUP_BEFORE_DEPLOY:-1}" in
+  1)
+    existing=$("${COMPOSE[@]}" ps --all --quiet backend)
+    if [ -n "$existing" ]; then
+      log "encrypted offline backup before deploy"
+      (umask 077 && python3 backend/scripts/backup_compose.py --stop-services \
+        --age-recipient-file "$STATE_DIR/backup-recipient.txt") || {
+        log "backup failed; migration cancelled"
+        git checkout --quiet --detach "$previous_sha"
+        exit 1
+      }
+    fi ;;
+  0) log "WARNING: operator explicitly disabled the deployment backup" ;;
+  *) log "BACKUP_BEFORE_DEPLOY must be 0 or 1"; exit 1 ;;
+esac
 
 log "starting new version"
 if up "$BACKEND_IMAGE" "$FRONTEND_IMAGE" && wait_healthy; then

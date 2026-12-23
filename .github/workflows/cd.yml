@@ -121,11 +121,12 @@ jobs:
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-          BACKUP: ${{ vars.BACKUP_BEFORE_DEPLOY || '0' }}
+          BACKUP: ${{ vars.BACKUP_BEFORE_DEPLOY || '1' }}
           SHA: ${{ needs.images.outputs.sha }}
           BACKEND_IMAGE: ${{ needs.images.outputs.backend }}
           FRONTEND_IMAGE: ${{ needs.images.outputs.frontend }}
         run: |
+          [[ "$BACKUP" =~ ^[01]$ ]] || exit 1
           target="$DEPLOY_USER@$DEPLOY_HOST"
           opts=(-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes)
           scp "${opts[@]}" -P "$DEPLOY_PORT" scripts/deploy_production.sh "$target:$DEPLOY_PATH/.deploy-run.sh"

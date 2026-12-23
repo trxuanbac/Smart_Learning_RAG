@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.exceptions import DomainError, ServiceUnavailableError
+from app.services import office_ipc
 from app.schemas.word_preview import WordPreviewPage
 from app.services.document_converter import _SAFE_PROFILE, WordDocumentConverter, validate_word_file
 
@@ -50,6 +51,12 @@ class WordPreviewRenderer:
             raise DomainError("Tệp Word vượt giới hạn dung lượng xem trước.")
         if output_dir.is_symlink() or not output_dir.is_dir() or any(output_dir.iterdir()):
             raise DomainError("Word preview requires an empty, regular output directory")
+        if address := office_ipc.worker_socket():
+            try:
+                return office_ipc.preview(address, source_path, output_dir, self.settings)
+            except DomainError:
+                self._clean_output(output_dir)
+                raise
         binary = WordDocumentConverter(self.settings.libreoffice_binary).resolve_binary()
         if binary is None:
             raise ServiceUnavailableError(
@@ -127,7 +134,7 @@ class WordPreviewRenderer:
     def _run(self, command: list[str], work: Path, output: Path) -> None:
         """Bound process lifetime and output; never pass API settings to Office."""
         environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL") if key in os.environ}
-        environment["TMPDIR"] = str(work)
+        environment.update({"TMPDIR": str(work), "HOME": str(work)})
         process = subprocess.Popen(
             command, cwd=work, env=environment, stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

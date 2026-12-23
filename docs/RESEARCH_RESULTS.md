@@ -51,7 +51,7 @@ TEST003 có nguồn chuẩn Chương 1 trang 34, nhưng Top 1 ở trang 33. TEST
 
 Sáu câu OOS đều có ứng viên score trên 0,3; điều này chưa cho biết tỷ lệ từ chối của câu trả lời cuối. Hai lượt generation dùng Gemini 3.8 Flash đã `FAILED` do HTTP 429/hạn mức ngày. [Phụ lục giao thức 01](research/study_protocol_amendment_01.json) ghi model thay thế Gemini 3.5 Flash Lite và sửa retry transport, giữ nguyên retrieval/prompt/câu hỏi/nhãn. Lần kiểm tra truy cập model thay thế HTTP 200 không phải kết quả nghiên cứu. Chưa chạy thêm theo lựa chọn của người dùng; correctness/faithfulness/citation/OOS refusal vẫn chưa đo, không quy thành 0.
 
-Nhãn cần duyệt độc lập, corpus nhỏ, mỗi câu chỉ có một trang chuẩn. Các cấu hình thay đồng thời nhiều yếu tố nên không tách tác động riêng chunk size. Độ trễ đo một lượt local chịu ảnh hưởng cache/thứ tự, không phải SLA hoặc benchmark tải. Đọc phân tích đầy đủ trong [Chương 5](thesis/chapters/05_experiments.md) và [phương pháp đánh giá](EVALUATION.md).
+Nhãn cần duyệt độc lập, corpus nhỏ, mỗi câu chỉ có một trang chuẩn. Các cấu hình thay đồng thời nhiều yếu tố nên không tách tác động riêng chunk size. Độ trễ đo một lượt local chịu ảnh hưởng cache/thứ tự, không phải SLA hoặc benchmark tải. Đọc phân tích đầy đủ trong [Chương 4](thesis/chapters/04_evaluation.md) và [phương pháp đánh giá](EVALUATION.md).
 
 ## Xuất lại
 

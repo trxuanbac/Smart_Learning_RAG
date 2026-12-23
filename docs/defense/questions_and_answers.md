@@ -1,6 +1,6 @@
 # Câu hỏi và gợi ý trả lời khi bảo vệ
 
-Các câu trả lời dưới đây bám triển khai hiện có. Khi trình bày số liệu, mở bảng và manifest của đúng lượt ở Chương 4; không đọc giá trị kỳ vọng. Tại thời điểm soạn, retrieval của bộ kiểm định đã hoàn tất, còn các lượt generation nghiên cứu đang thất bại với Google HTTP 429. Nhãn là `ASSISTANT_SOURCE_REVIEWED`, chưa có duyệt độc lập của con người. Tài liệu tham khảo [1]–[12] giữ số theo [danh mục luận văn](../thesis/references.md).
+Các câu trả lời dưới đây bám triển khai hiện có. Khi trình bày số liệu, mở bảng và manifest của đúng lượt ở Chương 4; không đọc giá trị kỳ vọng. Tại thời điểm soạn, retrieval của bộ kiểm định đã hoàn tất, còn các lượt generation nghiên cứu đang thất bại với Google HTTP 429. Nhãn là `ASSISTANT_SOURCE_REVIEWED`, chưa có duyệt độc lập của con người. Tài liệu tham khảo [1]–[17] giữ số theo [danh mục luận văn](../thesis/references.md).
 
 ## 1. Đóng góp chính của đề tài là gì nếu không huấn luyện mô hình mới?
 
@@ -20,7 +20,7 @@ Lõi cần thực hiện một nhiệm vụ rõ: nhận câu hỏi, tập tài l
 
 ## 5. Có những bảng nào? Vector nằm ở đâu?
 
-Tám bảng nghiệp vụ lõi là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector cùng text/metadata để tìm kiếm. File PDF nằm trong thư mục hoặc volume riêng. `alembic_version` chỉ quản lý migration. Không cần thêm bảng vector vào PostgreSQL để mô tả triển khai hiện tại. Năm bảng học tập theo vai trò (`study_sets`, `study_attempts`, `saved_citations`, `pinned_questions`, `audit_events`) được thêm bằng migration `1c7e4b92d5a0`; chúng chỉ tham chiếu tới bảng lõi, không đổi cột hay ràng buộc nào của tám bảng trên.
+Tám bảng nghiệp vụ lõi là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector cùng text/metadata để tìm kiếm. File PDF nằm trong thư mục hoặc volume riêng. `alembic_version` chỉ quản lý migration. Không cần thêm bảng vector vào PostgreSQL để mô tả triển khai hiện tại. Bảy bảng học tập theo vai trò (`study_sets`, `study_attempts`, `saved_citations`, `pinned_questions`, `audit_events` từ migration `1c7e4b92d5a0` và `class_groups`, `class_group_members` từ migration `7d2e9a41c3b8`) chỉ tham chiếu tới bảng lõi, không đổi cột hay ràng buộc nào của tám bảng trên.
 
 ## 6. Vì sao vừa có SQL vừa có Chroma? Khi lỗi giữa hai kho thì sao?
 

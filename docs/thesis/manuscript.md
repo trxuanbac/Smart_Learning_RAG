@@ -1,5 +1,5 @@
 ---
-title: "Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG"
+title: "Xây dựng hệ thống hỏi đáp tài liệu học tập"
 subtitle: "Luận văn đồ án tốt nghiệp — bản thảo theo cấu trúc bốn chương"
 lang: vi
 ---
@@ -11,11 +11,11 @@ lang: vi
 - **Ngành đào tạo:** Hệ thống thông tin
 - **Sinh viên thực hiện:** Trần Xuân Bắc
 - **Mã sinh viên:** `1771020068` — **Lớp:** `CNTT 17-05`
-- **Giảng viên hướng dẫn:** *(Điền học hàm, học vị và họ tên Giảng viên hướng dẫn theo quyết định giao đề tài trước khi in nộp)*
-- **Tên đề tài:** Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG
-- **Tên repository:** `smart-learning-rag` — **Năm hoàn thành:** `2026`
+- **Giảng viên hướng dẫn:** ThS. Phạm Văn Tiệp
+- **Tên đề tài:** Xây dựng hệ thống hỏi đáp tài liệu học tập
+- **Tên repository:** `smart-learning-rag` — **Năm hoàn thành:** `2027`
 
-Khóa luận được tổ chức theo cấu trúc bốn chương của đề cương đã duyệt, kèm trích dẫn đánh số IEEE/ACM. Toàn bộ thông tin trường, khoa, ngành, họ tên sinh viên, mã sinh viên và lớp được đồng bộ từ Đề cương Đồ án tốt nghiệp chính thức; bản điện tử không tạo chữ ký giả hoặc xác nhận thay giảng viên hướng dẫn.
+Khóa luận được tổ chức theo cấu trúc bốn chương của đề cương đã duyệt, kèm trích dẫn đánh số IEEE/ACM. Toàn bộ thông tin trường, khoa, ngành, họ tên sinh viên, mã sinh viên, lớp và giảng viên hướng dẫn được đồng bộ từ Đề cương Đồ án tốt nghiệp chính thức; bản điện tử không tạo chữ ký giả hoặc xác nhận thay giảng viên hướng dẫn.
 
 Phần thực nghiệm giữ nguyên hồ sơ lịch sử V1 (truy xuất vector thuần trên hai PDF học liệu) và bổ sung đầy đủ thực nghiệm V2 gồm đối chứng `Vector` – `BM25` – `Hybrid (RRF)` – `Hybrid + Reranker` cùng đánh giá bước sinh câu trả lời, khớp nguồn trích dẫn và từ chối câu hỏi ngoài phạm vi (`OOS`) trên mô hình `gemini-3.5-flash-lite`. Các ô chấm điểm ngữ nghĩa thủ công (`correctness_score`, `faithfulness_score`, `citation_score`) tiếp tục được giữ trống trung thực để hội đồng hoặc người chấm độc lập đánh giá theo rubric.
 
@@ -29,7 +29,7 @@ Thực nghiệm nghiên cứu trường hợp sử dụng hai học liệu PDF m
 
 # ABSTRACT
 
-This graduation project develops an academic learning material management, source-grounded question-answering, long-document summarization, and active-learning system for PDF, DOC, and DOCX courseware using large language models (LLMs) and retrieval-augmented generation (RAG). Built for the Information Systems curriculum at Dai Nam University, the application preserves original files, addresses PDF pages and logical Word segments deterministically, supports bilingual Vietnamese/English responses, and enforces role-based access control (`ADMIN`, `LECTURER`, `STUDENT`) extended with course-section enrollment and lecturer assignment governance (`SUBJECT RBAC`) over a PostgreSQL schema of eight invariant core tables plus five role-feature tables. Its modular backend integrates heading-aware chunking, two-stage hybrid retrieval (`Vector + BM25 Reciprocal Rank Fusion + Academic Reranker`), CommonMark source-link verification, grounded multiple-choice quiz and 3D flashcard generation, and a resizable split-screen evidence workspace. Each role has its own workspace: lecturers publish class study sets, pin starter questions and read anonymised class insights (question texts appear only once three learners have asked); students keep a citation notebook and study progress; administrators review an audit log and per-subject usage.
+This graduation project develops an academic learning material management, source-grounded question-answering, long-document summarization, and active-learning system for PDF, DOC, and DOCX courseware using large language models (LLMs) and retrieval-augmented generation (RAG). Built for the Information Systems curriculum at Dai Nam University, the application preserves original files, addresses PDF pages and logical Word segments deterministically, supports bilingual Vietnamese/English responses, and enforces role-based access control (`ADMIN`, `LECTURER`, `STUDENT`) extended with course-section enrollment and lecturer assignment governance (`SUBJECT RBAC`) over a PostgreSQL schema of eight invariant core tables plus seven role-feature tables. Its modular backend integrates heading-aware chunking, two-stage hybrid retrieval (`Vector + BM25 Reciprocal Rank Fusion + Academic Reranker`), CommonMark source-link verification, grounded multiple-choice quiz and 3D flashcard generation, and a resizable split-screen evidence workspace. Each role has its own workspace: lecturers publish class study sets, pin starter questions and read anonymised class insights (question texts appear only once three learners have asked); students keep a citation notebook and study progress; administrators review an audit log and per-subject usage.
 
 Empirical evaluation conducts a reproducible within-corpus case study on two Computer Server & Networking PDFs (117 physical pages, 104 text-bearing pages, 115 chunks under the frozen 500-character / 100-overlap / Top-K = 5 configuration) using a 15-question development split (12 in-scope, 3 out-of-scope) and a 30-question held-out split (24 in-scope, 6 out-of-scope). While the V1 dense-vector baseline achieves `Hit@1 = 19/24` (`79.17%`), `Hit@5 = 22/24` (`91.67%`), and `MRR@5 = 0.8438`, the V2 controlled comparison on Holdout V2 shows that `Hybrid (Vector + BM25 RRF)` recovers all gold pages into Top-5 (`Hit@5 = 24/24 = 100.00%`), and `Hybrid + Reranker` elevates `Hit@1` to `23/24` (`95.83%`) and `MRR@5` to `0.9667`. End-to-end generation evaluation with `gemini-3.5-flash-lite` yields `11/12` (`91.67%`) exact page-source attribution on development and `23/24` (`95.83%`) on Holdout V2, while refusing all out-of-scope questions exactly (`3/3` development and `6/6` Holdout V2). With 24 scored questions, the Hit@1 gain of `Hybrid + Reranker` over the dense baseline is not statistically significant (exact McNemar, $p = 0.125$), and Holdout V2 is no longer independent of the reranker design. Manual semantic rubric cells remain blank pending independent human review.
 
@@ -73,7 +73,7 @@ Tài liệu học tập thường được phân phối dưới dạng giáo tr�
 
 Mô hình ngôn ngữ lớn có thể tạo câu trả lời dễ đọc, giải thích và sắp xếp thông tin theo yêu cầu. Tuy nhiên, đối với một học phần cụ thể, câu trả lời hợp lý về mặt ngôn ngữ chưa đủ. Người học cần biết câu trả lời dựa vào tài liệu nào, trang nào và có phù hợp với phạm vi được hỏi hay không. Nếu hệ thống chỉ gửi câu hỏi cho mô hình mà không cung cấp tài liệu, không có cơ sở để xác nhận câu trả lời phản ánh đúng giáo trình của môn học. Một trợ lý học tập vì thế cần cả khả năng diễn đạt lẫn cơ chế tìm và kiểm tra nguồn.
 
-Đề tài **“Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG”** lựa chọn hướng kết hợp tìm kiếm ngữ nghĩa với sinh câu trả lời có ngữ cảnh. Tài liệu được trích xuất thành văn bản, chia thành các đoạn và lập chỉ mục vector. Khi nhận câu hỏi, hệ thống tìm các đoạn liên quan trong phạm vi tài liệu người dùng được phép đọc, đưa chúng vào lời nhắc cho LLM và trả lại câu trả lời kèm nguồn. Người dùng có thể mở PDF tại trang được dẫn để tiếp tục đọc và tự đối chiếu.
+Đề tài **“Xây dựng hệ thống hỏi đáp tài liệu học tập”** lựa chọn hướng kết hợp tìm kiếm ngữ nghĩa với sinh câu trả lời có ngữ cảnh. Tài liệu được trích xuất thành văn bản, chia thành các đoạn và lập chỉ mục vector. Khi nhận câu hỏi, hệ thống tìm các đoạn liên quan trong phạm vi tài liệu người dùng được phép đọc, đưa chúng vào lời nhắc cho LLM và trả lại câu trả lời kèm nguồn. Người dùng có thể mở PDF tại trang được dẫn để tiếp tục đọc và tự đối chiếu.
 
 Giá trị mong muốn của hệ thống là tạo một đường đi liền mạch từ câu hỏi đến bằng chứng. Đề tài không xem chatbot là người đánh giá cuối cùng về kiến thức và không đặt mục tiêu thay thế giảng viên. Khi bằng chứng không đủ, hệ thống cần thể hiện giới hạn thay vì tạo ra một đáp án nghe có vẻ chắc chắn. Mục tiêu này dẫn tới các yêu cầu về phạm vi truy xuất, kiểm tra định danh nguồn và đánh giá chất lượng, bên cạnh yêu cầu thông thường của một ứng dụng web.
 
@@ -229,7 +229,7 @@ Câu ngoài phạm vi không có trang chuẩn nên bị loại khỏi mẫu s�
 
 FastAPI hỗ trợ khai báo API dựa trên kiểu dữ liệu, tài liệu OpenAPI và cơ chế dependency injection [8]. Trong đề tài, các đặc điểm này được dùng để tách xác thực, service và provider khỏi router. PyMuPDF cung cấp khả năng trích xuất văn bản PDF [9]; ứng dụng chọn đọc từng trang để giữ quan hệ với vị trí gốc, không coi văn bản trích được là bản sao hoàn hảo của bố cục hiển thị.
 
-Chroma giữ vector, text và metadata tìm kiếm; PostgreSQL giữ tài khoản, học liệu, hội thoại và nguồn lịch sử. Việc tách hai kho tương ứng hai kiểu truy vấn: tìm theo độ gần vector và truy vấn nghiệp vụ có khóa ngoại. Gemini API cung cấp giao diện sinh văn bản có cấu hình [11]; adapter của ứng dụng che giấu khác biệt giao tiếp phía sau `LLMProvider`. Nhà cung cấp, tên model và ngân sách đầu ra là điều kiện thực nghiệm, không phải các giá trị bất biến của kiến trúc.
+Chroma giữ vector, text và metadata tìm kiếm; PostgreSQL giữ tài khoản, học liệu, hội thoại và nguồn lịch sử dựa trên mô hình dữ liệu quan hệ và ràng buộc khóa ngoại [15]. Việc tách hai kho tương ứng hai kiểu truy vấn: tìm theo độ gần vector và truy vấn nghiệp vụ có khóa ngoại. Gemini API cung cấp giao diện sinh văn bản có cấu hình [11]; adapter của ứng dụng che giấu khác biệt giao tiếp phía sau `LLMProvider`. Nhà cung cấp, tên model và ngân sách đầu ra là điều kiện thực nghiệm, không phải các giá trị bất biến của kiến trúc.
 
 React và TypeScript tổ chức giao diện theo trang, thành phần và kiểu dữ liệu trả về. Trong bối cảnh luận văn, vai trò của giao diện là giúp chọn đúng phạm vi, hiểu trạng thái xử lý, đọc câu trả lời và mở bằng chứng. Việc hoàn thiện màn hình không tự chứng minh chất lượng học thuật của nội dung; nó tạo điều kiện để con người kiểm tra và ghi nhận vấn đề một cách rõ ràng hơn.
 
@@ -244,6 +244,7 @@ Bảng dưới đối chiếu ý tưởng phương pháp với phạm vi hiện 
 | Retrieval-Augmented Generation [3] | Kết hợp bằng chứng truy xuất với mô hình sinh | Điều phối Retriever → context → LLM qua interface độc lập | Pipeline ứng dụng giản lược; không tái hiện toàn bộ cách huấn luyện RAG trong bài gốc |
 | Lost in the Middle [7] | Khảo sát ảnh hưởng vị trí bằng chứng trong ngữ cảnh dài | Giới hạn và chọn ngữ cảnh; tách QA cụ thể với tóm tắt toàn tài liệu | Không tự suy ra mức suy giảm của Gemini trên corpus hiện tại |
 | BM25 và hợp nhất thứ hạng RRF [13], [14] | Kết hợp khớp từ khóa chính xác với tương đồng ngữ nghĩa và xếp hạng lại ứng viên | Cài đặt BM25 cục bộ theo phạm vi quyền, hợp nhất RRF ($k=60$) và tầng `Reranker` giai đoạn hai; đối chứng định lượng bằng `RetrievalComparisonV2Runner` | Đánh giá trong phạm vi corpus học liệu đã xác minh hash; không ngoại suy thành benchmark đa miền |
+| Nghiên cứu RAG tiếng Việt và bảo mật dữ liệu chatbot [16], [17] | Áp dụng kiến trúc RAG cho tài liệu kỹ thuật tiếng Việt và kiểm soát an toàn dữ liệu truy xuất | Tích hợp hỏi đáp học liệu tiếng Việt có thuật ngữ kỹ thuật, kiểm tra quyền đọc theo vai trò và lớp học phần trước khi truy xuất lẫn khi mở nguồn | Không sao chép bộ dữ liệu hay cấu hình bảo mật ngoài phạm vi ứng dụng học tập |
 
 Giá trị riêng của ứng dụng là giữ định danh và trang PDF/đoạn Word xuyên pipeline, kiểm tra nguồn trước khi lưu, áp dụng phạm vi quyền đến cấp lớp học phần, hỗ trợ tự ôn tập chủ động gắn nguồn và gắn kết quả thực nghiệm với snapshot có thể đối chiếu độc lập.
 
@@ -898,7 +899,7 @@ Hướng thứ ba là vận hành và trải nghiệm. Hệ thống có thể ch
 
 # TÀI LIỆU THAM KHẢO
 
-Các số [1]–[12] được giữ nguyên; [13]–[14] bổ sung cho phần truy xuất kết hợp. Metadata bài báo được đối chiếu với bản công bố gốc; tài liệu công nghệ dẫn về trang chính thức. Ngày truy cập [1]–[12]: **19/10/2026**; [13]–[14]: **22/10/2026**. Bản BibTeX tương ứng nằm trong `references.bib`; năm của tài liệu web không ghi ngày phát hành được để trống thay vì suy đoán.
+Các số [1]–[12] được giữ nguyên; [13]–[14] bổ sung cho phần truy xuất kết hợp; [15]–[17] bổ sung đồng bộ theo danh mục tài liệu tham khảo của đề cương. Metadata bài báo được đối chiếu với bản công bố gốc; tài liệu công nghệ dẫn về trang chính thức. Ngày truy cập [1]–[12]: **19/10/2026**; [13]–[14]: **22/10/2026**; [15]–[17]: **23/12/2026**. Bản BibTeX tương ứng nằm trong `references.bib`; năm của tài liệu web không ghi ngày phát hành được để trống thay vì suy đoán.
 
 [1] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser và I. Polosukhin, “Attention Is All You Need,” 2017, arXiv:1706.03762. [Bản gốc trên arXiv](https://arxiv.org/abs/1706.03762).
 
@@ -927,6 +928,12 @@ Các số [1]–[12] được giữ nguyên; [13]–[14] bổ sung cho phần tr
 [13] G. V. Cormack, C. L. A. Clarke và S. Büttcher, “Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods,” trong *Proceedings of SIGIR 2009*, 2009. [Bản bài báo trên trang tác giả](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf).
 
 [14] S. Robertson và H. Zaragoza, “The Probabilistic Relevance Framework: BM25 and Beyond,” *Foundations and Trends in Information Retrieval*, tập 3, số 4, tr. 333–389, 2009. DOI: 10.1561/1500000019. [Bài báo](https://doi.org/10.1561/1500000019), [bản toàn văn](https://www.ccs.neu.edu/home/vip/teach/IRcourse/IR_surveys/robertson_foundations.pdf).
+
+[15] PostgreSQL Global Development Group, “PostgreSQL Documentation,” tài liệu chính thức. [Trang tài liệu](https://www.postgresql.org/docs/current/).
+
+[16] Đặng Khánh Hòa, Phạm Minh Việt, Phạm Thị Thu Trang và Nguyễn Thanh Nghị, “Xây dựng hệ thống chatbot hỏi đáp trên tài liệu kỹ thuật sử dụng Retrieval-Augmented Generation,” *Tạp chí Khoa học Trường Đại học Mở Hà Nội*, số đặc biệt 10A, 2026. DOI: 10.59266/houjs.2026.1173. [Bài báo](https://doi.org/10.59266/houjs.2026.1173).
+
+[17] Phạm Tiến Huy, Hoàng Anh Dũng và Nguyễn Văn Mạnh, “Bảo mật an toàn dữ liệu trong các hệ thống chat bot AI sử dụng kiến trúc Retrieval Augmented Generation (RAG),” *Tạp chí Khoa học Trường Đại học Mở Hà Nội*, số đặc biệt 3A, 2025. DOI: 10.59266/houjs.2025.739. [Bài báo](https://doi.org/10.59266/houjs.2025.739).
 
 # PHỤ LỤC A. CÁC TỆP ĐỐI CHIẾU VÀ TÁI LẬP
 

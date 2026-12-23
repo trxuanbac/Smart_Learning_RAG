@@ -19,7 +19,7 @@ DIAGRAMS = (
     ("Hình 2.1. Kiến trúc hệ thống", "hinh-2-1-system-architecture.png"),
     ("Hình 2.2. Tám bảng nghiệp vụ lõi", "hinh-2-2-database-erd.png"),
     ("Hình 2.3. Trình tự hỏi đáp và tóm tắt", "hinh-2-3-question-answer-sequence.png"),
-    ("Hình 2.4. Năm bảng học tập theo vai trò", "hinh-2-4-learning-tables.png"),
+    ("Hình 2.4. Bảy bảng học tập theo vai trò", "hinh-2-4-learning-tables.png"),
 )
 
 
@@ -50,7 +50,7 @@ def assemble() -> Path:
 
     text = re.sub(pattern, image, text, flags=re.M | re.S)
     title = (
-        '---\ntitle: "Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập ứng dụng LLM và RAG"\n'
+        '---\ntitle: "Xây dựng hệ thống hỏi đáp tài liệu học tập"\n'
         'subtitle: "Luận văn đồ án tốt nghiệp — bản thảo theo cấu trúc bốn chương"\n'
         'lang: vi\n---\n\n'
     )

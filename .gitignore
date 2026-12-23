@@ -67,3 +67,6 @@ docs/submission/*before*
 
 # Local dev leftovers
 .venv.old/
+
+.deploy/
+*.agekey

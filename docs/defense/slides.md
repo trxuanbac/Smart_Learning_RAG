@@ -1,6 +1,6 @@
 ---
-title: "Xây dựng hệ thống hỏi đáp thông minh trên tài liệu học tập"
-subtitle: "Ứng dụng LLM và RAG — SV: Trần Xuân Bắc (1771020068 · CNTT 17-05 · ĐH Đại Nam)"
+title: "Xây dựng hệ thống hỏi đáp tài liệu học tập"
+subtitle: "SV: Trần Xuân Bắc (1771020068 · CNTT 17-05) — GVHD: ThS. Phạm Văn Tiệp · ĐH Đại Nam"
 lang: vi
 ---
 

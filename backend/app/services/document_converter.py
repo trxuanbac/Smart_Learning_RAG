@@ -26,6 +26,7 @@ from filelock import FileLock, Timeout
 import pymupdf
 
 from app.core.exceptions import DomainError, ServiceUnavailableError
+from app.services import office_ipc
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +110,8 @@ class WordDocumentConverter:
             raise DomainError("Word conversion requires a new PDF destination")
         if not output_path.parent.is_dir():
             raise DomainError("Word conversion destination directory is unavailable")
+        if office_ipc.worker_socket():
+            raise ServiceUnavailableError("Legacy PDF conversion is disabled in isolated mode")
         binary = self.resolve_binary()
         if binary is None:
             raise ServiceUnavailableError(
@@ -170,6 +173,9 @@ class WordDocumentConverter:
         self._validate_source(source_path)
         if source_path.suffix.lower() != ".doc":
             raise DomainError("Word text extraction expects a legacy DOC file")
+        if address := office_ipc.worker_socket():
+            with office_ipc.job(address, b"text", source_path, self.timeout_seconds) as wire:
+                return wire.receive(self.max_output_size_bytes).decode("utf-8-sig")
         binary = self.resolve_binary()
         if binary is None:
             raise ServiceUnavailableError(

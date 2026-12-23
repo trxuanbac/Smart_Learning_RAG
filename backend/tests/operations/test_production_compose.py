@@ -75,9 +75,16 @@ def nginx():
 
 def test_only_https_gateway_publishes_ports_and_database_has_no_route_to_edge(production):
     services = production["services"]
-    assert set(services) == {"gateway", "frontend", "backend", "postgres"}
+    assert set(services) == {"gateway", "frontend", "backend", "postgres", "office"}
     for service, config in services.items():
-        assert not config.get("network_mode")
+        if service == "office":
+            assert config["network_mode"] == "none"
+            assert config["read_only"] and config["cap_drop"] == ["ALL"]
+            assert config["volumes"] == ["office_ipc:/app/office-ipc"]
+            assert not set(config["environment"]) & {"DATABASE_URL", "JWT_SECRET_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"}
+            assert "office_ipc:/app/office-ipc:ro" in services["backend"]["volumes"]
+        else:
+            assert not config.get("network_mode")
         assert not config.get("privileged", False)
         if service != "gateway":
             assert not config.get("ports"), f"{service} must stay private"
@@ -95,7 +102,7 @@ def test_gateway_is_the_only_trusted_peer_on_an_isolated_ingress(production, ngi
     services = production["services"]
     ingress = production["networks"]["ingress"]
     assert ingress["internal"] is True
-    peers = {name for name, service in services.items() if "ingress" in service["networks"]}
+    peers = {name for name, service in services.items() if "ingress" in service.get("networks", {})}
     assert peers == {"gateway", "frontend"}
     gateway_ip = services["gateway"]["networks"]["ingress"]["ipv4_address"]
     subnet = ipaddress.ip_network(ingress["ipam"]["config"][0]["subnet"])

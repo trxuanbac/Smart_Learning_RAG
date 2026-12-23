@@ -273,6 +273,15 @@ class Settings(BaseSettings):
             raise ConfigurationError("Production requires explicit HTTPS CORS_ORIGINS")
         if self.dev_seed_password.get_secret_value():
             raise ConfigurationError("DEV_SEED_PASSWORD must be empty in production")
+        mail_requested = any((
+            self.email_verification_enabled, self.smtp_host, self.smtp_from_email,
+            self.smtp_username, self.smtp_password.get_secret_value(),
+        ))
+        if mail_requested and (
+            not self.smtp_host.strip() or not self.smtp_from_email.strip()
+            or bool(self.smtp_username) != bool(self.smtp_password.get_secret_value())
+        ):
+            raise ConfigurationError("Production email needs SMTP host, sender and paired credentials")
         if self.smtp_host and (
             not (self.smtp_starttls or self.smtp_ssl)
             or not self.frontend_base_url.startswith("https://")

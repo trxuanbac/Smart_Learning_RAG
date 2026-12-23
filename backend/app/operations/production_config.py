@@ -131,12 +131,22 @@ def prepare_production_configuration(
         "GEMINI_API_KEY": "",
         "OPENAI_API_KEY": "",
         "DEV_SEED_PASSWORD": "",
+        "SMTP_HOST": "",
+        "SMTP_PORT": "587",
+        "SMTP_FROM_EMAIL": "",
+        "SMTP_USERNAME": "",
+        "SMTP_PASSWORD": "",
+        "SMTP_STARTTLS": "true",
+        "SMTP_SSL": "false",
+        "EMAIL_VERIFICATION_ENABLED": "false",
+        "EMAIL_VERIFICATION_REQUIRED": "false",
         "RAG_REQUIRE_CITATIONS": "true",
         "RAG_CITATION_REPAIR_ATTEMPTS": "1",
     }
     if source is not None:
         current = read_private_environment(source)
-        values.update({key: value for key, value in current.items() if key in _COPY_NAMES})
+        values.update({key: value for key, value in current.items()
+                       if key in _COPY_NAMES and key != "RAG_REQUIRE_CITATIONS"})
     content = (
         "# Private runtime configuration. Never commit, publish or include in screenshots.\n"
         "# Configure DNS and Google origins separately before starting the public gateway.\n"
@@ -217,5 +227,11 @@ def check_production_configuration(path: Path) -> list[ProductionCheck]:
         check("settings", False, "", "Backend settings are invalid; check types, bounds and required production fields")
     else:
         check("settings", True, "Backend settings satisfy production validation", "")
+        if not settings.smtp_host:
+            checks.append(ProductionCheck("email", "MANUAL", "SMTP disabled. Password reset and email verification cannot send mail"))
+        elif not settings.email_verification_enabled:
+            checks.append(ProductionCheck("email", "MANUAL", "Test password recovery delivery. Email verification is disabled"))
+        else:
+            checks.append(ProductionCheck("email", "MANUAL", "Test receipt of real reset and verification emails before requiring verification"))
     checks.append(ProductionCheck("public_acceptance", "MANUAL", "DNS, TLS, Google Console, storage recovery, load and provider quota still need operator acceptance"))
     return checks

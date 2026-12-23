@@ -81,3 +81,32 @@ backend/.venv/bin/ruff check backend/app/operations backend/scripts/backup_data.
 On 2026-10-22, the operations suite passed **26 tests** with process visibility enabled (2.01 s); the restricted-sandbox run passed 25 and skipped the PID test because the OS denied `ps`. Focused Ruff checks passed. `pg_dump` and `pg_restore` 18.4 were discovered on `PATH`. Docker CLI 29.1.3 was present; the actual isolated PostgreSQL restoration is recorded below, while the dated container runtime record is maintained in DEPLOYMENT. A passing mocked PostgreSQL boundary test alone is not evidence of a real database restore, container runtime, application load performance or research quality.
 
 On 2026-10-22, the operator ran the actual backup CLI with application writers stopped and PostgreSQL running. The private mode `0600` archive `backend/data/backups/pre-processing-migration-20261022.tar.gz` contains 39,463,240 bytes; SHA-256 is `0939d0a74d3ec5fdaaa7d824150d56a17131d386ee9a3c8ea036a4e93b2df043`. The actual restore CLI populated a fresh dedicated local PostgreSQL `*_restore` database and an initially empty `backend/data/recovery_validation` directory. All eight business-table row counts matched the source, both original PDF hashes matched, and both document paths were remapped into isolated uploads. Both the live and restored databases were subsequently migrated to `67ad48c12ef0`. On 2026-10-23 a fresh isolated restore verified all 97 filesystem payload hashes before opening Chroma; the restored collection then returned all 115 chunks with dimension 384. Opening a Chroma client can update SQLite, so byte hashes were compared before that first service access. These checks made no LLM calls, reran no research generation and establish recovery behavior for the checks listed; they do not establish full-load performance, production cutover readiness or independent human approval.
+
+## Sao lưu mã hóa khi cập nhật
+
+Sao lưu tự động trước khi nâng cấp Compose dùng [age](https://github.com/FiloSottile/age). Các lệnh tạo khóa dưới đây dành cho máy tin cậy giữ khóa giải mã, trong thư mục riêng bên ngoài kho mã. Giữ một bản dự phòng khóa riêng ở nơi an toàn.
+
+```bash
+umask 077
+age-keygen -o recovery.agekey
+age-keygen -y -o backup-recipient.txt recovery.agekey
+```
+
+Chỉ chuyển `backup-recipient.txt` sang máy chủ. Cài phiên bản age hỗ trợ loại khóa vừa tạo. Tại gốc dự án trên máy chủ, lưu khóa công khai tại `.deploy/backup-recipient.txt`, do tài khoản triển khai sở hữu. Thư mục cần quyền 0700, tệp cần quyền 0600. Lệnh sau chỉ kiểm tra cấu hình, khóa và trạng thái dịch vụ.
+
+```bash
+python3 backend/scripts/backup_compose.py --check --age-recipient-file .deploy/backup-recipient.txt
+```
+
+Khi đã có container backend, CD mặc định dừng các dịch vụ ghi trong thời gian chụp dữ liệu và khởi động lại các dịch vụ đang chạy trước đó. Lệnh kiểm tra khóa chạy trước thời gian gián đoạn. Nếu sao lưu hoặc mã hóa thất bại, quá trình nâng cấp dừng trước migration. Lần cài mới chưa có container backend sẽ bỏ qua bước này. Kiểm tra riêng nếu đang phục hồi từ volume cũ.
+
+Tệp công bố trong `backups/` có đuôi `.tar.gz.age`. Vùng tạm riêng tư vẫn chứa dữ liệu chưa mã hóa trong lúc xử lý. Dùng ổ đĩa được bảo vệ và kiểm tra thư mục `.private-*` còn sót sau sự cố. Lệnh sao lưu thủ công thiếu `--age-recipient-file` vẫn tạo bản rõ. Sao chép tệp mã hóa sang nơi lưu trữ độc lập.
+
+Trên máy phục hồi biệt lập, trong thư mục riêng, giải mã rồi áp dụng quy trình kiểm tra và khôi phục ở trên. Thay tên tệp bằng bản sao lưu thực tế.
+
+```bash
+umask 077
+age -d -i recovery.agekey -o restore.tar.gz production-SNAPSHOT.tar.gz.age
+```
+
+Giữ khóa giải mã tách khỏi máy chủ ứng dụng. Chỉ dùng bản sao lưu có xuất xứ tin cậy. Luôn diễn tập trên database và thư mục phục hồi riêng.

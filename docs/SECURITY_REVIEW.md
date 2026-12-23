@@ -1,6 +1,6 @@
 # Rà soát bảo mật
 
-Cập nhật: **2026-11-09**. Đây là rà soát source và test có phạm vi, không phải penetration test độc lập hoặc chứng nhận an toàn public deployment. SECURITY_CHECKLIST giữ checklist vận hành trước đó.
+Cập nhật: **2026-12-22**. Đây là rà soát source và test có phạm vi, không phải penetration test độc lập hoặc chứng nhận an toàn public deployment. SECURITY_CHECKLIST giữ checklist vận hành trước đó.
 
 ## Định danh và phiên
 
@@ -36,7 +36,7 @@ SMTP transport có TLS mode validation, timeout và template text/HTML. **Chưa 
 ## Phân quyền và dữ liệu không tin cậy
 
 - Tài liệu PRIVATE theo uploader/ADMIN; SUBJECT/PUBLIC theo contract. Hội thoại theo owner kể cả khi caller là ADMIN. Research/quality APIs require ADMIN; reviewer identity lấy từ auth.
-- File upload qua validation/size limits và private storage; download/content kiểm quyền và integrity. Word/Office preview là parser/rendering bề mặt tấn công; worker hiện chưa là OS/network sandbox hoàn chỉnh.
+- File upload qua validation/size limits và private storage; download/content kiểm quyền và integrity. Compose production tách LibreOffice vào dịch vụ không có mạng, giới hạn CPU, RAM và số tiến trình. Backend gửi từng tài liệu qua Unix socket và kiểm tra kích thước, thứ tự và thông tin ảnh. Các công việc dùng chung worker tuần tự. Bộ đọc XML DOCX vẫn chạy trong backend. Cần kiểm tra image thực tế trên máy đích.
 - Prompt coi source là untrusted; Markdown frontend không thực thi HTML/ảnh remote. Citation chỉ mở source backend đã xác minh.
 - Quality JSON/quotes/IDs được validate; private sidecar có fingerprint/revision và bounds. Dataset XLSX từ chối formulas/macros/external relationships; không thực thi nội dung file.
 - Admin aggregates chỉ lấy cột cần đo, không export text hội thoại/feedback notes/email/identity. Unknown tokens/cost/semantic quality giữ NULL; telemetry allowlist và journal có retention giới hạn.
