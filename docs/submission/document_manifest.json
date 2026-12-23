@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "built_at_utc": "2026-12-14T15:53:39.728370+00:00",
+  "built_at_utc": "2026-12-23T02:27:55.229180+00:00",
   "sources": {
     "manuscript": {
-      "sha256": "3b1afc2b7baa62071d75dda7b1372201ea55356239200628fbf6ccee032dc20c",
-      "size_bytes": 162381,
+      "sha256": "5978631f7ba382a7de4fda5f5ce56747b709c1a0342bcf8a037a60dab9a4c26b",
+      "size_bytes": 184824,
       "path": "docs/thesis/manuscript.md"
     },
     "slides": {
-      "sha256": "5a0f703928a0260cc4f6a5efb3278473cfbce9af3e9ddf453e55ee1c6a9c6f15",
-      "size_bytes": 9058,
+      "sha256": "eee1caa59b5d3678d8a020edb2f35d7a07b1714b5da1869a2fe5d5a4021c2ee6",
+      "size_bytes": 10186,
       "path": "docs/defense/slides.md"
     },
     "print_stylesheet": {
@@ -40,19 +40,24 @@
       "path": "docs/thesis/figures/hinh-1-1-rag-concept.png"
     },
     {
-      "sha256": "2c77e93ea8f4f84f1fd7fd6199a0dc39695b710fa94c0275c5856ca7ca60642d",
-      "size_bytes": 372420,
+      "sha256": "36457f0370bc33e7e17726718a599d70fa150f0c713a875655828538e04f2cf1",
+      "size_bytes": 378052,
       "path": "docs/thesis/figures/hinh-2-1-system-architecture.png"
     },
     {
-      "sha256": "bab70d5173f7324e1a4638c2345e27f5c5bb7b59fddc72d6a8da851832899ef5",
-      "size_bytes": 338054,
+      "sha256": "aa15156e347435681892aebb08e0401d92363f57c760cd47a4db0f6a070cd85e",
+      "size_bytes": 338059,
       "path": "docs/thesis/figures/hinh-2-2-database-erd.png"
     },
     {
       "sha256": "77277c2efe30c27f895ff4cc6d72a65167a270eec237ff818ce723cea8581e8b",
       "size_bytes": 422681,
       "path": "docs/thesis/figures/hinh-2-3-question-answer-sequence.png"
+    },
+    {
+      "sha256": "065408e21c4779451fcbc36fb9b5ca15ae300e4869e15a04e134e90bdfcb8975",
+      "size_bytes": 465746,
+      "path": "docs/thesis/figures/hinh-2-4-learning-tables.png"
     }
   ],
   "toolchain": {
@@ -61,20 +66,20 @@
   },
   "artifacts": {
     "thesis.docx": {
-      "sha256": "c6de72c5390e70328b2cf4d715839609c997ee390125614550435b16a9c9f990",
-      "size_bytes": 1564671
+      "sha256": "936665f383182d0f58e7c913a439de89ec264b317564bc7ce098f3e8ca369488",
+      "size_bytes": 1997272
     },
     "thesis.html": {
-      "sha256": "4cb236f97397c862c2099d44a834fe7371e7590e5741db9f6362642ae1faf06b",
-      "size_bytes": 2392040
+      "sha256": "b35326233a9aacfe0fbb2ca33ee6077d298e894525074d6005ac0eed90fa48f1",
+      "size_bytes": 3046066
     },
     "defense.pptx": {
-      "sha256": "47be089a96af26d7ac6a7466744e121eadcee1c11f7136701ade39f7ae8332c4",
-      "size_bytes": 421731
+      "sha256": "081c5d523f08ae60c86e03093773bfaae4804e2b4d6a6f81816d7dee603217d9",
+      "size_bytes": 432236
     },
     "thesis.pdf": {
-      "sha256": "c757bb4f3b81077db9cbcc6b0eff4b43c2ea2c73bad5553eee76e32a31ab8bf3",
-      "size_bytes": 2965171
+      "sha256": "20b022ae7ee8b656c3d7b6f6e06826786d362b68865d156c4f989e19ba6e2288",
+      "size_bytes": 3468184
     }
   },
   "format_notes": [

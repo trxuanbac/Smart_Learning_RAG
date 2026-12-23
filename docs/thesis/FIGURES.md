@@ -8,7 +8,7 @@ Năm hình dưới đây thay thế đúng năm khối Mermaid trong Chương 1�
 | 2.1 — Kiến trúc thành phần và trách nhiệm lưu trữ | `chapters/02_analysis_design.md`, Mermaid thứ 1 | [PNG](figures/hinh-2-1-system-architecture.png) | [SVG](figures/hinh-2-1-system-architecture.svg) |
 | 2.2 — Quan hệ giữa tám bảng nghiệp vụ lõi | `chapters/02_analysis_design.md`, Mermaid thứ 2 | [PNG](figures/hinh-2-2-database-erd.png) | [SVG](figures/hinh-2-2-database-erd.svg) |
 | 2.3 — Trình tự hỏi đáp | `chapters/02_analysis_design.md`, Mermaid thứ 3 | [PNG](figures/hinh-2-3-question-answer-sequence.png) | [SVG](figures/hinh-2-3-question-answer-sequence.svg) |
-| 2.4 — Năm bảng học tập theo vai trò | `chapters/02_analysis_design.md`, Mermaid thứ 4 | [PNG](figures/hinh-2-4-learning-tables.png) | [SVG](figures/hinh-2-4-learning-tables.svg) |
+| 2.4 — Bảy bảng học tập theo vai trò | `chapters/02_analysis_design.md`, Mermaid thứ 4 | [PNG](figures/hinh-2-4-learning-tables.png) | [SVG](figures/hinh-2-4-learning-tables.svg) |
 
 Giữ chú thích Hình 1.1 và Hình 2.1–2.4 đang có trong chương khi chèn hình. Dùng PNG cho DOCX và PDF qua HTML; bản SVG dành cho nhu cầu phóng lớn hoặc dàn trang vector. [manifest.json](figures/manifest.json) ghi ánh xạ chương, số thứ tự khối Mermaid, chú thích, kích thước và cỡ chữ nhỏ nhất.
 
