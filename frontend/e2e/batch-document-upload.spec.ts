@@ -46,6 +46,8 @@ async function fixture(
     };
     if (request.method() === "OPTIONS")
       return route.fulfill({ status: 204, headers });
+    if (path === "/study-sets" && request.method() === "GET")
+      return route.fulfill({ headers, json: [] });
     if (path === "/auth/me")
       return route.fulfill({
         headers,

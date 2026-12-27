@@ -36,6 +36,8 @@ async function mockChat(page: Page, failHistory = false, withSources = false) {
         json: { detail: "Mutations are disabled in this fixture." },
       });
     }
+    if (path === "/study-sets" && request.method() === "GET")
+      return route.fulfill({ headers, json: [] });
     if (path === "/auth/me")
       return route.fulfill({
         headers,

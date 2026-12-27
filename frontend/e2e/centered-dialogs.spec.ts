@@ -121,6 +121,7 @@ async function fixture(page: Page, role: User["role"] = "ADMIN") {
       });
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (method !== "GET") state.mutations.push(`${method} ${path}`);
+    if (path === "/study-sets" && method === "GET") return json([]);
     if (path === "/auth/me" && method === "GET") return json({ ...user, role });
     if (path === "/subjects" && method === "GET") return rows([]);
     if (path === "/users" && method === "GET") return rows([{ ...user, role }]);

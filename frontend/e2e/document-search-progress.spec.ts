@@ -132,6 +132,7 @@ async function fixture(page: Page) {
         json: { detail: "Read-only fixture" },
       });
     }
+    if (path === "/study-sets") return json([]);
     if (path === "/auth/me") return json(actor);
     if (["/subjects", "/majors", "/documents/private-owners"].includes(path))
       return collection([]);

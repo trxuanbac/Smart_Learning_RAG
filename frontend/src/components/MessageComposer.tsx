@@ -13,6 +13,7 @@ export const DOCUMENT_SUMMARY_QUESTION = "Tóm tắt nội dung chính của tà
 
 export function MessageComposer({
   pending,
+  scopeLabel,
   onSend,
   onStop,
   retryQuestion,
@@ -130,6 +131,7 @@ export function MessageComposer({
         )}
       </form>
       <p id={hintId} className="composer-note">
+        {scopeLabel && <span>Phạm vi: {scopeLabel} · </span>}
         Enter để gửi · Shift + Enter để xuống dòng · Kiểm chứng câu trả lời qua
         nguồn tham khảo
       </p>

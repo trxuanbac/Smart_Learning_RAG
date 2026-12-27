@@ -501,8 +501,8 @@ html:root:root
   .chat-workspace.chat-workspace
   .composer
   .button:not(.composer-stop) {
-  width: 36px;
-  min-height: 36px;
+  width: var(--chat-send-size, 36px);
+  min-height: var(--chat-send-size, 36px);
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--yellow);
@@ -536,6 +536,10 @@ html:root:root body .chat-workspace.chat-workspace .conversation-nav.active {
 
 /* ---------- phones ---------- */
 @media (max-width: 640px) {
+  .chat-workspace .composer {
+    --chat-send-size: 44px;
+  }
+
   html:root:root
     body
     .chat-workspace.chat-workspace

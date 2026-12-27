@@ -63,6 +63,8 @@ async function fixture(page: Page) {
       return route.fulfill({ headers, json: answer });
     }
     expect(request.method()).toBe("GET");
+    if (path === "/study-sets" && request.method() === "GET")
+      return route.fulfill({ headers, json: [] });
     if (path === "/auth/me")
       return route.fulfill({
         headers,

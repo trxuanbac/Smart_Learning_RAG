@@ -87,6 +87,8 @@ async function fixture(page: Page, holdReply = false) {
       throw new Error(
         `Unexpected bilingual fixture mutation: ${request.method()} ${path}`,
       );
+    if (path === "/study-sets" && request.method() === "GET")
+      return route.fulfill({ headers, json: [] });
     if (path === "/auth/me")
       return route.fulfill({
         headers,

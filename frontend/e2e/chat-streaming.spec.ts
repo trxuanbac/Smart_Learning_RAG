@@ -97,6 +97,8 @@ async function setup(
       throw new Error(
         `Unexpected fixture mutation: ${request.method()} ${path}`,
       );
+    if (path === "/api/v1/study-sets" && request.method() === "GET")
+      return route.fulfill({ headers, json: [] });
     if (path.endsWith("/auth/me"))
       return route.fulfill({
         headers,

@@ -72,7 +72,17 @@ jobs:
         run: |
           for image in "${{ steps.meta.outputs.backend }}" "${{ steps.meta.outputs.base }}-backend:latest" \
                        "${{ steps.meta.outputs.frontend }}" "${{ steps.meta.outputs.base }}-frontend:latest"; do
-            docker push --quiet "$image"
+            for attempt in 1 2 3; do
+              echo "Pushing $image (attempt $attempt/3)"
+              if docker push "$image"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Failed to push $image after 3 attempts"
+                exit 1
+              fi
+              sleep "$((attempt * 10))"
+            done
           done
       - name: Summary
         run: |
