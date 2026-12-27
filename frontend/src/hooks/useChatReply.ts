@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { conversationApi } from "../api/conversationApi";
-import type { ChatStage } from "../api/chatStream";
+import type { ChatStage, ChatStageMeta } from "../api/chatStream";
 import type { AnswerLanguage, Message } from "../types/domain";
+
+function formatStageStatus(stage: ChatStage, sourceCount?: number): string {
+  const prefix =
+    sourceCount !== undefined && sourceCount > 0
+      ? `Đã chọn ${sourceCount} đoạn trích · `
+      : "";
+  const labels: Record<ChatStage, string> = {
+    retrieving: "Đang truy hồi tài liệu…",
+    generating: `${prefix}Đang sinh câu trả lời…`,
+    validating: `${prefix}Đang kiểm chứng trích dẫn…`,
+    saving: "Đang lưu hội thoại…",
+  };
+  return labels[stage];
+}
 
 /** Owns reply cancellation, provisional output and recovery against saved history. */
 export function useChatReply(
@@ -16,6 +30,8 @@ export function useChatReply(
   const [pendingStatus, setPendingStatus] = useState<string>();
   // The last pipeline stage the server actually reported (drives the stepper).
   const [pendingStage, setPendingStage] = useState<ChatStage>();
+  const [pendingSourceCount, setPendingSourceCount] = useState<number>();
+  const sourceCountRef = useRef<number | undefined>(undefined);
   const [retryQuestion, setRetryQuestion] = useState("");
   const [reconciledMessages, setReconciledMessages] = useState<Message[]>();
   const [checkingHistory, setCheckingHistory] = useState(false);
@@ -68,6 +84,8 @@ export function useChatReply(
     setPendingText("");
     setPendingStatus(undefined);
     setPendingStage(undefined);
+    setPendingSourceCount(undefined);
+    sourceCountRef.current = undefined;
     setRetryQuestion("");
     setError("");
     try {
@@ -81,22 +99,26 @@ export function useChatReply(
             if (active.current && mode === "json")
               setPendingStatus("Đang tạo câu trả lời…");
           },
-          onStatus: (stage: ChatStage) => {
-            const labels: Record<ChatStage, string> = {
-              retrieving: "Đang tìm kiếm tài liệu…",
-              generating: "Đang nhận câu trả lời…",
-              validating: "Đang kiểm tra trích dẫn…",
-              saving: "Đang lưu hội thoại…",
-            };
+          onStatus: (stage: ChatStage, meta?: ChatStageMeta) => {
+            if (meta?.sourceCount !== undefined) {
+              sourceCountRef.current = meta.sourceCount;
+            }
             if (active.current) {
-              setPendingStatus(labels[stage]);
+              if (meta?.sourceCount !== undefined) {
+                setPendingSourceCount(meta.sourceCount);
+              }
+              setPendingStatus(
+                formatStageStatus(stage, sourceCountRef.current),
+              );
               setPendingStage(stage);
             }
           },
           onDelta: (text) => {
             if (active.current) {
               setPendingText((previous) => previous + text);
-              setPendingStatus("Đang nhận câu trả lời…");
+              setPendingStatus(
+                formatStageStatus("generating", sourceCountRef.current),
+              );
               setPendingStage("generating");
             }
           },
@@ -135,7 +157,9 @@ export function useChatReply(
         setPendingQuestion("");
         setPendingText("");
         setPendingStage(undefined);
+        setPendingSourceCount(undefined);
       }
+      sourceCountRef.current = undefined;
       request.current = null;
     }
   }
@@ -154,6 +178,7 @@ export function useChatReply(
     pendingText,
     pendingStatus,
     pendingStage,
+    pendingSourceCount,
     retryQuestion,
     checkingHistory,
     needsHistory,

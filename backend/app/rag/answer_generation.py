@@ -13,6 +13,7 @@ from app.rag.language import (
 )
 from app.rag.llms.base import LLMProvider
 from app.rag.schemas import RAGAnswer, RetrievedChunk
+from app.rag.streaming import report_generation_stage
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ def generate_with_citations(
     instructions = system_prompt
     for attempt in range(repair_attempts + 1):
         answer = provider.generate(instructions, user_prompt)
+        report_generation_stage(provider, "validating", source_count=len(context))
         is_refusal = allow_refusal and is_insufficient_context_refusal(answer, language)
         if is_refusal:
             return RAGAnswer(answer=refusal, sources=[])

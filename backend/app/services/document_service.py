@@ -3,17 +3,22 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from datetime import datetime, timezone
 import hashlib
 import logging
 from pathlib import Path
 from typing import BinaryIO
 from uuid import UUID, uuid4
 from pydantic import ValidationError
+from sqlalchemy import update
 from app.core.config import Settings
-from app.core.enums import UserRole, DocumentVisibility, DocumentProcessingStatus
+from app.core.enums import (
+    ConversationScope, UserRole, DocumentVisibility, DocumentProcessingStatus,
+)
 from app.core.exceptions import (
     ConflictError, DomainError, ForbiddenError, NotFoundError, DocumentLoadError,
 )
+from app.models.conversation import Conversation
 from app.models.document import Document
 from app.models.user import User
 from app.repositories.document_repository import DocumentRepository
@@ -426,6 +431,61 @@ class DocumentService:
                 )
         if self.settings.background_document_processing and self.notify_processing is not None:
             self.notify_processing()
+        return document
+
+    def update_metadata(
+        self,
+        document_id: UUID,
+        visibility: DocumentVisibility,
+        subject_id: UUID | None,
+        user: User,
+    ) -> Document:
+        """Update sharing scope and subject assignment without touching stored vectors."""
+        document = self.get(document_id, user)
+        if user.role != UserRole.ADMIN and document.uploader_id != user.id:
+            raise ForbiddenError("Only the uploader or ADMIN can update this document")
+        normalized_subject = None if visibility == DocumentVisibility.PRIVATE else subject_id
+        self._validate_upload(user, visibility, normalized_subject)
+        if (
+            document.visibility == visibility
+            and document.subject_id == normalized_subject
+        ):
+            return document
+        session = self.repository.session
+        document.visibility = visibility
+        document.subject_id = normalized_subject
+        document.updated_at = datetime.now(timezone.utc)
+        if visibility == DocumentVisibility.PRIVATE:
+            session.execute(
+                update(Conversation)
+                .where(
+                    Conversation.document_id == document.id,
+                    Conversation.user_id == document.uploader_id,
+                    Conversation.scope == ConversationScope.DOCUMENT,
+                )
+                .values(scope=ConversationScope.PRIVATE_DOCUMENT, subject_id=None)
+            )
+        else:
+            session.execute(
+                update(Conversation)
+                .where(
+                    Conversation.document_id == document.id,
+                    Conversation.user_id == document.uploader_id,
+                    Conversation.scope == ConversationScope.PRIVATE_DOCUMENT,
+                )
+                .values(scope=ConversationScope.DOCUMENT, subject_id=normalized_subject)
+            )
+            session.execute(
+                update(Conversation)
+                .where(
+                    Conversation.document_id == document.id,
+                    Conversation.scope == ConversationScope.DOCUMENT,
+                    Conversation.subject_id.is_not(None),
+                )
+                .values(subject_id=normalized_subject)
+            )
+        session.commit()
+        session.refresh(document)
         return document
 
     def delete(self, document_id: UUID, user: User) -> None:

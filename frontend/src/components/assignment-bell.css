@@ -1,0 +1,52 @@
+.assignment-bell {
+  position: relative;
+  flex: none;
+}
+.assignment-bell b {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  padding: 1px 4px;
+  min-width: 17px;
+  border-radius: 20px;
+  background: #a64904;
+  color: white;
+  font-size: 10px;
+}
+.assignment-menu {
+  width: min(340px, calc(100vw - 26px));
+  max-height: min(480px, var(--radix-popover-content-available-height));
+  overflow: auto;
+  z-index: 120;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px var(--ink);
+}
+.assignment-menu a,
+.assignment-menu button {
+  display: block;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.assignment-menu small {
+  display: block;
+  color: var(--ink-muted);
+}
+.assignment-menu button {
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.assignment-menu a[data-unread="true"] b:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: #e89216;
+  border-radius: 100%;
+}

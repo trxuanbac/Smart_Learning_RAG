@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from concurrent.futures import CancelledError
 from datetime import datetime, timezone
+import inspect
 from math import isfinite
 from threading import Event
 from uuid import UUID
@@ -29,6 +30,7 @@ from app.models.message_source import MessageSource
 from app.models.user import User
 from app.rag.service import RAGService
 from app.rag.schemas import RAGAnswer
+from app.rag.streaming import StageEvent
 from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.schemas.conversation import MessageCreate, ChatResponse
 from app.services.conversation_service import ConversationService
@@ -60,17 +62,7 @@ class ChatService:
             conversation.scope, conversation.document_id, conversation.subject_id, user
         )
         if conversation.scope == ConversationScope.SUBJECT:
-            return [
-                item
-                for item in self.conversations.documents.list_accessible(
-                    user,
-                    subject_id=conversation.subject_id,
-                    processing_status=DocumentProcessingStatus.READY,
-                    limit=None,
-                    blocked_subject_ids=self.conversations.blocked_subject_ids(user),
-                )
-                if item.visibility in (DocumentVisibility.SUBJECT, DocumentVisibility.PUBLIC)
-            ]
+            return self.conversations.subject_documents(conversation, user)
         if document is None or document.processing_status != DocumentProcessingStatus.READY:
             raise ConflictError("Document is not READY for questions")
         return [document]
@@ -143,12 +135,19 @@ class ChatService:
         session = self.conversations.repository.session
         for document in documents:
             session.refresh(document)
+            own_selected_private = (
+                document.visibility == DocumentVisibility.PRIVATE
+                and document.uploader_id == user.id
+                and bool(conversation.selected_document_ids)
+                and str(document.id) in conversation.selected_document_ids
+            )
             if (
                 not self.conversations.can_read_document(document, user)
                 or document.processing_status != DocumentProcessingStatus.READY
                 or (
                     conversation.scope == ConversationScope.SUBJECT
                     and document.subject_id != conversation.subject_id
+                    and not own_selected_private
                 )
             ):
                 raise ForbiddenError("Document access changed while generating the answer")
@@ -243,20 +242,26 @@ class ChatService:
 
         def events() -> Iterator[dict[str, object]]:
             nonlocal committed
-            stream = tracked_generation(self.rag.stream(
-                question=question,
-                document_ids=[str(document.id) for document in documents],
-                top_k=self.settings.rag_top_k,
-                score_threshold=self.settings.rag_score_threshold,
-                cancelled=stop,
+            stream_kwargs: dict[str, object] = {
+                "question": question,
+                "document_ids": [str(document.id) for document in documents],
+                "top_k": self.settings.rag_top_k,
+                "score_threshold": self.settings.rag_score_threshold,
+                "cancelled": stop,
                 **({"answer_language": data.answer_language} if data.answer_language != "vi" else {}),
-            ), tracker)
+            }
+            if "include_stages" in inspect.signature(self.rag.stream).parameters:
+                stream_kwargs["include_stages"] = True
+            stream = tracked_generation(self.rag.stream(**stream_kwargs), tracker)
             try:
                 yield {"event": "status", "data": {"stage": "retrieving"}}
                 for item in stream:
                     if stop.is_set():
                         return
-                    if isinstance(item, str):
+                    if isinstance(item, StageEvent):
+                        self._check_documents(conversation, documents, user)
+                        yield {"event": "status", "data": item.to_payload()}
+                    elif isinstance(item, str):
                         self._check_documents(conversation, documents, user)
                         yield {"event": "delta", "data": {"text": item}}
                     else:

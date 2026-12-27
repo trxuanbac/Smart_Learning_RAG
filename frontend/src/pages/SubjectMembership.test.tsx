@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { SubjectsPage } from "./SubjectsPage";
 import { majorApi } from "../api/majorApi";
@@ -113,8 +113,14 @@ describe("SubjectsPage with Subject Enrollment RBAC", () => {
   it("displays assigned lecturer, blocks Q&A until enrolled, and enables Q&A after 1-click enrollment", async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter>
-        <SubjectsPage />
+      <MemoryRouter initialEntries={["/student/subjects"]}>
+        <Routes>
+          <Route path="/student/subjects" element={<SubjectsPage />} />
+          <Route
+            path="/student/documents"
+            element={<div data-testid="subject-docs-dest">Trang tài liệu</div>}
+          />
+        </Routes>
       </MemoryRouter>,
     );
 
@@ -139,5 +145,13 @@ describe("SubjectsPage with Subject Enrollment RBAC", () => {
     expect(await screen.findByText("Đã đăng ký")).toBeInTheDocument();
     const askBtnAfter = screen.getByRole("button", { name: /Hỏi đáp/i });
     expect(askBtnAfter).not.toBeDisabled();
+
+    // Clicking the notebook cover opens the subject's document list
+    await user.click(
+      screen.getByRole("link", {
+        name: "Xem tài liệu môn Phân tích thiết kế HTTT",
+      }),
+    );
+    expect(await screen.findByTestId("subject-docs-dest")).toBeInTheDocument();
   });
 });

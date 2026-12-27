@@ -311,3 +311,80 @@ it("assigns a set to a group with a time limit, due date and levels", async () =
   );
   expect(patch.items[0].level).toBe("apply");
 });
+
+it("duplicates a question and previews the study set in 3D learner mode without recording attempts", async () => {
+  const user = userEvent.setup();
+  const calls = serve((url, method) => {
+    if (url.includes("/subjects/teaching")) return Response.json([subject]);
+    if (url.includes("/documents"))
+      return Response.json([doc], { headers: { "X-Total-Count": "1" } });
+    if (url.endsWith("/study-sets/set1") && method === "GET")
+      return Response.json({
+        id: "set1",
+        subject_id: "s1",
+        subject_code: "NET",
+        subject_name: "Mạng máy tính",
+        title: "Đề thử nghiệm",
+        description: null,
+        published: false,
+        items: [generated(1)],
+      });
+  });
+  renderAt("/lecturer/study-sets/set1");
+
+  expect(await screen.findByDisplayValue("Đề thử nghiệm")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Nhân bản câu 1" }));
+  expect(
+    screen
+      .getAllByRole("listitem")
+      .filter((entry) => entry.classList.contains("composer-item")),
+  ).toHaveLength(2);
+
+  await user.click(
+    screen.getByRole("button", { name: "Xem thử như học viên" }),
+  );
+  expect(
+    await screen.findByText("Chế độ xem thử như học viên"),
+  ).toBeInTheDocument();
+  await user.click(screen.getAllByRole("button", { name: /Động/ })[0]);
+  expect(calls.some((call) => call.url.includes("/study-attempts"))).toBe(
+    false,
+  );
+
+  await user.click(
+    screen.getAllByRole("button", { name: "Quay lại soạn đề" })[0],
+  );
+  expect(await screen.findByDisplayValue("Đề thử nghiệm")).toBeInTheDocument();
+});
+
+it("keeps submissions on the original when changing its questions", async () => {
+  const user = userEvent.setup();
+  const calls = serve((url, method) => {
+    if (url.endsWith("/subjects/teaching")) return Response.json([subject]);
+    if (url.includes("/documents"))
+      return Response.json([doc], { headers: { "X-Total-Count": "1" } });
+    if (url.endsWith("/study-sets/set1"))
+      return Response.json({
+        id: "set1",
+        subject_id: "s1",
+        title: "Bộ đã giao",
+        published: true,
+        taker_count: 4,
+        items: [generated(1)],
+      });
+    if (method === "POST")
+      return Response.json({ id: "set2", subject_id: "s1", published: false });
+  });
+  renderAt("/lecturer/study-sets/set1");
+  await screen.findByDisplayValue("Bộ đã giao");
+  await user.click(screen.getByRole("button", { name: /Sửa/ }));
+  await user.type(screen.getByLabelText("Nội dung câu hỏi"), " Bổ sung");
+  await user.click(screen.getByRole("button", { name: "Lưu thành bản mới" }));
+  await waitFor(() =>
+    expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+      published: false,
+      title: "Bản mới · Bộ đã giao",
+    }),
+  );
+  expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+});

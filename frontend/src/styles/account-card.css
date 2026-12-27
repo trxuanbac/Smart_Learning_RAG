@@ -144,15 +144,22 @@ html:root:root body .settings-panel:not([hidden]) {
     inset 12px 0 0 #1f1f1f,
     6px 7px 0 #1f1f1f;
   color: #1f1f1f;
-  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -10deg))
-    rotateZ(-1.2deg);
+  transform: rotateX(6deg) rotateY(-8deg) rotateZ(-1.2deg);
   transform-style: preserve-3d;
-  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: member-in 640ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
 
-.member-stage[data-live] .member-card {
-  transition-duration: 90ms;
+@media (hover: hover) {
+  .member-stage:hover .member-card {
+    box-shadow:
+      inset 10px 0 0 var(--stripe),
+      inset 12px 0 0 #1f1f1f,
+      9px 10px 0 #1f1f1f;
+    transform: translate(-2px, -3px) rotateX(2deg) rotateY(-2deg) rotateZ(0deg);
+  }
 }
 
 .member-card[data-role="STUDENT"] {
@@ -280,23 +287,30 @@ html:root:root body .settings-panel:not([hidden]) {
   margin-right: 2px;
 }
 
-/* A glint that follows the pointer across the laminate. */
+/* A soft diagonal laminate sheen on hover (stationary, non-pointer-tracking). */
 .member-sheen {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at var(--sx, 30%) var(--sy, 0%),
-    rgb(255 255 255 / 0.55),
-    transparent 45%
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    rgb(255 255 255 / 0.48) 48%,
+    transparent 70%
   );
   mix-blend-mode: soft-light;
   opacity: 0;
-  transition: opacity 300ms ease;
+  transform: translateX(-30%);
+  transition:
+    opacity 320ms ease,
+    transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }
 
-.member-stage[data-live] .member-sheen {
-  opacity: 1;
+@media (hover: hover) {
+  .member-stage:hover .member-sheen {
+    opacity: 1;
+    transform: translateX(20%);
+  }
 }
 
 html:root:root[data-theme="dark"] body .member-card {

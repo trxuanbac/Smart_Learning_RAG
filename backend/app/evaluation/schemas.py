@@ -102,6 +102,8 @@ class RetrievalEvaluationSummary(BaseModel):
     hit_at_5: float | None = Field(ge=0, le=1)
     mrr: float | None = Field(ge=0, le=1)
     average_retrieval_latency_ms: float = Field(ge=0)
+    p50_retrieval_latency_ms: float | None = Field(default=None, ge=0)
+    p95_retrieval_latency_ms: float | None = Field(default=None, ge=0)
     latency_question_count: int = Field(gt=0)
     source_matching: str = "exact document_id + page_number; filenames are not compared"
     out_of_scope_policy: str = "excluded from Hit/MRR; included in latency; row Hit/RR are null"

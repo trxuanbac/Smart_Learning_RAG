@@ -1,11 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import {
-  ChevronDown,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { useUrlSearch } from "../../hooks/useUrlSearch";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { ChevronDown, RefreshCw, SlidersHorizontal, X } from "lucide-react";
+import { SemanticSearchIcon } from "../icons/TopicIcons";
 import type {
   AdminDocumentQuery,
   AdminDocumentQueryUpdateOptions,
@@ -20,31 +16,6 @@ export type SetAdminDocumentQuery = (
   patch: Partial<AdminDocumentQuery>,
   options?: AdminDocumentQueryUpdateOptions,
 ) => void;
-
-export function useUrlSearch(
-  value: string,
-  context: string,
-  commit: (value: string) => void,
-) {
-  const [draft, setDraft] = useState(value);
-  const timer = useRef<number | undefined>(undefined);
-  const commitRef = useRef(commit);
-  commitRef.current = commit;
-  useEffect(() => {
-    window.clearTimeout(timer.current);
-    setDraft(value);
-    return () => window.clearTimeout(timer.current);
-  }, [value, context]);
-  function change(next: string) {
-    setDraft(next);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(
-      () => commitRef.current(next.trim()),
-      350,
-    );
-  }
-  return [draft, change] as const;
-}
 
 const tabs = [
   { value: "shared", label: "Dùng chung" },
@@ -102,6 +73,7 @@ export function DocumentTabs({
 }
 
 export function AdminDocumentToolbar({
+  tabs,
   query,
   setQuery,
   subjects,
@@ -109,6 +81,7 @@ export function AdminDocumentToolbar({
   refreshing,
   onRefresh,
 }: {
+  tabs?: ReactNode;
   query: AdminDocumentQuery;
   setQuery: SetAdminDocumentQuery;
   subjects: Subject[];
@@ -125,8 +98,9 @@ export function AdminDocumentToolbar({
   return (
     <>
       <div className="collection-toolbar admin-doc-toolbar">
-        <div className="collection-search">
-          <Search size={17} aria-hidden="true" />
+        {tabs}
+        <div className="collection-search ti-host">
+          <SemanticSearchIcon size={18} />
           <label className="sr-only" htmlFor="admin-document-search">
             Tìm tài liệu
           </label>

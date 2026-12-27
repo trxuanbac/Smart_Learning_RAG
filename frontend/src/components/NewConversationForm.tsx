@@ -13,10 +13,10 @@ import { roleHome } from "../utils/roles";
 import { Button } from "./ui/Button";
 import { ErrorNotice, Loading } from "./ui/Feedback";
 import { toneOf } from "../utils/coverTone";
-import { lean, settle } from "../utils/pointerLean";
 import "../pages/covers.css";
 import "./new-conversation.css";
 import "./qa-desk.css";
+import { documentFormat } from "../utils/documentFormat";
 import { PaperSelect } from "./ui/PaperSelect";
 
 /** Match Vietnamese source names without requiring accents or exact casing. */
@@ -47,12 +47,7 @@ function SourcePreview({
 }) {
   const ready = Boolean(name);
   return (
-    <div
-      className="qa-stage"
-      aria-hidden="true"
-      onPointerMove={lean}
-      onPointerLeave={settle}
-    >
+    <div className="qa-stage" aria-hidden="true">
       <div
         key={scope}
         className="qa-object"
@@ -127,6 +122,7 @@ export function NewConversationForm({
   const [scope, setScope] = useState<ConversationScope>("SUBJECT");
   const [query, setQuery] = useState("");
   const [targetId, setTargetId] = useState("");
+  const [customDocIds, setCustomDocIds] = useState<string[] | null>(null);
   const [title, setTitle] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -186,6 +182,37 @@ export function NewConversationForm({
     scope === "SUBJECT" && selectedChoice
       ? resources.data?.[0].find((item) => item.id === selectedChoice.id)
       : undefined;
+  const subjectDocuments =
+    pickedSubject && resources.data?.[1]
+      ? resources.data[1]
+          .filter(
+            (item) =>
+              item.processing_status === "READY" &&
+              ((item.subject_id === pickedSubject.id &&
+                item.visibility !== "PRIVATE") ||
+                (item.visibility === "PRIVATE" &&
+                  item.uploader_id === currentUser?.id)),
+          )
+          .sort(
+            (a, b) =>
+              Number(a.visibility === "PRIVATE") -
+              Number(b.visibility === "PRIVATE"),
+          )
+      : [];
+  const sharedSubjectIds = subjectDocuments
+    .filter((item) => item.visibility !== "PRIVATE")
+    .map((item) => item.id);
+  const activeDocIds = customDocIds ?? sharedSubjectIds;
+  const emptyCustomSelection =
+    scope === "SUBJECT" && customDocIds !== null && customDocIds.length === 0;
+
+  function toggleSubjectDoc(docId: string) {
+    const baseIds = customDocIds ?? sharedSubjectIds;
+    const next = baseIds.includes(docId)
+      ? baseIds.filter((id) => id !== docId)
+      : [...baseIds, docId];
+    setCustomDocIds(next);
+  }
   const pickedDocument =
     scope !== "SUBJECT" && selectedChoice
       ? resources.data?.[1].find((item) => item.id === selectedChoice.id)
@@ -205,7 +232,7 @@ export function NewConversationForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // Filtering must never silently replace a previously selected source.
-    if (pending || !selectedChoice) return;
+    if (pending || !selectedChoice || emptyCustomSelection) return;
     setPending(true);
     setError("");
     try {
@@ -213,7 +240,12 @@ export function NewConversationForm({
         scope,
         title: title.trim() || "Cuộc trò chuyện mới",
         ...(scope === "SUBJECT"
-          ? { subject_id: selectedChoice.id }
+          ? {
+              subject_id: selectedChoice.id,
+              ...(customDocIds !== null
+                ? { selected_document_ids: customDocIds }
+                : {}),
+            }
           : { document_id: selectedChoice.id }),
       });
       onCreated(conversation);
@@ -260,6 +292,7 @@ export function NewConversationForm({
                     onChange={(event) => {
                       setScope(event.target.value as ConversationScope);
                       setTargetId("");
+                      setCustomDocIds(null);
                       setQuery("");
                       setError("");
                     }}
@@ -299,7 +332,10 @@ export function NewConversationForm({
                     required
                     value={selectedChoice?.id ?? ""}
                     disabled={!choices.length}
-                    onChange={(event) => setTargetId(event.target.value)}
+                    onChange={(event) => {
+                      setTargetId(event.target.value);
+                      setCustomDocIds(null);
+                    }}
                     aria-describedby={
                       selectedOutsideSearch
                         ? `${descriptionId} ${selectedHintId}`
@@ -361,6 +397,84 @@ export function NewConversationForm({
                   </div>
                 ) : null}
               </div>
+              {scope === "SUBJECT" &&
+                pickedSubject &&
+                subjectDocuments.length > 0 && (
+                  <div
+                    className="nc-doc-picker"
+                    role="group"
+                    aria-label="Chọn bộ tài liệu trong môn"
+                  >
+                    <div className="nc-doc-picker-head">
+                      <span className="nc-doc-picker-status">
+                        {customDocIds === null
+                          ? `Hỏi chung tất cả tài liệu môn (${sharedSubjectIds.length} tệp)`
+                          : `Đang chọn ${customDocIds.length}/${subjectDocuments.length} tài liệu`}
+                      </span>
+                      <div className="nc-doc-picker-tools">
+                        {customDocIds !== null && (
+                          <button
+                            type="button"
+                            className="nc-doc-tool"
+                            onClick={() => setCustomDocIds(null)}
+                          >
+                            Mặc định toàn môn
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="nc-doc-tool"
+                          onClick={() =>
+                            setCustomDocIds(
+                              activeDocIds.length === subjectDocuments.length
+                                ? []
+                                : subjectDocuments.map((doc) => doc.id),
+                            )
+                          }
+                        >
+                          {activeDocIds.length === subjectDocuments.length
+                            ? "Bỏ chọn hết"
+                            : "Chọn tất cả"}
+                        </button>
+                      </div>
+                    </div>
+                    <ul className="nc-doc-list">
+                      {subjectDocuments.map((doc) => {
+                        const checked = activeDocIds.includes(doc.id);
+                        return (
+                          <li key={doc.id}>
+                            <label
+                              className={`nc-doc-item${checked ? " is-checked" : ""}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleSubjectDoc(doc.id)}
+                              />
+                              <span className="nc-doc-format">
+                                {documentFormat(doc.file_name)}
+                              </span>
+                              <span
+                                className="nc-doc-name"
+                                title={doc.file_name}
+                              >
+                                {doc.file_name}
+                              </span>
+                              {doc.visibility === "PRIVATE" && (
+                                <span className="nc-doc-private">Của bạn</span>
+                              )}
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {emptyCustomSelection && (
+                      <p className="nc-doc-warn">
+                        Chọn ít nhất 1 tài liệu hoặc bấm Mặc định toàn môn.
+                      </p>
+                    )}
+                  </div>
+                )}
               <label>
                 Tên hội thoại (không bắt buộc)
                 <input
@@ -376,7 +490,10 @@ export function NewConversationForm({
                 phép truy cập.
               </p>
               <div className="new-conversation-actions">
-                <Button type="submit" disabled={pending || !selectedChoice}>
+                <Button
+                  type="submit"
+                  disabled={pending || !selectedChoice || emptyCustomSelection}
+                >
                   {pending ? "Đang tạo…" : "Tạo hội thoại"}
                 </Button>
                 <Button variant="outline" onClick={onCancel} disabled={pending}>

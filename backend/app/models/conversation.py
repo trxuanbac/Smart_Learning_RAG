@@ -1,7 +1,7 @@
 """An owned conversation selects one document or one subject retrieval scope."""
 
 import uuid
-from sqlalchemy import CheckConstraint, Enum, ForeignKey, String
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.enums import ConversationScope
 from app.db.base import Base, IdentityMixin, UpdatedAtMixin
@@ -30,3 +30,6 @@ class Conversation(IdentityMixin, UpdatedAtMixin, Base):
     scope: Mapped[ConversationScope] = mapped_column(
         Enum(ConversationScope, name="conversation_scope")
     )
+    # Optional subset of document UUID strings within a SUBJECT conversation;
+    # NULL means all accessible READY shared documents of subject_id.
+    selected_document_ids: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)

@@ -61,6 +61,9 @@ def test_writes_per_question_and_aggregate_metrics_from_returned_chunks(tmp_path
     assert rows[1]["top_1_document_id"] == ""
     assert rows[1]["hit_at_5"] == "0"
     assert all(float(row["latency_ms"]) >= 0 for row in rows)
+    durations = sorted(float(row["latency_ms"]) for row in rows)
+    assert summary.p50_retrieval_latency_ms == pytest.approx(durations[0])
+    assert summary.p95_retrieval_latency_ms == pytest.approx(durations[1])
     assert summary.average_retrieval_latency_ms == pytest.approx(
         sum(float(row["latency_ms"]) for row in rows) / 2
     )

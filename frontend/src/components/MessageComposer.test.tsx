@@ -12,9 +12,12 @@ test("does not render a duplicate answer language selector inside the composer",
     />,
   );
   expect(
-    screen.queryByRole("combobox", { name: "Ngôn ngữ trả lời" }),
+    screen.queryByRole("button", { name: "Ngôn ngữ trả lời" }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole("textbox")).toHaveValue("Read my English PDF");
+  const textbox = screen.getByRole("textbox");
+  expect(textbox).toHaveValue("Read my English PDF");
+  expect(textbox).toHaveAttribute("rows", "1");
+  expect(textbox.style.height).toBe("36px");
 });
 test("rejects blank messages and preserves a failed question for retry", async () => {
   const send = vi.fn().mockRejectedValue(new Error("server unavailable"));
@@ -34,38 +37,27 @@ test("disables the input during generation", () => {
   render(<MessageComposer pending={true} onSend={vi.fn()} />);
   expect(screen.getByLabelText("Câu hỏi của bạn")).toBeDisabled();
 });
-test("summarizes the current scope without replacing a draft question and disables duplicate sends", async () => {
+test("omits preset summary and range buttons above the input so users type requests directly", async () => {
   const send = vi.fn().mockResolvedValue(undefined);
-  const { rerender } = render(
+  render(
     <MessageComposer
       pending={false}
       onSend={send}
       scopeLabel="Tài liệu riêng"
     />,
   );
+  expect(
+    screen.queryByRole("button", { name: "Tóm tắt tài liệu" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Chọn phạm vi để tóm tắt" }),
+  ).not.toBeInTheDocument();
   await userEvent.type(
     screen.getByLabelText("Câu hỏi của bạn"),
-    "Câu hỏi đang soạn",
+    "Tóm tắt nội dung chính của tài liệu.",
   );
-  await userEvent.click(
-    screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: "Gửi câu hỏi" }));
   expect(send).toHaveBeenCalledWith("Tóm tắt nội dung chính của tài liệu.");
-  expect(screen.getByLabelText("Câu hỏi của bạn")).toHaveValue(
-    "Câu hỏi đang soạn",
-  );
-  expect(screen.getByText(/Phạm vi: Tài liệu riêng/)).toBeInTheDocument();
-  expect(screen.getByText(/văn bản đã được lập chỉ mục/)).toBeInTheDocument();
-  rerender(
-    <MessageComposer
-      pending={true}
-      onSend={send}
-      scopeLabel="Tài liệu riêng"
-    />,
-  );
-  expect(
-    screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
-  ).toBeDisabled();
 });
 
 test("accepts a saved draft and clears it only after a successful explicit send", async () => {

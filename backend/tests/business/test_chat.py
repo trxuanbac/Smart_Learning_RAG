@@ -231,6 +231,113 @@ def test_subject_retrieval_uses_two_ready_pdfs_and_excludes_other_scopes(
     assert {s['document_id'] for s in context} == ready_ids
 
 
+def test_subject_conversation_filters_selected_document_ids_and_switches_live(
+    client, headers, rag_resources, subject
+) -> None:
+    import json
+    import pymupdf
+
+    uploaded_ids: list[str] = []
+    for text in (
+        "Artificial intelligence chapter one covers search trees.",
+        "Artificial intelligence chapter two covers logic inference.",
+        "Artificial intelligence chapter three covers neural models.",
+    ):
+        with pymupdf.open() as pdf:
+            pdf.new_page().insert_text((72, 72), text)
+            content = pdf.tobytes()
+        uploaded_ids.append(
+            upload(
+                client,
+                headers,
+                content,
+                role="lecturer",
+                visibility="SUBJECT",
+                subject_id=subject["id"],
+            ).json()["id"]
+        )
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text(
+            (72, 72), "Artificial intelligence personal study summary notes."
+        )
+        private_bytes = pdf.tobytes()
+    own_private_id = upload(
+        client,
+        headers,
+        private_bytes,
+        role="student",
+        visibility="PRIVATE",
+    ).json()["id"]
+
+    llm = create_autospec(LLMProvider, instance=True)
+    llm.generate.return_value = "Combined answer"
+    client.app.dependency_overrides[get_llm_provider] = lambda: llm
+
+    chosen = [uploaded_ids[0], uploaded_ids[1]]
+    created = client.post(
+        "/api/v1/conversations",
+        headers=headers["student"],
+        json={
+            "scope": "SUBJECT",
+            "subject_id": subject["id"],
+            "selected_document_ids": chosen,
+        },
+    )
+    assert created.status_code == 201, created.text
+    conv = created.json()
+    assert conv["selected_document_ids"] == chosen
+
+    first = client.post(
+        f"/api/v1/conversations/{conv['id']}/messages",
+        headers=headers["student"],
+        json={"content": "Artificial intelligence?"},
+    )
+    assert first.status_code == 201, first.text
+    first_docs = {
+        s["document_id"] for s in first.json()["assistant_message"]["sources"]
+    }
+    assert first_docs == set(chosen)
+
+    # Live switch inside ChatPage: include student's own PRIVATE note for the subject.
+    switched = [uploaded_ids[1], own_private_id]
+    patched = client.patch(
+        f"/api/v1/conversations/{conv['id']}",
+        headers=headers["student"],
+        json={"selected_document_ids": switched},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["selected_document_ids"] == switched
+
+    second = client.post(
+        f"/api/v1/conversations/{conv['id']}/messages",
+        headers=headers["student"],
+        json={"content": "Artificial intelligence?"},
+    )
+    assert second.status_code == 201, second.text
+    second_docs = {
+        s["document_id"] for s in second.json()["assistant_message"]["sources"]
+    }
+    assert second_docs == set(switched)
+
+    # Reset back to NULL -> dynamic whole-subject shared documents.
+    reset = client.patch(
+        f"/api/v1/conversations/{conv['id']}",
+        headers=headers["student"],
+        json={"selected_document_ids": None},
+    )
+    assert reset.status_code == 200, reset.text
+    assert reset.json()["selected_document_ids"] is None
+
+    third = client.post(
+        f"/api/v1/conversations/{conv['id']}/messages",
+        headers=headers["student"],
+        json={"content": "Artificial intelligence?"},
+    )
+    assert third.status_code == 201, third.text
+    context = json.loads(llm.generate.call_args.args[1])["CONTEXT"]
+    assert {s["document_id"] for s in context} == set(uploaded_ids)
+
+
 def test_out_of_scope_nonempty_corpus_does_not_call_llm(
     client, headers, rag_resources, pdf_bytes
 ) -> None:

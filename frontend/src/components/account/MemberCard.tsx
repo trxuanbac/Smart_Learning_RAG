@@ -1,6 +1,5 @@
 import type { User } from "../../types/domain";
 import { roleLabel } from "../../utils/roles";
-import { lean, settle } from "../../utils/pointerLean";
 import { UserAvatar } from "./UserAvatar";
 
 function since(iso: string) {
@@ -27,12 +26,7 @@ export function MemberCard({ user }: { user: User }) {
   const joined = since(user.created_at);
   const code = user.id.replace(/-/g, "").slice(0, 8).toUpperCase();
   return (
-    <div
-      className="member-stage"
-      aria-hidden="true"
-      onPointerMove={lean}
-      onPointerLeave={settle}
-    >
+    <div className="member-stage" aria-hidden="true">
       <div className="member-card" data-role={user.role}>
         <span className="member-hole" />
         <span className="member-brand">Smart Learning RAG</span>

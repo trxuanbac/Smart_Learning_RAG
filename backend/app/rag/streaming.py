@@ -3,6 +3,7 @@
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
 from contextvars import copy_context
+from dataclasses import dataclass
 from queue import Empty, Full, Queue
 from threading import Event, Thread
 
@@ -11,6 +12,29 @@ from app.rag.llms.base import LLMProvider
 from app.rag.llms.streaming import StreamingLLMProvider
 from app.rag.schemas import RAGAnswer
 from app.rag.generation_lifecycle import current_generation_tracker
+
+
+@dataclass(frozen=True, slots=True)
+class StageEvent:
+    """Real pipeline stage transition emitted during streaming orchestration."""
+
+    stage: str
+    source_count: int | None = None
+
+    def to_payload(self) -> dict[str, object]:
+        payload: dict[str, object] = {"stage": self.stage}
+        if self.source_count is not None:
+            payload["source_count"] = self.source_count
+        return payload
+
+
+def report_generation_stage(
+    provider: LLMProvider, stage: str, *, source_count: int | None = None
+) -> None:
+    """Emit a real stage event when running inside an stage-aware stream."""
+    reporter = getattr(provider, "_report_stage", None)
+    if reporter is not None:
+        reporter(stage, source_count=source_count)
 
 
 def buffered_generation(provider: LLMProvider):
@@ -31,20 +55,21 @@ def stream_answer(
     run: Callable[[LLMProvider], RAGAnswer],
     *,
     cancelled: Event | None = None,
-) -> Iterator[str | RAGAnswer]:
+    include_stages: bool = False,
+) -> Iterator[str | StageEvent | RAGAnswer]:
     """Yield provisional tokens and only then an authoritative validated answer.
 
     The worker has no database access. A bounded queue supplies backpressure;
     closing the consumer releases a blocked producer and closes its HTTP stream.
     """
-    queue: Queue[str | RAGAnswer | BaseException] = Queue(maxsize=16)
+    queue: Queue[str | StageEvent | RAGAnswer | BaseException] = Queue(maxsize=16)
     stopped = Event()
     tracker = current_generation_tracker()
 
     def is_cancelled() -> bool:
         return stopped.is_set() or (cancelled is not None and cancelled.is_set())
 
-    def publish(value: str | RAGAnswer | BaseException) -> None:
+    def publish(value: str | StageEvent | RAGAnswer | BaseException) -> None:
         while not is_cancelled():
             try:
                 queue.put(value, timeout=0.1)
@@ -61,6 +86,14 @@ def stream_answer(
         def _check_cancelled(self) -> None:
             if is_cancelled():
                 raise GeneratorExit
+
+        def _report_stage(
+            self, stage: str, *, source_count: int | None = None
+        ) -> None:
+            if is_cancelled():
+                raise GeneratorExit
+            if include_stages and self._buffering_depth == 0:
+                publish(StageEvent(stage=stage, source_count=source_count))
 
         @contextmanager
         def _buffered_generation(self) -> Iterator[None]:

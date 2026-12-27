@@ -68,19 +68,9 @@ class StudyQuizService:
             conversation.scope, conversation.document_id, conversation.subject_id, user
         )
         if conversation.scope == ConversationScope.SUBJECT:
-            docs = [
-                item
-                for item in self.conversations.documents.list_accessible(
-                    user,
-                    subject_id=conversation.subject_id,
-                    processing_status=DocumentProcessingStatus.READY,
-                    limit=None,
-                    blocked_subject_ids=self.conversations.blocked_subject_ids(user),
-                )
-                if item.visibility in (DocumentVisibility.SUBJECT, DocumentVisibility.PUBLIC)
-            ]
+            docs = self.conversations.subject_documents(conversation, user)
             if not docs:
-                raise ConflictError("Chưa có tài liệu Sẵn sàng trong môn học này để tạo ôn tập.")
+                raise ConflictError("Chưa có tài liệu Sẵn sàng trong phạm vi đã chọn để tạo ôn tập.")
             return docs
         if document is None or document.processing_status != DocumentProcessingStatus.READY:
             raise ConflictError("Document is not READY for questions")
@@ -174,6 +164,24 @@ class StudyQuizService:
             topic=topic,
             items=items,
         )
+
+    def rewrite(self, subject_id, item, user: User) -> QuizItemResponse:
+        docs = self.conversations.documents.list_accessible(
+            user, subject_id=subject_id, processing_status=DocumentProcessingStatus.READY,
+            limit=None, blocked_subject_ids=self.conversations.blocked_subject_ids(user),
+        )
+        doc = next((d for d in docs if d.id == item.source.document_id
+                    and d.visibility != DocumentVisibility.PRIVATE), None)
+        if not doc:
+            raise ConflictError("Tài liệu nguồn chưa sẵn sàng.")
+        page = item.source.page_number
+        results = self._generate_items(
+            [doc], user, question_count=1, answer_language="vi", topic=None,
+            pages=(page, page), level=item.level or "mixed", rewrite=item.question,
+        )
+        if not results or results[0].question.strip().casefold() == item.question.strip().casefold():
+            raise ConflictError("AI chưa tạo được cách diễn đạt khác. Hãy thử lại.")
+        return results[0]
 
     def draft_for_subject(self, data: StudySetDraftRequest, user: User) -> StudySetDraftResponse:
         """Candidate study-set items from a subject's shared READY documents.
@@ -301,6 +309,7 @@ class StudyQuizService:
         avoid_questions: Sequence[str] = (),
         used_chunk_ids: Collection[str] = (),
         level: str = "mixed",
+        rewrite: str | None = None,
     ) -> list[QuizItemResponse]:
         docs_by_id = {str(doc.id): doc for doc in documents}
         target_chunks = min(14, max(8, question_count * 2))
@@ -354,6 +363,7 @@ class StudyQuizService:
                 topic=topic,
                 avoid_questions=avoid_questions,
                 level=level,
+                **({"rewrite": rewrite} if rewrite else {}),
             )
 
         items: list[QuizItemResponse] = []

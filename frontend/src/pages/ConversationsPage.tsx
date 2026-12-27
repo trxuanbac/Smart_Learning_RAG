@@ -17,6 +17,7 @@ import { formatDate } from "../utils/format";
 import { NewConversationForm } from "../components/NewConversationForm";
 import { scopeLabel } from "../components/DocumentStatus";
 import { Button } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
   ErrorNotice,
@@ -68,7 +69,13 @@ export function ConversationsPage({
           <dl className="subject-tally">
             <div>
               <dt>Hội thoại</dt>
-              <dd>{conversations.data?.total ?? "–"}</dd>
+              <dd>
+                {conversations.data ? (
+                  <CountUp value={conversations.data.total} />
+                ) : (
+                  "–"
+                )}
+              </dd>
             </div>
           </dl>
           {/* The open form already is the new conversation; no second button. */}

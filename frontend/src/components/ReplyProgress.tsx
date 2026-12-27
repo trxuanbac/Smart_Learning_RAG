@@ -24,13 +24,25 @@ const steps: {
  * reported, so it never suggests progress that has not happened. The adjacent
  * role="status" line remains the announced text; this view is visual only.
  */
-export function ReplyProgress({ stage }: { stage?: ChatStage }) {
+export function ReplyProgress({
+  stage,
+  sourceCount,
+}: {
+  stage?: ChatStage;
+  sourceCount?: number;
+}) {
   const current = stage ? steps.findIndex((step) => step.stage === stage) : -1;
   return (
     <ol className="reply-progress" aria-hidden="true">
       {steps.map((step, index) => {
         const state =
           index < current ? "done" : index === current ? "active" : "pending";
+        const label =
+          step.stage === "retrieving" &&
+          sourceCount !== undefined &&
+          sourceCount > 0
+            ? `${step.label} (${sourceCount} đoạn)`
+            : step.label;
         return (
           <li
             key={step.stage}
@@ -42,7 +54,7 @@ export function ReplyProgress({ stage }: { stage?: ChatStage }) {
             </span>
             <span className="reply-progress-label">
               <step.icon size={14} live={state === "active"} />
-              {step.label}
+              {label}
             </span>
           </li>
         );

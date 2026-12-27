@@ -43,8 +43,21 @@
   line-height: 1.65;
   color: var(--color-muted-foreground, #71717a);
 }
+.word-original-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .word-original-file .button {
   min-height: 2.75rem;
+}
+.word-excerpt-mark {
+  padding: 1px 3px;
+  border-radius: 4px;
+  border-bottom: 2px solid var(--orange, #db7810);
+  background: var(--yellow, #ffd565);
+  color: #1f1f1f;
 }
 .word-original-pagination {
   margin-top: 0.65rem;

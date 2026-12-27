@@ -123,3 +123,31 @@ it("keeps admin document and processing counts from server totals rather than pr
     "/admin/research",
   );
 });
+
+it("shows failed subject statistics and refreshes them without claiming all is clear", async () => {
+  let failed = true;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/admin/subject-usage") && failed)
+        return Response.json(
+          { detail: "Chưa tải được thống kê môn học." },
+          { status: 503 },
+        );
+      return Response.json([], { headers: { "X-Total-Count": "0" } });
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <AdminDashboardPage />
+    </MemoryRouter>,
+  );
+  const panel = screen.getByRole("region", { name: "Cần chú ý" });
+  expect(await within(panel).findByRole("alert")).toBeVisible();
+  expect(within(panel).queryByText(/Không có tài liệu chờ/)).toBeNull();
+  failed = false;
+  await userEvent.click(
+    screen.getByRole("button", { name: "Làm mới thống kê" }),
+  );
+  expect(await within(panel).findByText(/Không có tài liệu chờ/)).toBeVisible();
+});

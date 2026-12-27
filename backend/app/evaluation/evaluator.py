@@ -132,6 +132,8 @@ class RetrievalEvaluator:
             logger.info("Evaluated question_id=%s retrieved=%d", question.question_id, len(chunks))
 
         scored = [row for row in rows if row.is_scored]
+        # Nearest rank, including out-of-scope questions and cold starts.
+        durations = sorted(row.latency_ms for row in rows)
         summary = RetrievalEvaluationSummary(
             generated_at_utc=datetime.now(timezone.utc),
             top_k=top_k,
@@ -155,6 +157,8 @@ class RetrievalEvaluator:
             average_retrieval_latency_ms=average_retrieval_latency(
                 [row.latency_ms for row in rows]
             ),
+            p50_retrieval_latency_ms=durations[(50 * len(rows) - 1) // 100],
+            p95_retrieval_latency_ms=durations[(95 * len(rows) - 1) // 100],
             latency_question_count=len(rows),
         )
         self._write_reports(rows, summary, Path(output_directory))

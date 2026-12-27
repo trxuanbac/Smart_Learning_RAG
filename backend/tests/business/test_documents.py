@@ -311,3 +311,82 @@ def test_control_characters_in_display_name_are_rejected(
     response = client.post('/api/v1/documents',
         headers={**headers['student'], 'Content-Type': 'multipart/form-data; boundary=audit-boundary'}, content=body)
     assert response.status_code == 400
+
+
+def test_patch_document_metadata_preserves_indexed_chunks_and_enforces_roles(
+    client, headers, rag_resources, pdf_bytes, db, subject
+) -> None:
+    from sqlalchemy import select
+    from app.models.audit_event import AuditEvent
+    from app.repositories.document_chunk_repository import DocumentChunkRepository
+
+    created = upload(client, headers, pdf_bytes, role="lecturer", visibility="PRIVATE").json()
+    doc_id = uuid.UUID(created["id"])
+    chunks_before = [chunk.chunk_id for chunk in DocumentChunkRepository(db).list_for_document(doc_id)]
+    assert chunks_before
+
+    # Student cannot hijack another user's document or elevate their own to PUBLIC
+    student_doc = upload(client, headers, pdf_bytes, role="student", visibility="PRIVATE").json()
+    assert (
+        client.patch(
+            f"/api/v1/documents/{student_doc['id']}",
+            headers=headers["student"],
+            json={"visibility": "PUBLIC", "subject_id": None},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            f"/api/v1/documents/{created['id']}",
+            headers=headers["student"],
+            json={"visibility": "PRIVATE", "subject_id": None},
+        ).status_code
+        == 403
+    )
+
+    # SUBJECT requires subject_id
+    assert (
+        client.patch(
+            f"/api/v1/documents/{created['id']}",
+            headers=headers["admin"],
+            json={"visibility": "SUBJECT", "subject_id": None},
+        ).status_code
+        == 400
+    )
+
+    # Admin moves lecturer's PRIVATE document into SUBJECT scope without re-indexing
+    patched = client.patch(
+        f"/api/v1/documents/{created['id']}",
+        headers=headers["admin"],
+        json={"visibility": "SUBJECT", "subject_id": subject["id"]},
+    )
+    assert patched.status_code == 200, patched.text
+    body = patched.json()
+    assert body["visibility"] == "SUBJECT"
+    assert body["subject_id"] == subject["id"]
+    chunks_after = [chunk.chunk_id for chunk in DocumentChunkRepository(db).list_for_document(doc_id)]
+    assert chunks_after == chunks_before
+    events = list(db.scalars(select(AuditEvent).where(AuditEvent.action == "document.update")))
+    assert any(event.target_id == str(doc_id) for event in events)
+
+
+def test_withdrawing_subject_document_revokes_student_access(
+    client, headers, pdf_bytes, subject, rag_resources,
+) -> None:
+    created = upload(client, headers, pdf_bytes, role="lecturer",
+                     visibility="SUBJECT", subject_id=subject["id"])
+    assert created.status_code == 201
+    path = "/api/v1/documents/" + created.json()["id"]
+    student = headers["student"]
+    assert client.get(path + "/file", headers=student).status_code == 200
+    private = {"visibility": "PRIVATE"}
+    assert client.patch(path, headers=student, json=private).status_code == 403
+    updated = client.patch(path, headers=headers["lecturer"], json=private)
+    assert updated.status_code == 200
+    assert updated.json()["subject_id"] is None
+    for suffix in ("", "/file"):
+        assert client.get(path + suffix, headers=student).status_code == 403
+    visible = client.get("/api/v1/documents", headers=student)
+    assert visible.status_code == 200
+    assert all(row["id"] != created.json()["id"] for row in visible.json())
+    assert client.get(path + "/file", headers=headers["lecturer"]).status_code == 200

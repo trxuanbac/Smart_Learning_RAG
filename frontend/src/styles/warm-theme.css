@@ -781,10 +781,19 @@ html:root:root body .chat-workspace .composer:focus-within {
     var(--card-shadow);
 }
 
+html:root:root body .composer textarea,
+html:root:root body .composer textarea:focus,
+html:root:root body .composer textarea:focus-visible,
 html:root:root body .chat-workspace .composer textarea,
-html:root:root body .chat-workspace .composer textarea:focus {
+html:root:root body .chat-workspace .composer textarea:focus,
+html:root:root body .chat-workspace .composer textarea:focus-visible {
+  min-height: 36px;
+  max-height: 180px;
   border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
+  outline: none;
 }
 
 html:root:root body .chat-workspace .composer-summary .button {

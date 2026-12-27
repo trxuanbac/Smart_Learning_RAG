@@ -119,3 +119,24 @@ test("only messages received in this session animate in", () => {
   expect(articles[0]).not.toHaveClass("message-fresh");
   expect(articles[1]).toHaveClass("message-fresh");
 });
+
+test("displays retrieved source chunk count on the retrieval step and matches multi-line PDF excerpts", async () => {
+  const { matchEvidenceText } = await import("../utils/pdfEvidence");
+  const { container } = render(
+    <ReplyProgress stage="generating" sourceCount={5} />,
+  );
+  expect(container).toHaveTextContent("Tìm nguồn (5 đoạn)");
+  expect(states(container)).toEqual(["done", "active", "pending", "pending"]);
+
+  const matched = matchEvidenceText(
+    [
+      { str: "Giao thức OSPF hoạt động theo trạng thái liên kết" },
+      { str: "(header trang 12)" },
+      { str: "và sử dụng thuật toán Dijkstra để tìm đường đi ngắn nhất." },
+    ],
+    "[Chương 3 > Định tuyến động]\n\nGiao thức OSPF hoạt động theo trạng thái liên kết và sử dụng thuật toán Dijkstra để tìm đường đi ngắn nhất.",
+  );
+  expect(matched.status).toBe("matched");
+  expect(matched.itemIndexes).toContain(0);
+  expect(matched.itemIndexes).toContain(2);
+});

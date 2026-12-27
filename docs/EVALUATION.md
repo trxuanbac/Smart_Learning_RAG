@@ -136,3 +136,13 @@ Cohen's Kappa không trọng số chỉ tính trên các item cả hai reviewer 
 [Quality API](../backend/app/api/v1/answer_quality.py) dành ADMIN: GET quality, PUT review, POST judge có opt-in, export CSV/JSON. Dataset editor hỗ trợ import/export CSV/XLSX qua [research API](../backend/app/api/v1/research.py); XLSX một worksheet inert có giới hạn, từ chối formula/macros/external relationships. Không mô tả XLSX dataset như endpoint export quality review chưa tồn tại.
 
 **CHƯA CÓ DỮ LIỆU** cho judge thật, rubric trên câu trả lời nghiên cứu mới, semantic citation precision/coverage, Kappa của chuyên gia và mức cải thiện generation. Gemini evaluation vẫn hoãn; tests dùng provider giả/case phân tích để kiểm cơ chế. [TEST_REPORT](TEST_REPORT.md) ghi trạng thái; [EVALUATION_QUESTION_REVIEW](EVALUATION_QUESTION_REVIEW.md) giữ protocol duyệt câu hỏi.
+
+
+## Độ trễ truy xuất
+
+Trong `retrieval_summary.json`, `p50_retrieval_latency_ms` và `p95_retrieval_latency_ms`
+là các phân vị theo hạng gần nhất. Sắp xếp N lần đo tăng dần và lấy phần tử ở
+vị trí ceil(p × N), đếm từ 1. Với 20 lượt, P95 là lượt thứ 19 trong danh sách
+đã sắp xếp. Tính cả câu ngoài phạm vi và lần khởi tạo đầu tiên như số trung bình.
+Thời gian này chỉ bao gồm truy xuất. Báo cáo cũ thiếu các trường này được đọc là
+chưa đo. Khi so sánh, ghi lại số câu, cấu hình, trạng thái khởi động và tải máy.

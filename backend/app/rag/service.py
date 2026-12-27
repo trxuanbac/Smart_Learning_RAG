@@ -92,6 +92,11 @@ class RAGService:
                 break
         if not context:
             return RAGAnswer(answer=insufficient_context_answer(answer_language), sources=[])
+        from app.rag.streaming import report_generation_stage
+
+        report_generation_stage(
+            self._llm_provider, "generating", source_count=len(context)
+        )
         result = generate_with_citations(
             self._llm_provider,
             self._prompt_builder.build_system_prompt(answer_language)
@@ -124,7 +129,8 @@ class RAGService:
         *,
         cancelled: Event | None = None,
         answer_language: AnswerLanguage = "vi",
-    ) -> Iterator[str | RAGAnswer]:
+        include_stages: bool = False,
+    ) -> Iterator[object]:
         """Deliver native deltas followed by the same validated result as ask()."""
         from app.rag.streaming import stream_answer
 
@@ -138,4 +144,5 @@ class RAGService:
                 reranker=self._reranker,
             ).ask(question, top_k, document_ids, score_threshold, answer_language=answer_language),
             cancelled=cancelled,
+            include_stages=include_stages,
         )

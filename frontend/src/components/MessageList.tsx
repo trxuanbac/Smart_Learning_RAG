@@ -59,6 +59,7 @@ export function MessageList({
   pendingText = "",
   pendingStatus,
   pendingStage,
+  pendingSourceCount,
   freshIds,
 }: {
   messages: Message[];
@@ -67,6 +68,7 @@ export function MessageList({
   pendingText?: string;
   pendingStatus?: string;
   pendingStage?: ChatStage;
+  pendingSourceCount?: number;
   freshIds?: ReadonlySet<string>;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -226,7 +228,12 @@ export function MessageList({
                   <BrandLogo size={30} live />
                 </span>
                 <div className="message-body">
-                  {!pendingSummary && <ReplyProgress stage={pendingStage} />}
+                  {!pendingSummary && (
+                    <ReplyProgress
+                      stage={pendingStage}
+                      sourceCount={pendingSourceCount}
+                    />
+                  )}
                   <p
                     className="muted text-sm pt-1.5 flex items-center gap-2"
                     role="status"

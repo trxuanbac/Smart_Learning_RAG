@@ -21,6 +21,7 @@ import {
 import { conversationApi } from "../../api/conversationApi";
 import { useAsync } from "../../hooks/useAsync";
 import { buttonClass } from "../ui/Button";
+import { CountUp } from "../ui/CountUp";
 import { ErrorNotice, SkeletonRows } from "../ui/Feedback";
 import { ChatAskIcon, CitationIcon, VerifyIcon } from "../icons/TopicIcons";
 import { formatDate } from "../../utils/format";
@@ -33,6 +34,7 @@ import {
 import { sourceLocation } from "../../utils/documentFormat";
 import { DailyChart } from "./DailyChart";
 import { WeekPanel } from "./WeekPanel";
+import "../../pages/subjects.css";
 import "./learning.css";
 import "./lecturer-home.css";
 import "./dashboard-3d.css";
@@ -120,7 +122,9 @@ export function LecturerHome({ base, name }: { base: string; name: string }) {
               year: "numeric",
             }).format(now)}
           </p>
-          <h1>{`Xin chào, ${name}`}</h1>
+          <h1>
+            <span className="subject-hl">{`Xin chào, ${name}`}</span>
+          </h1>
           <p className="lh-lead">
             {!ready
               ? "Đang tổng hợp việc giảng dạy…"
@@ -424,7 +428,13 @@ export function Stat({
     <div className="lh-stat">
       <dt>{label}</dt>
       <dd>
-        <strong>{value ?? "–"}</strong>
+        <strong>
+          {typeof value === "number" ? (
+            <CountUp value={value} />
+          ) : (
+            (value ?? "–")
+          )}
+        </strong>
         {note && <span>{note}</span>}
       </dd>
     </div>

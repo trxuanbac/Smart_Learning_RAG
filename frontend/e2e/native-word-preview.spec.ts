@@ -1,3 +1,4 @@
+import { origin } from "./origin";
 /** Native-first Word coverage; real PNGs contain only synthetic test paragraphs. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { tmpdir } from "node:os";
@@ -128,7 +129,7 @@ async function fixture(page: Page) {
   }, token);
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:5173") return route.continue();
+    if (url.origin === origin) return route.continue();
     state.unexpected.push(`External: ${url.origin}${url.pathname}`);
     return route.abort();
   });

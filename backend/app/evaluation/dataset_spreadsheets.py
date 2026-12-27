@@ -195,7 +195,7 @@ def _cell_value(cell: ET.Element, shared: list[str]) -> str:
     return result
 
 
-def read_questions_xlsx(content: bytes) -> list[dict[str, str]]:
+def read_questions_xlsx(content: bytes, *, columns=CSV_COLUMNS) -> list[dict[str, str]]:
     """Read exactly one inert worksheet with the official eight column names."""
     parts = _package(content)
     roots = _relationships(parts["_rels/.rels"])
@@ -225,7 +225,7 @@ def read_questions_xlsx(content: bytes) -> list[dict[str, str]]:
         if strings.tag != f"{{{_MAIN}}}sst":
             raise _invalid("shared strings không hợp lệ.")
         shared = [_text(item) for item in strings.findall(f"{{{_MAIN}}}si")]
-        if len(shared) > (MAX_QUESTIONS + 1) * len(CSV_COLUMNS):
+        if len(shared) > (MAX_QUESTIONS + 1) * len(columns):
             raise _invalid("quá nhiều shared strings.")
     sheet = _xml(parts[sheet_path])
     if sheet.tag != f"{{{_MAIN}}}worksheet":
@@ -243,7 +243,7 @@ def read_questions_xlsx(content: bytes) -> list[dict[str, str]]:
             raise _invalid("số dòng trùng, sai thứ tự hoặc vượt giới hạn 1.000 câu hỏi.")
         row_number = int(index)
         previous_row = row_number
-        values = [""] * len(CSV_COLUMNS)
+        values = [""] * len(columns)
         occupied: set[int] = set()
         for cell in row.findall(f"{{{_MAIN}}}c"):
             reference = _CELL.fullmatch(cell.get("r", ""))
@@ -255,9 +255,9 @@ def read_questions_xlsx(content: bytes) -> list[dict[str, str]]:
             occupied.add(column)
             values[column] = _cell_value(cell, shared)
         if header is None:
-            if row_number != 1 or len(occupied) != len(CSV_COLUMNS):
+            if row_number != 1 or len(occupied) != len(columns):
                 raise _invalid("dòng đầu phải chứa đủ tám tên cột.")
-            if len(set(values)) != len(CSV_COLUMNS) or set(values) != set(CSV_COLUMNS):
+            if len(set(values)) != len(columns) or set(values) != set(columns):
                 raise _invalid("phải dùng đúng tám cột chính thức, không trùng hoặc đổi tên.")
             header = values
         elif any(value != "" for value in values):
@@ -267,14 +267,14 @@ def read_questions_xlsx(content: bytes) -> list[dict[str, str]]:
     return records
 
 
-def questions_xlsx_bytes(rows: list[dict[str, Any]]) -> bytes:
+def questions_xlsx_bytes(rows: list[dict[str, Any]], *, columns=CSV_COLUMNS) -> bytes:
     """Export deterministic, formula-free XLSX; all cells are explicit strings."""
-    if len(rows) > MAX_QUESTIONS or any(set(row) != set(CSV_COLUMNS) for row in rows):
+    if len(rows) > MAX_QUESTIONS or any(set(row) != set(columns) for row in rows):
         raise _invalid("bộ dữ liệu phải có đúng tám cột và tối đa 1.000 câu hỏi.")
     worksheet = ET.Element(f"{{{_MAIN}}}worksheet")
     data = ET.SubElement(worksheet, f"{{{_MAIN}}}sheetData")
-    matrix = [list(CSV_COLUMNS)] + [
-        ["" if row[column] is None else str(row[column]) for column in CSV_COLUMNS] for row in rows
+    matrix = [list(columns)] + [
+        ["" if row[column] is None else str(row[column]) for column in columns] for row in rows
     ]
     for row_number, values in enumerate(matrix, 1):
         row = ET.SubElement(data, f"{{{_MAIN}}}row", {"r": str(row_number)})

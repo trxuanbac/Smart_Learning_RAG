@@ -151,3 +151,50 @@ def test_bigram_and_technical_token_overlap_promotes_exact_definition_page():
     assert [item.chunk_id for item in result] == ["specific-page"]
     assert result[0].score == 0.71
 
+
+
+def test_duplicate_across_pages_keeps_first_and_fills_with_distinct_same_page():
+    from app.rag.context_selection import select_qa_context
+
+    candidates = [
+        chunk("first", "Router chuyển tiếp gói tin.", page=1),
+        chunk("more", "Bộ nhớ RAM chứa cấu hình đang chạy.", page=1),
+        chunk("copy", "Router chuyển tiếp gói tin.", page=2),
+        chunk("third", "NVRAM giữ cấu hình khởi động.", page=3),
+    ]
+    result = select_qa_context("Router", candidates, 3, preserve_candidate_order=True)
+    assert [item.chunk_id for item in result] == ["first", "third", "more"]
+    assert [item.rank for item in result] == [1, 2, 3]
+
+
+def test_multi_document_context_represents_competitive_secondary_documents():
+    from app.rag.context_selection import select_qa_context
+
+    candidates = [
+        RetrievedChunk(
+            chunk_id=f"docA-{p}",
+            document_id="doc-a",
+            document_name="Chapter1.pdf",
+            page_number=p,
+            chunk_index=p - 1,
+            text=f"Chương 1 trình bày giao thức định tuyến OSPF tại vùng {p}.",
+            score=0.82 - p * 0.01,
+            rank=p,
+        )
+        for p in range(1, 5)
+    ] + [
+        RetrievedChunk(
+            chunk_id="docB-1",
+            document_id="doc-b",
+            document_name="Chapter2.pdf",
+            page_number=1,
+            chunk_index=0,
+            text="Chương 2 trình bày cấu hình thực hành định tuyến OSPF trên Router.",
+            score=0.75,
+            rank=5,
+        )
+    ]
+    result = select_qa_context("Cấu hình giao thức định tuyến OSPF", candidates, 3)
+    picked_docs = {item.document_id for item in result}
+    assert "doc-a" in picked_docs
+    assert "doc-b" in picked_docs

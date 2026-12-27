@@ -24,11 +24,15 @@ export interface StudyItem {
 }
 /** Class group, exam time limit and due date; all optional. */
 export interface StudySetTiming {
+  opens_at?: string | null;
+  attempt_limit?: number | null;
   class_group_id?: string | null;
   time_limit_minutes?: number | null;
   due_at?: string | null;
 }
 export interface StudySet {
+  opens_at?: string | null;
+  attempt_limit?: number | null;
   id: string;
   subject_id: string;
   subject_name: string;
@@ -262,6 +266,11 @@ export interface AuditEvent {
 export const studySetApi = {
   list: (subject_id?: string) =>
     apiRequest<StudySet[]>(`/study-sets${queryString({ subject_id })}`),
+  assign: (id: string, group_ids: string[]) =>
+    apiRequest<StudySet[]>(`/study-sets/${id}/assign`, {
+      method: "POST",
+      body: { group_ids },
+    }),
   get: (id: string) => apiRequest<StudySet>(`/study-sets/${id}`),
   /** Candidate items from the subject's shared documents; nothing is saved. */
   draft: (data: StudySetDraftInput) =>

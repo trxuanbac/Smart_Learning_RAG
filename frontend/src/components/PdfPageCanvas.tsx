@@ -1,3 +1,4 @@
+import { pdfPageGeometry } from "../utils/pdfPageGeometry";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { cachedPdfText, type PdfSearchHit } from "../utils/pdfSearch";
@@ -14,37 +15,6 @@ export type PdfPageState = {
   match: EvidenceTextMatch["status"];
 };
 type Highlight = { left: number; top: number; width: number; height: number };
-const MAX_CANVAS_PIXELS = 12_000_000;
-
-/** Use real page geometry and bound each canvas backing store, including high DPI. */
-export function pdfPageGeometry(
-  native: PdfDimensions,
-  available: PdfDimensions,
-  fit: PdfFitMode,
-  zoom: number,
-) {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const widthScale = available.width / native.width;
-  const fitScale =
-    fit === "actual"
-      ? 1
-      : fit === "page"
-        ? Math.min(widthScale, available.height / native.height)
-        : widthScale;
-  const scale = Math.min(
-    fitScale * zoom,
-    Math.sqrt(
-      MAX_CANVAS_PIXELS / (native.width * native.height * ratio * ratio),
-    ),
-  );
-  return {
-    width: native.width * scale,
-    height: native.height * scale,
-    scale,
-    ratio,
-  };
-}
-
 /** One disposable raster. The PDF document stays shared across navigation and zoom. */
 export function PdfPageCanvas({
   pdf,
@@ -74,7 +44,21 @@ export function PdfPageCanvas({
   searchNavigationVersion?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const firstHighlightRef = useRef<HTMLSpanElement>(null);
   const [highlights, setHighlights] = useState<Highlight[]>([]);
+  useLayoutEffect(() => {
+    if (
+      pageNumber === initialPage &&
+      highlights.length > 0 &&
+      (fit !== "page" || zoom > 1)
+    ) {
+      firstHighlightRef.current?.scrollIntoView?.({
+        block: "center",
+        inline: "nearest",
+      });
+    }
+  }, [highlights, pageNumber, initialPage, fit, zoom]);
+  const { width: viewportWidth, height: viewportHeight } = available;
   useEffect(() => {
     let active = true;
     let renderTask:
@@ -96,7 +80,12 @@ export function PdfPageCanvas({
           width: native.width,
           height: native.height,
         });
-        const geometry = pdfPageGeometry(native, available, fit, zoom);
+        const geometry = pdfPageGeometry(
+          native,
+          { width: viewportWidth, height: viewportHeight },
+          fit,
+          zoom,
+        );
         const viewport = page.getViewport({ scale: geometry.scale });
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Canvas unavailable");
@@ -192,8 +181,8 @@ export function PdfPageCanvas({
     pageNumber,
     initialPage,
     excerpt,
-    available.width,
-    available.height,
+    viewportWidth,
+    viewportHeight,
     fit,
     zoom,
     onDimensions,
@@ -203,7 +192,7 @@ export function PdfPageCanvas({
   return (
     <div className="pdf-page-canvas">
       <canvas
-        key={`${initialPage}:${excerpt}:${available.width}:${available.height}:${fit}:${zoom}`}
+        key={`${initialPage}:${excerpt}:${viewportWidth}:${viewportHeight}:${fit}:${zoom}`}
         ref={canvasRef}
         aria-label={`Nội dung PDF trang ${pageNumber}`}
       />
@@ -222,6 +211,7 @@ export function PdfPageCanvas({
       {highlights.map((rectangle, index) => (
         <span
           key={index}
+          ref={index === 0 ? firstHighlightRef : undefined}
           className="pdf-evidence-highlight"
           style={rectangle}
           data-testid="pdf-evidence-highlight"
@@ -257,13 +247,19 @@ function PdfSearchHighlights({
   );
   const root = useRef<HTMLDivElement>(null);
   const scrolled = useRef<string | undefined>(undefined);
+  const { width: viewportWidth, height: viewportHeight } = available;
   useEffect(() => {
     let active = true;
     void Promise.all([pdf.getPage(pageNumber), cachedPdfText(pdf, pageNumber)])
       .then(([page, text]) => {
         if (!active) return;
         const native = page.getViewport({ scale: 1 });
-        const geometry = pdfPageGeometry(native, available, fit, zoom);
+        const geometry = pdfPageGeometry(
+          native,
+          { width: viewportWidth, height: viewportHeight },
+          fit,
+          zoom,
+        );
         const viewport = page.getViewport({ scale: geometry.scale });
         const boxes = hits.flatMap((hit) =>
           hit.itemIndexes.flatMap((index) => {
@@ -303,7 +299,7 @@ function PdfSearchHighlights({
     return () => {
       active = false;
     };
-  }, [pdf, pageNumber, available.width, available.height, fit, zoom, hits]);
+  }, [pdf, pageNumber, viewportWidth, viewportHeight, fit, zoom, hits]);
   useLayoutEffect(() => {
     const requestKey = `${currentId}:${navigationVersion}`;
     if (!currentId || scrolled.current === requestKey) return;

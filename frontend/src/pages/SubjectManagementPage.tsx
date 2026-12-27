@@ -1,5 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
+  BookOpen,
   GraduationCap,
   Lock,
   Pencil,
@@ -17,6 +19,7 @@ import { SubjectForm } from "../components/CatalogForms";
 import { SubjectPolicyDialog } from "../components/SubjectPolicyDialog";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { CountUp } from "../components/ui/CountUp";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { toneOf } from "../utils/coverTone";
 import "./covers.css";
@@ -24,7 +27,9 @@ import "./subjects.css";
 import "./subject-admin.css";
 
 export function SubjectManagementPage() {
-  const [majorId, setMajorId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const majorId = params.get("major_id") || "";
+  const subjectId = params.get("subject_id") || "";
   const [query, setQuery] = useState("");
   const majors = useAsync(() => majorApi.list());
   const subjects = useAsync(
@@ -53,14 +58,19 @@ export function SubjectManagementPage() {
   const majorName = (id: string) =>
     majors.data?.find((major) => major.id === id)?.name ?? "—";
   const all = subjects.data ?? [];
+  const focusedSubject = subjectId
+    ? (all.find((subject) => subject.id === subjectId) ?? null)
+    : null;
   const needle = query.trim().toLocaleLowerCase("vi");
-  const shown = needle
-    ? all.filter((subject) =>
-        `${subject.code} ${subject.name}`
-          .toLocaleLowerCase("vi")
-          .includes(needle),
-      )
-    : all;
+  const shown = focusedSubject
+    ? [focusedSubject]
+    : needle
+      ? all.filter((subject) =>
+          `${subject.code} ${subject.name}`
+            .toLocaleLowerCase("vi")
+            .includes(needle),
+        )
+      : all;
   const staffed = all.filter(
     (subject) => membershipBySubject.get(subject.id)?.lecturers.length,
   ).length;
@@ -85,15 +95,23 @@ export function SubjectManagementPage() {
           <dl className="subject-tally">
             <div>
               <dt>Môn học</dt>
-              <dd>{subjects.data ? all.length : "–"}</dd>
+              <dd>{subjects.data ? <CountUp value={all.length} /> : "–"}</dd>
             </div>
             <div data-hot={all.length > staffed || undefined}>
               <dt>Có giảng viên</dt>
-              <dd>{subjects.data ? `${staffed}/${all.length}` : "–"}</dd>
+              <dd>
+                {subjects.data ? (
+                  <>
+                    <CountUp value={staffed} />/{all.length}
+                  </>
+                ) : (
+                  "–"
+                )}
+              </dd>
             </div>
             <div>
               <dt>Kiểm soát lớp</dt>
-              <dd>{subjects.data ? controlled : "–"}</dd>
+              <dd>{subjects.data ? <CountUp value={controlled} /> : "–"}</dd>
             </div>
           </dl>
           <Button
@@ -124,7 +142,7 @@ export function SubjectManagementPage() {
             type="button"
             className="subject-chip"
             aria-pressed={!majorId}
-            onClick={() => setMajorId("")}
+            onClick={() => setParams({})}
           >
             Tất cả ngành
           </button>
@@ -134,13 +152,24 @@ export function SubjectManagementPage() {
               type="button"
               className="subject-chip"
               data-tone={toneOf(major.id)}
-              aria-pressed={majorId === major.id}
-              onClick={() => setMajorId(major.id)}
+              aria-pressed={majorId === major.id && !focusedSubject}
+              onClick={() => setParams({ major_id: major.id })}
             >
               <span className="subject-swatch" aria-hidden="true" />
               {major.name}
             </button>
           ))}
+          {focusedSubject && (
+            <button
+              type="button"
+              className="subject-chip"
+              aria-pressed={true}
+              aria-label={`Bỏ lọc môn ${focusedSubject.name}`}
+              onClick={() => setParams(majorId ? { major_id: majorId } : {})}
+            >
+              {`${focusedSubject.code} · ${focusedSubject.name} ×`}
+            </button>
+          )}
         </div>
         <label className="sm-search">
           <Search size={16} aria-hidden="true" />
@@ -150,7 +179,14 @@ export function SubjectManagementPage() {
             value={query}
             maxLength={100}
             placeholder="Tìm mã hoặc tên môn"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              if (subjectId) {
+                setParams(majorId ? { major_id: majorId } : {}, {
+                  replace: true,
+                });
+              }
+              setQuery(event.target.value);
+            }}
           />
         </label>
       </div>
@@ -209,6 +245,13 @@ export function SubjectManagementPage() {
                   </ul>
                 </div>
                 <div className="sm-actions">
+                  <Link
+                    className="button button-outline"
+                    to={`/admin/documents?subject_id=${encodeURIComponent(subject.id)}`}
+                  >
+                    <BookOpen size={14} aria-hidden="true" />
+                    Tài liệu
+                  </Link>
                   <Button
                     variant="outline"
                     onClick={() => setPolicySubject(subject)}

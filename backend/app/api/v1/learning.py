@@ -3,7 +3,7 @@ questions, lecturer class insights, admin subject usage and the audit log."""
 
 from urllib.parse import quote
 from uuid import UUID
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Response, UploadFile
 from sqlalchemy.orm import Session
 from app.api.dependencies import get_configuration, get_current_user, get_db, require_admin
 from app.api.v1.conversations import get_study_quiz_service
@@ -30,6 +30,7 @@ from app.schemas.learning import (
     StudyAttemptResponse,
     StudyItem,
     StudyProgressResponse,
+    StudySetAssignment,
     StudySetCreate,
     StudySetDraftRequest,
     StudySetDraftResponse,
@@ -46,7 +47,8 @@ from app.services.insights_service import InsightsService
 from app.services.notebook_service import NotebookService
 from app.services.pinned_question_service import PinnedQuestionService
 from app.services.study_quiz_service import StudyQuizService
-from app.services.study_set_service import StudySetService
+from app.services.study_library import StudyLibrary, template
+from app.services.study_set_service import StudySetService, _aware
 from app.services.subject_membership_service import SubjectMembershipService
 
 
@@ -110,13 +112,88 @@ def draft_study_set(
     return quizzes.draft_for_subject(data, user)
 
 
+def library_access(service: StudySetService = Depends(_study_sets),
+                   user: User = Depends(get_current_user)) -> StudyLibrary:
+    return StudyLibrary(service, user)
+
+
+@study_sets.get("/bank/{subject_id}")
+def bank_entries(subject_id: UUID, lib: StudyLibrary = Depends(library_access)):
+    return [{"id": row.id, "item": row.items[0]} for row in lib.bank(subject_id)]
+
+
+@study_sets.post("/bank/{subject_id}", status_code=201)
+def save_bank(subject_id: UUID, items: list[StudyItem], lib: StudyLibrary = Depends(library_access)):
+    return [row.id for row in lib.save_questions(subject_id, items)]
+
+
+@study_sets.put("/bank/items/{identifier}")
+def edit_bank(identifier: UUID, item: StudyItem, lib: StudyLibrary = Depends(library_access)):
+    row = lib.bank_entry(identifier)
+    row.items = lib.service._check_items([item], row.subject_id)
+    row.title = item.question[:200]
+    lib.db.commit()
+    return {"id": row.id, "item": row.items[0]}
+
+
+@study_sets.delete("/bank/items/{identifier}", status_code=204)
+def trash_question(identifier: UUID, lib: StudyLibrary = Depends(library_access)):
+    lib.remove_question(identifier)
+    return Response(status_code=204)
+
+
+@study_sets.get("/trash")
+def study_trash(lib: StudyLibrary = Depends(library_access)):
+    return [{"id": row.id, "title": row.title, "kind": row.kind,
+             "deleted_at": _aware(row.deleted_at), "subject_id": row.subject_id}
+            for row in lib.trash()]
+
+
+@study_sets.post("/trash/{identifier}/restore")
+def restore_deleted(identifier: UUID, lib: StudyLibrary = Depends(library_access)):
+    return {"id": lib.restore(identifier).id}
+
+
+@study_sets.get("/{study_set_id}/versions", response_model=list[StudySetResponse])
+def study_versions(study_set_id: UUID, lib: StudyLibrary = Depends(library_access)):
+    return [lib.service.response(row, lib.user, with_items=True)
+            for row in lib.versions(study_set_id)]
+
+
+@study_sets.post("/{study_set_id}/versions/{revision}/restore", status_code=201)
+def recover_version(study_set_id: UUID, revision: UUID, lib: StudyLibrary = Depends(library_access)):
+    return {"id": lib.recover(study_set_id, revision).id}
+
+
+@study_sets.get("/excel/template")
+def excel_template(user: User = Depends(get_current_user)):
+    return Response(template(), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@study_sets.post("/excel/import", response_model=list[StudyItem])
+def study_excel(subject_id: UUID, document_id: UUID, file: UploadFile,
+                lib: StudyLibrary = Depends(library_access)):
+    return lib.read_excel(subject_id, document_id, file.file.read(5 * 1024 * 1024 + 1))
+
+
+@study_sets.post("/rewrite", response_model=StudyItem)
+def rewrite_question(subject_id: UUID, item: StudyItem,
+                     lib: StudyLibrary = Depends(library_access),
+                     quizzes: StudyQuizService = Depends(get_study_quiz_service)):
+    lib.manage(subject_id)
+    lib.service._check_items([item], subject_id)
+    generated = quizzes.rewrite(subject_id, item, lib.user)
+    return StudyItem.model_validate({**generated.model_dump(), "id": item.id})
+
+
 @study_sets.get("/{study_set_id}", response_model=StudySetResponse)
 def get_study_set(
     study_set_id: UUID,
     user: User = Depends(get_current_user),
     service: StudySetService = Depends(_study_sets),
 ) -> StudySetResponse:
-    return service.response(service.get(study_set_id, user), user, with_items=True)
+    row = service.get(study_set_id, user)
+    return service.response(row, user, with_items=True, takers=service.taker_counts([row], user), own=service.own_results([row], user))
 
 
 @study_sets.get("/{study_set_id}/analysis", response_model=StudySetAnalysis)
@@ -178,6 +255,24 @@ def create_study_set(
         {"subject_id": str(study_set.subject_id), "published": study_set.published},
     )
     return response
+
+
+@study_sets.post("/{study_set_id}/assign", response_model=list[StudySetResponse], status_code=201)
+def assign_study_set(
+    study_set_id: UUID,
+    data: StudySetAssignment,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+    service: StudySetService = Depends(_study_sets),
+) -> list[StudySetResponse]:
+    copies = service.assign(study_set_id, data, user)
+    result = [service.response(row, user) for row in copies]
+    AuditLog(session).record(
+        user, "study_set.create", "study_set", study_set_id,
+        f"Giao bản sao bộ ôn tập cho {len(copies)} nhóm lớp",
+        {"copies": [str(row.id) for row in copies]},
+    )
+    return result
 
 
 @study_sets.patch("/{study_set_id}", response_model=StudySetResponse)

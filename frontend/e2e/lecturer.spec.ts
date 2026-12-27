@@ -40,7 +40,7 @@ test("lecturer can select SUBJECT and must choose a subject", async ({
   });
   await page.goto("/lecturer/documents");
   await expect(
-    page.getByRole("heading", { name: "Tài liệu học tập" }),
+    page.getByRole("heading", { name: "Tài liệu", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Tải tài liệu lên", exact: true })

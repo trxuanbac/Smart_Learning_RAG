@@ -59,7 +59,7 @@ make test-e2e         # Playwright đầy đủ, gồm hai ca real backend
 make test-e2e ARGS=e2e/backend.spec.ts   # chỉ một spec
 ```
 
-`make test-e2e` (script `scripts/run_e2e.sh`) migrate DB `smart_learning_rag_browser_test`, khởi động harness TEST-ONLY `tests.browser_server` ở :8123 (fixture LLM mock có nhãn), rồi chạy Playwright với Vite proxy `/api/v1` tới harness để trình duyệt đọc được header `X-Total-Count`. Script yêu cầu cổng 5173 trống (dừng `make dev` trước), tự dừng harness và khôi phục ảnh `docs/verification` sau khi chạy. Hai database test được tạo tự động lần đầu container khởi động (`deploy/dev-postgres-init`).
+`make test-e2e` (script `scripts/run_e2e.sh`) migrate DB `smart_learning_rag_browser_test`, khởi động harness TEST-ONLY `tests.browser_server` ở :8123 (fixture LLM mock có nhãn), rồi chạy Playwright với Vite proxy `/api/v1` tới harness để trình duyệt đọc được header `X-Total-Count`. Vite kiểm thử dùng cổng 5183 riêng để có thể giữ `make dev` ở cổng 5173. Nếu cổng kiểm thử bận, chạy `E2E_PORT=5184 make test-e2e`. Script tự dừng harness và khôi phục ảnh `docs/verification` sau khi chạy. Hai database test được tạo tự động lần đầu container khởi động (`deploy/dev-postgres-init`).
 
 ## Research Web — PDF đã upload
 

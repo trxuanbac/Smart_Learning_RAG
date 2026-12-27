@@ -12,6 +12,7 @@ import { conversationApi } from "../../api/conversationApi";
 import { subjectApi } from "../../api/subjectApi";
 import { useAsync } from "../../hooks/useAsync";
 import { buttonClass } from "../ui/Button";
+import { CountUp } from "../ui/CountUp";
 import { ErrorNotice, SkeletonRows } from "../ui/Feedback";
 import { ChatAskIcon } from "../icons/TopicIcons";
 import { formatDate } from "../../utils/format";
@@ -19,6 +20,7 @@ import { dueLabel } from "../../utils/studyTiming";
 import { sourceLocation } from "../../utils/documentFormat";
 import { weekAhead } from "../../utils/lecturerTasks";
 import { isDone, pendingSets, studentTasks } from "../../utils/studentTasks";
+import "../../pages/subjects.css";
 import "./student-home.css";
 
 const TASK_LIMIT = 6;
@@ -85,17 +87,19 @@ export function StudentHome({ base, name }: { base: string; name: string }) {
             <div className="sv-body">
               <p className="sv-hello">{`Chào ${name},`}</p>
               <h1>
-                {!progress ? (
-                  "Đang mở trang vở hôm nay…"
-                ) : tasks.length ? (
-                  <>
-                    {"hôm nay có "}
-                    <mark className="sv-mark">{`${tasks.length} việc`}</mark>
-                    {" cần làm."}
-                  </>
-                ) : (
-                  "hôm nay không còn việc nào."
-                )}
+                <span className="subject-hl">
+                  {!progress ? (
+                    "Đang mở trang vở hôm nay…"
+                  ) : tasks.length ? (
+                    <>
+                      {"hôm nay có "}
+                      <span className="sv-count-inline">{`${tasks.length} việc`}</span>
+                      {" cần làm."}
+                    </>
+                  ) : (
+                    "hôm nay không còn việc nào."
+                  )}
+                </span>
               </h1>
               <p className="sv-actions">
                 <Link className={buttonClass()} to={`${base}/ask`}>
@@ -177,21 +181,29 @@ export function StudentHome({ base, name }: { base: string; name: string }) {
             ) : (
               <>
                 <dl className="sv-figures">
-                  <Figure value={progress.attempt_count} label="lượt luyện" />
+                  <Figure
+                    value={<CountUp value={progress.attempt_count} />}
+                    label="lượt luyện"
+                  />
                   <Figure
                     value={
-                      progress.average_percent === null
-                        ? "–"
-                        : `${progress.average_percent}%`
+                      progress.average_percent === null ? (
+                        "–"
+                      ) : (
+                        <CountUp
+                          value={progress.average_percent}
+                          format={(n) => `${n}%`}
+                        />
+                      )
                     }
                     label="điểm trung bình"
                   />
                   <Figure
-                    value={progress.mastered_count ?? 0}
+                    value={<CountUp value={progress.mastered_count ?? 0} />}
                     label="câu đã nhớ chắc"
                   />
                   <Figure
-                    value={progress.upcoming_count ?? 0}
+                    value={<CountUp value={progress.upcoming_count ?? 0} />}
                     label="câu hẹn ôn sau"
                   />
                 </dl>
@@ -385,7 +397,11 @@ function SetMeter({ done, total }: { done: number; total: number }) {
       <p className="sv-meter-label">{`Đã làm ${done}/${total} bộ được giao`}</p>
       <span className="sv-meter" aria-hidden="true">
         {Array.from({ length: boxes }, (_, index) => (
-          <span key={index} data-done={index < filled || undefined} />
+          <span
+            key={index}
+            data-done={index < filled || undefined}
+            style={{ "--m": index } as CSSProperties}
+          />
         ))}
       </span>
     </div>
@@ -419,7 +435,7 @@ function Section({
   );
 }
 
-function Figure({ value, label }: { value: number | string; label: string }) {
+function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>
       <dd>{value}</dd>

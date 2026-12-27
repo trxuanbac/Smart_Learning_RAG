@@ -13,6 +13,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.endsWith("/src/i18n/enDictionary.ts")) return "en-dictionary";
           if (
             id.includes("node_modules/react/") ||
             id.includes("node_modules/react-dom/") ||

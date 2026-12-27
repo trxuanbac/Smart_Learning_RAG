@@ -910,6 +910,121 @@
   gap: 6px;
 }
 
+/* ---------- 6-stage Document Pipeline Stepper ---------- */
+.pipeline-stepper {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 7px 0 4px;
+  padding: 0;
+}
+
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pipeline-step-dot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 16px;
+  border: 1.5px solid var(--line, #e6e6e9);
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  color: var(--ink-muted, #4b4b55);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.pipeline-step-label {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted, #4b4b55);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.pipeline-stepper-detailed {
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.pipeline-stepper-detailed .pipeline-step-dot {
+  height: 22px;
+  font-size: 10.5px;
+}
+
+.pipeline-stepper-detailed .pipeline-step-label {
+  display: block;
+}
+
+.pipeline-step[data-state="done"] .pipeline-step-dot {
+  border-color: #15803d;
+  background: color-mix(in srgb, #15803d 14%, var(--surface, #ffffff));
+  color: #15803d;
+}
+
+.pipeline-step[data-state="done"] .pipeline-step-label {
+  color: #15803d;
+}
+
+.pipeline-step[data-state="active"] .pipeline-step-dot {
+  border-color: var(--ink, #1f1f1f);
+  background: var(--yellow, #ffd565);
+  color: #1f1f1f;
+  box-shadow: 0 2px 0 var(--ink, #1f1f1f);
+  animation: pipeline-pulse 1.2s ease-in-out infinite;
+}
+
+.pipeline-step[data-state="active"] .pipeline-step-label {
+  color: var(--ink, #1f1f1f);
+  font-weight: 700;
+}
+
+.pipeline-step[data-state="failed"] .pipeline-step-dot {
+  border-color: #b91c1c;
+  background: color-mix(in srgb, #b91c1c 14%, var(--surface, #ffffff));
+  color: #b91c1c;
+}
+
+.pipeline-step[data-state="failed"] .pipeline-step-label {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+@keyframes pipeline-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-step[data-state="active"] .pipeline-step-dot {
+    animation: none;
+  }
+  .pipeline-step-dot {
+    transition: none;
+  }
+}
+
 /* Language toggle: the language in use sits on the yellow plate. */
 .lang-icon-trigger[data-lang="en"] .topic-icon .ti-vi rect {
   fill: none;

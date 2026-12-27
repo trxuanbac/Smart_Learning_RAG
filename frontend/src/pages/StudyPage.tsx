@@ -7,10 +7,15 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
+  Award,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Flame,
+  Layers,
+  LayoutList,
   RotateCcw,
+  Sparkles,
   Timer,
   XCircle,
 } from "lucide-react";
@@ -30,6 +35,7 @@ import {
   SkeletonRows,
 } from "../components/ui/Feedback";
 import { Confetti } from "../components/ui/Confetti";
+import { CountUp } from "../components/ui/CountUp";
 import { VerifyIcon } from "../components/icons/TopicIcons";
 import { formatDate } from "../utils/format";
 import { sourceLocation } from "../utils/documentFormat";
@@ -37,7 +43,6 @@ import { clock, dueLabel } from "../utils/studyTiming";
 import { pushToast } from "../utils/toastStore";
 import { isDone } from "../utils/studentTasks";
 import { toneOf } from "../utils/coverTone";
-import { lean, settle } from "../utils/pointerLean";
 import "../components/learning/learning.css";
 import "../components/learning/lecturer-home.css";
 import "./covers.css";
@@ -46,6 +51,83 @@ import "./study-decks.css";
 import "../components/learning/dashboard-3d.css";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
+const SPARK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+
+/** Self-drawing fountain-pen checkmark SVG for right answers. */
+function InkCheckMark() {
+  return (
+    <svg
+      className="player-ink-svg is-check"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        className="player-ink-ring"
+        cx="12"
+        cy="12"
+        r="9.5"
+        pathLength="1"
+      />
+      <path
+        className="player-ink-path"
+        d="M7.5 12.5L10.6 15.6L16.8 9.2"
+        pathLength="1"
+      />
+    </svg>
+  );
+}
+
+/** Self-drawing fountain-pen cross SVG for wrong answers. */
+function InkCrossMark() {
+  return (
+    <svg
+      className="player-ink-svg is-cross"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        className="player-ink-ring"
+        cx="12"
+        cy="12"
+        r="9.5"
+        pathLength="1"
+      />
+      <path className="player-ink-path" d="M8.8 8.8L15.2 15.2" pathLength="1" />
+      <path
+        className="player-ink-path is-second"
+        d="M15.2 8.8L8.8 15.2"
+        pathLength="1"
+      />
+    </svg>
+  );
+}
+
+/** Radial ink & gold sparks bursting around a freshly answered right choice. */
+function InkSparkBurst() {
+  return (
+    <span className="player-spark-burst" aria-hidden="true">
+      {SPARK_ANGLES.map((angle, idx) => (
+        <span
+          key={angle}
+          className="player-spark"
+          data-star={idx % 2 === 0 || undefined}
+          style={
+            {
+              "--spark-angle": `${angle}deg`,
+              "--spark-delay": `${idx * 18}ms`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
+}
 
 /** Start a newly opened view at its top instead of mid-way down. */
 function toTop() {
@@ -53,22 +135,29 @@ function toTop() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-interface Round {
+export interface Round {
   title: string;
   items: StudyItem[];
   /** Rounds of a study set are saved to progress and scored by the server. */
   studySetId?: string;
+  remainingAttempts?: number;
   /** A timed set is an exam: answers show only after submitting. */
   timeLimitMinutes?: number | null;
   /** Review rounds: the set each item came from, in item order. */
   reviewSets?: (string | null)[];
 }
 
+function remainingAttempts(set: StudySet) {
+  return set.attempt_limit
+    ? Math.max(0, set.attempt_limit - (set.my_attempt_count ?? 0))
+    : undefined;
+}
 function roundOf(set: StudySet): Round {
   return {
     title: set.title,
     items: set.items ?? [],
     studySetId: set.id,
+    remainingAttempts: remainingAttempts(set),
     timeLimitMinutes: set.time_limit_minutes,
   };
 }
@@ -80,6 +169,11 @@ export function StudyPage() {
     Promise.all([studySetApi.list(), studySetApi.progress()]),
   );
   const [round, setRound] = useState<Round | null>(null);
+  const [roundGeneration, setRoundGeneration] = useState(0);
+  function startRound(next: Round) {
+    setRoundGeneration((value) => value + 1);
+    setRound(next);
+  }
   const requested = params.get("set");
   const opening = useAsync(
     () => (requested ? studySetApi.get(requested) : Promise.resolve(null)),
@@ -98,7 +192,12 @@ export function StudyPage() {
       : null;
   const activeRound: Round | null =
     round ??
-    (opening.data?.items ? roundOf(opening.data) : null) ??
+    (requested &&
+    opening.data?.id === requested &&
+    opening.data.items &&
+    remainingAttempts(opening.data) !== 0
+      ? roundOf(opening.data)
+      : null) ??
     reviewRound;
 
   // Opening or leaving a round swaps the whole view: start it at the top.
@@ -121,7 +220,12 @@ export function StudyPage() {
   if (activeRound)
     return (
       <div className="study-page">
-        <Player round={activeRound} onClose={close} />
+        <Player
+          key={`${activeRound.studySetId ?? "review"}:${activeRound.items.length}:${roundGeneration}`}
+          round={activeRound}
+          onClose={close}
+          onStartRound={startRound}
+        />
       </div>
     );
 
@@ -154,30 +258,53 @@ export function StudyPage() {
         <dl className="subject-tally" aria-label="Tiến độ của bạn">
           <div>
             <dt>Lượt luyện</dt>
-            <dd>{progress?.attempt_count ?? "–"}</dd>
+            <dd>
+              {progress ? <CountUp value={progress.attempt_count} /> : "–"}
+            </dd>
           </div>
           <div>
             <dt>Điểm trung bình</dt>
             <dd>
-              {progress?.average_percent == null
-                ? "–"
-                : `${progress.average_percent}%`}
+              {progress?.average_percent == null ? (
+                "–"
+              ) : (
+                <CountUp
+                  value={progress.average_percent}
+                  format={(n) => `${n}%`}
+                />
+              )}
             </dd>
           </div>
           <div>
             <dt>Cao nhất</dt>
             <dd>
-              {progress?.best_percent == null
-                ? "–"
-                : `${progress.best_percent}%`}
+              {progress?.best_percent == null ? (
+                "–"
+              ) : (
+                <CountUp
+                  value={progress.best_percent}
+                  format={(n) => `${n}%`}
+                />
+              )}
             </dd>
           </div>
           <div data-hot={(progress?.mastered_count ?? 0) > 0 || undefined}>
             <dt>Câu đã nhớ chắc</dt>
-            <dd>{progress ? (progress.mastered_count ?? 0) : "–"}</dd>
+            <dd>
+              {progress ? (
+                <CountUp value={progress.mastered_count ?? 0} />
+              ) : (
+                "–"
+              )}
+            </dd>
           </div>
         </dl>
       </header>
+      {requested &&
+        opening.data?.id === requested &&
+        remainingAttempts(opening.data) === 0 && (
+          <p role="status">Bạn đã hết lượt làm bài cho bộ này.</p>
+        )}
       {opening.error && <ErrorNotice message={opening.error} />}
       {data.error ? (
         <ErrorNotice message={data.error} retry={data.reload} />
@@ -189,9 +316,9 @@ export function StudyPage() {
         </section>
       ) : (
         <>
-          <ReviewCallout progress={progress} onStart={setRound} />
+          <ReviewCallout progress={progress} onStart={startRound} />
           <div className="study-grid">
-            <SetsPanel sets={sets} onStart={setRound} />
+            <SetsPanel sets={sets} onStart={startRound} />
             <aside className="study-side">
               <section className="class-card" aria-labelledby="progress-title">
                 <h2 id="progress-title" className="class-card-title">
@@ -472,7 +599,10 @@ function SetRow({
     setPending(true);
     setError("");
     try {
-      onStart(roundOf(await studySetApi.get(set.id)));
+      const current = await studySetApi.get(set.id);
+      if (remainingAttempts(current) === 0)
+        throw Error("Bạn đã hết lượt làm bài cho bộ này.");
+      onStart(roundOf(current));
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : "Không mở được bộ ôn tập.",
@@ -483,7 +613,7 @@ function SetRow({
   }
   return (
     <li className="dk-item" style={{ "--i": index } as CSSProperties}>
-      <div className="dk-stage" onPointerMove={lean} onPointerLeave={settle}>
+      <div className="dk-stage">
         <div
           className="dk-deck"
           data-tone={toneOf(set.subject_id)}
@@ -540,6 +670,11 @@ function SetRow({
                   )}
                 </span>
               )}
+              {set.attempt_limit && (
+                <strong>
+                  Còn {remainingAttempts(set)}/{set.attempt_limit} lượt làm
+                </strong>
+              )}
               {set.description && (
                 <span className="dk-desc text-sm">{set.description}</span>
               )}
@@ -550,15 +685,17 @@ function SetRow({
               <Button
                 variant={done ? "outline" : "primary"}
                 onClick={() => void start()}
-                disabled={pending}
+                disabled={pending || remainingAttempts(set) === 0}
                 aria-busy={pending || undefined}
                 data-pending={pending || undefined}
               >
-                {done
-                  ? "Làm lại"
-                  : set.time_limit_minutes
-                    ? "Làm bài"
-                    : "Luyện tập"}
+                {remainingAttempts(set) === 0
+                  ? "Hết lượt"
+                  : done
+                    ? "Làm lại"
+                    : set.time_limit_minutes
+                      ? "Làm bài"
+                      : "Luyện tập"}
               </Button>
             </div>
           </article>
@@ -568,15 +705,37 @@ function SetRow({
   );
 }
 
-function Player({ round, onClose }: { round: Round; onClose: () => void }) {
+export function Player({
+  round,
+  onClose,
+  onStartRound,
+  backLabel = "Góc ôn tập",
+}: {
+  round: Round;
+  onClose: () => void;
+  onStartRound: (next: Round) => void;
+  backLabel?: string;
+}) {
   const { items } = round;
   const exam = Boolean(round.timeLimitMinutes);
   const limit = (round.timeLimitMinutes ?? 0) * 60;
   const [mode, setMode] = useState<"quiz" | "flashcards">("quiz");
+  const [viewMode, setViewMode] = useState<"stage" | "list">("stage");
+  const [activeCard, setActiveCard] = useState(0);
+  const [enterDir, setEnterDir] = useState<"next" | "prev">("next");
+  const [leaving, setLeaving] = useState<{
+    index: number;
+    dir: "left" | "right";
+  } | null>(null);
+  const [freshCorrectKey, setFreshCorrectKey] = useState("");
+  const leaveTimer = useRef<number | undefined>(undefined);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [card, setCard] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [left, setLeft] = useState(round.remainingAttempts);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">(
     "idle",
   );
@@ -591,6 +750,27 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
     items.length > 0 && (exam ? submitted : answered === items.length);
   const running = exam && !submitted;
   const remaining = Math.max(0, limit - Math.floor((now - startedAt) / 1000));
+  const percent = items.length ? Math.round((correct * 100) / items.length) : 0;
+  const missedIndexes = finished
+    ? items
+        .map((item, idx) =>
+          answers[item.id] !== item.correct_index ? idx : -1,
+        )
+        .filter((idx) => idx >= 0)
+    : [];
+  const reviewSources = new Map<
+    string,
+    { source: StudyItem["source"]; count: number }
+  >();
+  for (const index of missedIndexes) {
+    const source = items[index].source;
+    const key = `${source.document_id}:${source.page_number}`;
+    const previous = reviewSources.get(key);
+    reviewSources.set(key, { source, count: (previous?.count ?? 0) + 1 });
+  }
+  const firstUnansweredIndex = items.findIndex(
+    (item) => answers[item.id] === undefined,
+  );
 
   async function record(chosen: Record<string, number>) {
     if (!round.studySetId && !round.reviewSets) return;
@@ -618,7 +798,13 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
         duration_seconds: Math.round((Date.now() - startedAt) / 1000),
       });
       setSaved("saved");
-    } catch {
+      setLeft((v) => (v === undefined ? undefined : Math.max(0, v - 1)));
+    } catch (err) {
+      pushToast({
+        tone: "error",
+        title: "Chưa lưu được kết quả",
+        detail: (err as Error).message,
+      });
       setSaved("failed");
     }
   }
@@ -648,30 +834,119 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
     if (timedOut) submitRef.current(true);
   }, [timedOut]);
 
-  function choose(item: StudyItem, option: number) {
+  function navigateCard(target: number) {
+    if (target < 0 || target >= items.length || target === activeCard) return;
+    const dir = target > activeCard ? "left" : "right";
+    window.clearTimeout(leaveTimer.current);
+    setLeaving({ index: activeCard, dir });
+    setEnterDir(target > activeCard ? "next" : "prev");
+    setActiveCard(target);
+    leaveTimer.current = window.setTimeout(() => {
+      setLeaving(null);
+    }, 440);
+  }
+
+  useEffect(() => {
+    return () => window.clearTimeout(leaveTimer.current);
+  }, []);
+
+  function choose(item: StudyItem, option: number, itemIndex: number) {
+    if (activeCard !== itemIndex) {
+      setActiveCard(itemIndex);
+    }
     if (exam) {
       if (!submitted) setAnswers({ ...answers, [item.id]: option });
       return;
     }
     if (answers[item.id] !== undefined) return;
+    const isRight = option === item.correct_index;
+    const nextStreak = isRight ? streak + 1 : 0;
+    setStreak(nextStreak);
+    if (nextStreak > bestStreak) setBestStreak(nextStreak);
+    if (isRight) {
+      setFreshCorrectKey(`${item.id}:${option}`);
+    }
     const next = { ...answers, [item.id]: option };
     setAnswers(next);
     if (Object.keys(next).length === items.length) void record(next);
   }
 
+  // Keyboard shortcuts on the 3D card stage: 1-4 / A-D to answer, arrows / Enter to navigate.
+  useEffect(() => {
+    if (mode !== "quiz" || viewMode !== "stage" || !items.length) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const currentItem = items[activeCard];
+      if (!currentItem) return;
+      const upper = event.key.toUpperCase();
+      const letterIdx = LETTERS.indexOf(upper as (typeof LETTERS)[number]);
+      const numIdx =
+        event.key >= "1" && event.key <= "4" ? Number(event.key) - 1 : -1;
+      const choiceIdx = letterIdx >= 0 ? letterIdx : numIdx;
+      if (choiceIdx >= 0 && choiceIdx < currentItem.options.length) {
+        const locked = exam ? submitted : answers[currentItem.id] !== undefined;
+        if (!locked) {
+          event.preventDefault();
+          choose(currentItem, choiceIdx, activeCard);
+        }
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        if (activeCard < items.length - 1) {
+          event.preventDefault();
+          navigateCard(activeCard + 1);
+        }
+      } else if (event.key === "ArrowLeft") {
+        if (activeCard > 0) {
+          event.preventDefault();
+          navigateCard(activeCard - 1);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   function restart() {
+    window.clearTimeout(leaveTimer.current);
+    setLeaving(null);
+    setActiveCard(0);
+    setFreshCorrectKey("");
     setAnswers({});
+    setStreak(0);
+    setBestStreak(0);
     setSubmitted(false);
     setSaved("idle");
     setStartedAt(Date.now());
     setNow(Date.now());
   }
 
+  function practiceMissed() {
+    if (!missedIndexes.length) return;
+    onStartRound({
+      title: "Ôn lại câu đã sai",
+      items: missedIndexes.map((idx) => items[idx]),
+      reviewSets: missedIndexes.map((idx) =>
+        round.reviewSets ? round.reviewSets[idx] : (round.studySetId ?? null),
+      ),
+    });
+  }
+
   return (
     <section className="player" aria-labelledby="player-title">
       <div className="player-head">
         <Button variant="ghost" onClick={onClose}>
-          <ChevronLeft size={15} aria-hidden="true" /> Góc ôn tập
+          <ChevronLeft size={15} aria-hidden="true" /> {backLabel}
         </Button>
         <h1 id="player-title">{round.title}</h1>
         <div className="segmented" aria-label="Cách luyện">
@@ -697,120 +972,378 @@ function Player({ round, onClose }: { round: Round; onClose: () => void }) {
       </div>
       {mode === "quiz" ? (
         <>
-          <div className="player-score" role="status">
-            <span
-              className="player-progress"
-              aria-hidden="true"
-              style={{
-                width: `${(answered / Math.max(1, items.length)) * 100}%`,
-              }}
-            />
+          <div
+            className="player-score"
+            role="status"
+            data-finished={finished || undefined}
+          >
             <Confetti fire={finished && correct / items.length >= 0.8} />
-            {running ? (
-              <strong
-                className="exam-clock"
-                data-low={remaining <= 60 || undefined}
+            <div className="player-score-main">
+              {running ? (
+                <strong
+                  className="exam-clock"
+                  data-low={remaining <= 60 || undefined}
+                >
+                  <Timer size={16} aria-hidden="true" />
+                  {`Còn ${clock(remaining)}`}
+                </strong>
+              ) : (
+                <strong>{`${correct}/${items.length} đúng`}</strong>
+              )}
+              <span className="muted text-xs">
+                {`Đã làm ${answered}/${items.length}`}
+                {saved === "saved" &&
+                  (round.reviewSets
+                    ? " · đã cập nhật lịch ôn"
+                    : " · đã lưu vào tiến độ")}
+                {saved === "failed" && " · chưa lưu được kết quả"}
+                {running && " · đáp án hiện sau khi nộp bài"}
+              </span>
+              {!running && streak >= 2 && (
+                <span key={streak} className="player-streak">
+                  <Flame size={13} aria-hidden="true" />
+                  {`Chuỗi ${streak} đúng`}
+                </span>
+              )}
+            </div>
+            {items.length > 1 && (
+              <div
+                className="player-map"
+                role="navigation"
+                aria-label="Bản đồ câu hỏi"
               >
-                <Timer size={16} aria-hidden="true" />
-                {`Còn ${clock(remaining)}`}
-              </strong>
-            ) : (
-              <strong>{`${correct}/${items.length} đúng`}</strong>
-            )}
-            <span className="muted text-xs">
-              {`Đã làm ${answered}/${items.length}`}
-              {saved === "saved" &&
-                (round.reviewSets
-                  ? " · đã cập nhật lịch ôn"
-                  : " · đã lưu vào tiến độ")}
-              {saved === "failed" && " · chưa lưu được kết quả"}
-              {running && " · đáp án hiện sau khi nộp bài"}
-            </span>
-            {running ? (
-              <Button onClick={() => submit(false)}>
-                {answered < items.length
-                  ? `Nộp bài (còn ${items.length - answered} câu chưa làm)`
-                  : "Nộp bài"}
-              </Button>
-            ) : (
-              answered > 0 && (
-                <Button variant="ghost" onClick={restart}>
-                  <RotateCcw size={14} aria-hidden="true" /> Làm lại
-                </Button>
-              )
-            )}
-          </div>
-          <ol className="player-list">
-            {items.map((item, index) => {
-              const picked = answers[item.id];
-              const done = picked !== undefined;
-              // Practice shows each answer at once; an exam after submitting.
-              const shown = exam ? submitted : done;
-              return (
-                <li key={item.id} className="player-item">
-                  <p className="player-question">
-                    <span>{`Câu ${index + 1}.`}</span> {item.question}
-                  </p>
-                  <div className="player-options">
-                    {item.options.map((option, optionIndex) => (
-                      <button
-                        key={optionIndex}
-                        type="button"
-                        disabled={exam ? submitted : done}
-                        aria-pressed={
-                          running ? picked === optionIndex : undefined
+                {items.map((item, idx) => {
+                  const picked = answers[item.id];
+                  const hasAnswer = picked !== undefined;
+                  const graded = exam ? submitted : hasAnswer;
+                  const isSpotlit =
+                    viewMode === "stage"
+                      ? idx === activeCard
+                      : idx === firstUnansweredIndex;
+                  const dotState = graded
+                    ? picked === item.correct_index
+                      ? "correct"
+                      : "wrong"
+                    : running && hasAnswer
+                      ? "picked"
+                      : isSpotlit
+                        ? "current"
+                        : undefined;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="player-dot"
+                      data-state={dotState}
+                      data-active={
+                        (viewMode === "stage" && idx === activeCard) ||
+                        undefined
+                      }
+                      aria-label={`Đến câu ${idx + 1}`}
+                      title={`Câu ${idx + 1}`}
+                      onClick={() => {
+                        if (viewMode === "stage") {
+                          navigateCard(idx);
+                        } else {
+                          document
+                            .getElementById(`player-q-${item.id}`)
+                            ?.scrollIntoView?.({
+                              behavior: "smooth",
+                              block: "center",
+                            });
                         }
-                        data-state={
-                          !shown
-                            ? running && picked === optionIndex
-                              ? "picked"
-                              : undefined
-                            : optionIndex === item.correct_index
-                              ? "correct"
-                              : optionIndex === picked
-                                ? "wrong"
-                                : undefined
-                        }
-                        onClick={() => choose(item, optionIndex)}
-                      >
-                        <span className="player-letter">
-                          {LETTERS[optionIndex]}
-                        </span>
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                  {shown && (
-                    <div className="player-reveal">
-                      <p
-                        className="player-explain"
-                        data-good={picked === item.correct_index || undefined}
-                      >
-                        {picked === item.correct_index ? (
-                          <CheckCircle2 size={15} aria-hidden="true" />
-                        ) : (
-                          <XCircle size={15} aria-hidden="true" />
-                        )}
-                        <span>
-                          {!done && "Chưa trả lời. "}
-                          {item.explanation ||
-                            "Xem lại trang nguồn để hiểu rõ hơn."}{" "}
-                          <em>
-                            ({item.source.document_name},{" "}
-                            {sourceLocation(
-                              item.source.document_name,
-                              item.source.page_number,
-                            )}
-                            )
-                          </em>
-                        </span>
-                      </p>
-                    </div>
+                      }}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div className="player-score-tools">
+              {items.length > 1 && (
+                <Button
+                  variant="outline"
+                  className="player-layout-toggle"
+                  onClick={() =>
+                    setViewMode((prev) => (prev === "stage" ? "list" : "stage"))
+                  }
+                >
+                  {viewMode === "stage" ? (
+                    <>
+                      <LayoutList size={14} aria-hidden="true" />
+                      Xem cả danh sách
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} aria-hidden="true" />
+                      Sân khấu thẻ 3D
+                    </>
                   )}
-                </li>
-              );
-            })}
-          </ol>
+                </Button>
+              )}
+              {running ? (
+                <Button onClick={() => submit(false)}>
+                  {answered < items.length
+                    ? `Nộp bài (còn ${items.length - answered} câu chưa làm)`
+                    : "Nộp bài"}
+                </Button>
+              ) : (
+                answered > 0 &&
+                left !== 0 &&
+                saved !== "saving" && (
+                  <Button variant="ghost" onClick={restart}>
+                    <RotateCcw size={14} aria-hidden="true" /> Làm lại
+                  </Button>
+                )
+              )}
+            </div>
+            <span className="player-progress-rail" aria-hidden="true">
+              <span
+                className="player-progress"
+                style={{
+                  width: `${(answered / Math.max(1, items.length)) * 100}%`,
+                }}
+              />
+            </span>
+          </div>
+          {finished && (
+            <div
+              className="player-finish-card"
+              data-good={percent >= 80 || undefined}
+            >
+              <div className="player-finish-badge" aria-hidden="true">
+                <Award size={20} />
+                <strong>{`${percent}%`}</strong>
+              </div>
+              <div className="player-finish-copy">
+                <strong>
+                  {percent >= 80
+                    ? "Xuất sắc! Bạn nắm bài rất chắc."
+                    : percent >= 50
+                      ? "Khá tốt! Ôn lại các câu sai để nhớ sâu hơn."
+                      : "Đừng lo! Luyện lại các câu sai hoặc lật thẻ nhớ để nắm vững kiến thức."}
+                </strong>
+                <span className="muted text-xs">
+                  {bestStreak >= 2
+                    ? `Chuỗi trả lời đúng dài nhất: ${bestStreak} câu liên tiếp.`
+                    : `Hoàn thành ${items.length} câu hỏi có trích dẫn nguồn.`}
+                </span>
+              </div>
+              {reviewSources.size > 0 && (
+                <details className="study-review-sources">
+                  <summary>Vị trí cần đọc lại</summary>
+                  {[...reviewSources.entries()]
+                    .sort(([, a], [, b]) => b.count - a.count)
+                    .map(([key, { source, count }]) => (
+                      <p key={key}>
+                        {source.document_name} ·{" "}
+                        {sourceLocation(
+                          source.document_name,
+                          source.page_number,
+                        )}{" "}
+                        <strong>×{count}</strong>
+                      </p>
+                    ))}
+                </details>
+              )}
+              <div className="player-finish-actions">
+                {missedIndexes.length > 0 && (
+                  <Button onClick={practiceMissed}>
+                    <RotateCcw size={14} aria-hidden="true" />
+                    {`Ôn riêng ${missedIndexes.length} câu sai`}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => setMode("flashcards")}>
+                  <Layers size={14} aria-hidden="true" />
+                  Ôn bằng thẻ nhớ
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="player-stage-host" data-view={viewMode}>
+            <ol
+              className="player-list"
+              data-view={viewMode}
+              data-rest={
+                viewMode === "stage"
+                  ? Math.min(2, Math.max(0, items.length - 1 - activeCard))
+                  : undefined
+              }
+            >
+              {items.map((item, index) => {
+                const picked = answers[item.id];
+                const done = picked !== undefined;
+                // Practice shows each answer at once; an exam after submitting.
+                const shown = exam ? submitted : done;
+                const isCorrect = shown && picked === item.correct_index;
+                const cardState = shown
+                  ? isCorrect
+                    ? "correct"
+                    : "wrong"
+                  : running && done
+                    ? "picked"
+                    : index === firstUnansweredIndex
+                      ? "current"
+                      : undefined;
+                const deckRole =
+                  viewMode !== "stage"
+                    ? undefined
+                    : index === activeCard
+                      ? "active"
+                      : leaving?.index === index
+                        ? `leaving-${leaving.dir}`
+                        : "hidden";
+                return (
+                  <li
+                    key={item.id}
+                    id={`player-q-${item.id}`}
+                    className="player-item"
+                    data-result={cardState}
+                    data-deck={deckRole}
+                    data-enter={deckRole === "active" ? enterDir : undefined}
+                    style={
+                      {
+                        "--q-i": Math.min(index, 8),
+                      } as CSSProperties
+                    }
+                  >
+                    {viewMode === "stage" && (
+                      <div className="player-card-band">
+                        <span className="player-card-kicker">
+                          {`Thẻ câu hỏi ${index + 1}/${items.length}`}
+                        </span>
+                        <span className="player-card-keys" aria-hidden="true">
+                          Phím A–D · ← →
+                        </span>
+                      </div>
+                    )}
+                    <div className="player-item-head">
+                      <p className="player-question">
+                        <span>{`Câu ${index + 1}.`}</span> {item.question}
+                      </p>
+                      {shown && (
+                        <span
+                          className="player-stamp"
+                          data-good={isCorrect || undefined}
+                        >
+                          {isCorrect
+                            ? "Chính xác"
+                            : done
+                              ? "Cần ôn lại"
+                              : "Bỏ trống"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="player-options">
+                      {item.options.map((option, optionIndex) => {
+                        const optState = !shown
+                          ? running && picked === optionIndex
+                            ? "picked"
+                            : undefined
+                          : optionIndex === item.correct_index
+                            ? "correct"
+                            : optionIndex === picked
+                              ? "wrong"
+                              : undefined;
+                        const sparkHere =
+                          shown &&
+                          optState === "correct" &&
+                          picked === optionIndex &&
+                          freshCorrectKey === `${item.id}:${optionIndex}`;
+                        return (
+                          <button
+                            key={optionIndex}
+                            type="button"
+                            disabled={exam ? submitted : done}
+                            aria-pressed={
+                              running ? picked === optionIndex : undefined
+                            }
+                            data-state={optState}
+                            data-chosen={
+                              (shown && picked === optionIndex) || undefined
+                            }
+                            onClick={() => choose(item, optionIndex, index)}
+                          >
+                            <span className="player-letter">
+                              {LETTERS[optionIndex]}
+                              {sparkHere && <InkSparkBurst />}
+                            </span>
+                            <span className="player-option-text">{option}</span>
+                            {shown && optState === "correct" && (
+                              <InkCheckMark />
+                            )}
+                            {shown && optState === "wrong" && <InkCrossMark />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {shown && (
+                      <div className="player-reveal">
+                        <p
+                          className="player-explain"
+                          data-good={picked === item.correct_index || undefined}
+                        >
+                          {picked === item.correct_index ? (
+                            <CheckCircle2 size={15} aria-hidden="true" />
+                          ) : (
+                            <XCircle size={15} aria-hidden="true" />
+                          )}
+                          <span>
+                            {!done && "Chưa trả lời. "}
+                            {item.explanation ||
+                              "Xem lại trang nguồn để hiểu rõ hơn."}{" "}
+                            <em>
+                              ({item.source.document_name},{" "}
+                              {sourceLocation(
+                                item.source.document_name,
+                                item.source.page_number,
+                              )}
+                              )
+                            </em>
+                          </span>
+                        </p>
+                      </div>
+                    )}
+                    {viewMode === "stage" && items.length > 1 && (
+                      <div className="player-stage-nav">
+                        <Button
+                          variant="ghost"
+                          disabled={index === 0}
+                          onClick={() => navigateCard(index - 1)}
+                        >
+                          <ChevronLeft size={15} aria-hidden="true" />
+                          Câu trước
+                        </Button>
+                        {index < items.length - 1 ? (
+                          <Button
+                            variant={done || shown ? "primary" : "outline"}
+                            className={
+                              done || shown ? "player-next-cta" : undefined
+                            }
+                            onClick={() => navigateCard(index + 1)}
+                          >
+                            {done || shown ? "Câu tiếp theo" : "Bỏ qua câu này"}
+                            <ChevronRight size={15} aria-hidden="true" />
+                          </Button>
+                        ) : (
+                          firstUnansweredIndex >= 0 && (
+                            <Button
+                              variant="outline"
+                              onClick={() => navigateCard(firstUnansweredIndex)}
+                            >
+                              Đến câu chưa làm
+                              <ChevronRight size={15} aria-hidden="true" />
+                            </Button>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </>
       ) : (
         <Flashcards
@@ -882,44 +1415,60 @@ function Flashcards({
           <span style={{ width: `${((card + 1) / items.length) * 100}%` }} />
         </span>
       </div>
-      <div className="flash-stage" data-rest={Math.min(2, last - card)}>
-        <div className="flash-sizer" aria-hidden="true">
-          {items.map((item) => (
-            <Fragment key={item.id}>
-              <span className="flash-side">
-                <FlashFront item={item} />
-              </span>
-              <span className="flash-side">
-                <FlashBack item={item} />
-              </span>
-            </Fragment>
+      <div className="flash-tilt-host">
+        <div className="flash-stage" data-rest={Math.min(2, last - card)}>
+          <div className="flash-sizer" aria-hidden="true">
+            {items.map((item) => (
+              <Fragment key={item.id}>
+                <span className="flash-side">
+                  <FlashFront item={item} />
+                </span>
+                <span className="flash-side">
+                  <FlashBack item={item} />
+                </span>
+              </Fragment>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="flash-card"
+            data-flipped={flipped || undefined}
+            data-instant={instant || undefined}
+            aria-label={flipped ? "Xem câu hỏi" : "Lật thẻ để xem đáp án"}
+            onClick={turn}
+          >
+            <span
+              className="flash-side flash-front"
+              key={`front-${card}`}
+              data-dir={direction}
+              aria-hidden={flipped || undefined}
+            >
+              <FlashFront item={active} />
+            </span>
+            <span
+              className="flash-side flash-back"
+              key={`back-${card}`}
+              aria-hidden={!flipped || undefined}
+            >
+              <FlashBack item={active} />
+            </span>
+          </button>
+        </div>
+      </div>
+      {items.length > 1 && (
+        <div className="flash-dots" role="navigation" aria-label="Chọn thẻ nhớ">
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              className="flash-dot"
+              data-active={idx === card || undefined}
+              aria-label={`Thẻ số ${idx + 1}`}
+              onClick={() => go(idx)}
+            />
           ))}
         </div>
-        <button
-          type="button"
-          className="flash-card"
-          data-flipped={flipped || undefined}
-          data-instant={instant || undefined}
-          aria-label={flipped ? "Xem câu hỏi" : "Lật thẻ để xem đáp án"}
-          onClick={turn}
-        >
-          <span
-            className="flash-side flash-front"
-            key={`front-${card}`}
-            data-dir={direction}
-            aria-hidden={flipped || undefined}
-          >
-            <FlashFront item={active} />
-          </span>
-          <span
-            className="flash-side flash-back"
-            key={`back-${card}`}
-            aria-hidden={!flipped || undefined}
-          >
-            <FlashBack item={active} />
-          </span>
-        </button>
-      </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {flipped
           ? `Đáp án: ${active.options[active.correct_index]}`

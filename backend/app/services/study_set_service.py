@@ -18,7 +18,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.core.enums import DocumentVisibility, UserRole
-from app.core.exceptions import DomainError, ForbiddenError, NotFoundError
+from app.core.exceptions import ConflictError, DomainError, ForbiddenError, NotFoundError
 from app.models.conversation import Conversation
 from app.models.document import Document
 from app.models.document_chunk import DocumentChunk
@@ -34,6 +34,7 @@ from app.schemas.learning import (
     StudyAttemptResponse,
     StudyItem,
     StudyProgressResponse,
+    StudySetAssignment,
     StudySetCreate,
     StudySetAnalysis,
     StudySetResponse,
@@ -89,8 +90,12 @@ class StudySetService:
         )
 
     def can_view(self, study_set: StudySet, user: User) -> bool:
+        if study_set.kind != "set" or study_set.deleted_at:
+            return False
         if self.can_manage(study_set.subject_id, user):
             return True
+        if study_set.opens_at and _aware(study_set.opens_at) > _now():
+            return False
         if not study_set.published or not self.memberships.can_access_subject_content(
             study_set.subject_id, user
         ):
@@ -147,6 +152,8 @@ class StudySetService:
                 raise DomainError(
                     f"Câu {number}: tài liệu “{document.file_name}” chỉ có {pages} trang/đoạn."
                 )
+        if len({item.id for item in items}) != len(items):
+            raise DomainError("Mã câu hỏi trong bộ không được trùng nhau.")
         return [item.model_dump(mode="json") for item in items]
 
     def _group(self, group_id: UUID | None, subject_id: UUID) -> ClassGroup | None:
@@ -226,6 +233,9 @@ class StudySetService:
             class_group_name=group.name if group else None,
             time_limit_minutes=study_set.time_limit_minutes,
             due_at=_aware(study_set.due_at) if study_set.due_at else None,
+            opens_at=_aware(study_set.opens_at) if study_set.opens_at else None,
+            attempt_limit=study_set.attempt_limit,
+            deleted_at=_aware(study_set.deleted_at) if study_set.deleted_at else None,
             taker_count=(takers or {}).get(study_set.id),
             my_attempt_count=None if own is None else own.get(study_set.id, (0, 0))[0],
             my_best_percent=(
@@ -236,7 +246,7 @@ class StudySetService:
 
     # ---------- study sets ----------
     def list(self, user: User, subject_id: UUID | None = None) -> list[StudySet]:
-        query = select(StudySet).order_by(StudySet.updated_at.desc(), StudySet.id)
+        query = select(StudySet).where(StudySet.kind == "set", StudySet.deleted_at.is_(None)).order_by(StudySet.updated_at.desc(), StudySet.id)
         if subject_id is not None:
             query = query.where(StudySet.subject_id == subject_id)
         return [item for item in self.session.scalars(query) if self.can_view(item, user)]
@@ -259,24 +269,74 @@ class StudySetService:
             description=data.description or None,
             items=self._check_items(data.items, data.subject_id),
             published=data.published,
+            opens_at=data.opens_at,
+            attempt_limit=data.attempt_limit,
             class_group_id=data.class_group_id,
             time_limit_minutes=data.time_limit_minutes,
             due_at=data.due_at,
         )
+        self._validate_window(study_set)
         self.session.add(study_set)
         self.session.commit()
         return study_set
 
-    def _managed(self, study_set_id: UUID, user: User) -> StudySet:
-        study_set = self.session.get(StudySet, study_set_id)
-        if study_set is None:
+    @staticmethod
+    def _validate_window(row: StudySet) -> None:
+        if row.opens_at and row.due_at and _aware(row.opens_at) >= _aware(row.due_at):
+            raise DomainError("Giờ mở phải trước hạn nộp.")
+
+    def _managed(self, study_set_id: UUID, user: User, *, lock: bool = False) -> StudySet:
+        study_set = self.session.get(StudySet, study_set_id, with_for_update=lock)
+        if study_set is None or study_set.kind != "set" or study_set.deleted_at:
             raise NotFoundError("Study set not found")
         if not self.can_manage(study_set.subject_id, user):
             raise ForbiddenError("Chỉ giảng viên phụ trách môn hoặc quản trị viên mới sửa được bộ ôn tập.")
         return study_set
 
+    def assign(self, study_set_id: UUID, data: StudySetAssignment, user: User) -> list[StudySet]:
+        """Publish independent copies together, leaving the template untouched."""
+        original = self._managed(study_set_id, user)
+        if len(set(data.group_ids)) != len(data.group_ids):
+            raise DomainError("Nhóm lớp bị trùng.")
+        for group_id in data.group_ids:
+            self._group(group_id, original.subject_id)
+        items = self._check_items(
+            [StudyItem.model_validate(item) for item in original.items], original.subject_id
+        )
+        copies = [
+            StudySet(
+                subject_id=original.subject_id, created_by=user.id,
+                title=original.title, description=original.description, items=items,
+                class_group_id=group_id, published=True, due_at=original.due_at,
+                time_limit_minutes=original.time_limit_minutes,
+                opens_at=original.opens_at, attempt_limit=original.attempt_limit,
+            )
+            for group_id in data.group_ids
+        ]
+        self.session.add_all(copies)
+        self.session.commit()
+        return copies
+
     def update(self, study_set_id: UUID, data: StudySetUpdate, user: User) -> StudySet:
-        study_set = self._managed(study_set_id, user)
+        study_set = self._managed(study_set_id, user, lock=True)
+        previous = StudySet(
+            kind="version", version_of=study_set.id, subject_id=study_set.subject_id,
+            created_by=user.id, items=study_set.items, title=study_set.title,
+            description=study_set.description, published=study_set.published,
+            time_limit_minutes=study_set.time_limit_minutes, due_at=study_set.due_at,
+            opens_at=study_set.opens_at, attempt_limit=study_set.attempt_limit,
+            class_group_id=study_set.class_group_id,
+        )
+        if data.items is not None or "class_group_id" in data.model_fields_set:
+            changed_group = (
+                "class_group_id" in data.model_fields_set
+                and data.class_group_id != study_set.class_group_id
+            )
+            changed_items = data.items is not None and data.items != [
+                StudyItem.model_validate(item) for item in study_set.items
+            ]
+            if (changed_items or changed_group) and self.taker_counts([study_set], user).get(study_set.id):
+                raise ConflictError("Đã có bài nộp. Hãy lưu thành bản mới để giữ nguyên kết quả cũ.")
         if data.title is not None:
             study_set.title = data.title
         if "description" in data.model_fields_set:
@@ -292,14 +352,23 @@ class StudySetService:
             study_set.time_limit_minutes = data.time_limit_minutes
         if "due_at" in data.model_fields_set:
             study_set.due_at = data.due_at
+        if "opens_at" in data.model_fields_set:
+            study_set.opens_at = data.opens_at
+        if "attempt_limit" in data.model_fields_set:
+            study_set.attempt_limit = data.attempt_limit
+        self._validate_window(study_set)
+        if any(getattr(previous, field) != getattr(study_set, field)
+               for field in data.model_fields_set):
+            self.session.add(previous)
         self.session.commit()
         return study_set
 
     def delete(self, study_set_id: UUID, user: User) -> tuple[str, UUID]:
         """Delete and return (title, subject_id) for the audit log."""
-        study_set = self._managed(study_set_id, user)
+        study_set = self._managed(study_set_id, user, lock=True)
         snapshot = (study_set.title, study_set.subject_id)
-        self.session.delete(study_set)
+        study_set.deleted_at = _now()
+        study_set.published = False
         self.session.commit()
         return snapshot
 
@@ -329,6 +398,17 @@ class StudySetService:
         study_set: StudySet | None = None
         if data.study_set_id is not None:
             study_set = self.get(data.study_set_id, user)
+            self.session.refresh(study_set, with_for_update=True)
+            if not self.can_view(study_set, user):
+                raise NotFoundError("Study set not found")
+            if data.mode == "quiz" and study_set.attempt_limit is not None:
+                used = self.own_results([study_set], user).get(study_set.id, (0, 0))[0]
+                if used >= study_set.attempt_limit:
+                    raise ConflictError("Bạn đã hết lượt làm bài cho bộ này.")
+                if len(data.answers) != len(study_set.items) or {
+                    a.item_id for a in data.answers
+                } != {i["id"] for i in study_set.items}:
+                    raise DomainError("Cần nộp đầy đủ danh sách câu hỏi của bộ đề.")
             subject_id = study_set.subject_id
         if data.conversation_id is not None:
             conversation = self.session.get(Conversation, data.conversation_id)

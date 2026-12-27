@@ -88,7 +88,7 @@ make dev     # backend :8000 + frontend :5173, Ctrl+C dừng cả hai
 make check            # lint (ruff, ESLint, Prettier) + typecheck + audit hợp đồng 63 mục + unit test
 make test-backend-db  # test nghiệp vụ trên PostgreSQL thật (DB smart_learning_rag_test)
 make e2e-install      # một lần: tải Chromium cho Playwright
-make test-e2e         # toàn bộ E2E với backend test riêng ở :8123 (cần cổng 5173 trống)
+make test-e2e         # toàn bộ E2E với backend test riêng ở :8123 (Vite kiểm thử ở :5183, có thể đổi bằng E2E_PORT)
 make format           # tự sửa lint và định dạng
 ```
 

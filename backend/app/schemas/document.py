@@ -72,6 +72,14 @@ class DocumentUploadResponse(DocumentResponse):
     reused: bool = False
 
 
+class DocumentMetadataUpdate(BaseModel):
+    """Update sharing scope and subject assignment without re-indexing vectors."""
+
+    model_config = ConfigDict(extra="forbid")
+    visibility: DocumentVisibility
+    subject_id: UUID | None = None
+
+
 class DocumentContentResponse(BaseModel):
     """Extracted Word text, without a physical-page or visual-layout guarantee."""
 

@@ -1,3 +1,4 @@
+import { localhost } from "./origin";
 /** GIS/API fixtures exercise browser UI only, never claim real Google authentication. */
 import { expect, test } from "@playwright/test";
 
@@ -60,7 +61,7 @@ for (const width of [1440, 390]) {
       return route.fulfill({ headers: { "X-Total-Count": "0" }, json: [] });
     });
     // Google OAuth rejects IP origins, so the app hides the button on 127.0.0.1.
-    await page.goto("http://localhost:5173/login");
+    await page.goto(`${localhost}/login`);
     await expect(
       page.getByRole("button", { name: "Tiếp tục với Google" }),
     ).toBeEnabled();

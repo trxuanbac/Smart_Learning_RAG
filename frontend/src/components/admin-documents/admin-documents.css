@@ -139,12 +139,12 @@
 }
 .admin-doc-table {
   width: 100%;
-  min-width: 940px;
+  min-width: 960px;
   table-layout: fixed;
   border-collapse: collapse;
 }
 .admin-doc-table th {
-  padding: 10px 12px;
+  padding: 10px 10px;
   background: var(--color-muted);
   color: var(--color-muted-foreground);
   font-size: 11px;
@@ -152,33 +152,46 @@
   text-align: left;
   white-space: nowrap;
 }
-.admin-doc-table th:first-child {
-  width: 30%;
+.admin-doc-table th.admin-doc-select-col,
+.admin-doc-table td.admin-doc-select-cell {
+  width: 40px;
+  padding-left: 16px;
+  padding-right: 4px;
+  text-align: center;
+}
+.admin-doc-table th.admin-doc-col-file {
+  width: 24%;
   padding-left: 20px;
 }
-.admin-doc-table th:nth-child(2) {
-  width: 18%;
+.admin-doc-table.has-selection th.admin-doc-col-file,
+.admin-doc-table.has-selection td.admin-doc-file-cell {
+  padding-left: 8px;
 }
-.admin-doc-table th:nth-child(3) {
-  width: 12%;
+.admin-doc-table th.admin-doc-col-owner {
+  width: 20%;
 }
-.admin-doc-table th:nth-child(4) {
-  width: 12%;
+.admin-doc-table th.admin-doc-col-subject {
+  width: 14%;
 }
-.admin-doc-table th:nth-child(5) {
-  width: 12%;
+.admin-doc-table th.admin-doc-col-visibility {
+  width: 10.5%;
 }
-.admin-doc-table th:nth-child(6) {
+.admin-doc-table th.admin-doc-col-status {
+  width: 14.5%;
+}
+.admin-doc-table th.admin-doc-col-date {
   width: 11%;
 }
-.admin-doc-table th:last-child {
+.admin-doc-table th.admin-doc-col-actions {
   width: 5%;
+  padding-right: 12px;
+  text-align: right;
 }
 .admin-doc-table td {
-  padding: 17px 12px;
+  padding: 14px 10px;
   border-bottom: 1px solid var(--color-border);
   font-size: 12px;
-  vertical-align: top;
+  vertical-align: middle;
   overflow-wrap: anywhere;
 }
 .admin-doc-table td:first-child {
@@ -240,13 +253,18 @@
 .admin-doc-date-cell {
   color: var(--color-muted-foreground);
 }
+.admin-doc-date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .admin-doc-table .badge {
-  font-size: 10px;
-  padding: 4px 6px;
+  font-size: 10.5px;
+  padding: 4px 8px;
   white-space: nowrap;
 }
 .admin-doc-table .admin-doc-actions-cell {
-  padding: 12px 7px 12px 0;
+  padding: 12px 12px 12px 4px;
+  text-align: right;
 }
 .admin-doc-menu-trigger {
   width: 32px;
@@ -1032,8 +1050,8 @@
 
 html:root:root body .admin-doc-table td.admin-doc-file-cell {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
   gap: 12px;
 }
 
@@ -1046,6 +1064,31 @@ html:root:root body .admin-doc-table .admin-doc-owner-link {
   grid-template-columns: 30px minmax(0, 1fr);
   column-gap: 10px;
   align-items: center;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-email {
+  margin-top: 0;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-inactive {
+  padding-left: 40px;
+  margin-top: 4px;
 }
 
 html:root:root body .admin-doc-table .admin-doc-owner-link > .adl-avatar {
@@ -1063,7 +1106,689 @@ html:root:root body .admin-doc-table .admin-doc-owner-link > .adl-avatar {
 
 html:root:root body .admin-doc-table .admin-doc-file-name {
   font-size: 14px;
-  line-height: 1.45;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* --- Unified dense layout matching DocumentsPage & UsersPage -------------- */
+
+/* Scope tabs inline as a segmented pill switch (same visual as .segmented) */
+html:root:root body .admin-doc-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border: var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+html:root:root body .admin-doc-tabs > button {
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+html:root:root body .admin-doc-tabs > button:not([aria-selected="true"]):hover {
+  background: var(--pill);
+  color: var(--ink);
+}
+
+html:root:root body .admin-doc-tabs > button[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Compact unified toolbar: uniform 12px paper fields, no mismatched shapes */
+html:root:root body .admin-doc-toolbar {
+  gap: 8px 10px;
+  padding: 12px 18px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+html:root:root body .admin-doc-toolbar .collection-search {
+  flex: 1 1 200px;
+  min-width: 170px;
+}
+
+html:root:root body .admin-doc-toolbar .search-input {
+  min-height: 40px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+html:root:root body .admin-doc-toolbar .search-input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--cream);
+}
+
+html:root:root body .admin-doc-toolbar .paper-select.compact-select {
+  min-height: 40px;
+  font-size: 13.5px;
+}
+
+html:root:root
+  body
+  .admin-doc-toolbar
+  :is(.admin-doc-owner-trigger, .button[aria-expanded]) {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root
+  body
+  .admin-doc-toolbar
+  :is(.admin-doc-owner-trigger, .button[aria-expanded]):hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+html:root:root body .admin-doc-owner-trigger[data-selected="true"] {
+  border-color: var(--ink);
+  background: var(--pill);
+}
+
+html:root:root
+  body
+  .admin-doc-toolbar
+  :is(
+    .admin-doc-owner-trigger[data-state="open"],
+    .button[aria-expanded="true"]
+  ) {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+.admin-doc-owner-chevron,
+.admin-doc-toolbar .button[aria-expanded] > svg:last-child {
+  color: var(--ink-muted);
+  transition: rotate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.admin-doc-owner-trigger[data-state="open"] .admin-doc-owner-chevron,
+.admin-doc-toolbar .button[aria-expanded="true"] > svg:last-child {
+  color: var(--ink);
+  rotate: 180deg;
+}
+
+.admin-doc-toolbar .button[aria-label="Làm mới tài liệu"] {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.admin-doc-toolbar .button[aria-label="Làm mới tài liệu"] > svg {
+  transition: rotate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.admin-doc-toolbar
+  .button[aria-label="Làm mới tài liệu"]:hover:not(:disabled)
+  > svg {
+  rotate: 180deg;
+}
+
+.admin-doc-toolbar .button[aria-label="Làm mới tài liệu"]:disabled > svg {
+  animation: adm-spin 900ms linear infinite;
+}
+
+/* Advanced filters: 1 single compact 5-column row on desktop, zero dead gaps */
+html:root:root body .admin-doc-advanced {
+  gap: 8px 12px;
+  padding: 12px 18px 10px;
+  border-bottom: 1.5px solid var(--line);
+  background: var(--color-surface-subtle);
+  animation: adm-panel-drop 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (min-width: 1025px) {
+  html:root:root body .admin-doc-advanced {
+    grid-template-columns:
+      minmax(140px, 1.05fr)
+      minmax(180px, 1.45fr)
+      minmax(110px, 0.85fr)
+      minmax(130px, 1fr)
+      minmax(130px, 1fr);
+  }
+}
+
+html:root:root body .admin-doc-advanced > label {
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+html:root:root body .admin-doc-advanced :is(.paper-select, input[type="date"]) {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+html:root:root body .admin-doc-advanced input[type="date"] {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html:root:root body .admin-doc-date-hint {
+  margin: 0;
+  font-size: 11px;
+}
+
+/* Active filter chips */
+html:root:root body .admin-doc-filter-chips {
+  padding: 10px 18px 0;
+  gap: 6px;
+}
+
+html:root:root body .admin-doc-filter-chip {
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+
+html:root:root body .admin-doc-filter-chip:hover {
+  border-color: var(--ink);
+  background: var(--cream);
+  transform: translateY(-1px);
+}
+
+/* Tight summary header & table typography matching DocumentsPage/UsersPage */
+html:root:root body .admin-doc-summary {
+  padding: 10px 18px 2px;
+}
+
+html:root:root body .admin-doc-summary h2 {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+html:root:root body .admin-doc-table th {
+  padding: 8px 10px 4px;
+  font-size: 11.5px;
+}
+
+html:root:root body .admin-doc-table td {
+  font-size: 13px;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-name {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+html:root:root body .admin-doc-table .admin-doc-owner-email {
+  font-size: 12px;
+}
+
+html:root:root body .admin-doc-table .badge {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+/* Single unified footer row: pagination + page-size inline */
+html:root:root body .admin-doc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 18px;
+  border-top: 1.5px solid var(--line);
+}
+
+html:root:root body .admin-doc-footer > .table-footer {
+  flex: 1 1 320px;
+  padding: 0;
+  border: 0;
+}
+
+html:root:root body .admin-doc-footer > .admin-doc-page-size {
+  padding: 0;
+  border: 0;
+  font-size: 12.5px;
+}
+
+html:root:root body .admin-doc-page-size .paper-select {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+/* Compact OwnerPicker & ActionsMenu popovers (matches PaperSelect list) */
+html:root:root body .admin-doc-menu,
+html:root:root body .admin-doc-owner-popover {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 5px 6px 0 var(--ink);
+  transform-origin: var(--radix-popover-content-transform-origin, top left);
+  animation: adm-popover-drop 180ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+html:root:root body .admin-doc-owner-popover {
+  display: flex;
+  flex-direction: column;
+  width: min(348px, calc(100vw - 24px));
+  overflow: hidden;
+}
+
+html:root:root body .admin-doc-owner-popover .admin-doc-owner-search {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 8px 8px 0;
+}
+
+html:root:root body .admin-doc-owner-popover .admin-doc-owner-search input {
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+html:root:root body .admin-doc-owner-popover .admin-doc-picker-hint {
+  flex: 0 0 auto;
+  margin: 4px 10px 2px;
+  font-size: 11px;
+}
+
+html:root:root body .admin-doc-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 280px;
+  padding: 2px 6px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html:root:root body .admin-doc-picker-option {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  animation: adm-slip-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root body .admin-doc-picker-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 11.5px;
+}
+
+html:root:root body .admin-doc-picker-avatar[data-role="ADMIN"],
+html:root:root body .admin-doc-directory-avatar[data-role="ADMIN"] {
+  background: var(--yellow);
+  color: #1f1f1f;
+}
+
+html:root:root body .admin-doc-picker-avatar[data-role="LECTURER"],
+html:root:root body .admin-doc-directory-avatar[data-role="LECTURER"] {
+  background: #c9ecd5;
+  color: #1f1f1f;
+}
+
+html:root:root body .admin-doc-picker-identity {
+  gap: 1px;
+}
+
+html:root:root body .admin-doc-picker-identity > strong {
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+
+html:root:root body .admin-doc-picker-identity > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+html:root:root body .admin-doc-picker-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+html:root:root body .admin-doc-picker-role {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+html:root:root body .admin-doc-picker-role[data-locked] {
+  border-color: color-mix(in srgb, var(--learn-bad, #b91c1c) 35%, transparent);
+  color: var(--learn-bad, #b91c1c);
+}
+
+html:root:root body .admin-doc-picker-option:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+  background: var(--cream-soft);
+  transform: translateX(2px);
+}
+
+html:root:root body .admin-doc-picker-option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--yellow) 50%, var(--surface));
+}
+
+html:root:root[data-theme="dark"]
+  body
+  .admin-doc-picker-option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+}
+
+html:root:root body .admin-doc-owner-popover .table-footer {
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--color-surface-subtle);
+  font-size: 11.5px;
+}
+
+html:root:root body .admin-doc-owner-popover .table-footer .button {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 639px) {
+  html:root:root body .admin-doc-toolbar > .admin-doc-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 100%;
+    order: -2;
+  }
+
+  html:root:root body .admin-doc-toolbar > .admin-doc-tabs > button {
+    min-height: 38px;
+    padding-inline: 8px;
+    text-align: center;
+  }
+
+  html:root:root body .admin-doc-owners-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+
+  html:root:root body .admin-doc-footer {
+    padding-inline: 14px;
+  }
+}
+
+/* Row actions menu (...) */
+html:root:root body .admin-doc-menu {
+  gap: 2px;
+  min-width: 176px;
+  padding: 6px;
+}
+
+html:root:root body .admin-doc-menu .admin-doc-menu-item {
+  padding: 8px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root
+  body
+  .admin-doc-menu
+  .admin-doc-menu-item:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--ink);
+  background: var(--cream-soft);
+  transform: translateX(2px);
+}
+
+html:root:root
+  body
+  .admin-doc-menu
+  .admin-doc-menu-item-danger:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--learn-bad, #b91c1c);
+  background: color-mix(in srgb, var(--learn-bad, #b91c1c) 10%, var(--surface));
+  color: var(--learn-bad, #991b1b);
+}
+
+/* Private owners directory: compact 2-column grid instead of wide empty rows */
+html:root:root body .admin-doc-directory-heading {
+  padding: 12px 18px 8px;
+}
+
+html:root:root body .admin-doc-owners-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+  padding: 4px 18px 14px;
+}
+
+html:root:root body .admin-doc-owner-record {
+  padding: 12px 14px;
+  border: var(--outline);
+  border-radius: 14px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    box-shadow 160ms ease,
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html:root:root body .admin-doc-owner-record:is(:hover, :focus-visible) {
+  background: var(--cream-soft);
+  box-shadow: 0 3px 0 var(--ink);
+  transform: translateY(-1px);
+}
+
+html:root:root body .admin-doc-directory-avatar {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--peach);
+  color: #1f1f1f;
+  font-weight: 700;
+}
+
+html:root:root body .admin-doc-private-owner-header {
+  padding: 12px 18px;
+  border-bottom: 1.5px solid var(--line);
+  background: var(--cream-soft);
+}
+
+/* Bulk selection checkbox, bulk action bar, and drawer metadata editor */
+html:root:root body .admin-doc-checkbox {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border-radius: 5px;
+  accent-color: var(--brown);
+  cursor: pointer;
+}
+
+html:root:root body .admin-doc-row[data-selected="true"] {
+  background: color-mix(in srgb, var(--pill) 65%, var(--surface));
+}
+
+html:root:root body .admin-doc-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 4px 18px 10px;
+  padding: 9px 14px;
+  border: var(--outline);
+  border-radius: 14px;
+  background: var(--pill);
+  animation: adm-panel-drop 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+html:root:root body .admin-doc-bulk-count {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+html:root:root body .admin-doc-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html:root:root body .admin-doc-bulk-actions .button {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+html:root:root body .admin-doc-metadata-editor {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: var(--outline);
+  border-radius: 14px;
+  background: var(--cream-soft);
+}
+
+html:root:root body .admin-doc-metadata-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+html:root:root body .admin-doc-metadata-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+html:root:root body .admin-doc-metadata-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+html:root:root body .admin-doc-metadata-actions > .admin-doc-drawer-help {
+  margin: 0;
+}
+
+@keyframes adm-popover-drop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.84) translateY(-4px);
+  }
+}
+
+@keyframes adm-panel-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes adm-slip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes adm-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root:root body .admin-doc-menu,
+  html:root:root body .admin-doc-owner-popover,
+  html:root:root body .admin-doc-picker-option,
+  html:root:root body .admin-doc-advanced,
+  .admin-doc-toolbar .button[aria-label="Làm mới tài liệu"]:disabled > svg {
+    animation: none;
+  }
+
+  html:root:root body .admin-doc-tabs > button,
+  html:root:root
+    body
+    .admin-doc-toolbar
+    :is(.admin-doc-owner-trigger, .button[aria-expanded]),
+  html:root:root body .admin-doc-picker-option,
+  html:root:root body .admin-doc-menu .admin-doc-menu-item,
+  html:root:root body .admin-doc-filter-chip,
+  html:root:root body .admin-doc-owner-record,
+  .admin-doc-owner-chevron,
+  .admin-doc-toolbar .button[aria-expanded] > svg:last-child,
+  .admin-doc-toolbar .button[aria-label="Làm mới tài liệu"] > svg {
+    transition: none;
+  }
 }
 
 @media (max-width: 639px) {
@@ -1097,6 +1822,24 @@ html:root:root body .admin-doc-table .admin-doc-file-name {
   }
 
   /* A document card: file and owner on top, the facts as one wrapped row. */
+  html:root:root
+    body
+    .admin-doc-table
+    .admin-doc-row
+    > td.admin-doc-select-cell {
+    position: absolute;
+    top: 16px;
+    left: 12px;
+    width: auto;
+    padding: 0;
+  }
+  html:root:root
+    body
+    .admin-doc-table.has-selection
+    .admin-doc-row
+    > td.admin-doc-file-cell {
+    padding-left: 28px;
+  }
   html:root:root body .admin-doc-table .admin-doc-row {
     flex-flow: row wrap;
     align-items: center;

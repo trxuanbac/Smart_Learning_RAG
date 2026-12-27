@@ -1,6 +1,7 @@
 import { operationsApi } from "../api/operationsApi";
 import { useAsync } from "../hooks/useAsync";
 import { Button } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import { ErrorNotice, Loading } from "../components/ui/Feedback";
 import "../components/operations.css";
 import "./subjects.css";
@@ -67,15 +68,21 @@ export function OperationsPage() {
             <dl className="subject-tally">
               <div>
                 <dt>Đã hoàn tất</dt>
-                <dd>{data.completed_requests}</dd>
+                <dd>
+                  <CountUp value={data.completed_requests} />
+                </dd>
               </div>
               <div data-hot={data.aborted_requests ? "" : undefined}>
                 <dt>Bị gián đoạn</dt>
-                <dd>{data.aborted_requests}</dd>
+                <dd>
+                  <CountUp value={data.aborted_requests} />
+                </dd>
               </div>
               <div>
                 <dt>Đang xử lý</dt>
-                <dd>{data.active_requests}</dd>
+                <dd>
+                  <CountUp value={data.active_requests} />
+                </dd>
               </div>
             </dl>
           )}

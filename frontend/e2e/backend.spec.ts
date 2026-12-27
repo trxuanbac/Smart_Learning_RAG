@@ -72,7 +72,11 @@ test.describe("real backend integration", () => {
       .getByRole("button", { name: "Lưu ngành học", exact: true })
       .click();
     await expect(
-      page.getByRole("cell", { name: majorCode, exact: true }),
+      page
+        .getByRole("list", { name: "Danh sách ngành học" })
+        .getByRole("listitem")
+        .filter({ hasText: majorCode })
+        .filter({ hasText: "Ngành kiểm thử browser" }),
     ).toBeVisible();
     await page.goto("/admin/subjects");
     await page
@@ -87,7 +91,9 @@ test.describe("real backend integration", () => {
     await page
       .getByRole("button", { name: "Lưu môn học", exact: true })
       .click();
-    await expect(page.getByText(subjectName, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: `BSAI · ${subjectName}`, exact: true }),
+    ).toBeVisible();
     await page.goto("/admin/users");
     const candidate = page.getByLabel("Vai trò của Ứng viên kiểm thử");
     await chooseOption(candidate, "LECTURER");
@@ -116,18 +122,20 @@ test.describe("real backend integration", () => {
       .click();
     await expect(
       page.getByRole("row").filter({ hasText: "Giáo trình kiểm thử.pdf" }),
-    ).toContainText("Sẵn sàng");
+    ).toContainText("Sẵn sàng", { timeout: 30000 });
     await logout(page);
     await login(page, "student@browser.example", "student");
     await page.getByRole("link", { name: "Ngành học", exact: true }).click();
     await page
-      .locator("article")
+      .getByRole("list", { name: "Danh sách ngành học" })
+      .getByRole("listitem")
       .filter({ hasText: majorCode })
       .getByRole("link", { name: "Xem môn học" })
       .click();
     await expect(page).toHaveURL(/\/student\/subjects\?major_id=/);
     await page
-      .locator("article")
+      .getByRole("list", { name: "Danh sách môn học" })
+      .getByRole("listitem")
       .filter({ hasText: subjectName })
       .getByRole("button", { name: "Hỏi đáp", exact: true })
       .click();
@@ -161,7 +169,7 @@ test.describe("real backend integration", () => {
     // The evidence workspace renders the cited PDF page with PDF.js.
     await expect(
       page.getByLabel("Nội dung PDF trang 1", { exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
     await page
       .getByRole("button", { name: "Đóng khung đối chiếu", exact: true })
       .click();

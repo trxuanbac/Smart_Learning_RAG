@@ -187,3 +187,26 @@ it("keeps original download available during failed or pending text extraction",
   expect(load).toHaveBeenCalledOnce();
   expect(screen.getByRole("button", { name: "Tải Word gốc" })).toBeEnabled();
 });
+
+it("locates and highlights the cited chunk passage inside the referenced Word segment", () => {
+  const scroll = vi.fn();
+  HTMLElement.prototype.scrollIntoView = scroll;
+  const load = vi.fn();
+  render(
+    <WordSourceViewer
+      documentId="word-1"
+      documentName={content.document_name}
+      content={content}
+      initialSegment={2}
+      excerpt={"[Chương 1 > Giới thiệu]\n\nnhân tạo giữ nguyên dấu"}
+      onDownload={vi.fn()}
+      onLoadContent={load}
+    />,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Định vị & tô sáng đoạn trích" }),
+  );
+  const mark = screen.getByTestId("word-chunk-mark");
+  expect(mark).toHaveTextContent("nhân tạo giữ nguyên dấu");
+  expect(scroll).toHaveBeenCalled();
+});

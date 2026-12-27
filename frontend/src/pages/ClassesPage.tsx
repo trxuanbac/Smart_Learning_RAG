@@ -23,6 +23,7 @@ import {
 } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
 import { Button, buttonClass } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
   ErrorNotice,
@@ -74,21 +75,39 @@ export function ClassesPage() {
           <dl className="subject-tally">
             <div>
               <dt>Môn phụ trách</dt>
-              <dd>{rows.length}</dd>
+              <dd>
+                <CountUp value={rows.length} />
+              </dd>
             </div>
             <div>
               <dt>Câu hỏi 7 ngày</dt>
               <dd>
-                {rows.reduce((sum, row) => sum + row.question_count_7d, 0)}
+                <CountUp
+                  value={rows.reduce(
+                    (sum, row) => sum + row.question_count_7d,
+                    0,
+                  )}
+                />
               </dd>
             </div>
             <div>
               <dt>Bộ ôn tập</dt>
-              <dd>{rows.reduce((sum, row) => sum + row.study_set_count, 0)}</dd>
+              <dd>
+                <CountUp
+                  value={rows.reduce(
+                    (sum, row) => sum + row.study_set_count,
+                    0,
+                  )}
+                />
+              </dd>
             </div>
             <div>
               <dt>Tài liệu</dt>
-              <dd>{rows.reduce((sum, row) => sum + row.document_count, 0)}</dd>
+              <dd>
+                <CountUp
+                  value={rows.reduce((sum, row) => sum + row.document_count, 0)}
+                />
+              </dd>
             </div>
           </dl>
         )}
@@ -534,6 +553,12 @@ function StudySetManager({
     <section className="class-card class-sets" aria-labelledby="sets-title">
       <div className="class-card-head">
         <h2 id="sets-title">Bộ ôn tập của môn {subjectCode}</h2>
+        <Link
+          className={buttonClass("outline")}
+          to={`/lecturer/study-sets?subject_id=${subjectId}`}
+        >
+          Quản lý bộ ôn tập
+        </Link>
       </div>
       <p className="muted text-sm">
         Sinh câu hỏi từ tài liệu của môn hoặc tự viết, sửa từng câu rồi phát
@@ -557,7 +582,11 @@ function StudySetManager({
             <li key={set.id} data-published={set.published || undefined}>
               <div className="set-main">
                 <span className="set-state">
-                  {set.published ? "Đã phát hành" : "Bản nháp"}
+                  {set.published
+                    ? set.opens_at && Date.parse(set.opens_at) > Date.now()
+                      ? "Đã hẹn giờ"
+                      : "Đã phát hành"
+                    : "Bản nháp"}
                 </span>
                 <strong>{set.title}</strong>
                 <span className="muted text-xs">
@@ -570,6 +599,12 @@ function StudySetManager({
                   </span>
                   {set.time_limit_minutes && (
                     <span className="set-tag">{`${set.time_limit_minutes} phút`}</span>
+                  )}
+                  {set.opens_at && (
+                    <span className="set-tag">Mở {dueLabel(set.opens_at)}</span>
+                  )}
+                  {set.attempt_limit && (
+                    <span className="set-tag">{set.attempt_limit} lượt</span>
                   )}
                   {set.due_at && (
                     <span

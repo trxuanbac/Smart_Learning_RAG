@@ -65,10 +65,15 @@ export function useSourcePreview(
     setError("");
     lastAttempt.current = null;
   }
-  async function open(next: PdfSource, download = false) {
+  async function open(
+    next: PdfSource,
+    download = false,
+    trigger?: HTMLElement,
+  ) {
     lastAttempt.current = { source: next, download };
     const request = ++version.current;
-    if (!download && document.activeElement instanceof HTMLElement)
+    if (!download && trigger) returnFocus.current = trigger;
+    else if (!download && document.activeElement instanceof HTMLElement)
       returnFocus.current = document.activeElement;
     if (!download) {
       const previous = selectedSource.current;

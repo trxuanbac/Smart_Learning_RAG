@@ -14,20 +14,50 @@ class ConversationCreate(BaseModel):
     scope: ConversationScope
     subject_id: UUID | None = None
     document_id: UUID | None = None
+    selected_document_ids: list[UUID] | None = Field(default=None, max_length=50)
 
     @model_validator(mode="after")
     def validate_scope(self) -> "ConversationCreate":
         if self.scope == ConversationScope.SUBJECT:
             if self.subject_id is None or self.document_id is not None:
                 raise ValueError("SUBJECT requires subject_id and no document_id")
-        elif self.document_id is None:
-            raise ValueError("Document conversation requires document_id")
+            if self.selected_document_ids is not None:
+                if len(self.selected_document_ids) == 0:
+                    raise ValueError(
+                        "selected_document_ids must contain at least one document or be null"
+                    )
+                self.selected_document_ids = list(dict.fromkeys(self.selected_document_ids))
+        else:
+            if self.document_id is None:
+                raise ValueError("Document conversation requires document_id")
+            if self.selected_document_ids is not None:
+                raise ValueError(
+                    "selected_document_ids is only supported for SUBJECT conversations"
+                )
         return self
 
 
 class ConversationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    title: str = Field(min_length=1, max_length=200)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    selected_document_ids: list[UUID] | None = Field(default=None, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_patch(self) -> "ConversationUpdate":
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided")
+        if "title" in self.model_fields_set and self.title is None:
+            raise ValueError("title must not be null")
+        if (
+            "selected_document_ids" in self.model_fields_set
+            and self.selected_document_ids is not None
+        ):
+            if len(self.selected_document_ids) == 0:
+                raise ValueError(
+                    "selected_document_ids must contain at least one document or be null"
+                )
+            self.selected_document_ids = list(dict.fromkeys(self.selected_document_ids))
+        return self
 
 
 class ConversationResponse(BaseModel):
@@ -38,6 +68,7 @@ class ConversationResponse(BaseModel):
     scope: ConversationScope
     subject_id: UUID | None
     document_id: UUID | None
+    selected_document_ids: list[UUID] | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -172,33 +172,22 @@ test("sends the chosen answer language without translating or reposting existing
 });
 
 test.each(["whole document", "selected pages"])(
-  "uses English for %s summaries without changing their source scope",
+  "uses English for typed %s summaries without changing their source scope",
   async (summary) => {
     const fixtureApi = fixture();
     renderChat();
     await selectTopbarLanguage("English");
-    const sumBtn = await screen.findByRole("button", {
-      name: /Tóm tắt tài liệu|Summarize document/i,
-    });
-    if (summary === "whole document") {
-      await userEvent.click(sumBtn);
-    } else {
-      await userEvent.click(
-        screen.getByRole("button", {
-          name: /Chọn phạm vi để tóm tắt|Summarize range/i,
-        }),
-      );
-      await userEvent.click(
-        screen.getByRole("button", {
-          name: /Tóm tắt các vị trí đã chọn|Summarize selected range/i,
-        }),
-      );
-    }
+    const prompt =
+      summary === "whole document"
+        ? "Tóm tắt nội dung chính của tài liệu."
+        : "Tóm tắt tài liệu từ vị trí 1 đến vị trí 5.";
+    const input = await screen.findByRole("textbox");
+    await userEvent.type(input, prompt);
+    await userEvent.click(
+      screen.getByRole("button", { name: /Gửi câu hỏi|Send question/i }),
+    );
     expect(JSON.parse(String(fixtureApi.posts[0].body))).toEqual({
-      content:
-        summary === "whole document"
-          ? "Tóm tắt nội dung chính của tài liệu."
-          : "Tóm tắt tài liệu từ vị trí 1 đến vị trí 5.",
+      content: prompt,
       answer_language: "en",
     });
     const trigger = screen.getByRole("button", {
@@ -302,12 +291,13 @@ test("truncated completion reconciles saved history without duplicate visible me
   expect(fixtureApi.posts).toHaveLength(1);
 });
 
-test("an error event restores a summary question sent outside the textarea", async () => {
+test("an error event preserves a typed summary question in the textarea for retry", async () => {
   const fixtureApi = fixture();
   renderChat();
-  await screen.findByRole("textbox");
+  const input = await screen.findByRole("textbox");
+  await userEvent.type(input, "Tóm tắt nội dung chính của tài liệu.");
   await userEvent.click(
-    screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
+    screen.getByRole("button", { name: /Gửi câu hỏi|Send question/i }),
   );
   fixtureApi.emit(
     'event: error\ndata: {"message":"Chưa kiểm tra được nguồn."}\n\n',

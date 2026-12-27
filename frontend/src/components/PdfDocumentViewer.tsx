@@ -1,6 +1,8 @@
+import { pdfPageGeometry } from "../utils/pdfPageGeometry";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -28,7 +30,6 @@ import { useReadingProgress } from "../hooks/useReadingProgress";
 import { ReadingProgressPanel } from "./document-viewer/ReadingProgressPanel";
 import {
   PdfPageCanvas,
-  pdfPageGeometry,
   type PdfDimensions,
   type PdfFitMode,
   type PdfPageState,
@@ -369,9 +370,10 @@ function PdfReaderSession({
     },
     readingIntent === "CITATION",
   );
+  const recordPosition = useEffectEvent(memory.record);
   useEffect(() => {
-    memory.record(pdf ? { ...anchorRef.current, zoom, fit } : null);
-  }, [zoom, fit]);
+    recordPosition(pdf ? { ...anchorRef.current, zoom, fit } : null);
+  }, [pdf, zoom, fit]);
   useViewerShortcuts(
     viewerRef,
     search.open || memoryOpen,

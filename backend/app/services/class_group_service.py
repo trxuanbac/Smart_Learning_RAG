@@ -53,7 +53,7 @@ class ClassGroupService:
             )
         )
         sets = self.session.scalar(
-            select(func.count()).select_from(StudySet).where(StudySet.class_group_id == group.id)
+            select(func.count()).select_from(StudySet).where(StudySet.class_group_id == group.id, StudySet.kind == "set", StudySet.deleted_at.is_(None))
         )
         return ClassGroupResponse(
             id=group.id,

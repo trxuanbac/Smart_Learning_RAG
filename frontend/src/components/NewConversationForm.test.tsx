@@ -337,3 +337,26 @@ test("failed creation preserves chosen source, search and title for an explicit 
   expect(onCancel).toHaveBeenCalledOnce();
   expect(conversationApi.create).toHaveBeenCalledOnce();
 });
+
+test("allows picking a specific subset of documents inside a subject conversation", async () => {
+  vi.mocked(documentApi.list).mockResolvedValue([
+    document("chap-1", { file_name: "Chương 1.pdf" }),
+    document("chap-2", { file_name: "Chương 2.pdf" }),
+    document("chap-3", { file_name: "Chương 3.pdf" }),
+  ]);
+  const user = userEvent.setup();
+  show();
+  await chooseOption(user, await screen.findByLabelText("Môn học"), "ai");
+  expect(
+    screen.getByText("Hỏi chung tất cả tài liệu môn (3 tệp)"),
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole("checkbox", { name: /Chương 3\.pdf/ }));
+  expect(screen.getByText("Đang chọn 2/3 tài liệu")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Tạo hội thoại" }));
+  expect(conversationApi.create).toHaveBeenCalledWith({
+    scope: "SUBJECT",
+    title: "Cuộc trò chuyện mới",
+    subject_id: "ai",
+    selected_document_ids: ["chap-1", "chap-2"],
+  });
+});

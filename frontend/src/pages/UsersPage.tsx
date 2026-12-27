@@ -19,6 +19,7 @@ import { roleLabel } from "../utils/roles";
 import { formatDate } from "../utils/format";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { CountUp } from "../components/ui/CountUp";
 import { NoteArt, PadlockArt } from "../components/ui/DialogArt";
 import { Loading, ErrorNotice, EmptyState } from "../components/ui/Feedback";
 import "./ledger-3d.css";
@@ -70,7 +71,7 @@ export function UsersPage() {
         <dl className="subject-tally">
           <div>
             <dt>{q || roleFilter || status ? "Khớp bộ lọc" : "Tài khoản"}</dt>
-            <dd>{users.data?.total ?? "–"}</dd>
+            <dd>{users.data ? <CountUp value={users.data.total} /> : "–"}</dd>
           </div>
         </dl>
       </header>

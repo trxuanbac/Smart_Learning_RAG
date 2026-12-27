@@ -9,11 +9,15 @@ import { StudySetExportMenu } from "../components/learning/StudySetExportMenu";
 import type { StudySet } from "../api/learningApi";
 import { chooseOption } from "../test/choose";
 
-vi.mock("../contexts/AuthContext", () => ({
-  useAuth: () => ({
+vi.mock("../contexts/AuthContext", () => {
+  const value = {
     currentUser: { id: "u1", full_name: "Người học", role: "STUDENT" },
-  }),
-}));
+  };
+  return {
+    useAuth: () => value,
+    useOptionalAuth: () => value,
+  };
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -292,6 +296,11 @@ it("results list the hardest question first and filter by group", async () => {
   expect(
     screen.getByText(/1 học viên hết giờ trước khi trả lời/),
   ).toBeInTheDocument();
+  const weak = screen.getByRole("checkbox", { name: /Chỉ hiện câu/ });
+  await userEvent.click(weak);
+  expect(screen.queryByText("Câu dễ?")).toBeNull();
+  expect(screen.getByText("Câu khó?")).toBeVisible();
+  await userEvent.click(weak);
   await userEvent.click(screen.getByRole("button", { name: "Theo thứ tự" }));
   expect(
     screen.getAllByText(/^Câu (dễ|khó)\?$/).map((row) => row.textContent),
@@ -453,4 +462,82 @@ it("flashcards turn over in place and move with the arrow keys", async () => {
 
   await userEvent.keyboard("{ArrowLeft}");
   expect(screen.getByText("Thẻ 1/2")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Thẻ số 2" }));
+  expect(screen.getByText("Thẻ 2/2")).toBeInTheDocument();
+});
+
+it("shows live streak, question map states, stamps, and drills missed questions from completion banner", async () => {
+  const practice = {
+    ...baseSet,
+    item_count: 3,
+    time_limit_minutes: null,
+    due_at: null,
+  };
+  serve((url) => {
+    if (url.includes("/study-attempts/progress")) return emptyProgress;
+    if (url.endsWith("/study-sets/set1"))
+      return {
+        ...practice,
+        items: [
+          item("q1", "Câu một?"),
+          item("q2", "Câu hai?"),
+          item("q3", "Câu ba?"),
+        ],
+      };
+    if (url.includes("/study-sets")) return [practice];
+    if (url.includes("/study-attempts")) return { id: "a2" };
+    return undefined;
+  });
+  render(
+    <MemoryRouter>
+      <StudyPage />
+    </MemoryRouter>,
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Luyện tập" }),
+  );
+  const map = screen.getByRole("navigation", { name: "Bản đồ câu hỏi" });
+  expect(
+    within(map).getByRole("button", { name: "Đến câu 1" }),
+  ).toHaveAttribute("data-state", "current");
+
+  const questions = screen.getAllByRole("listitem");
+  await userEvent.click(
+    within(questions[0]).getByRole("button", { name: /Tĩnh/ }),
+  );
+  expect(within(questions[0]).getByText("Chính xác")).toBeVisible();
+  expect(questions[0].querySelector(".player-ink-svg.is-check")).not.toBeNull();
+  expect(questions[0].querySelector(".player-spark-burst")).not.toBeNull();
+
+  // Advance to the next card on the 3D stage, then answer it right for a 2x streak
+  await userEvent.click(
+    within(questions[0]).getByRole("button", { name: "Câu tiếp theo" }),
+  );
+  await userEvent.click(
+    within(questions[1]).getByRole("button", { name: /Tĩnh/ }),
+  );
+  expect(screen.getByText("Chuỗi 2 đúng")).toBeVisible();
+
+  // Toggle to full list view and answer question 3 wrong, then drill the missed item
+  await userEvent.click(
+    screen.getByRole("button", { name: "Xem cả danh sách" }),
+  );
+  await userEvent.click(
+    within(questions[2]).getByRole("button", { name: /Động/ }),
+  );
+  expect(within(questions[2]).getByText("Cần ôn lại")).toBeVisible();
+  expect(
+    within(map).getByRole("button", { name: "Đến câu 3" }),
+  ).toHaveAttribute("data-state", "wrong");
+
+  await userEvent.click(screen.getByText("Vị trí cần đọc lại"));
+  expect(screen.getByText(/Mang.pdf · Trang 3/)).toBeVisible();
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Ôn riêng 1 câu sai" }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Ôn lại câu đã sai" }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  expect(screen.getByText(/Câu ba\?/)).toBeVisible();
 });

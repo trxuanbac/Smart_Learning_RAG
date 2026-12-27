@@ -53,6 +53,7 @@ vi.mock("../../api/documentApi", () => ({
     privateOwnersPage: vi.fn(),
     privateOwner: vi.fn(),
     get: vi.fn(),
+    updateMetadata: vi.fn(),
     retry: vi.fn(),
     delete: vi.fn(),
     download: vi.fn(),
@@ -524,4 +525,131 @@ test("the private owner directory does not ask for status counts", async () => {
     await screen.findByRole("button", { name: /Nguyễn An.*an@example.test/ }),
   ).toBeVisible();
   expect(documentApi.statusCounts).not.toHaveBeenCalled();
+});
+
+test("updates document subject and sharing visibility in the detail drawer without re-uploading", async () => {
+  const { subjectApi } = await import("../../api/subjectApi");
+  const subjectId = "20000000-0000-4000-8000-000000000010";
+  vi.mocked(subjectApi.list).mockResolvedValue([
+    {
+      id: subjectId,
+      major_id: "m1",
+      code: "NET101",
+      name: "Mạng máy tính",
+      description: null,
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  const initial = fixtureDocument({
+    processing_status: "READY",
+    processing_error: null,
+    visibility: "PUBLIC",
+    subject_id: null,
+  });
+  const updated = {
+    ...initial,
+    visibility: "SUBJECT" as const,
+    subject_id: subjectId,
+  };
+  vi.mocked(documentApi.listPage).mockResolvedValue({
+    items: [initial],
+    total: 1,
+    offset: 0,
+    limit: 20,
+  });
+  vi.mocked(documentApi.get).mockResolvedValue(initial);
+  vi.mocked(documentApi.updateMetadata).mockResolvedValue(updated);
+
+  renderPage();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Bài giảng.docx" }),
+  );
+  const dialog = await screen.findByRole("dialog", { name: "Bài giảng.docx" });
+  expect(
+    within(dialog).getByTestId("document-pipeline-stepper"),
+  ).toBeInTheDocument();
+  changeValue(within(dialog).getByLabelText("Đổi phạm vi chia sẻ"), "SUBJECT");
+  const saveButton = within(dialog).getByRole("button", {
+    name: "Lưu thay đổi",
+  });
+  expect(saveButton).toBeDisabled();
+  changeValue(within(dialog).getByLabelText("Đổi môn học"), subjectId);
+  expect(saveButton).toBeEnabled();
+  fireEvent.click(saveButton);
+  await waitFor(() =>
+    expect(documentApi.updateMetadata).toHaveBeenCalledWith(initial.id, {
+      visibility: "SUBJECT",
+      subject_id: subjectId,
+    }),
+  );
+  expect(
+    await within(dialog).findByText(
+      "Đã cập nhật phạm vi chia sẻ và môn học tài liệu.",
+    ),
+  ).toBeVisible();
+});
+
+test("displays 6-step pipeline stepper and supports bulk retry and bulk delete", async () => {
+  const user = userEvent.setup();
+  const failedDoc = fixtureDocument({
+    id: "10000000-0000-4000-8000-000000000011",
+    file_name: "Lỗi OCR.pdf",
+    processing_status: "FAILED",
+    processing_stage: "OCR",
+  });
+  const activeDoc = fixtureDocument({
+    id: "10000000-0000-4000-8000-000000000012",
+    file_name: "Đang nhúng.pdf",
+    processing_status: "PROCESSING",
+    processing_stage: "EMBEDDING",
+    processing_error: null,
+  });
+  vi.mocked(documentApi.listPage).mockResolvedValue({
+    items: [failedDoc, activeDoc],
+    total: 2,
+    offset: 0,
+    limit: 20,
+  });
+  vi.mocked(documentApi.get).mockResolvedValue(activeDoc);
+  vi.mocked(documentApi.retry).mockResolvedValue({
+    ...failedDoc,
+    processing_status: "UPLOADED",
+    processing_stage: "QUEUED",
+    processing_error: null,
+  });
+  vi.mocked(documentApi.delete).mockResolvedValue(undefined);
+
+  renderPage();
+  await screen.findByRole("button", { name: "Lỗi OCR.pdf" });
+  expect(screen.getAllByTestId("document-pipeline-stepper")).toHaveLength(2);
+
+  await user.click(
+    screen.getByRole("checkbox", { name: "Chọn tất cả tài liệu trên trang" }),
+  );
+  const bulkRegion = screen.getByRole("region", {
+    name: "Thao tác hàng loạt trên tài liệu đã chọn",
+  });
+  expect(bulkRegion).toHaveTextContent("Đã chọn 2 tài liệu");
+  await user.click(
+    within(bulkRegion).getByRole("button", { name: "Xử lý lại mục lỗi (1)" }),
+  );
+  await waitFor(() =>
+    expect(documentApi.retry).toHaveBeenCalledWith(failedDoc.id),
+  );
+
+  // Re-select and bulk delete
+  await user.click(
+    screen.getByRole("checkbox", { name: "Chọn tài liệu Đang nhúng.pdf" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Xóa đã chọn (1)" }));
+  const confirm = await screen.findByRole("dialog", {
+    name: "Xóa 1 tài liệu đã chọn?",
+  });
+  await user.click(
+    within(confirm).getByRole("button", { name: "Xóa 1 tài liệu" }),
+  );
+  await waitFor(() =>
+    expect(documentApi.delete).toHaveBeenCalledWith(activeDoc.id),
+  );
 });

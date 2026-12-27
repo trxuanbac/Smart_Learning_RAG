@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Check, FileText } from "lucide-react";
 import {
   classGroupApi,
   studySetApi,
@@ -8,7 +8,9 @@ import {
   type ItemAnalysis,
 } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
-import { PageHeader } from "../components/PageHeader";
+import { useSourcePreview, type PdfSource } from "../hooks/useSourcePreview";
+import { SourcePreview } from "../components/SourcePreview";
+import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
   ErrorNotice,
@@ -17,6 +19,8 @@ import {
 import { sourceLocation } from "../utils/documentFormat";
 import { LEVEL_LABEL, clock } from "../utils/studyTiming";
 import "../components/learning/learning.css";
+import "../components/learning/dashboard-3d.css";
+import "./subjects.css";
 import { PaperSelect } from "../components/ui/PaperSelect";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -26,7 +30,9 @@ const LETTERS = ["A", "B", "C", "D"];
 export function StudySetResultsPage() {
   const { studySetId = "" } = useParams();
   const [groupId, setGroupId] = useState("");
+  const [weakOnly, setWeakOnly] = useState(false);
   const [hardest, setHardest] = useState(true);
+  const sourcePreview = useSourcePreview();
   const set = useAsync(() => studySetApi.get(studySetId), [studySetId]);
   const groups = useAsync(
     () =>
@@ -50,21 +56,53 @@ export function StudySetResultsPage() {
     return rows;
   }, [analysis.data, hardest]);
 
-  const back = set.data
-    ? `/lecturer/classes?subject_id=${set.data.subject_id}`
-    : "/lecturer/classes";
+  const weak = items.filter(
+    (item) => item.correct_percent !== null && item.correct_percent < 50,
+  );
+  const [params] = useSearchParams();
+  const back =
+    params.get("library") === "1"
+      ? "/lecturer/study-sets"
+      : set.data
+        ? `/lecturer/classes?subject_id=${set.data.subject_id}`
+        : "/lecturer/classes";
   const data = analysis.data;
 
   return (
     <div className="results-page">
       <Link className="composer-back" to={back}>
-        <ArrowLeft size={15} aria-hidden="true" /> Lớp của tôi
+        <ArrowLeft size={15} aria-hidden="true" />{" "}
+        {params.get("library") === "1" ? "Bộ ôn tập" : "Lớp của tôi"}
       </Link>
-      <PageHeader
-        eyebrow="KẾT QUẢ BỘ ÔN TẬP"
-        title={set.data?.title ?? "Kết quả"}
-        description="Tính trên lượt làm đầu tiên của mỗi học viên, không hiện tên. Câu có tỉ lệ đúng thấp và phương án sai được chọn nhiều cho biết lớp đang hiểu nhầm ở đâu."
-      />
+      <header className="subject-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">KẾT QUẢ BỘ ÔN TẬP</p>
+          <h1>
+            <span className="subject-hl">{set.data?.title ?? "Kết quả"}</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Tính trên lượt làm đầu tiên của mỗi học viên, không hiện tên. Câu có
+            tỉ lệ đúng thấp và phương án sai được chọn nhiều cho biết lớp đang
+            hiểu nhầm ở đâu.
+          </p>
+        </div>
+        {data && (
+          <dl className="subject-tally">
+            <div>
+              <dt>Tổng số câu</dt>
+              <dd>
+                <CountUp value={items.length} />
+              </dd>
+            </div>
+            <div data-hot={weak.length > 0 || undefined}>
+              <dt>Câu dưới 50%</dt>
+              <dd>
+                <CountUp value={weak.length} />
+              </dd>
+            </div>
+          </dl>
+        )}
+      </header>
       {set.error || analysis.error ? (
         <ErrorNotice
           message={(set.error || analysis.error)!}
@@ -77,12 +115,18 @@ export function StudySetResultsPage() {
         <SkeletonRows rows={4} label="Đang tổng hợp kết quả…" />
       ) : (
         <>
+          {groups.error && (
+            <ErrorNotice message={groups.error} retry={groups.reload} />
+          )}
           <div className="results-toolbar">
             <label>
               <span>Nhóm lớp</span>
               <PaperSelect
                 value={groupId}
-                onChange={(event) => setGroupId(event.target.value)}
+                onChange={(event) => {
+                  setGroupId(event.target.value);
+                  setWeakOnly(false);
+                }}
               >
                 <option value="">Cả môn</option>
                 {(groups.data ?? []).map((group) => (
@@ -114,19 +158,28 @@ export function StudySetResultsPage() {
           <dl className="class-stats results-stats">
             <div>
               <dt>Học viên đã làm</dt>
-              <dd>{data.student_count}</dd>
+              <dd>
+                <CountUp value={data.student_count} />
+              </dd>
             </div>
             <div>
               <dt>Điểm trung bình</dt>
               <dd>
-                {data.average_percent === null
-                  ? "–"
-                  : `${data.average_percent}%`}
+                {data.average_percent === null ? (
+                  "–"
+                ) : (
+                  <CountUp
+                    value={data.average_percent}
+                    format={(n) => `${n}%`}
+                  />
+                )}
               </dd>
             </div>
             <div>
               <dt>Nộp muộn</dt>
-              <dd>{data.late_count}</dd>
+              <dd>
+                <CountUp value={data.late_count} />
+              </dd>
             </div>
             <div>
               <dt>Thời gian trung bình</dt>
@@ -137,6 +190,19 @@ export function StudySetResultsPage() {
               </dd>
             </div>
           </dl>
+          {data.student_count > 0 && weak.length > 0 && (
+            <label className="results-weak-filter">
+              <input
+                type="checkbox"
+                checked={weakOnly}
+                onChange={(event) => setWeakOnly(event.target.checked)}
+              />
+              <span>Chỉ hiện câu có dưới 50% trả lời đúng</span>
+              <strong>
+                {weak.length}/{items.length}
+              </strong>
+            </label>
+          )}
           {data.student_count === 0 ? (
             <EmptyState
               art="chart"
@@ -145,8 +211,14 @@ export function StudySetResultsPage() {
             />
           ) : (
             <ol className="results-list">
-              {items.map((item) => (
-                <ResultRow key={item.item_id} item={item} />
+              {(weakOnly && weak.length ? weak : items).map((item) => (
+                <ResultRow
+                  key={item.item_id}
+                  item={item}
+                  onOpenSource={(source, trigger) => {
+                    void sourcePreview.open(source, false, trigger);
+                  }}
+                />
               ))}
             </ol>
           )}
@@ -155,11 +227,37 @@ export function StudySetResultsPage() {
           </p>
         </>
       )}
+      {sourcePreview.source && (
+        <SourcePreview
+          enhanced
+          openWhenPending
+          source={sourcePreview.source}
+          url={sourcePreview.url}
+          content={sourcePreview.content}
+          pending={sourcePreview.pending}
+          error={sourcePreview.error}
+          contentPending={sourcePreview.contentPending}
+          contentError={sourcePreview.contentError}
+          onClose={sourcePreview.close}
+          onReturnFocus={sourcePreview.restoreFocus}
+          onDownload={() => {
+            if (sourcePreview.source)
+              void sourcePreview.open(sourcePreview.source, true);
+          }}
+          onLoadContent={() => void sourcePreview.loadContent()}
+        />
+      )}
     </div>
   );
 }
 
-function ResultRow({ item }: { item: ItemAnalysis }) {
+function ResultRow({
+  item,
+  onOpenSource,
+}: {
+  item: ItemAnalysis;
+  onOpenSource: (source: PdfSource, trigger: HTMLElement) => void;
+}) {
   const most = Math.max(1, ...item.choices);
   const skipped = item.choices[4] ?? 0;
   return (
@@ -213,10 +311,30 @@ function ResultRow({ item }: { item: ItemAnalysis }) {
           );
         })}
       </ul>
-      <p className="muted text-xs">
-        {`${item.source.document_name} · ${sourceLocation(item.source.document_name, item.source.page_number)}`}
-        {skipped ? ` · ${skipped} học viên hết giờ trước khi trả lời` : ""}
-      </p>
+      <div className="results-foot">
+        <button
+          type="button"
+          className="results-source-btn"
+          onClick={(event) =>
+            onOpenSource(
+              {
+                document_id: item.source.document_id,
+                document_name: item.source.document_name,
+                page_number: item.source.page_number,
+              },
+              event.currentTarget,
+            )
+          }
+        >
+          <FileText size={13} aria-hidden="true" />
+          <span>{`${item.source.document_name} · ${sourceLocation(item.source.document_name, item.source.page_number)}`}</span>
+        </button>
+        {skipped > 0 && (
+          <span className="muted text-xs">
+            {`${skipped} học viên hết giờ trước khi trả lời`}
+          </span>
+        )}
+      </div>
     </li>
   );
 }

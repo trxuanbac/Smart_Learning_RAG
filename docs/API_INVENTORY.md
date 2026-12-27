@@ -36,10 +36,22 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | GET | `/api/v1/study-sets` | List Study Sets |
 | POST | `/api/v1/study-sets` | Create Study Set |
 | POST | `/api/v1/study-sets/draft` | Draft Study Set |
+| GET | `/api/v1/study-sets/bank/{subject_id}` | Bank Entries |
+| POST | `/api/v1/study-sets/bank/{subject_id}` | Save Bank |
+| PUT | `/api/v1/study-sets/bank/items/{identifier}` | Edit Bank |
+| DELETE | `/api/v1/study-sets/bank/items/{identifier}` | Trash Question |
+| GET | `/api/v1/study-sets/trash` | Study Trash |
+| POST | `/api/v1/study-sets/trash/{identifier}/restore` | Restore Deleted |
+| GET | `/api/v1/study-sets/{study_set_id}/versions` | Study Versions |
+| POST | `/api/v1/study-sets/{study_set_id}/versions/{revision}/restore` | Recover Version |
+| GET | `/api/v1/study-sets/excel/template` | Excel Template |
+| POST | `/api/v1/study-sets/excel/import` | Study Excel |
+| POST | `/api/v1/study-sets/rewrite` | Rewrite Question |
 | GET | `/api/v1/study-sets/{study_set_id}` | Get Study Set |
 | PATCH | `/api/v1/study-sets/{study_set_id}` | Update Study Set |
 | DELETE | `/api/v1/study-sets/{study_set_id}` | Delete Study Set |
 | GET | `/api/v1/study-sets/{study_set_id}/analysis` | Study Set Analysis |
+| POST | `/api/v1/study-sets/{study_set_id}/assign` | Assign Study Set |
 | GET | `/api/v1/study-sets/{study_set_id}/export` | Export Study Set |
 | POST | `/api/v1/study-attempts` | Record Attempt |
 | GET | `/api/v1/study-attempts/progress` | My Progress |
@@ -75,6 +87,7 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | GET | `/api/v1/documents/private-owners` | List Private Document Owners |
 | GET | `/api/v1/documents/private-owners/{uploader_id}` | Get Private Document Owner |
 | GET | `/api/v1/documents/{document_id}` | Get Document |
+| PATCH | `/api/v1/documents/{document_id}` | Update Document Metadata |
 | DELETE | `/api/v1/documents/{document_id}` | Delete Document |
 | GET | `/api/v1/documents/{document_id}/file` | Get Document File |
 | GET | `/api/v1/documents/{document_id}/content` | Get Document Content |

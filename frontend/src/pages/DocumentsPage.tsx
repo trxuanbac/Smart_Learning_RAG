@@ -6,8 +6,9 @@ import "./document-papers.css";
 import "./ledger-3d.css";
 import "./subjects.css";
 import "./document-ledger.css";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
+  ArrowLeft,
   BookOpen,
   Download,
   Files,
@@ -35,11 +36,13 @@ import { conversationApi } from "../api/conversationApi";
 import { useAuth } from "../contexts/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { useDocumentProcessing } from "../hooks/useDocumentProcessing";
+import { useSourcePreview } from "../hooks/useSourcePreview";
 import { useDebouncedValue } from "../hooks/useCollectionPage";
 import { cn } from "../utils/cn";
 import { roleHome } from "../utils/roles";
 import { toneOf } from "../utils/coverTone";
 import { useDocumentTally } from "../hooks/useDocumentTally";
+import { CountUp } from "../components/ui/CountUp";
 import { formatBytes, formatDate, saveBlob } from "../utils/format";
 import { documentFormat } from "../utils/documentFormat";
 import type {
@@ -47,7 +50,6 @@ import type {
   DocumentProcessingStatus,
   Subject,
 } from "../types/domain";
-import { PageHeader } from "../components/PageHeader";
 import {
   DocumentStatus,
   visibilityLabel,
@@ -55,6 +57,7 @@ import {
 } from "../components/DocumentStatus";
 import { UploadDocumentForm } from "../components/UploadDocumentForm";
 import { DocumentProcessingDetails } from "../components/DocumentProcessingDetails";
+import { SourcePreview } from "../components/SourcePreview";
 import { Button } from "../components/ui/Button";
 import {
   EmptyState,
@@ -197,8 +200,26 @@ function ExistingDocumentsPage({
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState<Document | null>(null);
   const [pending, setPending] = useState("");
+  const [selectedDocs, setSelectedDocs] = useState<
+    { id: string; subjectId: string }[]
+  >([]);
+  const preview = useSourcePreview();
+  function openDocument(item: Document) {
+    void preview.open({
+      document_id: item.id,
+      document_name: item.file_name,
+      page_number: 1,
+    });
+  }
   const subjectId = personalOnly ? "" : params.get("subject_id") || "";
+  useEffect(() => {
+    setSelectedDocs([]);
+  }, [subjectId, personalOnly]);
   const subjects = useAsync(() => subjectApi.list());
+  const activeSubject =
+    !personalOnly && subjectId
+      ? ((subjects.data ?? []).find((item) => item.id === subjectId) ?? null)
+      : null;
   const lecturer = user.role === "LECTURER";
   // Lecturers see the subjects they teach first and share with them by default.
   const teaching = useAsync(
@@ -306,6 +327,70 @@ function ExistingDocumentsPage({
       setPending("");
     }
   }
+  async function askSubject(subject: Subject) {
+    setPending(`subject:${subject.id}`);
+    setError("");
+    try {
+      const conversation = await conversationApi.create({
+        title: Array.from(subject.name).slice(0, 200).join(""),
+        scope: "SUBJECT",
+        subject_id: subject.id,
+      });
+      navigate(`${base}/conversations/${conversation.id}`);
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Không tạo được hội thoại môn học.",
+      );
+    } finally {
+      setPending("");
+    }
+  }
+  const selectedSubjectId =
+    activeSubject?.id ?? selectedDocs[0]?.subjectId ?? "";
+  const selectedSubject =
+    (subjects.data ?? []).find((item) => item.id === selectedSubjectId) ?? null;
+
+  function toggleSelectDoc(doc: Document) {
+    if (!doc.subject_id || doc.processing_status !== "READY") return;
+    setSelectedDocs((prev) => {
+      if (prev.some((item) => item.id === doc.id)) {
+        return prev.filter((item) => item.id !== doc.id);
+      }
+      if (prev.length > 0 && prev[0].subjectId !== doc.subject_id) {
+        return prev;
+      }
+      return [...prev, { id: doc.id, subjectId: doc.subject_id! }];
+    });
+  }
+
+  async function askSelectedDocs() {
+    if (!selectedSubject || selectedDocs.length === 0) return;
+    setPending(`multi:${selectedSubject.id}`);
+    setError("");
+    try {
+      const rawTitle =
+        selectedDocs.length === 1
+          ? selectedSubject.name
+          : `${selectedSubject.name} (${selectedDocs.length} tài liệu)`;
+      const conversation = await conversationApi.create({
+        title: Array.from(rawTitle).slice(0, 200).join(""),
+        scope: "SUBJECT",
+        subject_id: selectedSubject.id,
+        selected_document_ids: selectedDocs.map((item) => item.id),
+      });
+      navigate(`${base}/conversations/${conversation.id}`);
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Không tạo được hội thoại với bộ tài liệu đã chọn.",
+      );
+    } finally {
+      setPending("");
+    }
+  }
   async function download(document: Document) {
     setPending(document.id);
     setError("");
@@ -326,46 +411,42 @@ function ExistingDocumentsPage({
         student && "student-documents",
       )}
     >
-      {student ? (
-        <PageHeader
-          eyebrow="THƯ VIỆN"
-          title={personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
-          description={
-            personalOnly
-              ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
-              : "Tài liệu môn học được chia sẻ và những tài liệu riêng tư của bạn."
-          }
-          action={
-            <Button
-              disabled={uploadPending}
-              aria-expanded={uploading}
-              onClick={() => {
-                setUploading((value) => !value);
-                setError("");
-              }}
-            >
-              <UploadIcon size={17} />
-              Tải tài liệu lên
-            </Button>
-          }
-        />
-      ) : (
-        <header className="subject-hero ldl-hero">
-          <div className="subject-hero-text">
-            <p className="eyebrow">THƯ VIỆN</p>
-            <h1>
-              <span className="subject-hl">
-                {personalOnly ? "Tài liệu cá nhân" : "Tài liệu học tập"}
-              </span>
-            </h1>
-            <p className="subject-hero-lead">
+      <header className="subject-hero ldl-hero">
+        <div className="subject-hero-text">
+          <p className="eyebrow">THƯ VIỆN</p>
+          <h1>
+            <span className="subject-hl">
               {personalOnly
-                ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
+                ? "Tài liệu cá nhân"
+                : student
+                  ? "Tài liệu học tập"
+                  : "Tài liệu"}
+            </span>
+          </h1>
+          <p className="subject-hero-lead">
+            {personalOnly
+              ? "Quản lý tài liệu riêng tư, theo dõi xử lý và bắt đầu hỏi đáp cá nhân."
+              : student
+                ? "Tài liệu môn học được chia sẻ và những tài liệu riêng tư của bạn."
                 : "Tải PDF hoặc Word lên, theo dõi xử lý và quản lý tài liệu trong phạm vi quyền hạn."}
-            </p>
-          </div>
-          <div className="adl-hero-side">
-            {tally && (
+          </p>
+        </div>
+        <div className="adl-hero-side">
+          {student ? (
+            <dl className="subject-tally">
+              <div>
+                <dt>Tài liệu</dt>
+                <dd>
+                  {documents.total !== null && documents.total !== undefined ? (
+                    <CountUp value={documents.total} />
+                  ) : (
+                    "–"
+                  )}
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            tally && (
               <dl
                 className="subject-tally"
                 aria-label="Tài liệu bạn đã tải lên theo trạng thái"
@@ -373,39 +454,47 @@ function ExistingDocumentsPage({
                 {lecturer && teaching.data && (
                   <div>
                     <dt>Môn phụ trách</dt>
-                    <dd>{teachingIds.length}</dd>
+                    <dd>
+                      <CountUp value={teachingIds.length} />
+                    </dd>
                   </div>
                 )}
                 <div>
                   <dt>Bạn đã tải</dt>
-                  <dd>{tally.total}</dd>
+                  <dd>
+                    <CountUp value={tally.total} />
+                  </dd>
                 </div>
                 <div
                   data-hot={tally.uploaded + tally.processing > 0 || undefined}
                 >
                   <dt>Đang xử lý</dt>
-                  <dd>{tally.uploaded + tally.processing}</dd>
+                  <dd>
+                    <CountUp value={tally.uploaded + tally.processing} />
+                  </dd>
                 </div>
                 <div data-hot={tally.failed > 0 || undefined}>
                   <dt>Xử lý lỗi</dt>
-                  <dd>{tally.failed}</dd>
+                  <dd>
+                    <CountUp value={tally.failed} />
+                  </dd>
                 </div>
               </dl>
-            )}
-            <Button
-              disabled={uploadPending}
-              aria-expanded={uploading}
-              onClick={() => {
-                setUploading((value) => !value);
-                setError("");
-              }}
-            >
-              <UploadIcon size={17} />
-              Tải tài liệu lên
-            </Button>
-          </div>
-        </header>
-      )}
+            )
+          )}
+          <Button
+            disabled={uploadPending}
+            aria-expanded={uploading}
+            onClick={() => {
+              setUploading((value) => !value);
+              setError("");
+            }}
+          >
+            <UploadIcon size={17} />
+            Tải tài liệu lên
+          </Button>
+        </div>
+      </header>
       {error && (
         <div className="mb-4">
           <ErrorNotice message={error} />
@@ -431,6 +520,51 @@ function ExistingDocumentsPage({
           onCancel={() => setUploading(false)}
           onPendingChange={setUploadPending}
         />
+      )}
+      {!personalOnly && activeSubject && (
+        <section className="subject-doc-banner" aria-label="Ngữ cảnh môn học">
+          <div className="subject-doc-banner-main">
+            <Link
+              className="subject-doc-back"
+              to={`${base}/subjects?major_id=${encodeURIComponent(activeSubject.major_id)}`}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              Danh sách môn học
+            </Link>
+            <div className="subject-doc-heading">
+              <span
+                className="adl-subject"
+                data-tone={toneOf(activeSubject.major_id)}
+              >
+                <span className="adl-subject-code">{activeSubject.code}</span>
+              </span>
+              <h2 className="subject-doc-title">{activeSubject.name}</h2>
+              {documents.total !== undefined && (
+                <span className="subject-doc-count">
+                  {`${documents.total} tài liệu`}
+                </span>
+              )}
+            </div>
+            <p className="subject-doc-hint">
+              Dùng ô tìm kiếm và phân trang bên dưới khi môn có nhiều tệp, hoặc
+              bấm Hỏi đáp toàn môn để AI tra cứu trên toàn bộ tài liệu của môn.
+            </p>
+          </div>
+          <div className="subject-doc-banner-actions">
+            <Button
+              onClick={() => void askSubject(activeSubject)}
+              disabled={!!pending}
+            >
+              <ChatAskIcon size={16} />
+              {pending === `subject:${activeSubject.id}`
+                ? "Đang tạo…"
+                : "Hỏi đáp toàn môn"}
+            </Button>
+            <Button variant="outline" onClick={() => setParams({})}>
+              Tất cả môn học
+            </Button>
+          </div>
+        </section>
       )}
       <section
         className="panel collection-surface"
@@ -609,6 +743,64 @@ function ExistingDocumentsPage({
             </Button>
           )}
         </div>
+        {!personalOnly &&
+          user.role !== "ADMIN" &&
+          selectedDocs.length > 0 &&
+          selectedSubject && (
+            <div
+              className="doc-multiselect-bar"
+              role="region"
+              aria-label="Hỏi đáp trên bộ tài liệu đã chọn"
+            >
+              <span className="doc-multiselect-text">
+                <strong>{`Đã chọn ${selectedDocs.length} tài liệu`}</strong>
+                <span>{` · ${selectedSubject.code} — ${selectedSubject.name}`}</span>
+              </span>
+              <div className="doc-multiselect-actions">
+                {visible && (
+                  <button
+                    type="button"
+                    className="doc-multiselect-link"
+                    onClick={() => {
+                      const matching = visible
+                        .filter(
+                          (item) =>
+                            item.processing_status === "READY" &&
+                            item.subject_id === selectedSubject.id,
+                        )
+                        .map((item) => ({
+                          id: item.id,
+                          subjectId: item.subject_id!,
+                        }));
+                      setSelectedDocs((prev) => {
+                        const map = new Map(prev.map((p) => [p.id, p]));
+                        matching.forEach((m) => map.set(m.id, m));
+                        return Array.from(map.values());
+                      });
+                    }}
+                  >
+                    Chọn hết môn này
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="doc-multiselect-link"
+                  onClick={() => setSelectedDocs([])}
+                >
+                  Bỏ chọn
+                </button>
+                <Button
+                  disabled={!!pending}
+                  onClick={() => void askSelectedDocs()}
+                >
+                  <ChatAskIcon size={15} />
+                  {pending === `multi:${selectedSubject.id}`
+                    ? "Đang tạo…"
+                    : `Hỏi chung ${selectedDocs.length} tài liệu`}
+                </Button>
+              </div>
+            </div>
+          )}
         {documents.loading && !documents.error ? (
           <SkeletonRows label="Đang tải tài liệu…" />
         ) : documents.error && documents.data === undefined ? (
@@ -645,7 +837,10 @@ function ExistingDocumentsPage({
                   return (
                     <tr
                       key={document.id}
-                      className={student ? undefined : "ldl-row ledger-row"}
+                      className={cn(
+                        student ? undefined : "ldl-row ledger-row",
+                        "document-clickable-row",
+                      )}
                       data-tone={
                         !student && subject
                           ? toneOf(subject.major_id)
@@ -656,6 +851,16 @@ function ExistingDocumentsPage({
                           ? ({ "--i": Math.min(index, 8) } as CSSProperties)
                           : undefined
                       }
+                      onClick={(event) => {
+                        if (
+                          (event.target as HTMLElement).closest(
+                            "button, a, input, select, summary, details",
+                          )
+                        ) {
+                          return;
+                        }
+                        openDocument(document);
+                      }}
                     >
                       <td className={student ? undefined : "ldl-file-cell"}>
                         {student && (
@@ -680,6 +885,30 @@ function ExistingDocumentsPage({
                           </span>
                         )}
                         <div className="flex gap-3 items-center">
+                          {!personalOnly &&
+                            user.role !== "ADMIN" &&
+                            document.subject_id &&
+                            document.processing_status === "READY" && (
+                              <input
+                                type="checkbox"
+                                className="doc-multi-checkbox"
+                                checked={selectedDocs.some(
+                                  (item) => item.id === document.id,
+                                )}
+                                disabled={
+                                  selectedDocs.length > 0 &&
+                                  selectedSubjectId !== document.subject_id
+                                }
+                                title={
+                                  selectedDocs.length > 0 &&
+                                  selectedSubjectId !== document.subject_id
+                                    ? "Chỉ gộp các tài liệu trong cùng một môn học"
+                                    : `Chọn ${document.file_name} để hỏi chung`
+                                }
+                                aria-label={`Chọn ${document.file_name} để hỏi chung`}
+                                onChange={() => toggleSelectDoc(document)}
+                              />
+                            )}
                           {student ? (
                             <DocumentFileSymbol
                               format={documentFormat(document.file_name)}
@@ -694,12 +923,14 @@ function ExistingDocumentsPage({
                             </span>
                           )}
                           <div className="document-file-metadata">
-                            <p
-                              className="document-file-name"
+                            <button
+                              type="button"
+                              className="document-file-name document-open-trigger"
                               title={document.file_name}
+                              onClick={() => openDocument(document)}
                             >
                               {document.file_name}
-                            </p>
+                            </button>
                             <p className="document-file-details">
                               {formatBytes(document.file_size)}
                               {student && (
@@ -842,6 +1073,26 @@ function ExistingDocumentsPage({
           />
         )}
       </section>
+      {preview.source && (
+        <SourcePreview
+          enhanced
+          openWhenPending
+          source={preview.source}
+          url={preview.url}
+          content={preview.content}
+          pending={preview.pending}
+          error={preview.error}
+          contentPending={preview.contentPending}
+          contentError={preview.contentError}
+          readerUserId={user.id}
+          onClose={preview.close}
+          onReturnFocus={preview.restoreFocus}
+          onDownload={() => {
+            if (preview.source) void preview.open(preview.source, true);
+          }}
+          onLoadContent={() => void preview.loadContent()}
+        />
+      )}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => {

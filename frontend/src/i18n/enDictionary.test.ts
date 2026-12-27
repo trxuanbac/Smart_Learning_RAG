@@ -18,4 +18,9 @@ it("translates timed sets, review schedule and class group strings", () => {
   );
   expect(translateViToEn("· Mức độ: Vận dụng")).toBe("· Level: Apply");
   expect(translateViToEn("Kết quả: 1/1 câu đúng")).not.toMatch(/Results for/);
+  expect(translateViToEn("1 môn học")).toBe("1 subject");
+  expect(translateViToEn("2 môn học")).toBe("2 subjects");
+  expect(translateViToEn("Bấm để mở sách")).toBe("Click to open book");
+  expect(translateViToEn("Bấm để gấp sách")).toBe("Click to close book");
+  expect(translateViToEn("Mục lục học phần")).toBe("Subject contents");
 });

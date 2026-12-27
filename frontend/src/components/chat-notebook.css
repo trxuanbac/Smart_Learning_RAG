@@ -66,26 +66,26 @@ html:root:root
   --margin: rgb(214 92 78 / 0.32);
   position: relative;
   min-width: 0;
-  margin-top: 16px;
-  padding: 16px 22px 16px 54px;
+  margin-top: 12px;
+  padding: 13px 20px 14px 44px;
   border: 1.5px solid color-mix(in srgb, var(--ink) 70%, transparent);
   border-radius: 6px 16px 16px 6px;
   background:
     radial-gradient(
-        circle at 17px 50%,
-        var(--surface) 0 5px,
-        color-mix(in srgb, var(--ink) 30%, transparent) 5px 6px,
-        transparent 6.5px
+        circle at 14px 50%,
+        var(--surface) 0 4.5px,
+        color-mix(in srgb, var(--ink) 30%, transparent) 4.5px 5.5px,
+        transparent 6px
       )
-      0 10px / 34px 74px repeat-y,
+      0 8px / 28px 68px repeat-y,
     linear-gradient(
       90deg,
-      transparent 37px,
-      var(--margin) 37px 38.5px,
-      transparent 38.5px
+      transparent 30px,
+      var(--margin) 30px 31.5px,
+      transparent 31.5px
     ),
-    repeating-linear-gradient(180deg, transparent 0 25px, var(--rule) 25px 26px)
-      0 16px,
+    repeating-linear-gradient(180deg, transparent 0 23px, var(--rule) 23px 24px)
+      0 13px,
     var(--page);
   /* A second sheet peeks out under the page. */
   box-shadow:
@@ -107,7 +107,7 @@ html:root:root[data-theme="dark"]
 
 html:root:root body .chat-workspace.chat-workspace .answer-content,
 html:root:root body .chat-workspace.chat-workspace .message-text {
-  line-height: 26px;
+  line-height: 24px;
 }
 
 /* Who wrote the page: a tab on its top edge. */
@@ -119,7 +119,7 @@ html:root:root
   .message-author {
   position: absolute;
   top: 0;
-  left: 46px;
+  left: 38px;
   padding: 3px 12px 2px;
   border: 1.5px solid color-mix(in srgb, var(--ink) 70%, transparent);
   border-bottom: 0;
@@ -269,8 +269,19 @@ html:root:root body .chat-workspace.chat-workspace .source-card:focus-within {
       color-mix(in srgb, var(--ink) 6%, transparent) 21px 22px
     ),
     var(--surface);
-  box-shadow: 5px 8px 0 var(--ink);
-  transform: translateY(-5px) rotateX(7deg);
+  box-shadow: 4px 6px 0 var(--ink);
+  transform: translateY(-3px);
+}
+
+/* Invisible bottom bridge keeps :hover stable across the lifted gap so the
+   card never oscillates when the pointer rests on its bottom border. */
+html:root:root body .chat-workspace.chat-workspace .source-card:hover::after {
+  position: absolute;
+  right: -2px;
+  bottom: -8px;
+  left: -2px;
+  height: 10px;
+  content: "";
 }
 
 html:root:root
@@ -280,8 +291,8 @@ html:root:root
   background: var(--cream-soft);
   box-shadow:
     0 0 0 3px var(--yellow),
-    5px 8px 0 var(--ink);
-  transform: translateY(-5px) rotateX(7deg);
+    4px 6px 0 var(--ink);
+  transform: translateY(-3px);
 }
 
 /* ---------- an answer being written: a pencil at work ---------- */
@@ -419,6 +430,19 @@ html:root:root
   transform: translateY(-4px) scale(1.02);
 }
 
+html:root:root
+  body
+  .chat-workspace.chat-workspace
+  .question-suggestions
+  .button:hover:not(:disabled)::after {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 10px;
+  content: "";
+}
+
 @keyframes nb-note-in {
   from {
     opacity: 0;
@@ -428,6 +452,8 @@ html:root:root
 
 /* ---------- composer: a strip of ruled paper ---------- */
 html:root:root body .chat-workspace.chat-workspace .composer {
+  padding: 6px 8px;
+  align-items: flex-end;
   border: 2px solid var(--ink);
   border-radius: 16px;
   background:
@@ -442,7 +468,7 @@ html:root:root body .chat-workspace.chat-workspace .composer {
         transparent 0 23px,
         color-mix(in srgb, var(--ink) 8%, transparent) 23px 24px
       )
-      0 9px,
+      0 12px,
     var(--surface);
   box-shadow: 4px 4px 0 var(--ink);
 }
@@ -453,9 +479,21 @@ html:root:root body .chat-workspace.chat-workspace .composer:focus-within {
     0 0 0 4px color-mix(in srgb, var(--yellow) 60%, transparent);
 }
 
-html:root:root body .chat-workspace.chat-workspace .composer textarea {
-  padding-left: 22px;
+html:root:root body .chat-workspace.chat-workspace .composer textarea,
+html:root:root body .chat-workspace.chat-workspace .composer textarea:focus,
+html:root:root
+  body
+  .chat-workspace.chat-workspace
+  .composer
+  textarea:focus-visible {
+  min-height: 36px;
+  max-height: 180px;
+  padding: 6px 9px 6px 22px;
   line-height: 24px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 html:root:root
@@ -463,6 +501,8 @@ html:root:root
   .chat-workspace.chat-workspace
   .composer
   .button:not(.composer-stop) {
+  width: 36px;
+  min-height: 36px;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--yellow);

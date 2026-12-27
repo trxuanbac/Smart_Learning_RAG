@@ -13,6 +13,7 @@ import {
 import "./subjects.css";
 import "./admin-pages.css";
 import { Button } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import { EmptyState, ErrorNotice, Loading } from "../components/ui/Feedback";
 import { ResearchDatasetWorkspace } from "../components/research/ResearchDatasetWorkspace";
 import { ResearchDatasetEditor } from "../components/research/ResearchDatasetEditor";
@@ -235,11 +236,15 @@ export function ResearchPage() {
             <dl className="subject-tally">
               <div>
                 <dt>Bộ dữ liệu</dt>
-                <dd>{datasets.length}</dd>
+                <dd>
+                  <CountUp value={datasets.length} />
+                </dd>
               </div>
               <div>
                 <dt>Câu hỏi</dt>
-                <dd>{dataset?.questions.length ?? "–"}</dd>
+                <dd>
+                  {dataset ? <CountUp value={dataset.questions.length} /> : "–"}
+                </dd>
               </div>
             </dl>
           )}

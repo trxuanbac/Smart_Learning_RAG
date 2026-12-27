@@ -18,7 +18,6 @@ import { GoogleSignIn } from "../components/auth/GoogleSignIn";
 import { SiteHeader } from "../components/landing/SiteHeader";
 import { Mascot } from "../components/landing/Mascot";
 import { Sticker } from "../components/landing/Sticker";
-import { useCardTilt } from "../components/auth/useCardTilt";
 import "./auth-card.css";
 
 export function LoginPage({ register = false }: { register?: boolean }) {
@@ -34,7 +33,6 @@ export function LoginPage({ register = false }: { register?: boolean }) {
   const fullNameId = useId();
   const emailId = useId();
   const passwordId = useId();
-  const tilt = useCardTilt<HTMLDivElement>();
   const cardRef = useRef<HTMLDivElement>(null);
   const firstMode = useRef(register);
 
@@ -158,12 +156,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
         </section>
 
         <section className="auth-form-panel">
-          <div
-            className="auth-stage"
-            ref={tilt.ref}
-            onPointerMove={tilt.onPointerMove}
-            onPointerLeave={tilt.onPointerLeave}
-          >
+          <div className="auth-stage">
             <span className="auth-sheet auth-sheet-back" aria-hidden="true" />
             <span className="auth-sheet auth-sheet-mid" aria-hidden="true" />
             <div

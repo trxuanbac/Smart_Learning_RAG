@@ -135,11 +135,15 @@ test("lecturer generates, levels and publishes a timed set for a group", async (
   await page.getByRole("combobox", { name: "Giao cho" }).click();
   await page.getByRole("option", { name: "Nhóm sáng · 12 học viên" }).click();
   await page.getByLabel("Thời gian làm bài (phút)").fill("15");
+  await page.getByLabel("Giờ mở bài").fill("2027-01-01T09:00");
+  await page.getByLabel("Số lượt làm tối đa").fill("2");
   await page.getByLabel("Hạn hoàn thành").fill("2027-01-10T23:30");
   await page.getByRole("button", { name: "Lưu và phát hành" }).click();
   await expect(page).toHaveURL(/\/lecturer\/classes/);
 
   const saved = posted.at(-1)!.postDataJSON();
+  expect(saved.attempt_limit).toBe(2);
+  expect(saved.opens_at).toBeTruthy();
   expect(saved).toMatchObject({
     title: "Kiểm tra định tuyến",
     published: true,
@@ -222,6 +226,11 @@ test("student takes a timed set and hands it in", async ({ page }) => {
   });
 
   await page.goto("/student/study");
+  await page
+    .getByRole("button", { name: "Thông báo bài tập, 1 bài mới" })
+    .click();
+  await page.getByRole("button", { name: "Đánh dấu tất cả đã đọc" }).click();
+  await page.keyboard.press("Escape");
   await expect(page.getByText("Nhóm sáng")).toBeVisible();
   await expect(page.getByText("15 phút")).toBeVisible();
   await page.getByRole("button", { name: "Làm bài" }).click();
@@ -247,3 +256,67 @@ test("student takes a timed set and hands it in", async ({ page }) => {
     total_count: 2,
   });
 });
+
+for (const width of [390, 1440]) {
+  test("bank, editor and AI review at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { me } = await signIn(page, "LECTURER");
+    let saved = false;
+    await page.route("**/api/v1/**", async (route) => {
+      const req = route.request(),
+        path = new URL(req.url()).pathname;
+      const json = path.endsWith("/auth/me")
+        ? me
+        : path.endsWith("/subjects/teaching")
+          ? [subject]
+          : path.endsWith("/documents")
+            ? [
+                {
+                  id: "d1",
+                  file_name: "Mang.pdf",
+                  subject_id: "s1",
+                  processing_status: "READY",
+                  visibility: "SUBJECT",
+                },
+              ]
+            : path.endsWith("/bank/s1")
+              ? [{ id: "bank1", item: generated(1, "apply") }]
+              : path.endsWith("/rewrite")
+                ? {
+                    ...generated(1, "apply"),
+                    id: req.postDataJSON().id,
+                    question: "Câu đề xuất mới?",
+                  }
+                : path.endsWith("/study-sets") && req.method() === "POST"
+                  ? { id: "newset", subject_id: "s1" }
+                  : [];
+      if (path.endsWith("/study-sets") && req.method() === "POST") saved = true;
+      return route.fulfill({ headers, json });
+    });
+    await page.goto("/lecturer/question-bank");
+    const main = page.locator("main");
+    await expect(main.getByText(generated(1, "apply").question)).toBeVisible();
+    await main.getByRole("checkbox").check();
+    await main.getByText("Nhập câu hỏi từ Excel").click();
+    await expect(main.getByText("Tải mẫu Excel")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: test.info().outputPath("bank-" + width + ".png"),
+    });
+    await page.goto("/lecturer/study-sets/new");
+    await main.getByRole("button", { name: "Ngân hàng câu hỏi" }).click();
+    await main.getByRole("checkbox", { name: /Giao thức/ }).check();
+    await main.getByRole("button", { name: /Thêm vào đề/ }).click();
+    await main.getByRole("button", { name: "Ngân hàng câu hỏi" }).click();
+    await main.getByRole("button", { name: /^Sửa/ }).first().click();
+    await main.getByRole("button", { name: "AI viết lại câu này" }).click();
+    await expect(main.getByText("Câu đề xuất mới?")).toBeVisible();
+    await main.getByRole("button", { name: "Dùng đề xuất" }).click();
+    await expect(main.getByLabel("Nội dung câu hỏi")).toHaveValue(
+      "Câu đề xuất mới?",
+    );
+    expect(saved).toBe(false);
+  });
+}

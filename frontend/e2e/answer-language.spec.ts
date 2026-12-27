@@ -201,37 +201,25 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     const api = await fixture(page);
     await chooseLanguage(page, "en");
-    await page
-      .getByRole("button", {
-        name: bilingual("Tóm tắt tài liệu", "Summarize document"),
-      })
-      .click();
+    const questionInput = page.getByRole("textbox", {
+      name: bilingual("Câu hỏi của bạn", "Your question"),
+    });
+    const sendBtn = page.getByRole("button", {
+      name: bilingual("Gửi câu hỏi", "Send question"),
+    });
+    await questionInput.fill("Tóm tắt nội dung chính của tài liệu.");
+    await sendBtn.click();
     await expect(languageButton(page)).toBeEnabled();
     expect(api.posts[0]).toEqual({
       content: "Tóm tắt nội dung chính của tài liệu.",
       answer_language: "en",
     });
-    await page
-      .getByRole("button", {
-        name: bilingual("Chọn phạm vi để tóm tắt", "Summarize range"),
-      })
-      .click();
-    // "From"/"To" inputs (their labels are translated with the interface).
-    const range = page.locator(".summary-range input[type=number]");
-    await range.nth(0).fill("2");
-    await range.nth(1).fill("4");
+    await questionInput.fill("Tóm tắt tài liệu từ vị trí 2 đến vị trí 4.");
     await page.screenshot({
       path: `test-results/answer-language-summary-${width}.png`,
       fullPage: true,
     });
-    await page
-      .getByRole("button", {
-        name: bilingual(
-          "Tóm tắt các vị trí đã chọn",
-          "Summarize selected range",
-        ),
-      })
-      .click();
+    await sendBtn.click();
     await expect(languageButton(page)).toBeEnabled();
     expect(api.posts[1]).toEqual({
       content: "Tóm tắt tài liệu từ vị trí 2 đến vị trí 4.",

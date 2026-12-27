@@ -1,7 +1,8 @@
-import { Download, FileText, Search } from "lucide-react";
+import { Download, FileText, Highlighter, Search } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { WordDocumentContent } from "../types/domain";
 import { documentFormat } from "../utils/documentFormat";
+import { findExcerptSpan } from "../utils/pdfEvidence";
 import { Button } from "./ui/Button";
 import "./word-source-viewer.css";
 import { DocumentViewerToolbar } from "./document-viewer/DocumentViewerToolbar";
@@ -17,6 +18,7 @@ export function WordSourceViewer({
   documentName,
   content,
   initialSegment,
+  excerpt = "",
   onDownload,
   pending = false,
   error = "",
@@ -29,6 +31,7 @@ export function WordSourceViewer({
   documentName: string;
   content: WordDocumentContent | null;
   initialSegment: number;
+  excerpt?: string;
   onDownload?: () => void;
   pending?: boolean;
   error?: string;
@@ -40,6 +43,7 @@ export function WordSourceViewer({
   const [selected, setSelected] = useState(initialSegment);
   const [expanded, setExpanded] = useState(false);
   const selectedElement = useRef<HTMLElement | null>(null);
+  const excerptMarkRef = useRef<HTMLElement | null>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
   const searchDocument = useCallback(
     async (query: string) => {
@@ -70,21 +74,26 @@ export function WordSourceViewer({
   useViewerShortcuts(viewerRef, search.open, openSearch, () =>
     search.setOpen(false),
   );
+  const currentHit = search.current;
   const id = useId();
   useEffect(() => {
     setSelected(initialSegment);
   }, [documentId, initialSegment]);
   useEffect(() => setExpanded(false), [documentId]);
   useEffect(() => {
-    if (expanded)
+    if (!expanded) return;
+    if (selected === initialSegment && excerptMarkRef.current) {
+      excerptMarkRef.current.scrollIntoView?.({ block: "center" });
+    } else {
       selectedElement.current?.scrollIntoView?.({ block: "nearest" });
-  }, [expanded, selected, documentId, content]);
+    }
+  }, [expanded, selected, initialSegment, documentId, content, excerpt]);
   useEffect(() => {
     if (search.open)
       selectedElement.current
         ?.querySelector<HTMLElement>("mark.is-current")
         ?.scrollIntoView?.({ block: "nearest" });
-  }, [search.open, search.current, search.results]);
+  }, [search.open, currentHit, search.results]);
   return (
     <div className="word-source-viewer" ref={viewerRef}>
       <DocumentViewerToolbar
@@ -132,10 +141,32 @@ export function WordSourceViewer({
           Mở tệp trong ứng dụng soạn thảo để đối chiếu trang, bảng và ảnh. Bố
           cục có thể phụ thuộc ứng dụng và phông chữ.
         </p>
-        <Button onClick={onDownload} disabled={pending || !onDownload}>
-          <Download size={16} aria-hidden="true" />
-          {pending ? "Đang tải Word gốc…" : "Tải Word gốc"}
-        </Button>
+        <div className="word-original-actions">
+          <Button onClick={onDownload} disabled={pending || !onDownload}>
+            <Download size={16} aria-hidden="true" />
+            {pending ? "Đang tải Word gốc…" : "Tải Word gốc"}
+          </Button>
+          {excerpt.trim() && (
+            <Button
+              variant="outline"
+              disabled={contentPending}
+              onClick={() => {
+                setSelected(initialSegment);
+                if (!expanded) {
+                  if (!content && !contentPending) onLoadContent?.();
+                  setExpanded(true);
+                } else {
+                  (
+                    excerptMarkRef.current ?? selectedElement.current
+                  )?.scrollIntoView?.({ block: "center" });
+                }
+              }}
+            >
+              <Highlighter size={15} aria-hidden="true" />
+              Định vị & tô sáng đoạn trích
+            </Button>
+          )}
+        </div>
         {error && (
           <p role="alert" className="word-original-error">
             {error}
@@ -223,16 +254,42 @@ export function WordSourceViewer({
                     >
                       <h3>Đoạn trích {segment.segment_number}</h3>
                       <p>
-                        <SearchHighlightedText
-                          text={segment.text}
-                          query={search.open ? search.query : ""}
-                          currentStart={
-                            search.results[search.current]?.segment ===
-                            segment.segment_number
-                              ? search.results[search.current]?.start
-                              : undefined
+                        {(() => {
+                          if (
+                            !search.open &&
+                            segment.segment_number === initialSegment &&
+                            excerpt.trim()
+                          ) {
+                            const span = findExcerptSpan(segment.text, excerpt);
+                            if (span) {
+                              return (
+                                <>
+                                  {segment.text.slice(0, span.start)}
+                                  <mark
+                                    ref={excerptMarkRef}
+                                    className="word-excerpt-mark"
+                                    data-testid="word-chunk-mark"
+                                  >
+                                    {segment.text.slice(span.start, span.end)}
+                                  </mark>
+                                  {segment.text.slice(span.end)}
+                                </>
+                              );
+                            }
                           }
-                        />
+                          return (
+                            <SearchHighlightedText
+                              text={segment.text}
+                              query={search.open ? search.query : ""}
+                              currentStart={
+                                search.results[search.current]?.segment ===
+                                segment.segment_number
+                                  ? search.results[search.current]?.start
+                                  : undefined
+                              }
+                            />
+                          );
+                        })()}
                       </p>
                     </section>
                   ))}

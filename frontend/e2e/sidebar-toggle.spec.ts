@@ -94,7 +94,12 @@ for (const role of ["STUDENT", "LECTURER", "ADMIN"] as const) {
       await page.goto(workspace);
       await expect(
         page.getByRole("heading", {
-          name: role === "ADMIN" ? "Quản lý tài liệu" : "Tài liệu học tập",
+          name:
+            role === "ADMIN"
+              ? "Quản lý tài liệu"
+              : role === "LECTURER"
+                ? "Tài liệu"
+                : "Tài liệu học tập",
           exact: true,
         }),
       ).toBeVisible();

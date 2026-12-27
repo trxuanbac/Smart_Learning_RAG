@@ -153,16 +153,6 @@ def _heading_only(text: str) -> bool:
     return len(content.split()) <= 8 and ":" not in content
 
 
-def _redundant(one: RetrievedChunk, two: RetrievedChunk) -> bool:
-    first, second = _content_text(one.text), _content_text(two.text)
-    if first == second:
-        return True
-    if one.document_id != two.document_id or one.page_number != two.page_number:
-        return False
-    left, right = _terms(first), _terms(second)
-    return bool(min(len(left), len(right)) >= 8 and len(left & right) / len(left | right) >= 0.85)
-
-
 def select_qa_context(
     question: str,
     candidates: list[RetrievedChunk],
@@ -208,19 +198,57 @@ def select_qa_context(
                 item.chunk_id,
             )
         )
+    # Exact duplicates can span pages, while near duplicates only compete
+    # within a single page. Keep the first (highest-ranked) representative.
+    seen: set[str] = set()
+    page_terms: dict[tuple[str, int], list[set[str]]] = {}
+    first_per_page: list[RetrievedChunk] = []
     unique: list[RetrievedChunk] = []
     for candidate in available:
-        if not any(_redundant(candidate, previous) for previous in unique):
-            unique.append(candidate)
-    selected: list[RetrievedChunk] = []
-    pages: set[tuple[str, int]] = set()
-    for candidate in unique:
+        content = _content_text(candidate.text)
+        if content in seen:
+            continue
         key = candidate.document_id, candidate.page_number
-        if key not in pages:
-            selected.append(candidate)
-            pages.add(key)
-        if len(selected) >= top_k:
-            break
+        previous = page_terms.setdefault(key, [])
+        terms = _terms(content)
+        if len(terms) >= 8 and any(
+            len(other) >= 8 and len(terms & other) / len(terms | other) >= 0.85
+            for other in previous
+        ):
+            continue
+        seen.add(content)
+        unique.append(candidate)
+        if not previous:
+            first_per_page.append(candidate)
+        previous.append(terms)
+
+    selected: list[RetrievedChunk] = []
+    distinct_docs = {chunk.document_id for chunk in first_per_page}
+    if not preserve_candidate_order and top_k >= 3 and len(distinct_docs) >= 2:
+        # Ensure multi-document queries represent every competitive document
+        # before filling remaining slots by overall relevance rank.
+        best_rel = relevance(first_per_page[0])
+        represented: set[str] = set()
+        max_doc_seeds = min(top_k, 4)
+        for chunk in first_per_page:
+            if chunk.document_id in represented:
+                continue
+            if represented and relevance(chunk) < best_rel - 0.18:
+                continue
+            selected.append(chunk)
+            represented.add(chunk.document_id)
+            if len(selected) >= max_doc_seeds:
+                break
+        picked_ids = {chunk.chunk_id for chunk in selected}
+        for chunk in first_per_page:
+            if len(selected) >= top_k:
+                break
+            if chunk.chunk_id not in picked_ids:
+                selected.append(chunk)
+                picked_ids.add(chunk.chunk_id)
+    else:
+        selected = first_per_page[:top_k]
+
     if len(selected) < top_k:
         selected_ids = {chunk.chunk_id for chunk in selected}
         selected.extend(chunk for chunk in unique if chunk.chunk_id not in selected_ids)

@@ -9,8 +9,9 @@ HARNESS_PORT=8123
 export PLAYWRIGHT_BROWSERS_PATH="$ROOT/backend/data/playwright"
 BROWSER_DB="postgresql+psycopg://smart_learning_rag:smart_learning_rag_dev@127.0.0.1:55432/smart_learning_rag_browser_test"
 
-if lsof -iTCP:5173 -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "Port 5173 is in use (dev server?). Stop it so Playwright can start a test frontend." >&2
+export E2E_PORT="${E2E_PORT:-5183}"
+if lsof -iTCP:"$E2E_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Port $E2E_PORT is in use. Choose another E2E_PORT." >&2
   exit 1
 fi
 

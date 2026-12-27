@@ -27,6 +27,7 @@ export function SourcePreview({
   contentPending = false,
   contentError = "",
   readerUserId,
+  openWhenPending = false,
 }: {
   source: PdfSource;
   url: string | null;
@@ -41,6 +42,7 @@ export function SourcePreview({
   contentPending?: boolean;
   contentError?: string;
   readerUserId?: string;
+  openWhenPending?: boolean;
 }) {
   const optionalAuth = useOptionalAuth();
   const effectiveReaderUserId = readerUserId ?? optionalAuth?.currentUser?.id;
@@ -48,7 +50,11 @@ export function SourcePreview({
     useState<HTMLDivElement | null>(null);
   return (
     <Dialog.Root
-      open={!!url || isWordDocument(source.document_name)}
+      open={
+        !!url ||
+        isWordDocument(source.document_name) ||
+        Boolean(openWhenPending && (pending || error))
+      }
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -81,6 +87,14 @@ export function SourcePreview({
             chiếu câu trả lời với tài liệu nguồn.
           </Dialog.Description>
           <div className="source-preview-body">
+            {openWhenPending &&
+              pending &&
+              !url &&
+              !isWordDocument(source.document_name) && (
+                <p role="status" className="p-6 text-center muted text-sm">
+                  Đang tải trình đọc PDF…
+                </p>
+              )}
             {error && !isWordDocument(source.document_name) && (
               <p role="alert" className="text-xs text-destructive mt-2">
                 {error}
@@ -92,6 +106,7 @@ export function SourcePreview({
                 documentName={source.document_name}
                 content={content}
                 initialSegment={source.page_number}
+                excerpt={source.text ?? ""}
                 onDownload={onDownload}
                 pending={pending}
                 error={error}

@@ -2,13 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "../landing/SiteHeader";
-import { useCardTilt } from "./useCardTilt";
 import "../../styles/account.css";
 import "../../pages/auth-card.css";
 
 /**
  * Forgot / reset password and verify email: the same 3D paper card as the
- * sign-in page (stack of sheets, tape, tilt toward the pointer), with a small
+ * sign-in page (fanned stack of sheets, tape, steady 3D depth), with a small
  * drawing on top that says what the page is for.
  */
 export function RecoveryLayout({
@@ -22,18 +21,12 @@ export function RecoveryLayout({
   art?: ReactNode;
   children: ReactNode;
 }) {
-  const tilt = useCardTilt<HTMLDivElement>();
   return (
     <div className="auth-shell recovery-shell-page">
       <SiteHeader showAuthLinks={false} />
       <main className="recovery-page">
         <div className="recovery-shell">
-          <div
-            className="auth-stage"
-            ref={tilt.ref}
-            onPointerMove={tilt.onPointerMove}
-            onPointerLeave={tilt.onPointerLeave}
-          >
+          <div className="auth-stage">
             <span className="auth-sheet auth-sheet-back" aria-hidden="true" />
             <span className="auth-sheet auth-sheet-mid" aria-hidden="true" />
             <section

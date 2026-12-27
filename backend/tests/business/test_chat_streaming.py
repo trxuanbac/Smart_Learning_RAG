@@ -64,6 +64,12 @@ def test_streaming_accept_yields_deltas_then_persisted_complete_exchange(
     assert response.headers["content-type"].startswith("text/event-stream")
     events = frames(response)
     assert events[0] == ("status", {"stage": "retrieving"})
+    status_stages = [data["stage"] for kind, data in events if kind == "status"]
+    assert status_stages == ["retrieving", "generating", "validating", "saving"]
+    generating_data = next(
+        data for kind, data in events if kind == "status" and data["stage"] == "generating"
+    )
+    assert generating_data["source_count"] >= 1
     assert [event for event, _ in events].count("delta") == 2
     assert events[-1][0] == "complete"
     final = events[-1][1]

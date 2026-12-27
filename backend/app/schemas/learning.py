@@ -57,12 +57,20 @@ class StudySetTiming(BaseModel):
     time_limit_minutes: int | None = Field(default=None, ge=1, le=MAX_TIME_LIMIT_MINUTES)
     due_at: datetime | None = None
 
-    @field_validator("due_at")
+    opens_at: datetime | None = None
+    attempt_limit: int | None = Field(default=None, ge=1, le=100)
+
+    @field_validator("due_at", "opens_at")
     @classmethod
     def due_at_has_timezone(cls, value: datetime | None) -> datetime | None:
         if value is not None and value.tzinfo is None:
             raise ValueError("due_at needs a timezone offset")
         return value
+
+
+class StudySetAssignment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    group_ids: list[UUID] = Field(min_length=1, max_length=50)
 
 
 class StudySetCreate(StudySetTiming):
@@ -146,6 +154,9 @@ class StudySetResponse(BaseModel):
     class_group_name: str | None = None
     time_limit_minutes: int | None = None
     due_at: datetime | None = None
+    opens_at: datetime | None = None
+    attempt_limit: int | None = None
+    deleted_at: datetime | None = None
     # Students who made at least one round; only managers of the subject see it.
     taker_count: int | None = None
     # The caller's own finished quiz rounds on the set; only in the list.

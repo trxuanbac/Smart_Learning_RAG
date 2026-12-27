@@ -77,13 +77,13 @@ def list_conversations(
 
 
 @router.patch("/{conversation_id}", response_model=ConversationResponse)
-def rename_conversation(
+def update_conversation(
     conversation_id: UUID,
     data: ConversationUpdate,
     user: User = Depends(get_current_user),
     service: ConversationService = Depends(get_conversation_service),
 ) -> Conversation:
-    return service.rename(conversation_id, data, user)
+    return service.update(conversation_id, data, user)
 
 
 @router.get("/{conversation_id}", response_model=ConversationDetail)

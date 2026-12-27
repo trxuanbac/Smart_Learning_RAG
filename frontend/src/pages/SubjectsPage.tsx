@@ -1,7 +1,14 @@
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, ListChecks, Lock, Search, UserPlus } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  ListChecks,
+  Lock,
+  Search,
+  UserPlus,
+} from "lucide-react";
 import { majorApi } from "../api/majorApi";
 import { subjectApi } from "../api/subjectApi";
 import { conversationApi } from "../api/conversationApi";
@@ -11,6 +18,7 @@ import { useAsync } from "../hooks/useAsync";
 import { useAuth } from "../contexts/AuthContext";
 import { roleHome } from "../utils/roles";
 import { Button } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import { EmptyState, ErrorNotice } from "../components/ui/Feedback";
 import { pendingSets } from "../utils/studentTasks";
 import { toneOf } from "../utils/coverTone";
@@ -36,6 +44,7 @@ function reflow(update: () => void) {
 export function SubjectsPage() {
   const [params, setParams] = useSearchParams();
   const majorId = params.get("major_id") || "";
+  const subjectId = params.get("subject_id") || "";
   const [viewFilter, setViewFilter] = useState<"all" | "mine">("all");
   const [query, setQuery] = useState("");
   // What the list is filtered by; it follows the box through a transition.
@@ -115,9 +124,23 @@ export function SubjectsPage() {
     [subjects.data, isMine],
   );
 
+  const focusedSubject = useMemo(
+    () =>
+      subjectId
+        ? ((subjects.data ?? []).find((subject) => subject.id === subjectId) ??
+          null)
+        : null,
+    [subjects.data, subjectId],
+  );
+
   const displayedSubjects = useMemo(() => {
+    const list = subjects.data ?? [];
+    if (subjectId) {
+      const match = list.filter((subject) => subject.id === subjectId);
+      if (match.length > 0) return match;
+    }
     const needle = filterText.trim().toLocaleLowerCase("vi");
-    return (subjects.data ?? []).filter((subject) => {
+    return list.filter((subject) => {
       if (viewFilter === "mine" && !isMine(subject.id)) return false;
       return (
         !needle ||
@@ -126,7 +149,7 @@ export function SubjectsPage() {
           .includes(needle)
       );
     });
-  }, [subjects.data, viewFilter, isMine, filterText]);
+  }, [subjects.data, subjectId, viewFilter, isMine, filterText]);
 
   const waitingTotal = displayedSubjects.reduce(
     (sum, subject) => sum + (openSets.get(subject.id) ?? 0),
@@ -204,7 +227,7 @@ export function SubjectsPage() {
         <div className="subject-hero-text">
           <p className="eyebrow">Danh mục học tập</p>
           <h1>
-            Môn <span className="subject-hl">học</span>
+            <span className="subject-hl">Môn học</span>
           </h1>
           <p className="subject-hero-lead">
             Khám phá tài liệu theo ngành, đăng ký lớp học phần và bắt đầu hỏi
@@ -214,25 +237,33 @@ export function SubjectsPage() {
         <dl className="subject-tally">
           <div>
             <dt>Môn học</dt>
-            <dd>{displayedSubjects.length}</dd>
+            <dd>
+              <CountUp value={displayedSubjects.length} />
+            </dd>
           </div>
           {role !== "ADMIN" && (
             <div>
               <dt>
                 {role === "LECTURER" ? "Môn phụ trách" : "Môn đã đăng ký"}
               </dt>
-              <dd>{mySubjectCount}</dd>
+              <dd>
+                <CountUp value={mySubjectCount} />
+              </dd>
             </div>
           )}
           {role === "STUDENT" ? (
             <div data-hot={waitingTotal > 0 || undefined}>
               <dt>Bộ ôn tập chưa làm</dt>
-              <dd>{waitingTotal}</dd>
+              <dd>
+                <CountUp value={waitingTotal} />
+              </dd>
             </div>
           ) : (
             <div>
               <dt>Ngành học</dt>
-              <dd>{majors.data?.length ?? 0}</dd>
+              <dd>
+                <CountUp value={majors.data?.length ?? 0} />
+              </dd>
             </div>
           )}
         </dl>
@@ -254,13 +285,24 @@ export function SubjectsPage() {
               type="button"
               className="subject-chip"
               data-tone={toneOf(major.id)}
-              aria-pressed={majorId === major.id}
+              aria-pressed={majorId === major.id && !focusedSubject}
               onClick={() => setParams({ major_id: major.id })}
             >
               <span className="subject-swatch" aria-hidden="true" />
               {major.name}
             </button>
           ))}
+          {focusedSubject && (
+            <button
+              type="button"
+              className="subject-chip"
+              aria-pressed={true}
+              aria-label={`Bỏ lọc môn ${focusedSubject.name}`}
+              onClick={() => setParams(majorId ? { major_id: majorId } : {})}
+            >
+              {`${focusedSubject.code} · ${focusedSubject.name} ×`}
+            </button>
+          )}
         </div>
         <div className="subject-tabline">
           {role !== "ADMIN" && (
@@ -295,6 +337,11 @@ export function SubjectsPage() {
               value={query}
               onChange={(event) => {
                 const next = event.target.value;
+                if (subjectId) {
+                  setParams(majorId ? { major_id: majorId } : {}, {
+                    replace: true,
+                  });
+                }
                 setQuery(next);
                 reflow(() => setFilterText(next));
               }}
@@ -359,12 +406,54 @@ export function SubjectsPage() {
               >
                 <div className="nb" data-tone={toneOf(subject.major_id)}>
                   <div className="nb-page" aria-hidden="true" />
-                  <div className="nb-cover">
+                  <div
+                    className="nb-cover"
+                    data-clickable="true"
+                    data-locked={!canAccess || undefined}
+                    role="link"
+                    tabIndex={0}
+                    aria-label={
+                      canAccess
+                        ? `Xem tài liệu môn ${subject.name}`
+                        : `Cần đăng ký lớp ${subject.name} để xem tài liệu`
+                    }
+                    onClick={() => {
+                      if (canAccess) {
+                        navigate(
+                          `${base}/documents?subject_id=${encodeURIComponent(subject.id)}`,
+                        );
+                      } else {
+                        setError(
+                          `Môn “${subject.name}” yêu cầu đăng ký lớp học phần trước khi xem danh sách tài liệu.`,
+                        );
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        if (canAccess) {
+                          navigate(
+                            `${base}/documents?subject_id=${encodeURIComponent(subject.id)}`,
+                          );
+                        } else {
+                          setError(
+                            `Môn “${subject.name}” yêu cầu đăng ký lớp học phần trước khi xem danh sách tài liệu.`,
+                          );
+                        }
+                      }
+                    }}
+                  >
                     <span className="nb-rings" aria-hidden="true" />
                     <div className="nb-top">
                       <span className="subject-code">{subject.code}</span>
                       <span className="nb-major">{majorName}</span>
                     </div>
+                    <span className="nb-open-hint" aria-hidden="true">
+                      <BookOpen size={12} />
+                      {canAccess
+                        ? "Bấm mở tài liệu →"
+                        : "Đăng ký lớp để mở tài liệu"}
+                    </span>
                     {role === "STUDENT" && enrolled ? (
                       <span
                         className="subject-status"
@@ -453,9 +542,10 @@ export function SubjectsPage() {
                     <ArrowRight size={15} aria-hidden="true" />
                   </Button>
                   <Link
-                    to={`${base}/documents?subject_id=${subject.id}`}
-                    className="subject-link"
+                    to={`${base}/documents?subject_id=${encodeURIComponent(subject.id)}`}
+                    className="subject-docs-link"
                   >
+                    <BookOpen size={14} aria-hidden="true" />
                     Tài liệu
                   </Link>
                   {role === "STUDENT" && (

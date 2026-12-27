@@ -7,11 +7,14 @@ import type {
 import { chatErrorDetail } from "../utils/chatErrors";
 
 export type ChatStage = "retrieving" | "generating" | "validating" | "saving";
+export interface ChatStageMeta {
+  sourceCount?: number;
+}
 export interface ChatStreamOptions {
   answerLanguage?: AnswerLanguage;
   signal?: AbortSignal;
   onMode?: (mode: "stream" | "json") => void;
-  onStatus?: (stage: ChatStage) => void;
+  onStatus?: (stage: ChatStage, meta?: ChatStageMeta) => void;
   onDelta?: (text: string) => void;
 }
 export class ChatStreamError extends Error {
@@ -149,7 +152,17 @@ export async function readChatStream(
         typeof value.stage === "string" &&
         stages.includes(value.stage)
       ) {
-        options.onStatus?.(value.stage as ChatStage);
+        const sourceCount =
+          typeof value.source_count === "number" &&
+          Number.isInteger(value.source_count) &&
+          value.source_count >= 0
+            ? value.source_count
+            : undefined;
+        if (sourceCount !== undefined) {
+          options.onStatus?.(value.stage as ChatStage, { sourceCount });
+        } else {
+          options.onStatus?.(value.stage as ChatStage);
+        }
       }
       return;
     }

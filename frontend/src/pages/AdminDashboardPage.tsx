@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Loader2,
   ScrollText,
+  RefreshCw,
   ThumbsDown,
   UserX,
 } from "lucide-react";
@@ -37,6 +38,7 @@ import {
 import { DailyChart } from "../components/learning/DailyChart";
 import { mergeInsights } from "../utils/lecturerTasks";
 import { formatDate } from "../utils/format";
+import "./subjects.css";
 import "../components/learning/learning.css";
 import "../components/learning/lecturer-home.css";
 import "./dashboard.css";
@@ -177,7 +179,9 @@ export function AdminDashboardPage() {
               year: "numeric",
             }).format(now)}
           </p>
-          <h1>{`Xin chào, ${currentUser?.full_name ?? ""}`}</h1>
+          <h1>
+            <span className="subject-hl">{`Xin chào, ${currentUser?.full_name ?? ""}`}</span>
+          </h1>
           <p className="lh-lead">
             {!data.data
               ? "Đang tổng hợp tình trạng hệ thống…"
@@ -187,6 +191,21 @@ export function AdminDashboardPage() {
           </p>
         </div>
         <div className="lh-hero-actions">
+          <button
+            type="button"
+            className={buttonClass("outline")}
+            disabled={
+              data.loading || usage.loading || activity.loading || audit.loading
+            }
+            onClick={() => {
+              data.reload();
+              usage.reload();
+              activity.reload();
+              audit.reload();
+            }}
+          >
+            <RefreshCw size={16} aria-hidden="true" /> Làm mới thống kê
+          </button>
           <Link className={buttonClass("outline")} to="/admin/audit">
             <ScrollText size={16} aria-hidden="true" />
             Nhật ký thao tác
@@ -243,6 +262,8 @@ export function AdminDashboardPage() {
                 </div>
                 {!data.data || usage.loading ? (
                   <SkeletonRows rows={2} />
+                ) : usage.error ? (
+                  <ErrorNotice message={usage.error} retry={usage.reload} />
                 ) : tasks.length === 0 ? (
                   <p className="lh-clear">
                     <CheckCircle2 size={18} aria-hidden="true" />

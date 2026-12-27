@@ -381,3 +381,94 @@ def test_class_group_actions_are_audited(client, db, headers, subject):
     actions = [row.action for row in db.scalars(select(AuditEvent).order_by(AuditEvent.created_at))]
     assert actions[-3:] == ["class_group.create", "class_group.update", "class_group.delete"]
     assert UUID(group["id"])
+
+
+def test_assignment_copies_and_protected_results(client, headers, subject, shared):
+    original = make_set(client, headers, subject, shared)
+    url = f"{API}/study-sets/{original['id']}"
+    teacher = headers["lecturer"]
+    groups = [
+        client.post(f"{API}/subjects/{subject['id']}/class-groups",
+                    headers=teacher, json={"name": name}).json()["id"]
+        for name in ("Sáng", "Chiều")
+    ]
+    payload = {"group_ids": groups}
+    assert client.post(url + "/assign", headers=headers["student"], json=payload).status_code == 403
+    bad = {"group_ids": [groups[0], original["id"]]}
+    assert client.post(url + "/assign", headers=teacher, json=bad).status_code == 400
+    assert len(client.get(f"{API}/study-sets", headers=teacher).json()) == 1
+    copies = client.post(url + "/assign", headers=teacher, json=payload)
+    assert copies.status_code == 201, copies.text
+    assert [row["class_group_id"] for row in copies.json()] == groups
+    assert all(row["id"] != original["id"] and row["published"] for row in copies.json())
+    answer(client, headers, "student", original, {1: 0})
+    assert client.get(url, headers=teacher).json()["taker_count"] == 1
+    assert client.patch(url, headers=teacher, json={"items": original["items"][:1]}).status_code == 409
+    assert client.patch(url, headers=teacher, json={"class_group_id": groups[0]}).status_code == 409
+    assert client.patch(url, headers=teacher, json={"published": False}).status_code == 200
+    assert client.get(url, headers=teacher).json()["items"] == original["items"]
+
+
+def test_window_limit_version_restore_trash(client, headers, subject, shared):
+    teacher, student = headers["lecturer"], headers["student"]
+    future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    row = make_set(client, headers, subject, shared, attempt_limit=1, opens_at=future)
+    url = f"{API}/study-sets/{row['id']}"
+    assert client.get(url, headers=student).status_code == 404
+    assert client.get(f"{API}/study-sets", headers=student).json() == []
+    assert client.patch(url, headers=teacher, json={"due_at": future}).status_code == 400
+    assert client.patch(url, headers=teacher, json={"opens_at": None, "title": "Mới"}).status_code == 200
+    old = client.get(url + "/versions", headers=teacher).json()
+    assert len(old) == 1 and old[0]["title"] == row["title"]
+    assert client.get(url + "/versions", headers=student).status_code == 403
+    assert client.get(f"{API}/study-sets/{old[0]['id']}", headers=student).status_code == 404
+    answer(client, headers, "student", row, {1: 0})
+    assert client.get(url, headers=student).json()["my_attempt_count"] == 1
+    result = client.post(f"{API}/study-attempts", headers=student, json={
+        "study_set_id": row["id"], "title": "Mới", "correct_count": 1, "total_count": 1,
+    })
+    assert result.status_code == 409
+    restored = client.post(url + f"/versions/{old[0]['id']}/restore", headers=teacher)
+    assert restored.status_code == 201
+    draft = client.get(f"{API}/study-sets/{restored.json()['id']}", headers=teacher).json()
+    assert not draft["published"] and draft["items"] == row["items"]
+    assert client.delete(url, headers=teacher).status_code == 204
+    assert client.get(url, headers=teacher).status_code == 404
+    trash = f"{API}/study-sets/trash"
+    assert client.get(trash, headers=student).json() == []
+    assert client.get(trash, headers=teacher).json()[0]["id"] == row["id"]
+    assert client.post(f"{trash}/{row['id']}/restore", headers=student).status_code == 403
+    assert client.post(f"{trash}/{row['id']}/restore", headers=teacher).status_code == 200
+    after = client.get(url, headers=teacher).json()
+    assert not after["published"] and after["taker_count"] == 1
+
+
+def test_bank_excel_and_rewrite(client, db, headers, subject, shared, fake_quiz):
+    from app.evaluation.dataset_spreadsheets import questions_xlsx_bytes
+    from app.services.study_library import HEADERS
+
+    add_chunks(db, shared, [1, 2, 3])
+    teacher, student = headers["lecturer"], headers["student"]
+    base = f"{API}/study-sets"
+    bank = f"{base}/bank/{subject['id']}"
+    assert client.get(bank, headers=student).status_code == 403
+    assert client.post(bank, headers=teacher, json=[item(shared)]).status_code == 201
+    entry = client.get(bank, headers=teacher).json()[0]
+    path = f"{base}/bank/items/{entry['id']}"
+    assert client.get(base, headers=teacher).json() == []
+    assert client.put(path, headers=teacher, json=item(shared, 2)).status_code == 200
+    assert client.delete(path, headers=teacher).status_code == 204
+    assert client.get(bank, headers=teacher).json() == []
+    assert client.post(f"{base}/trash/{entry['id']}/restore", headers=teacher).status_code == 200
+    assert client.get(bank, headers=teacher).json()[0]["item"]["id"] == "q2"
+    sheet = questions_xlsx_bytes([dict(zip(HEADERS, ["Câu hỏi?", "A", "B", "C", "D", "B", "Giải thích", 3]))], columns=HEADERS)
+    url = f"{base}/excel/import?subject_id={subject['id']}&document_id={shared.id}"
+    parsed = client.post(url, headers=teacher, files={"file": ("a.xlsx", sheet)})
+    assert parsed.status_code == 200, parsed.text
+    assert parsed.json()[0]["correct_index"] == 1
+    assert client.post(url, headers=teacher, files={"file": ("x.xlsx", b"bad")}).status_code == 400
+    rewrite = f"{base}/rewrite?subject_id={subject['id']}"
+    assert client.post(rewrite, headers=student, json=item(shared)).status_code == 403
+    result = client.post(rewrite, headers=teacher, json=item(shared))
+    assert result.status_code == 200, result.text
+    assert result.json()["question"] == "Trang 3 nói gì?" and result.json()["id"] == "q1"

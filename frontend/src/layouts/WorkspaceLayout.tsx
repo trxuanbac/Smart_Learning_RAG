@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
   DashboardIcon,
@@ -31,6 +32,11 @@ import { Button } from "../components/ui/Button";
 import { AnswerLanguageProvider } from "../contexts/AnswerLanguageContext";
 const COMPACT_SIDEBAR_QUERY = "(max-width: 1024px)";
 
+const AssignmentBell = lazy(() =>
+  import("../components/AssignmentBell")
+    .then((m) => ({ default: m.AssignmentBell }))
+    .catch(() => ({ default: () => <Link to="/student/study">Ôn tập</Link> })),
+);
 export function WorkspaceLayout() {
   const { currentUser, logout } = useAuth();
   const { pathname } = useLocation();
@@ -64,6 +70,12 @@ export function WorkspaceLayout() {
             ? [{ path: "/majors", label: "Ngành học", icon: MajorsIcon }]
             : [
                 { path: "/classes", label: "Lớp của tôi", icon: UsersIcon },
+                {
+                  path: "/question-bank",
+                  label: "Ngân hàng câu hỏi",
+                  icon: SubjectsIcon,
+                },
+                { path: "/study-sets", label: "Bộ ôn tập", icon: CitationIcon },
                 {
                   path: "/study-sets/new",
                   label: "Soạn bộ ôn tập",
@@ -202,7 +214,7 @@ export function WorkspaceLayout() {
                   <NavLink
                     key={item.path}
                     to={`${base}${item.path}`}
-                    end={item.path === ""}
+                    end={item.path === "" || item.path === "/study-sets"}
                     aria-label={item.label}
                     title={sidebarExpanded ? undefined : item.label}
                     className={({ isActive }) =>
@@ -237,6 +249,14 @@ export function WorkspaceLayout() {
               </span>
             </nav>
             <div className="workspace-topbar-actions">
+              {currentUser.role === "STUDENT" && (
+                <Suspense fallback={null}>
+                  <AssignmentBell
+                    key={currentUser.id}
+                    account={currentUser.id}
+                  />
+                </Suspense>
+              )}
               <QuickOpen
                 base={base}
                 pages={[

@@ -11,21 +11,11 @@ import { SubjectsPage } from "../pages/SubjectsPage";
 import { DocumentsPage } from "../pages/DocumentsPage";
 import { ConversationsPage } from "../pages/ConversationsPage";
 import { AdminDashboardPage } from "../pages/AdminDashboardPage";
-import { UsersPage } from "../pages/UsersPage";
-import { MajorsPage } from "../pages/MajorsPage";
 import { MajorsBrowserPage } from "../pages/MajorsBrowserPage";
-import { SubjectManagementPage } from "../pages/SubjectManagementPage";
 import { AccountPage } from "../pages/AccountPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { VerifyEmailPage } from "../pages/VerifyEmailPage";
-import { StudyPage } from "../pages/StudyPage";
-import { NotebookPage } from "../pages/NotebookPage";
-import { ClassesPage } from "../pages/ClassesPage";
-import { StudySetEditorPage } from "../pages/StudySetEditorPage";
-import { StudySetResultsPage } from "../pages/StudySetResultsPage";
-import { StudySetPrintPage } from "../pages/StudySetPrintPage";
-import { AuditPage } from "../pages/AuditPage";
 
 function DeferredPageError() {
   return (
@@ -35,6 +25,66 @@ function DeferredPageError() {
     />
   );
 }
+const NotebookPage = lazy(() =>
+  import("../pages/NotebookPage")
+    .then((m) => ({ default: m.NotebookPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const UsersPage = lazy(() =>
+  import("../pages/UsersPage")
+    .then((module) => ({ default: module.UsersPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const MajorsPage = lazy(() =>
+  import("../pages/MajorsPage")
+    .then((module) => ({ default: module.MajorsPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const SubjectManagementPage = lazy(() =>
+  import("../pages/SubjectManagementPage")
+    .then((module) => ({ default: module.SubjectManagementPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const StudyPage = lazy(() =>
+  import("../pages/StudyPage")
+    .then((module) => ({ default: module.StudyPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const ClassesPage = lazy(() =>
+  import("../pages/ClassesPage")
+    .then((module) => ({ default: module.ClassesPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const QuestionBankPage = lazy(() =>
+  import("../pages/QuestionBankPage").catch(() => ({
+    default: DeferredPageError,
+  })),
+);
+const StudySetLibraryPage = lazy(() =>
+  import("../pages/StudySetLibraryPage").catch(() => ({
+    default: DeferredPageError,
+  })),
+);
+const StudySetEditorPage = lazy(() =>
+  import("../pages/StudySetEditorPage")
+    .then((module) => ({ default: module.StudySetEditorPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const StudySetResultsPage = lazy(() =>
+  import("../pages/StudySetResultsPage")
+    .then((module) => ({ default: module.StudySetResultsPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const StudySetPrintPage = lazy(() =>
+  import("../pages/StudySetPrintPage")
+    .then((module) => ({ default: module.StudySetPrintPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
+const AuditPage = lazy(() =>
+  import("../pages/AuditPage")
+    .then((module) => ({ default: module.AuditPage }))
+    .catch(() => ({ default: DeferredPageError })),
+);
 const LandingPage = lazy(() =>
   import("../pages/LandingPage").then((module) => ({
     default: module.LandingPage,
@@ -103,8 +153,22 @@ export function AppRoutes() {
             <Route path="account" element={<AccountPage />} />
             <Route index element={<DashboardPage />} />
             <Route path="majors" element={<MajorsBrowserPage />} />
-            <Route path="study" element={<StudyPage />} />
-            <Route path="notebook" element={<NotebookPage />} />
+            <Route
+              path="study"
+              element={
+                <DeferredRoute>
+                  <StudyPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="notebook"
+              element={
+                <DeferredRoute>
+                  <NotebookPage />
+                </DeferredRoute>
+              }
+            />
             <Route path="subjects" element={<SubjectsPage />} />
             <Route path="documents" element={<DocumentsPage key="all" />} />
             <Route
@@ -133,22 +197,71 @@ export function AppRoutes() {
           {/* Outside the workspace layout: a bare sheet for printing. */}
           <Route
             path="/lecturer/study-sets/:studySetId/print"
-            element={<StudySetPrintPage />}
+            element={
+              <DeferredRoute>
+                <StudySetPrintPage />
+              </DeferredRoute>
+            }
           />
           <Route path="/lecturer" element={<WorkspaceLayout />}>
             <Route path="account" element={<AccountPage />} />
             <Route index element={<DashboardPage />} />
-            <Route path="classes" element={<ClassesPage />} />
-            <Route path="study-sets/new" element={<StudySetEditorPage />} />
+            <Route
+              path="classes"
+              element={
+                <DeferredRoute>
+                  <ClassesPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="question-bank"
+              element={
+                <DeferredRoute>
+                  <QuestionBankPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="study-sets"
+              element={
+                <DeferredRoute>
+                  <StudySetLibraryPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="study-sets/new"
+              element={
+                <DeferredRoute>
+                  <StudySetEditorPage />
+                </DeferredRoute>
+              }
+            />
             <Route
               path="study-sets/:studySetId"
-              element={<StudySetEditorPage />}
+              element={
+                <DeferredRoute>
+                  <StudySetEditorPage />
+                </DeferredRoute>
+              }
             />
             <Route
               path="study-sets/:studySetId/results"
-              element={<StudySetResultsPage />}
+              element={
+                <DeferredRoute>
+                  <StudySetResultsPage />
+                </DeferredRoute>
+              }
             />
-            <Route path="notebook" element={<NotebookPage />} />
+            <Route
+              path="notebook"
+              element={
+                <DeferredRoute>
+                  <NotebookPage />
+                </DeferredRoute>
+              }
+            />
             <Route path="subjects" element={<SubjectsPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route
@@ -189,8 +302,22 @@ export function AppRoutes() {
             />
             <Route path="account" element={<AccountPage />} />
             <Route index element={<AdminDashboardPage />} />
-            <Route path="users" element={<UsersPage />} />
-            <Route path="audit" element={<AuditPage />} />
+            <Route
+              path="users"
+              element={
+                <DeferredRoute>
+                  <UsersPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="audit"
+              element={
+                <DeferredRoute>
+                  <AuditPage />
+                </DeferredRoute>
+              }
+            />
             <Route
               path="research"
               element={
@@ -199,8 +326,22 @@ export function AppRoutes() {
                 </DeferredRoute>
               }
             />
-            <Route path="majors" element={<MajorsPage />} />
-            <Route path="subjects" element={<SubjectManagementPage />} />
+            <Route
+              path="majors"
+              element={
+                <DeferredRoute>
+                  <MajorsPage />
+                </DeferredRoute>
+              }
+            />
+            <Route
+              path="subjects"
+              element={
+                <DeferredRoute>
+                  <SubjectManagementPage />
+                </DeferredRoute>
+              }
+            />
             <Route path="documents" element={<DocumentsPage />} />
           </Route>
         </Route>

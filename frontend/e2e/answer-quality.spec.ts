@@ -260,24 +260,18 @@ for (const width of [1440, 390]) {
       })
       .click();
     await page
-      .getByRole("button", { name: "Tóm tắt tài liệu", exact: true })
-      .click();
+      .getByLabel("Câu hỏi của bạn")
+      .fill("Tóm tắt nội dung chính của tài liệu.");
+    await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
     await expect(page.getByRole("status")).toContainText(
       "Đang tổng hợp nội dung tài liệu",
     );
-    await expect(
-      page.getByRole("button", { name: "Tóm tắt tài liệu", exact: true }),
-    ).toBeDisabled();
-    await expect(page.getByText(/Phạm vi: Tài liệu riêng tư/)).toContainText(
-      "văn bản đã được lập chỉ mục",
-    );
+    await expect(page.getByLabel("Câu hỏi của bạn")).toBeDisabled();
     await expect.poll(() => !!releaseSummary).toBe(true);
     releaseSummary!();
     await expect(
       page.getByRole("heading", { name: "Tóm tắt mới" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Tóm tắt tài liệu", exact: true }),
-    ).toBeEnabled();
+    await expect(page.getByLabel("Câu hỏi của bạn")).toBeEnabled();
   });
 }

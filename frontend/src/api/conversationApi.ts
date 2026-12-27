@@ -25,6 +25,11 @@ export const conversationApi = {
       method: "PATCH",
       body: { title },
     }),
+  updateSources: (id: string, selectedDocumentIds: string[] | null) =>
+    apiRequest<Conversation>(`/conversations/${id}`, {
+      method: "PATCH",
+      body: { selected_document_ids: selectedDocumentIds },
+    }),
   create: (data: ConversationCreate) =>
     apiRequest<Conversation>("/conversations", { method: "POST", body: data }),
   get: (id: string) => apiRequest<ConversationDetail>(`/conversations/${id}`),

@@ -7,6 +7,7 @@ import { AccountAppearancePanel } from "../components/account/AccountAppearanceP
 import { UserAvatar } from "../components/account/UserAvatar";
 import type { User } from "../types/domain";
 import { roleLabel } from "../utils/roles";
+import "./subjects.css";
 import "../styles/account.css";
 import "../styles/account-card.css";
 
@@ -24,9 +25,16 @@ export function AccountPage({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={`account-page${embedded ? " account-page-embedded" : ""}`}>
       {!embedded && (
-        <header className="settings-page-heading">
-          <h1>Cài đặt</h1>
-          <p>Quản lý hồ sơ, bảo mật và giao diện của không gian học tập.</p>
+        <header className="subject-hero">
+          <div className="subject-hero-text">
+            <p className="eyebrow">Tài khoản</p>
+            <h1>
+              <span className="subject-hl">Cài đặt</span>
+            </h1>
+            <p className="subject-hero-lead">
+              Quản lý hồ sơ, bảo mật và giao diện của không gian học tập.
+            </p>
+          </div>
         </header>
       )}
       <AccountSettingsContent key={currentUser.id} user={currentUser} />

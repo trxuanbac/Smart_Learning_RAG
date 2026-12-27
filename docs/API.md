@@ -25,6 +25,7 @@ Duy nhất prefix nghiệp vụ `/api/v1`. Bearer JWT cho mọi endpoint trừ r
 | POST `/api/v1/documents` | STUDENT: PRIVATE; LECTURER: PRIVATE/SUBJECT; ADMIN: all | multipart: file PDF, visibility, subject_id? | 201 DocumentResponse | 400 invalid PDF/size/MIME; 401/403/404/422; 500 |
 | GET `/api/v1/documents` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 list[DocumentResponse] | 401, 403 if role denied, 422, 500 |
 | GET `/api/v1/documents/{document_id}` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 DocumentResponse | 401, 403, 404, 409, 422, 500 |
+| PATCH `/api/v1/documents/{document_id}` | Uploader / ADMIN, theo quyền tải lên | DocumentMetadataUpdate | 200 DocumentResponse | 401, 403, 404, 409, 422, 500 |
 | DELETE `/api/v1/documents/{document_id}` | Uploader / ADMIN | Path/query only | 204 empty | 401, 403, 404, 409, 422, 500 |
 | GET `/api/v1/documents/{document_id}/file` | Active user; PRIVATE uploader/ADMIN only | Path/query only | 200 PDF bytes | 401, 403, 404, 409, 422, 500 |
 | POST `/api/v1/conversations` | Owner; create/list current user | ConversationCreate | 201 ConversationResponse | 401, 403, 404, 409, 422, 500 |
@@ -36,6 +37,8 @@ Duy nhất prefix nghiệp vụ `/api/v1`. Bearer JWT cho mọi endpoint trừ r
 
 ## Request / response semantics
 
+`PATCH /api/v1/documents/{document_id}` nhận `visibility` và `subject_id` (UUID, tùy chọn). Phạm vi `SUBJECT` yêu cầu mã môn và quyền tải lên môn đó. Chuyển sang `PRIVATE` sẽ bỏ liên kết môn học. Thao tác giữ nguyên tệp và các vector đã lập chỉ mục.
+
 `GET /api/v1/documents/{document_id}/content` bổ sung nội dung Word READY theo `{document_id, document_name, location_type: "SEGMENT", segments: [{segment_number, text}]}`; kiểm tra quyền như tải tệp và trả `Cache-Control: no-store`. Không trả HTML hoặc PDF giả. `GET .../file` giữ đường dẫn và trả MIME/tệp gốc tương ứng. Response nguồn tin nhắn có thêm `location_type: "PAGE" | "SEGMENT"`; `page_number` là vị trí đoạn với Word, trang vật lý với PDF.
 
 Upload tài liệu nhận thêm DOC/DOCX trên cùng endpoint `POST /api/v1/documents` với một `file` mỗi request. Giao diện tải nhiều tệp bằng các request tuần tự. Word được lưu nguyên bản; `file_name`, `mime_type`, `file_size` phản ánh DOC/DOCX gốc. Hạn mức dung lượng tính byte tệp gốc. DOCX đọc XML trực tiếp, DOC trích xuất văn bản cục bộ, không tạo PDF. Word không trích xuất được giữ FAILED để thử lại hoặc tải xuống tệp gốc. Xem MULTI_FILE_WORD_UPLOAD.
@@ -46,6 +49,7 @@ Upload tài liệu nhận thêm DOC/DOCX trên cùng endpoint `POST /api/v1/docu
 - DocumentResponse gồm id/uploader_id/subject_id/file_name/mime_type/file_size/visibility/processing_status/created_at/updated_at. Không có physical path. List filters subject_id, visibility, processing_status, uploader_id, offset/limit. Upload synchronous trả201 ngay cả khi indexing cuối FAILED: client phải đọc processing_status; không coi201 là READY. MIME/empty/header sai trả400 trước lưu document. Actual PDF hỏng hoặc không có text phát hiện trong pipeline được giữ FAILED để người dùng xóa/thử lại.
 - GET file: application/pdf attachment, Cache-Control:no-store, nosniff; frontend fetch Bearer → blob → viewer #page. Không có public URL tĩnh cho PRIVATE.
 - ConversationCreate: title? (default VI), scope, subject_id?, document_id?. SUBJECT chỉ subject_id; DOCUMENT/PRIVATE_DOCUMENT cần document_id, validate scope/ownership server. ConversationDetail gồm messages thời gian tăng dần; MessageResponse content/role/sources. Xóa document có thể xóa trực tiếp conversation document theo FK.
+- Trong luồng SSE, sự kiện `status` có trường `stage` (`retrieving`, `generating`, `validating` hoặc `saving`). Khi tạo và kiểm tra câu trả lời, `source_count` có thể cho biết số đoạn ngữ cảnh đã chọn. Một số bước có thể được bỏ qua.
 - MessageCreate nhận `{"content":"Câu hỏi của bạn","answer_language":"vi"}`; `answer_language` tùy chọn, chỉ `vi`/`en`, mặc định `vi`, áp dụng cho JSON và SSE trên cùng endpoint messages. Client không được truyền tùy ý document_ids, top_k hoặc role để tăng phạm vi. ChatResponse gồm user_message và assistant_message. Sources có id/document_id/document_chunk_id?/document_name/chunk_id?/page_number/score/rank/text?. text là chunk SQL nếu còn; source metadata do backend cung cấp, không parse từ LLM. Exchange chỉ commit khi generation và source validation thành công; lỗi rollback cả USER/ASSISTANT. Chưa idempotency key cho retry request. Xem ngôn ngữ câu trả lời.
 
 ## Research API — ADMIN
@@ -198,3 +202,19 @@ Router [learning.py](../backend/app/api/v1/learning.py); 27 endpoint (19 từ 17
 | GET `/api/v1/audit-events?action=&q=&offset=&limit=` | ADMIN | `action` khớp chính xác hoặc theo nhóm (`document` khớp `document.*`) | 200 list[AuditEventResponse] + `X-Total-Count` |
 
 Thống kê chỉ tính hội thoại của tài khoản STUDENT và không trả định danh người hỏi. Nhật ký ghi sau khi thao tác đã commit: `document.upload|retry|delete` (không ghi PRIVATE), `user.role|status`, `major.*`, `subject.create|update|delete|policy|pinned`, `study_set.*`, `class_group.create|update|members|delete`. Bộ giao cho một nhóm chỉ thành viên nhóm (và người quản lý môn) thấy.
+
+### Giao bộ ôn tập cho nhiều nhóm
+
+`POST /api/v1/study-sets/{study_set_id}/assign` nhận `{"group_ids":["<uuid>","<uuid>"]}` gồm 1–50 nhóm khác nhau thuộc môn của bộ gốc. Giảng viên có quyền quản lý môn hoặc quản trị viên được phép gọi. Máy chủ kiểm tra nhóm và tài liệu nguồn trước khi tạo toàn bộ bản sao trong cùng giao dịch. Mỗi lần gửi thành công trả 201 cùng danh sách bộ mới, đã phát hành, giữ hạn và thời lượng của bản gốc. Gửi lại sẽ tạo thêm bản sao.
+
+`PATCH /api/v1/study-sets/{study_set_id}` trả 409 nếu đổi câu hỏi hoặc nhóm khi đã có sinh viên nộp bài. Có thể thu hồi hoặc sửa hạn nộp. Trình soạn tạo bản nháp riêng khi phát hiện thay đổi câu hỏi hoặc nhóm của bộ đã có bài nộp.
+
+### Ngân hàng và lịch giao bài
+
+Các đường dẫn sau dùng tiền tố `/api/v1/study-sets` và yêu cầu đăng nhập.
+
+- Tạo hoặc cập nhật bộ với `opens_at` (ISO 8601 có múi giờ), `attempt_limit` (1–100) hoặc null để bỏ từng giới hạn. Sinh viên chỉ thấy bộ đã phát hành khi tới giờ mở. Danh sách trả `my_attempt_count` cho sinh viên và là nguồn dữ liệu cho chuông thông báo. Nộp trắc nghiệm khi hết lượt trả HTTP 409.
+- GET và POST `/bank/{subject_id}` đọc và thêm câu vào ngân hàng cá nhân theo môn. PUT và DELETE `/bank/items/{identifier}` sửa hoặc đưa câu vào thùng rác.
+- GET `/excel/template` tải mẫu. POST `/excel/import?subject_id=…&document_id=…` nhận multipart `file`, trả danh sách câu để kiểm tra trước khi lưu. POST `/rewrite?subject_id=…` nhận một StudyItem và trả đề xuất viết lại.
+- GET `/{study_set_id}/versions` liệt kê phiên bản trước các lần sửa. POST `/{study_set_id}/versions/{revision}/restore` tạo bản nháp độc lập.
+- GET `/trash` liệt kê mục có quyền khôi phục. POST `/trash/{identifier}/restore` phục hồi tại chỗ và giữ trạng thái chưa phát hành.

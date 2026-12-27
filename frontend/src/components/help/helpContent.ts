@@ -235,8 +235,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: "ask-summary",
         title: { vi: "Tóm tắt tài liệu dài", en: "Summarise long files" },
         body: {
-          vi: "Dùng Tóm tắt tài liệu cho cả tệp, hoặc chọn các vị trí cần tóm tắt cho một chương.",
-          en: "Use Summarise document for the whole file, or pick the positions to summarise one chapter.",
+          vi: "Nhập yêu cầu tóm tắt trực tiếp vào ô chat (cả tệp, một chương hoặc khoảng trang cụ thể).",
+          en: "Type a summary request directly into the chat box (the whole file, one chapter or a page range).",
         },
       },
       {

@@ -1,5 +1,7 @@
-import { ChevronRight, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useUrlSearch } from "../../hooks/useUrlSearch";
+import { ChevronRight, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SemanticSearchIcon } from "../icons/TopicIcons";
 import { documentApi } from "../../api/documentApi";
 import type { CollectionPage } from "../../api/page";
 import type { PrivateDocumentOwner, User } from "../../types/domain";
@@ -8,24 +10,25 @@ import { formatBytes } from "../../utils/format";
 import { roleLabel } from "../../utils/roles";
 import { PaginationControls } from "../PaginationControls";
 import { Button } from "../ui/Button";
-import { EmptyState, ErrorNotice, Loading } from "../ui/Feedback";
-import {
-  useUrlSearch,
-  type SetAdminDocumentQuery,
-} from "./AdminDocumentToolbar";
+import { EmptyState, ErrorNotice, Loading, SkeletonRows } from "../ui/Feedback";
+import { type SetAdminDocumentQuery } from "./AdminDocumentToolbar";
 
 export function PrivateOwnersDirectory({
+  tabs,
   query,
   setQuery,
   offset,
   limit,
   version,
+  pageSizeControl,
 }: {
+  tabs?: ReactNode;
   query: AdminDocumentQuery;
   setQuery: SetAdminDocumentQuery;
   offset: number;
   limit: number;
   version: number;
+  pageSizeControl?: ReactNode;
 }) {
   const [search, setSearch] = useUrlSearch(
     query.owners_q,
@@ -94,20 +97,10 @@ export function PrivateOwnersDirectory({
   const loading = !current || result.loading;
   return (
     <>
-      <div className="admin-doc-directory-heading">
-        <div>
-          <h2>Người có tài liệu riêng tư</h2>
-          <p className="muted">
-            Chọn một người để xem tài liệu riêng tư của họ.
-          </p>
-        </div>
-        <span className="collection-result-count">
-          {data ? `${data.total} người sở hữu` : "Đang tải…"}
-        </span>
-      </div>
-      <div className="collection-toolbar">
-        <div className="collection-search">
-          <Search size={17} aria-hidden="true" />
+      <div className="collection-toolbar admin-doc-toolbar">
+        {tabs}
+        <div className="collection-search ti-host">
+          <SemanticSearchIcon size={18} />
           <label className="sr-only" htmlFor="private-owners-search">
             Tìm người có tài liệu riêng tư
           </label>
@@ -121,85 +114,113 @@ export function PrivateOwnersDirectory({
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
+        <span className="collection-result-count">
+          {data ? `${data.total} người sở hữu` : "Đang tải…"}
+        </span>
       </div>
-      {current && result.error ? (
-        <ErrorNotice
-          message={result.error}
-          retry={() => setReload((value) => value + 1)}
-        />
-      ) : loading ? (
-        <Loading label="Đang tải người có tài liệu riêng tư…" />
-      ) : data?.items.length ? (
-        <ul className="admin-doc-owners-list">
-          {data.items.map((owner) => (
-            <li key={owner.uploader_id}>
-              <button
-                type="button"
-                className="admin-doc-owner-record"
-                onClick={() => setQuery({ uploader_id: owner.uploader_id })}
-              >
-                <span className="admin-doc-directory-avatar" aria-hidden="true">
-                  {owner.full_name.slice(0, 1).toLocaleUpperCase("vi")}
-                </span>
-                <span className="admin-doc-owner-record-identity">
-                  <strong>{owner.full_name}</strong>
-                  <span>{owner.email}</span>
-                  <small>
-                    {roleLabel[owner.role]}
-                    {!owner.is_active ? " · Đã khóa" : ""}
-                  </small>
-                </span>
-                <span className="admin-doc-owner-record-stats">
-                  <strong>{owner.document_count} tài liệu</strong>
-                  <span>
-                    {owner.storage_bytes === 0
-                      ? "0 KB"
-                      : formatBytes(owner.storage_bytes)}
+      <div
+        id="admin-document-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`admin-document-tab-${query.tab}`}
+        tabIndex={0}
+      >
+        <div className="admin-doc-directory-heading">
+          <h2>Người có tài liệu riêng tư</h2>
+          <p className="muted">
+            Chọn một người để xem tài liệu riêng tư của họ.
+          </p>
+        </div>
+        {current && result.error ? (
+          <ErrorNotice
+            message={result.error}
+            retry={() => setReload((value) => value + 1)}
+          />
+        ) : loading ? (
+          <SkeletonRows rows={4} label="Đang tải người có tài liệu riêng tư…" />
+        ) : data?.items.length ? (
+          <ul className="admin-doc-owners-list">
+            {data.items.map((owner, index) => (
+              <li key={owner.uploader_id}>
+                <button
+                  type="button"
+                  className="admin-doc-owner-record"
+                  style={{ ["--i" as string]: Math.min(index, 8) }}
+                  onClick={() => setQuery({ uploader_id: owner.uploader_id })}
+                >
+                  <span
+                    className="admin-doc-directory-avatar"
+                    data-role={owner.role}
+                    aria-hidden="true"
+                  >
+                    {owner.full_name.slice(0, 1).toLocaleUpperCase("vi")}
                   </span>
-                </span>
-                <ChevronRight size={17} aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState
-          title={
-            query.owners_q
-              ? "Không tìm thấy người sở hữu phù hợp"
-              : "Chưa có tài liệu riêng tư"
-          }
-          description={
-            query.owners_q
-              ? "Thử tên hoặc địa chỉ email khác."
-              : "Người đã tải tài liệu riêng tư lên sẽ xuất hiện tại đây."
-          }
-        >
-          {query.owners_q && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                setQuery({ owners_q: "", owners_page: 1 }, { resetPage: false })
-              }
-            >
-              Xóa tìm kiếm
-            </Button>
-          )}
-        </EmptyState>
-      )}
-      <PaginationControls
-        total={data?.total}
-        offset={offset}
-        limit={limit}
-        loading={loading}
-        onOffsetChange={(next) =>
-          setQuery(
-            { owners_page: Math.floor(next / limit) + 1 },
-            { resetPage: false },
-          )
-        }
-        noun="người sở hữu"
-      />
+                  <span className="admin-doc-owner-record-identity">
+                    <strong>{owner.full_name}</strong>
+                    <span>{owner.email}</span>
+                    <small>
+                      {roleLabel[owner.role]}
+                      {!owner.is_active ? " · Đã khóa" : ""}
+                    </small>
+                  </span>
+                  <span className="admin-doc-owner-record-stats">
+                    <strong>{owner.document_count} tài liệu</strong>
+                    <span>
+                      {owner.storage_bytes === 0
+                        ? "0 KB"
+                        : formatBytes(owner.storage_bytes)}
+                    </span>
+                  </span>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            art={query.owners_q ? "search" : "documents"}
+            title={
+              query.owners_q
+                ? "Không tìm thấy người sở hữu phù hợp"
+                : "Chưa có tài liệu riêng tư"
+            }
+            description={
+              query.owners_q
+                ? "Thử tên hoặc địa chỉ email khác."
+                : "Người đã tải tài liệu riêng tư lên sẽ xuất hiện tại đây."
+            }
+          >
+            {query.owners_q && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setQuery(
+                    { owners_q: "", owners_page: 1 },
+                    { resetPage: false },
+                  )
+                }
+              >
+                Xóa tìm kiếm
+              </Button>
+            )}
+          </EmptyState>
+        )}
+        <div className="admin-doc-footer">
+          <PaginationControls
+            total={data?.total}
+            offset={offset}
+            limit={limit}
+            loading={loading}
+            onOffsetChange={(next) =>
+              setQuery(
+                { owners_page: Math.floor(next / limit) + 1 },
+                { resetPage: false },
+              )
+            }
+            noun="người sở hữu"
+          />
+          {pageSizeControl}
+        </div>
+      </div>
     </>
   );
 }

@@ -237,7 +237,7 @@ class InsightsService:
                     failed_count=statuses.get(DocumentProcessingStatus.FAILED, 0),
                     question_count_7d=self._question_count(subject.id, week_ago),
                     study_set_count=self.session.scalar(
-                        select(func.count()).where(StudySet.subject_id == subject.id)
+                        select(func.count()).where(StudySet.subject_id == subject.id, StudySet.kind == "set", StudySet.deleted_at.is_(None))
                     )
                     or 0,
                     pinned_count=self.session.scalar(
@@ -416,7 +416,7 @@ class InsightsService:
                     helpful_count=ratings.get("HELPFUL", 0),
                     unhelpful_count=ratings.get("UNHELPFUL", 0),
                     study_set_count=self.session.scalar(
-                        select(func.count()).where(StudySet.subject_id == subject.id)
+                        select(func.count()).where(StudySet.subject_id == subject.id, StudySet.kind == "set", StudySet.deleted_at.is_(None))
                     )
                     or 0,
                 )

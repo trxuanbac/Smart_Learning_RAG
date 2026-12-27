@@ -55,6 +55,14 @@ export const documentApi = {
     }),
   get: (id: string, signal?: AbortSignal) =>
     apiRequest<Document>(`/documents/${id}`, { signal }),
+  updateMetadata: (
+    id: string,
+    payload: { visibility: DocumentVisibility; subject_id: string | null },
+  ) =>
+    apiRequest<Document>(`/documents/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   retry: (id: string) =>
     apiRequest<Document>(`/documents/${id}/retry`, { method: "POST" }),
   upload: (file: File, visibility: DocumentVisibility, subject_id?: string) => {

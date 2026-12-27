@@ -8,6 +8,7 @@ import { useDebouncedValue } from "../hooks/useCollectionPage";
 import { PaginationControls } from "../components/PaginationControls";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
   ErrorNotice,
@@ -56,7 +57,7 @@ export function NotebookPage() {
         <dl className="subject-tally">
           <div data-hot={total ? "" : undefined}>
             <dt>Đoạn đã lưu</dt>
-            <dd>{total ?? "–"}</dd>
+            <dd>{total !== null ? <CountUp value={total} /> : "–"}</dd>
           </div>
         </dl>
       </header>

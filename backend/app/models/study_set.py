@@ -36,6 +36,12 @@ class StudySet(IdentityMixin, UpdatedAtMixin, Base):
     description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     published: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Bank entries and immutable snapshots share the grounded item format.
+    kind: Mapped[str] = mapped_column(String(16), default="set", server_default="set")
+    version_of: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    opens_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempt_limit: Mapped[int | None] = mapped_column(Integer)
     # Assigned to one class group, or to the whole subject when NULL. Deleting
     # the group hands the set back to the whole subject.
     class_group_id: Mapped[uuid.UUID | None] = mapped_column(

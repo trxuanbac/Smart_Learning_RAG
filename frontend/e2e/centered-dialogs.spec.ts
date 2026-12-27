@@ -1,3 +1,4 @@
+import { origin, localhost } from "./origin";
 /** Modal geometry acceptance uses synthetic API responses and a real two-page PDF. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
@@ -97,8 +98,7 @@ async function fixture(page: Page, role: User["role"] = "ADMIN") {
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (["http://127.0.0.1:5173", "http://localhost:5173"].includes(url.origin))
-      return route.continue();
+    if ([origin, localhost].includes(url.origin)) return route.continue();
     state.unexpected.push(`External request: ${url.origin}${url.pathname}`);
     return route.abort();
   });
@@ -658,8 +658,7 @@ test("Google password-link confirmation stays centered with an error and cancels
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (["http://127.0.0.1:5173", "http://localhost:5173"].includes(url.origin))
-      return route.continue();
+    if ([origin, localhost].includes(url.origin)) return route.continue();
     unexpected.push(`External request: ${url.origin}${url.pathname}`);
     return route.abort();
   });
@@ -702,7 +701,7 @@ test("Google password-link confirmation stays centered with an error and cancels
     });
   });
   // Google OAuth rejects IP origins, so the app hides the button on 127.0.0.1.
-  await page.goto("http://localhost:5173/login");
+  await page.goto(`${localhost}/login`);
   await page
     .getByRole("button", { name: "Tiếp tục với Google", exact: true })
     .click();

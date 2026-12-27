@@ -1,15 +1,17 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Eye, FileText, Info, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Eye, FileText, Info, RefreshCw, Trash2 } from "lucide-react";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
+  type FormEvent,
   type KeyboardEvent,
   type RefObject,
 } from "react";
 import { documentApi } from "../../api/documentApi";
 import { useSourcePreview } from "../../hooks/useSourcePreview";
-import type { Document, Subject } from "../../types/domain";
+import type { Document, DocumentVisibility, Subject } from "../../types/domain";
 import { documentFormat, isWordDocument } from "../../utils/documentFormat";
 import { formatBytes, formatDate } from "../../utils/format";
 import { roleLabel } from "../../utils/roles";
@@ -18,16 +20,22 @@ import { DocumentProcessingDetails } from "../DocumentProcessingDetails";
 import { DocumentStatus, visibilityLabel } from "../DocumentStatus";
 import { Button } from "../ui/Button";
 import { ErrorNotice } from "../ui/Feedback";
+import { PaperSelect } from "../ui/PaperSelect";
 import { AdminOriginalPreview } from "./AdminOriginalPreview";
 
 interface DocumentDetailDrawerProps {
   document: Document | null;
   subject?: Subject;
+  subjects?: Subject[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDownload: (document: Document) => void;
   onRetry: (document: Document) => void;
   onDelete: (document: Document) => void;
+  onUpdateMetadata?: (
+    document: Document,
+    payload: { visibility: DocumentVisibility; subject_id: string | null },
+  ) => void;
   pendingId?: string;
   returnFocusRef?: RefObject<HTMLElement | null>;
   error?: string;
@@ -53,10 +61,12 @@ export function DocumentDetailDrawer(props: DocumentDetailDrawerProps) {
 function DocumentDetailContent({
   document,
   subject,
+  subjects = [],
   onOpenChange,
   onDownload,
   onRetry,
   onDelete,
+  onUpdateMetadata,
   pendingId,
   returnFocusRef,
   error,
@@ -67,6 +77,33 @@ function DocumentDetailContent({
   const pending = !!pendingId;
   const [mode, setMode] = useState<"information" | "original">("information");
   const [expanded, setExpanded] = useState(false);
+  const [draftVisibility, setDraftVisibility] = useState<DocumentVisibility>(
+    document.visibility,
+  );
+  const [draftSubjectId, setDraftSubjectId] = useState<string>(
+    document.subject_id ?? "",
+  );
+  useEffect(() => {
+    setDraftVisibility(document.visibility);
+    setDraftSubjectId(document.subject_id ?? "");
+  }, [document.id, document.visibility, document.subject_id]);
+  const normalizedDraftSubject =
+    draftVisibility === "PRIVATE" ? null : draftSubjectId || null;
+  const hasMetadataChanges =
+    draftVisibility !== document.visibility ||
+    normalizedDraftSubject !== (document.subject_id ?? null);
+  const metadataValid =
+    draftVisibility !== "SUBJECT" || Boolean(draftSubjectId);
+
+  function submitMetadata(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!onUpdateMetadata || !hasMetadataChanges || !metadataValid || pending)
+      return;
+    onUpdateMetadata(document, {
+      visibility: draftVisibility,
+      subject_id: normalizedDraftSubject,
+    });
+  }
   const preview = useSourcePreview(documentApi.download);
   const informationTab = useRef<HTMLButtonElement>(null);
   const originalTab = useRef<HTMLButtonElement>(null);
@@ -296,6 +333,80 @@ function DocumentDetailContent({
                   <dd>{document.id}</dd>
                 </div>
               </dl>
+              {onUpdateMetadata && (
+                <form
+                  className="admin-doc-metadata-editor"
+                  aria-label="Chỉnh sửa phạm vi và môn học"
+                  onSubmit={submitMetadata}
+                >
+                  <div className="admin-doc-metadata-fields">
+                    <label className="admin-doc-metadata-field">
+                      <span>Đổi phạm vi chia sẻ</span>
+                      <PaperSelect
+                        aria-label="Đổi phạm vi chia sẻ"
+                        value={draftVisibility}
+                        disabled={pending}
+                        onChange={(event) => {
+                          const next = event.target.value as DocumentVisibility;
+                          setDraftVisibility(next);
+                          if (next === "PRIVATE") setDraftSubjectId("");
+                        }}
+                      >
+                        <option value="PRIVATE">
+                          {visibilityLabel.PRIVATE}
+                        </option>
+                        <option value="SUBJECT">
+                          {visibilityLabel.SUBJECT}
+                        </option>
+                        <option value="PUBLIC">{visibilityLabel.PUBLIC}</option>
+                      </PaperSelect>
+                    </label>
+                    <label className="admin-doc-metadata-field">
+                      <span>
+                        Đổi môn học
+                        {draftVisibility === "SUBJECT" ? " *" : ""}
+                      </span>
+                      <PaperSelect
+                        aria-label="Đổi môn học"
+                        value={
+                          draftVisibility === "PRIVATE" ? "" : draftSubjectId
+                        }
+                        disabled={pending || draftVisibility === "PRIVATE"}
+                        onChange={(event) =>
+                          setDraftSubjectId(event.target.value)
+                        }
+                      >
+                        <option value="">
+                          {draftVisibility === "PRIVATE"
+                            ? "Không gắn môn học (Riêng tư)"
+                            : draftVisibility === "SUBJECT"
+                              ? "— Chọn môn học —"
+                              : "Không gắn môn học (Công khai chung)"}
+                        </option>
+                        {subjects.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.code} · {item.name}
+                          </option>
+                        ))}
+                      </PaperSelect>
+                    </label>
+                  </div>
+                  <div className="admin-doc-metadata-actions">
+                    <p className="admin-doc-drawer-help">
+                      Giữ nguyên tệp gốc và dữ liệu vector đã nhúng.
+                    </p>
+                    <Button
+                      type="submit"
+                      disabled={
+                        pending || !hasMetadataChanges || !metadataValid
+                      }
+                    >
+                      <Check size={15} aria-hidden="true" />
+                      Lưu thay đổi
+                    </Button>
+                  </div>
+                </form>
+              )}
             </section>
             <section
               className="admin-doc-drawer-section"
@@ -303,7 +414,7 @@ function DocumentDetailContent({
             >
               <h3>Xử lý tài liệu</h3>
               <DocumentStatus status={document.processing_status} />
-              <DocumentProcessingDetails document={document} />
+              <DocumentProcessingDetails document={document} detailed />
               <p className="admin-doc-drawer-help">
                 Tải tệp gốc không phụ thuộc vào trạng thái xử lý hoặc kết quả
                 trích xuất văn bản.

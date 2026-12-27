@@ -1,0 +1,112 @@
+.st-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.st-tools :is(article, details) {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.st-tools summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.st-tools details[open] > summary {
+  margin-bottom: 14px;
+}
+.st-tools :is(small, p) {
+  color: var(--ink-muted);
+  margin-block: 5px;
+  line-height: 1.55;
+}
+.st-tools :is(h2, h3) {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.st-tools .st-line,
+.st-bank header,
+.slib .st-line {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.st-bank header {
+  justify-content: space-between;
+}
+.st-bank h1 {
+  font-weight: 850;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  letter-spacing: -0.035em;
+}
+.st-tools .st-line input:not([type="checkbox"], [type="radio"]),
+.st-tools .st-line select {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-tools :is(select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.st-tools :is(input[type="checkbox"], input[type="radio"]) {
+  width: 18px;
+  height: 18px;
+  accent-color: #a65b03;
+}
+.st-tools .st-scroll {
+  max-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.st-tools ol {
+  list-style: decimal;
+  padding-left: 24px;
+}
+.st-tools .button {
+  white-space: normal;
+}
+.st-bank > section > article,
+.st-bank > section > details {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px var(--ink);
+}
+.slib .slib-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+@media (max-width: 560px) {
+  .slib .slib-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.st-tools select {
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 14px !important;
+  padding-right: 34px !important;
+  text-overflow: ellipsis;
+}
+.st-tools input[type="file"]::file-selector-button {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--surface);
+}
+@media (max-width: 540px) {
+  .workspace-topbar:has(+ main .st-bank) .workspace-breadcrumb :is(a, svg) {
+    display: none;
+  }
+}

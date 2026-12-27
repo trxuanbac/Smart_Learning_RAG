@@ -10,6 +10,12 @@ Bấm **Thu gọn thanh bên** cạnh chữ **RAG** ở đầu thanh điều hư
 
 Trong màn hình hỏi đáp trên điện thoại, khung chat tự tăng chiều cao sau khi thu gọn thanh bên thành cột biểu tượng. Câu hỏi đang soạn và đoạn tham chiếu đang mở vẫn được giữ để tiếp tục đọc hoặc nhập.
 
+## Theo dõi kết quả theo vai trò
+
+- **Sinh viên** — Sau khi làm bài, mở **Vị trí cần đọc lại** để xem tên tài liệu và trang PDF hoặc đoạn Word ứng với các câu sai hoặc bỏ trống. Ký hiệu ×2 nghĩa là có hai câu cùng trỏ đến vị trí đó. Các vị trí có nhiều câu cần ôn nhất nằm đầu danh sách. Chọn **Ôn riêng** để làm lại các câu này.
+- **Giảng viên** — Mở kết quả bộ ôn tập và chọn nhóm lớp. Nếu có câu dưới ngưỡng, bật **Chỉ hiện câu có dưới 50% trả lời đúng** để xem những câu cần giảng lại. Câu chưa có tỉ lệ đúng không được tính. Các thống kê chung vẫn áp dụng cho cả nhóm. Đổi nhóm sẽ tắt bộ lọc.
+- **Quản trị viên** — Trên trang tổng quan, chọn **Làm mới thống kê** để tải lại số liệu, hoạt động và nhật ký. Nếu dữ liệu sử dụng môn học bị lỗi, mục **Cần chú ý** sẽ hiển thị lỗi và cho phép thử lại.
+
 ## Tài khoản và tài liệu
 
 Các chức năng mới được mô tả tại nâng cấp không gian học tập: **Tài khoản** để sửa họ tên/đổi mật khẩu, tìm kiếm và phân trang tài liệu/hội thoại, menu đổi tên/xuất lịch sử, sao chép câu trả lời, khung PDF đối chiếu và chọn khoảng trang để tóm tắt. **Quên mật khẩu** hiện chưa gửi được thư vì chủ dự án chưa có SMTP; [hướng dẫn cấu hình riêng](ACCOUNT_RECOVERY_SETUP.md).
@@ -234,3 +240,24 @@ Xem hướng dẫn chi tiết và giới hạn. Giao diện Student/Lecturer, qu
 **Sinh viên.** **Tổng quan** trình bày như một trang vở: tên mục nằm ở lề trái, nội dung là các dòng kẻ thay cho thẻ. Đầu trang là ngày và câu “hôm nay có N việc cần làm” (số việc được tô bút dạ), nút **Hỏi giáo trình** và liên kết **Góc ôn tập**. Mục **Hôm nay** là danh sách đánh dấu: bộ quá hạn chưa làm, bộ đến hạn trong 3 ngày, các câu đến lịch ôn lại (**Ôn ngay** mở thẳng lượt ôn), bộ mới được giao, và các bộ đã làm trong ngày được tích xanh kèm nhãn điểm (xanh từ 80%, đỏ dưới 50%); mỗi việc cần làm có nút riêng ở cuối dòng. **Tiến độ** có một hàng ô tô kín theo số bộ đã làm trên số bộ được giao, bốn con số (lượt luyện, điểm trung bình, câu đã nhớ chắc, câu hẹn ôn sau) và ba lượt gần nhất; tiếp theo là **Bộ ôn tập được giao** (chưa làm hoặc điểm cao nhất của mình, liên kết **Làm bài**/**Làm lại**), **Học tiếp** và **Môn học**. Trên màn rộng, **7 ngày tới** (khoanh hôm nay, tô ngày có hạn nộp) và **Sổ tay trích dẫn** (hai đoạn mới lưu, hoặc lời nhắc cách lưu khi chưa có) được ghim thành hai tờ giấy ở cột phải và đi theo khi cuộn; màn hẹp đưa hai tờ này xuống cuối trang. Mục **Ôn tập** có bốn số liệu tiến độ, dải ôn lại câu đến hạn, bộ lọc **Tất cả / Chưa làm / Đã làm**, điểm cao nhất của mình trên từng bộ và biểu đồ điểm các lượt gần đây; mục này liệt kê các bộ đã phát hành cho môn mình học (hoặc cho nhóm lớp của mình), kèm nhãn nhóm, thời gian làm bài và hạn. Bộ có thời gian hiện nút **Làm bài**: đồng hồ đếm ngược luôn hiện ở đầu, có thể đổi đáp án trước khi **Nộp bài**, đáp án và giải thích chỉ hiện sau khi nộp; hết giờ thì bài tự nộp, câu chưa làm tính là sai. Bài nộp sau hạn được đánh dấu **Nộp muộn**. Câu trả lời sai được hẹn ôn lại ngay, rồi sau 1, 3 và 7 ngày; khung tiến độ báo số câu đến hạn hôm nay, nút **Ôn lại ngay** mở đúng các câu đó, và câu đúng bốn lần liên tiếp được tính là đã nhớ chắc. Mục **Sổ tay trích dẫn** lưu các đoạn trích dẫn: bấm biểu tượng lưu trên thẻ nguồn trong hỏi đáp, thêm ghi chú, mở lại đúng trang hoặc xóa. Câu hỏi giảng viên ghim hiện ở đầu khung chat của môn để bấm hỏi nhanh.
 
 **Quản trị viên.** **Tổng quan** dùng cùng bố cục với giảng viên và sinh viên: báo tài liệu xử lý lỗi và cho thử xử lý lại hàng loạt; bốn số liệu (người dùng, ngành, môn, tài liệu) bấm được để mở trang quản lý; khung **Cần chú ý** (tài khoản bị khóa, môn có tỉ lệ đánh giá hữu ích dưới 50%, môn chưa có tài liệu, tài liệu đang chờ xử lý); biểu đồ **Hoạt động hỏi đáp** 14 ngày của mọi môn; bảng mức sử dụng theo môn (câu hỏi, có nguồn, hữu ích, tài liệu, bộ ôn tập); cột bên có tình trạng xử lý tài liệu, **Thao tác gần đây** từ nhật ký và lối vào nghiên cứu, vận hành. Trang **Người dùng** lọc theo vai trò và trạng thái, cột **Tài liệu đã tải lên** mở thư viện lọc đúng tài liệu dùng chung hoặc riêng tư của người đó. Mục **Nhật ký thao tác** ghi ai đã tải, thử lại hoặc xóa tài liệu dùng chung, đổi vai trò hoặc trạng thái tài khoản, sửa ngành, môn và chính sách môn, bộ ôn tập và nhóm lớp. Tài liệu riêng tư của người dùng không được ghi vào nhật ký.
+
+## Giảng viên quản lý bộ ôn tập
+
+Vào **Bộ ôn tập** trên thanh bên. Chọn môn, nhóm, trạng thái hoặc tìm theo tên bộ, môn và người soạn. **Quá hạn** là một phần của **Đã giao**. Hạn nộp dùng để xác định nộp muộn. Muốn ngừng cấp quyền truy cập, chọn **Thu hồi**.
+
+Chọn **Xem câu hỏi** để đọc đáp án, lời giải và mở tài liệu nguồn. Chọn một số câu để tạo bộ mới hoặc chọn **Nhân bản bộ ôn tập** để dùng lại toàn bộ. Bản sao để chỉnh sửa được lưu làm nháp và cần chọn lại nhóm và hạn nộp.
+
+**Phát hành** áp dụng cho phạm vi ghi trên bộ gốc. **Giao nhóm khác** tạo các bản đã phát hành độc lập cho những nhóm được chọn. Nếu bộ gốc đang phát hành cho cả môn, thành viên nhóm vẫn thấy cả bộ gốc. Mỗi bản có thể thu hồi, chỉnh thời hạn và xem kết quả riêng.
+
+Bản soạn tạm nằm trong thẻ trình duyệt hiện tại, tách theo tài khoản. Khi quay lại, chọn **Khôi phục**. Dùng **Lưu bản nháp** để giữ bộ trên máy chủ trước khi đóng thẻ.
+
+### Ngân hàng câu hỏi và phát hành theo lịch
+
+1. Mở **Bộ ôn tập → Ngân hàng câu hỏi**. Chọn môn, tự viết câu hoặc lưu câu từ trình soạn đề. Mỗi giảng viên có ngân hàng riêng. Lọc và chọn câu để tạo bản nháp. Sửa câu trong ngân hàng không thay đổi các bộ đã giao.
+2. Để nhập Excel, tải mẫu, điền từ 1 đến 100 câu trên một trang tính và giữ nguyên hàng tiêu đề. Chọn một tài liệu đã xử lý của môn cho cả tệp. Mỗi dòng gồm câu hỏi, bốn lựa chọn A–D, chữ cái đáp án đúng, giải thích và số trang nguồn. Tệp .xlsx tối đa 5 MiB. Xem lại trước khi lưu.
+3. Trong trình soạn bộ, chọn viết lại bằng AI cho từng câu. Kiểm tra đề xuất, đáp án và nguồn trước khi chấp nhận. Tác vụ sử dụng hạn mức AI của tài khoản.
+4. Chọn giờ mở theo giờ địa phương và giới hạn từ 1 đến 100 lượt nộp bài trắc nghiệm. Bỏ trống để không giới hạn. Nếu có hạn nộp, giờ mở phải sớm hơn hạn nộp. Bấm **Phát hành** để kích hoạt lịch. Bản nháp sẽ không tự phát hành. Bài nộp sau hạn được đánh dấu trễ.
+5. Trong **Lịch sử**, mở phiên bản cần xem rồi chọn **Khôi phục thành bản nháp**. Bản mới không có lịch mở hoặc hạn nộp. Bộ hiện tại và kết quả cũ được giữ nguyên.
+6. Thu hồi bộ đang phát hành trước khi xóa. **Thùng rác** cho phép khôi phục câu hỏi và bộ đã xóa. Bộ khôi phục chưa phát hành. Hệ thống không tự dọn thùng rác.
+
+Sinh viên mở biểu tượng chuông để xem bài đã mở chưa làm và đi tới bài. Khi trang đang hiển thị, danh sách cập nhật mỗi phút và khi mở chuông. Trạng thái đã đọc lưu theo tài khoản trên trình duyệt hiện tại.

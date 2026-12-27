@@ -1,3 +1,4 @@
+import { port, origin } from "./e2e/origin";
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
@@ -9,7 +10,7 @@ export default defineConfig({
   // Shared runners render the first PDF/DOCX of a worker slowly under load.
   expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: origin,
     headless: true,
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
@@ -17,8 +18,8 @@ export default defineConfig({
   webServer: {
     // Bind IPv4 explicitly: on Linux "localhost" resolves to ::1 first, so the
     // dev script's --host localhost never answers on 127.0.0.1 (CI timeout).
-    command: "npm run dev -- --port 5173 --strictPort --host 127.0.0.1",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: !process.env.CI,
+    command: `npm run dev -- --port ${port} --strictPort --host 127.0.0.1`,
+    url: origin,
+    reuseExistingServer: false,
   },
 });

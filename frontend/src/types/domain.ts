@@ -127,6 +127,7 @@ export interface Conversation {
   scope: ConversationScope;
   subject_id: string | null;
   document_id: string | null;
+  selected_document_ids?: string[] | null;
   created_at: string;
   updated_at: string;
 }
@@ -162,6 +163,7 @@ export interface ConversationCreate {
   scope: ConversationScope;
   subject_id?: string;
   document_id?: string;
+  selected_document_ids?: string[] | null;
 }
 export interface ChatResponse {
   user_message: Message;

@@ -101,7 +101,7 @@ test("renders an icon-only language toggle that switches both UI chrome and AI r
   expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
   expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
   expect(
-    await screen.findByRole("button", { name: "Tóm tắt tài liệu" }),
+    await screen.findByRole("textbox", { name: "Câu hỏi của bạn" }),
   ).toBeInTheDocument();
 
   const langTrigger = screen.getByRole("button", { name: "Đổi ngôn ngữ" });
@@ -122,7 +122,7 @@ test("renders an icon-only language toggle that switches both UI chrome and AI r
   expect(screen.getByText("Documents")).toBeInTheDocument();
   expect(screen.getAllByText("Student").length).toBeGreaterThanOrEqual(2);
   expect(
-    screen.getByRole("button", { name: "Summarize document" }),
+    screen.getByRole("button", { name: "Send question" }),
   ).toBeInTheDocument();
 
   // Sending a question also sends answer_language: "en"
@@ -153,7 +153,7 @@ test("renders an icon-only language toggle that switches both UI chrome and AI r
   expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
   expect(screen.getByText("Môn học")).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Tóm tắt tài liệu" }),
+    screen.getByRole("button", { name: "Gửi câu hỏi" }),
   ).toBeInTheDocument();
 
   await userEvent.type(

@@ -25,8 +25,8 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.repositories.subject_repository import SubjectRepository
 from app.schemas.document import (
-    DocumentResponse, DocumentContentResponse, DocumentStatusCountsResponse,
-    DocumentUploadResponse, PrivateDocumentOwnerResponse,
+    DocumentMetadataUpdate, DocumentResponse, DocumentContentResponse,
+    DocumentStatusCountsResponse, DocumentUploadResponse, PrivateDocumentOwnerResponse,
 )
 from app.services.document_service import DocumentService
 from app.services.document_processing import LazyVectorStore
@@ -206,6 +206,38 @@ def get_document(
     service: DocumentService = Depends(get_document_service),
 ) -> DocumentResponse:
     return service.metadata_response(service.get(document_id, user), user)
+
+
+@router.patch("/{document_id}", response_model=DocumentResponse)
+def update_document_metadata(
+    document_id: UUID,
+    data: DocumentMetadataUpdate,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+    service: DocumentService = Depends(get_document_service),
+) -> DocumentResponse:
+    existing = session.get(Document, document_id)
+    previous = (existing.visibility, existing.subject_id) if existing is not None else None
+    document = service.update_metadata(
+        document_id, data.visibility, data.subject_id, user
+    )
+    changed = previous is not None and previous != (document.visibility, document.subject_id)
+    if changed and (
+        previous[0] != DocumentVisibility.PRIVATE
+        or document.visibility != DocumentVisibility.PRIVATE
+    ):
+        AuditLog(session).record(
+            user,
+            "document.update",
+            "document",
+            document.id,
+            f"Cập nhật phạm vi/môn học “{document.file_name}” ({document.visibility.value})",
+            {
+                "visibility": document.visibility.value,
+                "subject_id": str(document.subject_id) if document.subject_id else None,
+            },
+        )
+    return service.metadata_response(document, user)
 
 
 @router.get("/{document_id}/file")

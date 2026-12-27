@@ -1,71 +1,102 @@
-/* Student home as a notebook page: a margin with section names, one ruled
-   column of content, a highlighter for what is due. No cards, no tiles. */
+/* Student home as a 3D physical notebook page: spiral-bound ruled sheet with
+   stacked paper thickness on the left, section names in the margin, extruded
+   3D progress blocks and domino meter, and taped 3D loose sheets on the side. */
 
 .sv-page {
   --sv-margin: 148px;
-  --sv-rule: color-mix(in srgb, var(--brown) 38%, transparent);
+  --sv-rule: color-mix(in srgb, var(--brown) 42%, transparent);
   --sv-marker: var(--yellow);
   --sv-paper: var(--surface);
   --sv-note: color-mix(in srgb, var(--yellow) 24%, var(--surface));
+  --sv-ruled-line: color-mix(in srgb, var(--brown) 9%, transparent);
   container-type: inline-size;
+  overflow-x: clip;
 }
 
 /* One notebook column; on a wide page the calendar and the saved quotes
-   are pinned beside it like loose sheets. */
+   are pinned beside it like loose 3D sheets. */
 .sv-layout {
   display: grid;
   gap: 28px;
-  max-width: 1240px;
+  max-width: 1260px;
+  padding: 6px 14px 16px 4px;
+  perspective: 1200px;
 }
 
+/* Physical 3D spiral-bound notebook page with stacked sheets underneath. */
 .sv-main {
+  position: relative;
   display: grid;
   min-width: 0;
   max-width: 980px;
+  padding: 18px 26px 22px 26px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 20px 20px 10px;
+  background:
+    radial-gradient(
+        circle at 12px 18px,
+        var(--bg, #f7f2e8) 0 4px,
+        color-mix(in srgb, var(--ink) 68%, transparent) 4px 5.5px,
+        transparent 6px
+      )
+      0 6px / 26px 28px repeat-y,
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 6%, transparent) 0 24px,
+      transparent 24px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 31px,
+      var(--sv-ruled-line) 31px 32px
+    ),
+    var(--sv-paper);
+  box-shadow:
+    3px 3px 0 var(--cream-soft),
+    4.5px 4.5px 0 var(--ink),
+    7.5px 7.5px 0 color-mix(in srgb, var(--cream-soft) 85%, var(--brown)),
+    9px 9px 0 var(--ink),
+    0 16px 28px -18px color-mix(in srgb, var(--ink) 32%, transparent);
+  transform-style: preserve-3d;
 }
 
 .sv-side {
   display: grid;
   align-content: start;
   gap: 30px;
-  padding: 8px 4px 0 calc(var(--sv-margin) + 28px);
+  padding: 8px 6px 0 calc(var(--sv-margin) + 28px);
+  perspective: 1000px;
 }
 
 @container (min-width: 1020px) {
   .sv-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 44px;
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 38px;
     align-items: start;
-  }
-
-  .sv-layout {
     --sv-margin: 124px;
   }
 
   .sv-side {
     position: sticky;
     top: 24px;
-    padding: 18px 6px 0 0;
+    padding: 16px 8px 10px 0;
   }
 
   /* Tilted only where the column has room for it: a turned sheet would
      poke past the edge of a narrow page. */
   .sv-sheet {
-    rotate: -0.6deg;
+    transform: rotateZ(-0.7deg) rotateX(4deg);
   }
 
   .sv-sheet-note {
-    rotate: 0.8deg;
-  }
-
-  .sv-sheet:hover {
-    rotate: 0deg;
+    transform: rotateZ(0.85deg) rotateX(4deg);
   }
 }
 
 @container (min-width: 721px) and (max-width: 1019px) {
   .sv-side {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    padding-left: 4px;
   }
 }
 
@@ -80,14 +111,14 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  padding: 24px 20px 24px 0;
-  border-right: 1.5px solid var(--sv-rule);
+  padding: 24px 20px 24px 8px;
+  border-right: 1.75px solid var(--sv-rule);
   text-align: right;
 }
 
 .sv-body {
   min-width: 0;
-  padding: 24px 0 24px 28px;
+  padding: 24px 4px 24px 26px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -101,62 +132,120 @@ html:root:root body .sv-page .sv-label {
   color: var(--ink-muted);
   font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.6;
   text-transform: uppercase;
 }
 
-/* ---------- heading ---------- */
+/* ---------- heading & 3D tear-off desk calendar tile ---------- */
 .sv-head .sv-margin,
 .sv-head .sv-body {
-  padding-top: 8px;
+  padding-top: 10px;
+}
+
+.sv-date {
+  position: relative;
+  align-self: end;
+  justify-self: end;
+  padding: 20px 12px 10px;
+  margin-right: 2px;
+  border: 1.75px solid var(--ink);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      circle at 28% 7px,
+      var(--sv-paper) 0 2px,
+      var(--ink) 2px 3px,
+      transparent 3.5px
+    ),
+    radial-gradient(
+      circle at 72% 7px,
+      var(--sv-paper) 0 2px,
+      var(--ink) 2px 3px,
+      transparent 3.5px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--orange, #d96b43) 82%, var(--brown)) 0 13px,
+      var(--ink) 13px 14.5px,
+      var(--cream-soft) 14.5px
+    );
+  box-shadow:
+    1px 1px 0 var(--surface),
+    2px 2px 0 var(--surface),
+    3px 3px 0 var(--ink),
+    4px 5px 10px rgb(0 0 0 / 0.08);
+  text-align: center;
+  align-items: center;
+  transform: perspective(500px) rotateX(8deg);
+  transform-origin: 50% 100%;
+  transition:
+    transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Bottom hit-area bridge to prevent hover jitter. */
+.sv-date::after {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  left: -4px;
+  height: 8px;
+  content: "";
+}
+
+@media (hover: hover) {
+  .sv-date:hover {
+    box-shadow:
+      1px 1px 0 var(--surface),
+      2px 2px 0 var(--surface),
+      3px 3px 0 var(--surface),
+      4px 4px 0 var(--surface),
+      5px 5px 0 var(--ink);
+    transform: perspective(500px) translate(-2px, -2px) rotateX(0deg);
+  }
 }
 
 .sv-date strong {
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.05;
 }
 
 .sv-date span {
   color: var(--ink-muted);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .sv-hello {
   color: var(--ink-muted);
   font-size: 16px;
+  font-weight: 550;
 }
 
 html:root:root body .sv-page .sv-head h1 {
-  margin-top: 2px;
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-  text-wrap: balance;
+  margin-top: 6px;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
 }
 
-/* A highlighter stroke across the lower half of the words. */
-.sv-mark {
-  padding: 0 0.12em;
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    transparent 56%,
-    var(--sv-marker) 56%,
-    var(--sv-marker) 92%,
-    transparent 92%
-  );
-  color: inherit;
+.sv-head h1 .subject-hl {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+.sv-count-inline {
+  white-space: nowrap;
 }
 
 .sv-actions {
@@ -165,6 +254,37 @@ html:root:root body .sv-page .sv-head h1 {
   align-items: center;
   gap: 12px 22px;
   margin-top: 20px;
+}
+
+/* 3D tactile lift on the main textbook Q&A button. */
+.sv-actions > a:first-child {
+  position: relative;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease;
+}
+
+.sv-actions > a:first-child::after {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 8px;
+  content: "";
+}
+
+@media (hover: hover) {
+  .sv-actions > a:first-child:hover {
+    box-shadow: 5px 5px 0 var(--ink);
+    transform: translate(-2px, -2px);
+  }
+
+  .sv-actions > a:first-child:active {
+    box-shadow: 1px 1px 0 var(--ink);
+    transform: translate(1px, 1px);
+  }
 }
 
 .sv-link {
@@ -179,10 +299,21 @@ html:root:root body .sv-page .sv-head h1 {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   white-space: nowrap;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+
+.sv-link svg {
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .sv-link:hover {
   text-decoration-color: var(--ink);
+}
+
+.sv-link:hover svg {
+  transform: translateX(3px);
 }
 
 .sv-link:focus-visible,
@@ -204,51 +335,93 @@ html:root:root body .sv-page .sv-head h1 {
   font-size: 12.5px;
 }
 
-/* ---------- today: a checklist ---------- */
+/* ---------- today: 3D tactile checklist slips ---------- */
 .sv-checklist {
   display: grid;
-  gap: 4px;
-  margin: -8px -12px 0;
+  gap: 8px;
+  margin: -4px -8px 0;
 }
 
 .sv-checklist > li {
+  position: relative;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 12px;
-  border-radius: 12px;
-  transition: background-color 160ms ease;
+  padding: 12px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cream-soft) 55%, var(--surface));
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.sv-checklist > li:hover {
-  background: var(--cream-soft);
+/* Invisible bottom hit-area bridge prevents oscillation on lift. */
+.sv-checklist > li::after {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 8px;
+  pointer-events: none;
+  content: "";
+}
+
+.sv-checklist > li:hover::after {
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .sv-checklist > li:hover {
+    border-color: var(--ink);
+    background: var(--surface);
+    box-shadow:
+      2px 2px 0 var(--yellow),
+      4px 4px 0 var(--ink);
+    transform: translate(-2px, -2px);
+  }
 }
 
 .sv-box {
   display: grid;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   place-items: center;
   border: 1.75px solid var(--ink);
-  border-radius: 6px;
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
   transition:
     background-color 160ms ease,
-    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .sv-checklist > li[data-tone="bad"] .sv-box {
   border-color: var(--learn-bad);
+  box-shadow: 1.5px 1.5px 0 var(--learn-bad);
 }
 
-.sv-checklist > li:not([data-done]):hover .sv-box {
-  background: var(--sv-marker);
-  transform: rotate(-6deg) scale(1.08);
+@media (hover: hover) {
+  .sv-checklist > li:not([data-done]):hover .sv-box {
+    background: var(--sv-marker);
+    box-shadow: 2.5px 2.5px 0 var(--ink);
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+.sv-checklist > li[data-done] {
+  background: color-mix(in srgb, var(--learn-good-soft) 32%, var(--surface));
 }
 
 .sv-checklist > li[data-done] .sv-box {
-  border-color: var(--learn-good);
+  border-color: var(--ink);
   background: var(--learn-good);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
   color: var(--surface);
 }
 
@@ -257,8 +430,9 @@ html:root:root body .sv-page .sv-head h1 {
   font-weight: 550;
 }
 
-/* The one thing to press on a row. */
+/* 3D keycap pill button on a checklist row. */
 .sv-do {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -267,19 +441,38 @@ html:root:root body .sv-page .sv-head h1 {
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color 160ms ease,
-    transform 160ms ease;
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.sv-do:hover {
-  background: var(--sv-marker);
-  transform: translateY(-1px);
+.sv-do::after {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 6px;
+  content: "";
+}
+
+@media (hover: hover) {
+  .sv-do:hover {
+    background: var(--sv-marker);
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: translate(-1px, -1px);
+  }
+
+  .sv-do:active {
+    box-shadow: 1px 1px 0 var(--ink);
+    transform: translate(1px, 1px);
+  }
 }
 
 .sv-do:focus-visible {
@@ -289,13 +482,16 @@ html:root:root body .sv-page .sv-head h1 {
 
 .sv-checklist > li[data-tone="bad"] .sv-do {
   border-color: var(--learn-bad);
+  box-shadow: 2px 2px 0 var(--learn-bad);
   color: var(--learn-bad);
 }
 
 .sv-pill {
   padding: 3px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
   border-radius: 999px;
   background: var(--cream-soft);
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 28%, transparent);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
@@ -303,12 +499,16 @@ html:root:root body .sv-page .sv-head h1 {
 }
 
 .sv-pill[data-level="good"] {
+  border-color: var(--learn-good);
   background: var(--learn-good-soft);
+  box-shadow: 1.5px 1.5px 0 var(--learn-good);
   color: var(--learn-good);
 }
 
 .sv-pill[data-level="low"] {
+  border-color: var(--learn-bad);
   background: var(--learn-bad-soft);
+  box-shadow: 1.5px 1.5px 0 var(--learn-bad);
   color: var(--learn-bad);
 }
 
@@ -321,38 +521,69 @@ html:root:root body .sv-page .sv-head h1 {
 
 .sv-task-title {
   font-size: 15.5px;
-  font-weight: 600;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
-/* ---------- progress: figures written in a line ---------- */
+/* ---------- progress: 3D domino meter & 3D extruded figure blocks ---------- */
 .sv-meter-wrap {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .sv-meter-label {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
+}
+
+@keyframes sv-domino-pop {
+  from {
+    opacity: 0;
+    transform: rotateX(55deg) translateY(8px);
+  }
 }
 
 .sv-meter {
   display: flex;
-  gap: 4px;
-  max-width: 440px;
+  gap: 6px;
+  max-width: 480px;
+  padding-bottom: 4px;
+  perspective: 650px;
 }
 
 .sv-meter > span {
   flex: 0 1 30px;
-  height: 12px;
+  height: 14px;
   border: 1.5px solid var(--ink);
-  border-radius: 3px;
+  border-radius: 4px;
+  background: var(--cream-soft);
+  box-shadow: 0 2.5px 0 var(--ink);
+  transform: rotateX(14deg);
+  transform-origin: 50% 100%;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sv-domino-pop 420ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  animation-delay: calc(var(--m, 0) * 32ms + 120ms);
 }
 
 .sv-meter > span[data-done] {
-  background: var(--sv-marker);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.55), transparent 55%),
+    var(--sv-marker);
+  box-shadow:
+    0 2px 0 #d9ad3c,
+    0 3.5px 0 var(--ink);
 }
 
+@media (hover: hover) {
+  .sv-meter > span:hover {
+    box-shadow: 0 4.5px 0 var(--ink);
+    transform: translateY(-2px) rotateX(0deg);
+  }
+}
+
+/* Figures written directly on the ruled notebook line (no colored boxes). */
 .sv-figures {
   display: flex;
   flex-wrap: wrap;
@@ -365,6 +596,7 @@ html:root:root body .sv-page .sv-head h1 {
 }
 
 .sv-figures dd {
+  margin: 0;
   font-size: 30px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -380,7 +612,8 @@ html:root:root body .sv-page .sv-head h1 {
 /* Title ........ date   score, like a table of contents. */
 .sv-rounds {
   display: grid;
-  margin-top: 16px;
+  gap: 2px;
+  margin-top: 18px;
 }
 
 .sv-rounds > li,
@@ -389,7 +622,14 @@ html:root:root body .sv-page .sv-head h1 {
   align-items: baseline;
   gap: 10px;
   min-width: 0;
-  padding: 5px 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  transition: background-color 150ms ease;
+}
+
+.sv-rounds > li:hover,
+.sv-chats a:hover {
+  background: color-mix(in srgb, var(--cream-soft) 80%, transparent);
 }
 
 .sv-chats {
@@ -398,6 +638,10 @@ html:root:root body .sv-page .sv-head h1 {
 
 .sv-chats > li {
   padding: 0;
+}
+
+.sv-chats > li:hover {
+  background: transparent;
 }
 
 .sv-rounds a {
@@ -424,39 +668,56 @@ html:root:root body .sv-page .sv-head h1 {
 }
 
 .sv-score {
-  min-width: 44px;
+  min-width: 48px;
+  padding: 1px 7px;
+  border: 1.25px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 20%, transparent);
   font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: right;
+  font-size: 12.5px;
+  font-weight: 750;
+  text-align: center;
 }
 
 .sv-score[data-good] {
+  border-color: var(--learn-good);
+  background: var(--learn-good-soft);
+  box-shadow: 1.5px 1.5px 0 var(--learn-good);
   color: var(--learn-good);
 }
 
-/* ---------- lines: sets, due dates ---------- */
+/* ---------- lines: assigned sets & due dates ---------- */
 .sv-lines > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 14px;
-  padding: 11px 0;
+  padding: 11px 8px;
   border-top: 1px dashed var(--line);
+  border-radius: 10px;
+  transition: background-color 160ms ease;
 }
 
 .sv-lines > li:first-child {
   border-top: 0;
-  padding-top: 0;
+  padding-top: 6px;
 }
 
+.sv-sets > li:hover {
+  background: color-mix(in srgb, var(--cream-soft) 75%, transparent);
+}
+
+/* 3D stamped subject-code keycap badge. */
 .sv-code {
-  padding: 2px 7px;
+  padding: 2.5px 8px;
   border: 1.5px solid var(--ink);
-  border-radius: 6px;
+  border-radius: 7px;
+  background: var(--cream-soft);
+  box-shadow: 2px 2px 0 var(--ink);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
   white-space: nowrap;
 }
 
@@ -479,6 +740,7 @@ html:root:root body .sv-page .sv-head h1 {
   color: var(--ink-muted);
   font-family: var(--font-mono);
   font-size: 12px;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -486,25 +748,28 @@ html:root:root body .sv-page .sv-head h1 {
   color: var(--learn-good);
 }
 
-/* ---------- week ---------- */
+/* ---------- week: 3D calendar keycap tiles ---------- */
 .sv-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
   max-width: 520px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  perspective: 500px;
 }
 
 .sv-week > li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .sv-week span {
   color: var(--ink-muted);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 650;
   text-transform: uppercase;
 }
 
@@ -513,44 +778,94 @@ html:root:root body .sv-page .sv-head h1 {
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1.75px solid transparent;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 10px;
+  background: var(--cream-soft);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 24%, transparent);
+  font-size: 15px;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
+  transform: rotateX(10deg);
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .sv-week > li[data-today] strong {
+  border-width: 2px;
   border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 .sv-week > li[data-due] strong {
-  background: var(--sv-marker);
+  border-color: var(--ink);
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.5), transparent 50%),
+    var(--sv-marker);
+  box-shadow:
+    0 2px 0 #d9ad3c,
+    0 3.5px 0 var(--ink);
 }
 
-/* On a dark page a full-strength marker swallows light text: dim it. */
+@media (hover: hover) {
+  .sv-week > li:hover strong {
+    box-shadow: 0 4px 0 var(--ink);
+    transform: translateY(-2px) rotateX(0deg);
+  }
+}
+
+/* ---------- dark mode overrides ---------- */
 :root[data-theme="dark"] .sv-page {
-  --sv-marker: color-mix(in srgb, var(--yellow) 38%, transparent);
-  --sv-note: color-mix(in srgb, var(--yellow) 9%, var(--surface));
+  --sv-marker: color-mix(in srgb, var(--yellow) 42%, transparent);
+  --sv-note: color-mix(in srgb, var(--yellow) 10%, var(--surface));
+  --sv-ruled-line: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
-/* The count in the heading is one phrase; never split the marker. */
-.sv-head h1 .sv-mark {
-  white-space: nowrap;
-}
-
-/* ---------- loose sheets beside the page ---------- */
+/* ---------- 3D pinned loose sheets beside the page ---------- */
 .sv-sheet {
   position: relative;
   padding: 24px 20px 18px;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px 4px 16px 4px;
-  background: var(--sv-paper);
-  box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 14%, transparent);
-  transition: rotate 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 2px solid var(--ink);
+  border-radius: 6px 6px 18px 6px;
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 0.35), transparent 40%),
+    var(--sv-paper);
+  box-shadow:
+    1px 1px 0 var(--cream-soft),
+    2px 2px 0 var(--cream-soft),
+    3px 3px 0 var(--ink),
+    6px 8px 16px -8px color-mix(in srgb, var(--ink) 32%, transparent);
+  transform-origin: 50% 0%;
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* A strip of tape holding the sheet. */
+/* Bottom hit-area bridge so hovering lower edge never jitters. */
+.sv-sheet::after {
+  position: absolute;
+  right: -4px;
+  bottom: -8px;
+  left: -4px;
+  height: 10px;
+  content: "";
+}
+
+@media (hover: hover) {
+  .sv-sheet:hover {
+    box-shadow:
+      1px 1px 0 var(--cream-soft),
+      2px 2px 0 var(--cream-soft),
+      3px 3px 0 var(--cream-soft),
+      4px 4px 0 var(--cream-soft),
+      5px 5px 0 var(--ink),
+      10px 14px 22px -10px color-mix(in srgb, var(--ink) 36%, transparent);
+    transform: translate(-2px, -3px) rotateZ(0deg) rotateX(0deg);
+  }
+}
+
+/* Translucent strip of tape holding the 3D sheet. */
 .sv-sheet::before {
   position: absolute;
   top: -11px;
@@ -559,13 +874,16 @@ html:root:root body .sv-page .sv-head h1 {
   height: 22px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--yellow) 62%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
   content: "";
   translate: -50% 0;
   rotate: -3deg;
 }
 
 .sv-sheet-note {
-  background: var(--sv-note);
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 0.25), transparent 45%),
+    var(--sv-note);
 }
 
 .sv-sheet-note::before {
@@ -596,7 +914,8 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
 .sv-sheet .sv-week strong {
   width: 30px;
   height: 30px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
 }
 
 .sv-sheet .sv-week span {
@@ -608,6 +927,8 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
 .sv-sheet .sv-lines > li {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
+  padding-right: 2px;
+  padding-left: 2px;
 }
 
 .sv-sheet .sv-line-title {
@@ -618,38 +939,33 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
   font-size: 13.5px;
 }
 
-/* ---------- entry: lines are written in, top to bottom ---------- */
-@keyframes sv-in {
+/* ---------- 3D page-settle entry animation ---------- */
+@keyframes sv-in-3d {
   from {
     opacity: 0;
-    translate: 0 8px;
+    transform: perspective(900px) rotateX(10deg) translateY(10px);
   }
 }
 
-.sv-row,
-.sv-sheet {
-  animation: sv-in 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.sv-row {
+  transform-origin: 50% 0%;
+  animation: sv-in-3d 480ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sv-row,
-  .sv-sheet {
-    animation: none;
-  }
-
-  .sv-sheet,
-  .sv-sheet:hover,
-  .sv-box,
-  .sv-checklist > li:not([data-done]):hover .sv-box,
-  .sv-do,
-  .sv-do:hover {
-    transition: none;
-    transform: none;
+@keyframes sv-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
   }
 }
 
-/* ---------- subjects and notes ---------- */
+.sv-sheet {
+  animation: sv-sheet-in 500ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* ---------- subjects & quote slips ---------- */
 .sv-subjects {
   display: flex;
   flex-wrap: wrap;
@@ -657,6 +973,7 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
 }
 
 .sv-subjects a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -665,9 +982,24 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
   text-decoration: none;
 }
 
-.sv-subjects a:hover > span:nth-child(2) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.sv-subjects a .sv-code {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .sv-subjects a:hover > span:nth-child(2) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .sv-subjects a:hover .sv-code {
+    background: var(--sv-marker);
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: translate(-1px, -1px);
+  }
 }
 
 .sv-count {
@@ -679,23 +1011,82 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
 
 .sv-quotes {
   display: grid;
-  gap: 14px;
+  gap: 12px;
+}
+
+.sv-quotes > li {
+  padding: 10px 12px;
+  border: 1.25px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .sv-quotes > li:hover {
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 28%, transparent);
+    transform: translate(-1px, -1px);
+  }
 }
 
 .sv-quotes blockquote {
   display: -webkit-box;
   overflow: hidden;
-  margin-bottom: 4px;
-  padding-left: 14px;
+  margin-bottom: 5px;
+  padding-left: 12px;
   border-left: 3px solid var(--yellow);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sv-row,
+  .sv-sheet,
+  .sv-meter > span {
+    animation: none;
+  }
+
+  .sv-date,
+  .sv-date:hover,
+  .sv-actions > a:first-child,
+  .sv-actions > a:first-child:hover,
+  .sv-sheet,
+  .sv-sheet:hover,
+  .sv-box,
+  .sv-checklist > li,
+  .sv-checklist > li:hover,
+  .sv-checklist > li:not([data-done]):hover .sv-box,
+  .sv-do,
+  .sv-do:hover,
+  .sv-meter > span,
+  .sv-week strong,
+  .sv-subjects a .sv-code,
+  .sv-quotes > li {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* ---------- narrow: the margin becomes a heading line ---------- */
 @media (max-width: 720px) {
+  .sv-layout {
+    padding: 2px 8px 12px 2px;
+  }
+
+  .sv-main {
+    padding: 12px 14px 16px 20px;
+    box-shadow:
+      2px 2px 0 var(--cream-soft),
+      3.5px 3.5px 0 var(--ink),
+      5.5px 5.5px 0 var(--ink);
+  }
+
   .sv-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -704,19 +1095,22 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
-    padding: 20px 0 8px;
+    padding: 18px 0 8px;
     border-right: 0;
     text-align: left;
   }
 
   .sv-body {
-    padding: 4px 0 20px;
+    padding: 4px 0 18px;
   }
 
   .sv-head .sv-margin {
     justify-content: flex-start;
+    align-self: start;
+    justify-self: start;
     gap: 10px;
-    padding-bottom: 4px;
+    padding: 16px 12px 7px;
+    transform: none;
   }
 
   .sv-date strong {
@@ -724,11 +1118,15 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
   }
 
   html:root:root body .sv-page .sv-head h1 {
-    font-size: 26px;
+    font-size: 25px;
   }
 
   .sv-side {
-    padding: 12px 0 0;
+    padding: 8px 4px 0 0;
+  }
+
+  .sv-figures dd {
+    font-size: 24px;
   }
 
   .sv-lines > li {
@@ -743,24 +1141,20 @@ html:root:root body .sv-page .sv-sheet-head .sv-label {
   }
 
   .sv-checklist {
-    margin: -4px 0 0;
+    margin: 0;
   }
 
   .sv-checklist > li {
-    padding: 10px 6px;
+    padding: 10px;
   }
 
   .sv-checklist > li:not([data-done]) {
-    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-columns: 22px minmax(0, 1fr);
     align-items: start;
   }
 
   .sv-checklist .sv-do {
     grid-column: 2;
     justify-self: start;
-  }
-
-  .sv-figures dd {
-    font-size: 24px;
   }
 }

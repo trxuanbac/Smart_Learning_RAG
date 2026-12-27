@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type CSSProperties,
@@ -66,6 +67,10 @@ export function ChatEvidenceWorkspace({
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+  const dismissPreview = useEffectEvent(() => {
+    preview.close();
+    preview.restoreFocus();
+  });
   useEffect(() => {
     if (
       !wide ||
@@ -76,8 +81,7 @@ export function ChatEvidenceWorkspace({
     heading.current?.focus({ preventScroll: true });
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && !event.defaultPrevented) {
-        preview.close();
-        preview.restoreFocus();
+        dismissPreview();
       }
     }
     window.addEventListener("keydown", escape);
@@ -241,6 +245,7 @@ export function ChatEvidenceWorkspace({
                   documentName={preview.source.document_name}
                   content={preview.content}
                   initialSegment={preview.source.page_number}
+                  excerpt={preview.source.text ?? ""}
                   onDownload={() =>
                     preview.source && void preview.open(preview.source, true)
                   }

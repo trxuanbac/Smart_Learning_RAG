@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 # the frontend. Keep these stable: stored rows refer to them.
 AUDIT_ACTIONS = (
     "document.upload",
+    "document.update",
     "document.retry",
     "document.delete",
     "user.role",

@@ -1,3 +1,4 @@
+import { origin } from "./origin";
 /** Synthetic browser acceptance only: real PDF.js/PNG readers, intercepted read-only API. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
@@ -102,7 +103,7 @@ async function fixture(page: Page) {
   );
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:5173") return route.continue();
+    if (url.origin === origin) return route.continue();
     unexpected.push(`External ${url.origin}${url.pathname}`);
     return route.abort();
   });

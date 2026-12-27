@@ -6,11 +6,15 @@ import { vi } from "vitest";
 import { DocumentsPage } from "./DocumentsPage";
 import { documentApi } from "../api/documentApi";
 import { subjectApi } from "../api/subjectApi";
-vi.mock("../contexts/AuthContext", () => ({
-  useAuth: () => ({
+vi.mock("../contexts/AuthContext", () => {
+  const auth = {
     currentUser: { id: "s1", role: "STUDENT", full_name: "Sinh viên" },
-  }),
-}));
+  };
+  return {
+    useAuth: () => auth,
+    useOptionalAuth: () => auth,
+  };
+});
 vi.mock("../api/documentApi", () => {
   const list = vi.fn();
   return {
@@ -126,4 +130,82 @@ test("personal documents request only the current owner PRIVATE documents", asyn
     expect.objectContaining({ uploader_id: "s1", visibility: "PRIVATE" }),
   );
   expect(screen.queryByLabelText("Lọc môn học")).not.toBeInTheDocument();
+});
+
+test("subject-filtered documents show subject context banner and full-subject Q&A", async () => {
+  const { conversationApi } = await import("../api/conversationApi");
+  vi.mocked(subjectApi.list).mockResolvedValue([
+    {
+      id: "sub-ml",
+      major_id: "m1",
+      code: "ML",
+      name: "Học máy",
+      description: null,
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  vi.mocked(documentApi.list).mockResolvedValue([]);
+  const create = vi.spyOn(conversationApi, "create").mockResolvedValue({
+    id: "conv-subject",
+    user_id: "s1",
+    title: "Học máy",
+    scope: "SUBJECT",
+    document_id: null,
+    subject_id: "sub-ml",
+    created_at: "",
+    updated_at: "",
+  });
+  render(
+    <MemoryRouter initialEntries={["/student/documents?subject_id=sub-ml"]}>
+      <DocumentsPage />
+    </MemoryRouter>,
+  );
+  const banner = await screen.findByRole("region", {
+    name: "Ngữ cảnh môn học",
+  });
+  expect(within(banner).getByText("Học máy")).toBeInTheDocument();
+  await userEvent.click(
+    within(banner).getByRole("button", { name: "Hỏi đáp toàn môn" }),
+  );
+  expect(create).toHaveBeenCalledWith({
+    title: "Học máy",
+    scope: "SUBJECT",
+    subject_id: "sub-ml",
+  });
+  create.mockRestore();
+});
+
+test("clicking a document title opens the document preview reader", async () => {
+  vi.mocked(subjectApi.list).mockResolvedValue([]);
+  vi.mocked(documentApi.list).mockResolvedValue([
+    {
+      id: "doc-open-1",
+      uploader_id: "s1",
+      subject_id: null,
+      file_name: "Chuong 2.pdf",
+      file_size: 1024,
+      mime_type: "application/pdf",
+      visibility: "SUBJECT",
+      processing_status: "READY",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  vi.mocked(documentApi.download).mockResolvedValue(
+    new Blob(["%PDF-1.4"], { type: "application/pdf" }),
+  );
+  render(
+    <MemoryRouter>
+      <DocumentsPage />
+    </MemoryRouter>,
+  );
+  const titleButton = await screen.findByRole("button", {
+    name: "Chuong 2.pdf",
+  });
+  await userEvent.click(titleButton);
+  expect(documentApi.download).toHaveBeenCalledWith("doc-open-1");
+  expect(
+    await screen.findByRole("dialog", { name: "Chuong 2.pdf" }),
+  ).toBeInTheDocument();
 });

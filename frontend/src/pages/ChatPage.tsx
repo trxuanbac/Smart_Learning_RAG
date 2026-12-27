@@ -4,6 +4,8 @@ import {
   ArrowDownLeft,
   ChevronLeft,
   GraduationCap,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pin,
   Plus,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import { MessageList } from "../components/MessageList";
 import { Button } from "../components/ui/Button";
 import { ErrorNotice, Loading } from "../components/ui/Feedback";
 import { ChatEvidenceWorkspace } from "../components/ChatEvidenceWorkspace";
+import { ChatSourcePicker } from "../components/ChatSourcePicker";
 import { ConversationActions } from "../components/ConversationActions";
 import { NotebookProvider } from "../components/learning/NotebookContext";
 import { teachingApi } from "../api/learningApi";
@@ -46,6 +49,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
   const composerInput = useRef<HTMLTextAreaElement>(null);
   const { answerLanguage, setLanguageLocked } = useWorkspaceAnswerLanguage();
   const [quizOpen, setQuizOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(true);
   const quizLabel = quizOpen ? "Quay lại hỏi đáp" : "Trắc nghiệm & Thẻ nhớ";
   const [quizSources, setQuizSources] = useState<MessageSource[]>([]);
   const conversation = useAsync(
@@ -75,6 +79,7 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
     pendingText,
     pendingStatus,
     pendingStage,
+    pendingSourceCount,
     freshMessageIds,
     error,
   } = reply;
@@ -108,23 +113,37 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
   return (
     <NotebookProvider messageIds={sourcedMessageIds}>
       <ChatEvidenceWorkspace quickSources={quickSources}>
-        <section className="chat-workspace">
-          <aside className="conversation-sidebar">
+        <section
+          className={`chat-workspace${historyOpen ? "" : " is-history-collapsed"}`}
+        >
+          <aside className="conversation-sidebar" hidden={!historyOpen}>
             <div className="conversation-sidebar-header">
               <Link
                 to={`${base}/conversations`}
-                className="text-sm font-semibold flex gap-2 items-center"
+                className="text-sm font-semibold flex gap-1.5 items-center min-w-0"
               >
-                <ChevronLeft size={16} />
-                Hội thoại
+                <ChevronLeft size={15} />
+                <span className="truncate">Hội thoại</span>
               </Link>
-              <Link
-                to={`${base}/ask`}
-                className="icon-button"
-                aria-label="Hội thoại mới"
-              >
-                <Plus size={17} />
-              </Link>
+              <div className="flex items-center gap-0.5">
+                <Link
+                  to={`${base}/ask`}
+                  className="icon-button"
+                  aria-label="Hội thoại mới"
+                  title="Hội thoại mới"
+                >
+                  <Plus size={16} />
+                </Link>
+                <button
+                  type="button"
+                  className="icon-button chat-history-toggle"
+                  aria-label="Thu gọn danh sách hội thoại"
+                  title="Thu gọn danh sách hội thoại"
+                  onClick={() => setHistoryOpen(false)}
+                >
+                  <PanelLeftClose size={15} aria-hidden="true" />
+                </button>
+              </div>
             </div>
             {list.loading ? (
               <Loading />
@@ -164,6 +183,17 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
               conversation.data && (
                 <>
                   <header className="chat-header">
+                    {!historyOpen && (
+                      <button
+                        type="button"
+                        className="icon-button chat-history-open"
+                        aria-label="Mở danh sách hội thoại"
+                        title="Mở danh sách hội thoại"
+                        onClick={() => setHistoryOpen(true)}
+                      >
+                        <PanelLeftOpen size={16} aria-hidden="true" />
+                      </button>
+                    )}
                     <Link
                       to={`${base}/conversations`}
                       className="icon-button chat-mobile-action"
@@ -182,6 +212,13 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                           : "Trả lời bằng tiếng Việt"}
                       </p>
                     </div>
+                    {conversation.data.scope === "SUBJECT" && (
+                      <ChatSourcePicker
+                        conversation={conversation.data}
+                        disabled={reply.pending}
+                        onUpdated={() => conversation.reload()}
+                      />
+                    )}
                     <Button
                       variant={quizOpen ? "primary" : "outline"}
                       className="chat-quiz-toggle"
@@ -267,16 +304,12 @@ function ChatWorkspace({ conversationId }: { conversationId: string }) {
                           pendingQuestion={pendingQuestion}
                           pendingSummary={
                             pendingQuestion === DOCUMENT_SUMMARY_QUESTION ||
-                            /^Tóm tắt nội dung chính của tài liệu từ trang \d+ đến trang \d+\.$/u.test(
-                              pendingQuestion,
-                            ) ||
-                            /^Tóm tắt tài liệu từ vị trí \d+ đến vị trí \d+\.$/u.test(
-                              pendingQuestion,
-                            )
+                            /^tóm tắt\b/iu.test(pendingQuestion.trim())
                           }
                           pendingText={pendingText}
                           pendingStatus={pendingStatus}
                           pendingStage={pendingStage}
+                          pendingSourceCount={pendingSourceCount}
                           freshIds={freshMessageIds}
                         />
                       ) : (

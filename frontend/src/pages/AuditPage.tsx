@@ -13,6 +13,7 @@ import { adminInsightsApi } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
 import { useDebouncedValue } from "../hooks/useCollectionPage";
 import { PaginationControls } from "../components/PaginationControls";
+import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
   ErrorNotice,
@@ -30,6 +31,7 @@ const PAGE_SIZE = 25;
  * AUDIT_ACTIONS in backend/app/services/audit_log.py. */
 const auditActionLabel: Record<string, string> = {
   "document.upload": "Tải tài liệu lên",
+  "document.update": "Cập nhật tài liệu",
   "document.retry": "Xử lý lại tài liệu",
   "document.delete": "Xóa tài liệu",
   "user.role": "Đổi vai trò",
@@ -149,7 +151,7 @@ export function AuditPage() {
         <dl className="subject-tally">
           <div>
             <dt>{q || action ? "Khớp bộ lọc" : "Thao tác"}</dt>
-            <dd>{page.data?.total ?? "–"}</dd>
+            <dd>{page.data ? <CountUp value={page.data.total} /> : "–"}</dd>
           </div>
         </dl>
       </header>

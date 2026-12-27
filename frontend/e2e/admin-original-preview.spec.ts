@@ -1,3 +1,4 @@
+import { origin } from "./origin";
 /** Original-preview acceptance: synthetic bytes and intercepted API only. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
@@ -123,7 +124,7 @@ async function fixture(page: Page) {
   // Permit local frontend assets only. An unexpected external request never runs.
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:5173") return route.continue();
+    if (url.origin === origin) return route.continue();
     state.unexpected.push(`External request: ${url.origin}${url.pathname}`);
     return route.abort();
   });

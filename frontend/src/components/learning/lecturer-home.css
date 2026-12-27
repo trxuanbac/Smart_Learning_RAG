@@ -9,9 +9,26 @@
 .lh-hero {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px 24px;
+}
+
+@media (min-width: 820px) {
+  .lh-hero {
+    flex-wrap: nowrap;
+  }
+
+  .lh-hero > :first-child {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .lh-hero-actions {
+    flex: none;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
 }
 
 .lh-date {

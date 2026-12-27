@@ -10,6 +10,11 @@ import { PaginationControls } from "../PaginationControls";
 import { Button } from "../ui/Button";
 import { EmptyState, ErrorNotice, Loading } from "../ui/Feedback";
 
+function initial(name?: string | null) {
+  const word = name?.trim().split(/\s+/).pop() ?? "";
+  return word ? word[0].toLocaleUpperCase("vi") : "?";
+}
+
 export function OwnerPicker({
   selectedId,
   selectedName,
@@ -77,6 +82,7 @@ export function OwnerPicker({
         <Button
           variant="outline"
           className="admin-doc-owner-trigger"
+          data-selected={selectedId ? "true" : undefined}
           aria-label={`${selectedId ? "Đổi" : "Chọn"} người sở hữu${selectedName ? `: ${selectedName}` : ""}`}
         >
           <span>
@@ -84,7 +90,11 @@ export function OwnerPicker({
               ? selectedName || "Người sở hữu đã chọn"
               : "Người sở hữu"}
           </span>
-          <ChevronsUpDown size={15} aria-hidden="true" />
+          <ChevronsUpDown
+            size={15}
+            className="admin-doc-owner-chevron"
+            aria-hidden="true"
+          />
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -125,28 +135,46 @@ export function OwnerPicker({
               className="admin-doc-picker-list"
               aria-label="Kết quả người sở hữu"
             >
-              {data.items.map((owner) => (
+              {data.items.map((owner, index) => (
                 <li key={owner.id}>
                   <button
                     type="button"
                     className="admin-doc-picker-option"
                     aria-pressed={owner.id === selectedId}
+                    style={{ ["--i" as string]: Math.min(index, 8) }}
                     onClick={() => {
                       onSelect(owner.id);
                       setOpen(false);
                     }}
                   >
+                    <span
+                      className="adl-avatar admin-doc-picker-avatar"
+                      data-role={owner.role}
+                      aria-hidden="true"
+                    >
+                      {initial(owner.full_name)}
+                    </span>
                     <span className="admin-doc-picker-identity">
                       <strong>{owner.full_name}</strong>
-                      <span>{owner.email}</span>
-                      <small>
+                      <span title={owner.email}>{owner.email}</span>
+                    </span>
+                    <span className="admin-doc-picker-trailing">
+                      <small
+                        className="admin-doc-picker-role"
+                        data-role={owner.role}
+                        data-locked={!owner.is_active || undefined}
+                      >
                         {roleLabel[owner.role]}
                         {!owner.is_active ? " · Đã khóa" : ""}
                       </small>
+                      {owner.id === selectedId && (
+                        <Check
+                          size={15}
+                          className="admin-doc-picker-check"
+                          aria-hidden="true"
+                        />
+                      )}
                     </span>
-                    {owner.id === selectedId && (
-                      <Check size={16} aria-hidden="true" />
-                    )}
                   </button>
                 </li>
               ))}

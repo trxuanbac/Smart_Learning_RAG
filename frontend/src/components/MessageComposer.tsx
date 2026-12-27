@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { FormEvent, KeyboardEvent, RefObject } from "react";
-import { ArrowUp, Sparkles, Square } from "lucide-react";
+import { ArrowUp, Square } from "lucide-react";
 import { Button } from "./ui/Button";
-import { SummaryRangeControls } from "./SummaryRangeControls";
 export const DOCUMENT_SUMMARY_QUESTION = "Tóm tắt nội dung chính của tài liệu.";
 
 export function MessageComposer({
@@ -10,7 +16,6 @@ export function MessageComposer({
   onSend,
   onStop,
   retryQuestion,
-  scopeLabel = "Hội thoại hiện tại",
   value,
   onChange,
   inputRef,
@@ -29,6 +34,16 @@ export function MessageComposer({
   const latestQuestion = useRef(question);
   latestQuestion.current = question;
   const mounted = useRef(true);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const setTextareaRef = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      textareaRef.current = node;
+      if (inputRef) {
+        inputRef.current = node;
+      }
+    },
+    [inputRef],
+  );
   const setQuestion = useCallback(
     (next: string) => {
       setLocalQuestion(next);
@@ -46,8 +61,16 @@ export function MessageComposer({
     if (retryQuestion && !latestQuestion.current.trim())
       setQuestion(retryQuestion);
   }, [retryQuestion, setQuestion]);
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "0px";
+    const maxHeight = 180;
+    const nextHeight = Math.min(Math.max(el.scrollHeight, 36), maxHeight);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [question]);
   const questionId = useId();
-  const scopeId = useId();
   const hintId = useId();
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -71,28 +94,6 @@ export function MessageComposer({
   }
   return (
     <div className="composer-wrap">
-      <div className="composer-summary">
-        <div className="composer-toolbar-row">
-          <div className="composer-toolbar-left">
-            <Button
-              variant="ghost"
-              disabled={pending}
-              aria-describedby={scopeId}
-              onClick={() =>
-                void onSend(DOCUMENT_SUMMARY_QUESTION).catch(() => undefined)
-              }
-            >
-              <Sparkles size={13} aria-hidden="true" />
-              Tóm tắt tài liệu
-            </Button>
-            <SummaryRangeControls pending={pending} onSend={onSend} />
-          </div>
-        </div>
-        <p id={scopeId} className="composer-scope-caption">
-          Phạm vi: {scopeLabel}. Tóm tắt chỉ bao gồm văn bản đã được lập chỉ
-          mục. Nội dung ảnh chưa nhận dạng có thể còn thiếu.
-        </p>
-      </div>
       <form
         className="composer"
         aria-busy={pending}
@@ -102,13 +103,13 @@ export function MessageComposer({
           Câu hỏi của bạn
         </label>
         <textarea
-          ref={inputRef}
+          ref={setTextareaRef}
           id={questionId}
-          aria-describedby={`${scopeId} ${hintId}`}
+          aria-describedby={hintId}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={onKeyDown}
-          rows={2}
+          rows={1}
           maxLength={10000}
           placeholder="Đặt câu hỏi cụ thể về nội dung tài liệu…"
           disabled={pending}
