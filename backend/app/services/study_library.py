@@ -10,14 +10,67 @@ from app.evaluation.dataset_spreadsheets import questions_xlsx_bytes, read_quest
 from app.models.document import Document
 from app.models.study_set import StudySet
 from app.models.user import User
-from app.schemas.learning import StudyItem, StudySetCreate
+from app.schemas.learning import StudyItem, StudySetAnalysis, StudySetCreate
 from app.services.study_set_service import StudySetService, _now
 
 HEADERS = ("Câu hỏi", "A", "B", "C", "D", "Đáp án", "Giải thích", "Trang")
+ANALYSIS_HEADERS = (
+    "Câu",
+    "Mức độ",
+    "Câu hỏi",
+    "Tỉ lệ đúng (%)",
+    "Số lượt đúng",
+    "Số lượt làm",
+    "Đáp án đúng",
+    "Chọn A",
+    "Chọn B",
+    "Chọn C",
+    "Chọn D",
+    "Hết giờ",
+    "Nguồn tham chiếu",
+)
+LEVEL_NAMES = {
+    "remember": "Nhận biết",
+    "understand": "Thông hiểu",
+    "apply": "Vận dụng",
+}
 
 
 def template() -> bytes:
     return questions_xlsx_bytes([], columns=HEADERS)
+
+
+def analysis_xlsx(analysis: StudySetAnalysis) -> bytes:
+    """Export anonymous per-question study set statistics to a formula-free XLSX."""
+    rows = []
+    for item in analysis.items:
+        counts = list(item.choices) + [0] * max(0, 5 - len(item.choices))
+        level_label = LEVEL_NAMES.get(item.level or "", "") if item.level else ""
+        source_loc = (
+            f"Đoạn {item.source.page_number}"
+            if item.source.document_name.lower().endswith((".doc", ".docx"))
+            else f"Trang {item.source.page_number}"
+        )
+        rows.append(
+            {
+                "Câu": item.position,
+                "Mức độ": level_label,
+                "Câu hỏi": item.question,
+                "Tỉ lệ đúng (%)": (
+                    "" if item.correct_percent is None else f"{item.correct_percent}%"
+                ),
+                "Số lượt đúng": item.correct,
+                "Số lượt làm": item.answered,
+                "Đáp án đúng": "ABCD"[item.correct_index],
+                "Chọn A": counts[0],
+                "Chọn B": counts[1],
+                "Chọn C": counts[2],
+                "Chọn D": counts[3],
+                "Hết giờ": counts[4],
+                "Nguồn tham chiếu": f"{item.source.document_name} · {source_loc}",
+            }
+        )
+    return questions_xlsx_bytes(rows, columns=ANALYSIS_HEADERS)
 
 
 class StudyLibrary:
@@ -92,6 +145,7 @@ class StudyLibrary:
             title=("Khôi phục · " + row.title)[:200], subject_id=current.subject_id,
             items=row.items, description=row.description, time_limit_minutes=row.time_limit_minutes,
             class_group_id=row.class_group_id, attempt_limit=row.attempt_limit,
+            shuffle_questions=bool(row.shuffle_questions),
         ), self.user)
 
     def read_excel(self, subject_id: UUID, document_id: UUID, content: bytes):

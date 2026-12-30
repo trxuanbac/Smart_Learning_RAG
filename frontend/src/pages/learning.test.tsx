@@ -412,3 +412,112 @@ it("audit log filters by action group", async () => {
     expect(calls.some((call) => call.url.includes("action=user"))).toBe(true),
   );
 });
+
+it("shuffled study set maps picked option back to canonical index when grading", async () => {
+  auth.role = "STUDENT";
+  const shuffledSet = {
+    id: "set-shuf",
+    subject_id: "s1",
+    subject_name: "Mạng",
+    subject_code: "NET",
+    title: "Kiểm tra đảo đề",
+    description: null,
+    published: true,
+    shuffle_questions: true,
+    time_limit_minutes: 5,
+    item_count: 2,
+    created_by: "l1",
+    created_by_name: "Cô Lan",
+    can_manage: false,
+    created_at: "2026-12-17T08:00:00Z",
+    updated_at: "2026-12-17T08:00:00Z",
+  };
+  const calls = serve((url) => {
+    if (url.includes("/study-attempts/progress"))
+      return Response.json({
+        attempt_count: 0,
+        average_percent: null,
+        best_percent: null,
+        recent: [],
+        review_items: [],
+      });
+    if (url.endsWith("/study-sets/set-shuf"))
+      return Response.json({
+        ...shuffledSet,
+        items: [item("q1", "Câu một?"), item("q2", "Câu hai?")],
+      });
+    if (url.includes("/study-sets")) return Response.json([shuffledSet]);
+    if (url.includes("/study-attempts"))
+      return Response.json({ id: "a-shuf" }, { status: 201 });
+    return undefined;
+  });
+  render(
+    <MemoryRouter>
+      <StudyPage />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("Đảo đề")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Làm bài" }));
+  expect(await screen.findByText(/đã đảo đề & đáp án/)).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Xem cả danh sách" }),
+  );
+  const cards = screen.getAllByRole("listitem");
+  // Click the canonical right option text ("Tĩnh", canonical index 0) regardless of shuffled A-D position
+  for (const card of cards) {
+    await userEvent.click(within(card).getByRole("button", { name: /Tĩnh/ }));
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Nộp bài" }));
+  expect(await screen.findByText("2/2 đúng")).toBeInTheDocument();
+  await waitFor(() => {
+    const posted = calls.find((call) => call.method === "POST");
+    expect(posted?.body).toMatchObject({
+      study_set_id: "set-shuf",
+      correct_count: 2,
+      total_count: 2,
+      answers: [
+        { item_id: "q1", chosen: 0, correct: true },
+        { item_id: "q2", chosen: 0, correct: true },
+      ],
+    });
+  });
+});
+
+it("notebook exports saved passages as a Markdown study guide", async () => {
+  auth.role = "STUDENT";
+  const createObjectURL = vi.fn(() => "blob:md");
+  Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+  serve((url) =>
+    url.includes("/notebook")
+      ? Response.json(
+          [
+            {
+              id: "n1",
+              message_id: "m1",
+              message_source_id: "src1",
+              conversation_id: "c1",
+              document_id: "d1",
+              document_name: "Mang.pdf",
+              page_number: 3,
+              chunk_id: null,
+              question: "Định tuyến tĩnh là gì?",
+              excerpt: "Định tuyến tĩnh do quản trị viên cấu hình.",
+              note: "Nhớ ví dụ",
+              created_at: "2026-12-17T08:00:00Z",
+              updated_at: "2026-12-17T08:00:00Z",
+            },
+          ],
+          { headers: { "X-Total-Count": "1" } },
+        )
+      : undefined,
+  );
+  render(
+    <MemoryRouter>
+      <NotebookPage />
+    </MemoryRouter>,
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Xuất đề cương (.md)" }),
+  );
+  await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
+});

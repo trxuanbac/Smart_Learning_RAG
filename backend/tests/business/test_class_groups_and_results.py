@@ -199,6 +199,19 @@ def test_results_per_question_use_each_students_first_round(client, headers, acc
     only = client.get(url, headers=headers["lecturer"], params={"class_group_id": group["id"]}).json()
     assert only["student_count"] == 1 and only["items"][0]["choices"] == [0, 0, 1, 0, 0]
 
+    excel_url = f"{url}.xlsx"
+    assert client.get(excel_url, headers=headers["student"]).status_code == 403
+    excel = client.get(excel_url, headers=headers["lecturer"], params={"class_group_id": group["id"]})
+    assert excel.status_code == 200 and excel.headers["cache-control"] == "no-store"
+    assert excel.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    assert "filename*=UTF-8''" in excel.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(excel.content)) as archive:
+        sheet_xml = archive.read("xl/worksheets/sheet1.xml").decode()
+    assert "Tỉ lệ đúng (%)" in sheet_xml and "Câu hỏi 1 về định tuyến?" in sheet_xml
+    assert "0%" in sheet_xml and "Trang 3" in sheet_xml
+
 
 # ---------- spaced review ----------
 def _age(db, days):
@@ -412,7 +425,16 @@ def test_assignment_copies_and_protected_results(client, headers, subject, share
 def test_window_limit_version_restore_trash(client, headers, subject, shared):
     teacher, student = headers["lecturer"], headers["student"]
     future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
-    row = make_set(client, headers, subject, shared, attempt_limit=1, opens_at=future)
+    row = make_set(
+        client,
+        headers,
+        subject,
+        shared,
+        attempt_limit=1,
+        opens_at=future,
+        shuffle_questions=True,
+    )
+    assert row["shuffle_questions"] is True
     url = f"{API}/study-sets/{row['id']}"
     assert client.get(url, headers=student).status_code == 404
     assert client.get(f"{API}/study-sets", headers=student).json() == []

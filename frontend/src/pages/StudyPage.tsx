@@ -15,6 +15,7 @@ import {
   Layers,
   LayoutList,
   RotateCcw,
+  Shuffle,
   Sparkles,
   Timer,
   XCircle,
@@ -143,8 +144,33 @@ export interface Round {
   remainingAttempts?: number;
   /** A timed set is an exam: answers show only after submitting. */
   timeLimitMinutes?: number | null;
+  /** Shuffle question order and A-D options per learner while grading canonically. */
+  shuffle?: boolean;
   /** Review rounds: the set each item came from, in item order. */
   reviewSets?: (string | null)[];
+}
+
+/** Deterministic FNV-1a + Mulberry32 permutation so each learner & attempt gets
+ * a reproducible question/option order without mutating canonical indices. */
+function seededOrder(length: number, seedText: string): number[] {
+  const order = Array.from({ length }, (_, idx) => idx);
+  if (length <= 1) return order;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seedText.length; i++) {
+    h ^= seedText.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const nextRand = () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
 }
 
 function remainingAttempts(set: StudySet) {
@@ -159,6 +185,7 @@ function roundOf(set: StudySet): Round {
     studySetId: set.id,
     remainingAttempts: remainingAttempts(set),
     timeLimitMinutes: set.time_limit_minutes,
+    shuffle: Boolean(set.shuffle_questions),
   };
 }
 
@@ -647,6 +674,7 @@ function SetRow({
               </span>
               {(set.class_group_name ||
                 set.time_limit_minutes ||
+                set.shuffle_questions ||
                 set.due_at) && (
                 <span className="set-tags">
                   {set.class_group_name && (
@@ -656,6 +684,12 @@ function SetRow({
                     <span className="set-tag">
                       <Timer size={12} aria-hidden="true" />
                       {`${set.time_limit_minutes} phút`}
+                    </span>
+                  )}
+                  {set.shuffle_questions && (
+                    <span className="set-tag">
+                      <Shuffle size={12} aria-hidden="true" />
+                      Đảo đề
                     </span>
                   )}
                   {set.due_at && (
@@ -716,9 +750,12 @@ export function Player({
   onStartRound: (next: Round) => void;
   backLabel?: string;
 }) {
-  const { items } = round;
+  const [sessionSeed] = useState(() => Math.random().toString(36).slice(2, 10));
+  const canonicalItems = round.items;
   const exam = Boolean(round.timeLimitMinutes);
   const limit = (round.timeLimitMinutes ?? 0) * 60;
+  const [shuffled, setShuffled] = useState(() => Boolean(round.shuffle));
+  const [shuffleNonce, setShuffleNonce] = useState(0);
   const [mode, setMode] = useState<"quiz" | "flashcards">("quiz");
   const [viewMode, setViewMode] = useState<"stage" | "list">("stage");
   const [activeCard, setActiveCard] = useState(0);
@@ -742,19 +779,46 @@ export function Player({
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
+  const seedKey = `${sessionSeed}:${round.studySetId ?? round.title}:${round.remainingAttempts ?? 0}:${shuffleNonce}`;
+  const displayEntries = (() => {
+    if (!shuffled) {
+      return canonicalItems.map((item, canonicalIndex) => ({
+        item,
+        canonicalIndex,
+        optionOrder: [0, 1, 2, 3].slice(0, item.options.length),
+      }));
+    }
+    const qOrder = seededOrder(canonicalItems.length, `${seedKey}:q`);
+    return qOrder.map((canonicalIndex) => {
+      const item = canonicalItems[canonicalIndex];
+      return {
+        item,
+        canonicalIndex,
+        optionOrder: seededOrder(
+          item.options.length,
+          `${seedKey}:opt:${item.id}`,
+        ),
+      };
+    });
+  })();
+  const items = displayEntries.map((entry) => entry.item);
+
   const answered = Object.keys(answers).length;
-  const correct = items.filter(
+  const correct = canonicalItems.filter(
     (item) => answers[item.id] === item.correct_index,
   ).length;
   const finished =
-    items.length > 0 && (exam ? submitted : answered === items.length);
+    canonicalItems.length > 0 &&
+    (exam ? submitted : answered === canonicalItems.length);
   const running = exam && !submitted;
   const remaining = Math.max(0, limit - Math.floor((now - startedAt) / 1000));
-  const percent = items.length ? Math.round((correct * 100) / items.length) : 0;
+  const percent = canonicalItems.length
+    ? Math.round((correct * 100) / canonicalItems.length)
+    : 0;
   const missedIndexes = finished
-    ? items
-        .map((item, idx) =>
-          answers[item.id] !== item.correct_index ? idx : -1,
+    ? displayEntries
+        .map((entry, idx) =>
+          answers[entry.item.id] !== entry.item.correct_index ? idx : -1,
         )
         .filter((idx) => idx >= 0)
     : [];
@@ -763,18 +827,18 @@ export function Player({
     { source: StudyItem["source"]; count: number }
   >();
   for (const index of missedIndexes) {
-    const source = items[index].source;
+    const source = displayEntries[index].item.source;
     const key = `${source.document_id}:${source.page_number}`;
     const previous = reviewSources.get(key);
     reviewSources.set(key, { source, count: (previous?.count ?? 0) + 1 });
   }
-  const firstUnansweredIndex = items.findIndex(
-    (item) => answers[item.id] === undefined,
+  const firstUnansweredIndex = displayEntries.findIndex(
+    (entry) => answers[entry.item.id] === undefined,
   );
 
   async function record(chosen: Record<string, number>) {
     if (!round.studySetId && !round.reviewSets) return;
-    const entries: StudyAnswer[] = items.map((item, index) => ({
+    const entries: StudyAnswer[] = canonicalItems.map((item, index) => ({
       study_set_id: round.reviewSets
         ? round.reviewSets[index]
         : (round.studySetId ?? null),
@@ -790,8 +854,8 @@ export function Player({
         mode: round.reviewSets ? "review" : "quiz",
         title: round.title,
         correct_count: entries.filter((entry) => entry.correct).length,
-        total_count: items.length,
-        review_items: items.filter(
+        total_count: canonicalItems.length,
+        review_items: canonicalItems.filter(
           (item) => chosen[item.id] !== item.correct_index,
         ),
         answers: entries,
@@ -886,18 +950,19 @@ export function Player({
       ) {
         return;
       }
-      const currentItem = items[activeCard];
-      if (!currentItem) return;
+      const currentEntry = displayEntries[activeCard];
+      const currentItem = currentEntry?.item;
+      if (!currentItem || !currentEntry) return;
       const upper = event.key.toUpperCase();
       const letterIdx = LETTERS.indexOf(upper as (typeof LETTERS)[number]);
       const numIdx =
         event.key >= "1" && event.key <= "4" ? Number(event.key) - 1 : -1;
       const choiceIdx = letterIdx >= 0 ? letterIdx : numIdx;
-      if (choiceIdx >= 0 && choiceIdx < currentItem.options.length) {
+      if (choiceIdx >= 0 && choiceIdx < currentEntry.optionOrder.length) {
         const locked = exam ? submitted : answers[currentItem.id] !== undefined;
         if (!locked) {
           event.preventDefault();
-          choose(currentItem, choiceIdx, activeCard);
+          choose(currentItem, currentEntry.optionOrder[choiceIdx], activeCard);
         }
         return;
       }
@@ -927,6 +992,7 @@ export function Player({
     setBestStreak(0);
     setSubmitted(false);
     setSaved("idle");
+    if (shuffled) setShuffleNonce((n) => n + 1);
     setStartedAt(Date.now());
     setNow(Date.now());
   }
@@ -935,10 +1001,13 @@ export function Player({
     if (!missedIndexes.length) return;
     onStartRound({
       title: "Ôn lại câu đã sai",
-      items: missedIndexes.map((idx) => items[idx]),
-      reviewSets: missedIndexes.map((idx) =>
-        round.reviewSets ? round.reviewSets[idx] : (round.studySetId ?? null),
-      ),
+      items: missedIndexes.map((idx) => displayEntries[idx].item),
+      reviewSets: missedIndexes.map((idx) => {
+        const origIdx = displayEntries[idx].canonicalIndex;
+        return round.reviewSets
+          ? round.reviewSets[origIdx]
+          : (round.studySetId ?? null);
+      }),
     });
   }
 
@@ -992,6 +1061,7 @@ export function Player({
               )}
               <span className="muted text-xs">
                 {`Đã làm ${answered}/${items.length}`}
+                {shuffled && " · đã đảo đề & đáp án"}
                 {saved === "saved" &&
                   (round.reviewSets
                     ? " · đã cập nhật lịch ôn"
@@ -1061,6 +1131,20 @@ export function Player({
               </div>
             )}
             <div className="player-score-tools">
+              {!exam && items.length > 0 && answered === 0 && (
+                <Button
+                  variant={shuffled ? "primary" : "outline"}
+                  aria-pressed={shuffled}
+                  onClick={() => {
+                    setShuffled((prev) => !prev);
+                    setShuffleNonce((n) => n + 1);
+                    setActiveCard(0);
+                  }}
+                >
+                  <Shuffle size={14} aria-hidden="true" />
+                  Đảo đề
+                </Button>
+              )}
               {items.length > 1 && (
                 <Button
                   variant="outline"
@@ -1236,47 +1320,54 @@ export function Player({
                       )}
                     </div>
                     <div className="player-options">
-                      {item.options.map((option, optionIndex) => {
-                        const optState = !shown
-                          ? running && picked === optionIndex
-                            ? "picked"
-                            : undefined
-                          : optionIndex === item.correct_index
-                            ? "correct"
-                            : optionIndex === picked
-                              ? "wrong"
-                              : undefined;
-                        const sparkHere =
-                          shown &&
-                          optState === "correct" &&
-                          picked === optionIndex &&
-                          freshCorrectKey === `${item.id}:${optionIndex}`;
-                        return (
-                          <button
-                            key={optionIndex}
-                            type="button"
-                            disabled={exam ? submitted : done}
-                            aria-pressed={
-                              running ? picked === optionIndex : undefined
-                            }
-                            data-state={optState}
-                            data-chosen={
-                              (shown && picked === optionIndex) || undefined
-                            }
-                            onClick={() => choose(item, optionIndex, index)}
-                          >
-                            <span className="player-letter">
-                              {LETTERS[optionIndex]}
-                              {sparkHere && <InkSparkBurst />}
-                            </span>
-                            <span className="player-option-text">{option}</span>
-                            {shown && optState === "correct" && (
-                              <InkCheckMark />
-                            )}
-                            {shown && optState === "wrong" && <InkCrossMark />}
-                          </button>
-                        );
-                      })}
+                      {displayEntries[index].optionOrder.map(
+                        (optionIndex, displayOptIdx) => {
+                          const option = item.options[optionIndex];
+                          const optState = !shown
+                            ? running && picked === optionIndex
+                              ? "picked"
+                              : undefined
+                            : optionIndex === item.correct_index
+                              ? "correct"
+                              : optionIndex === picked
+                                ? "wrong"
+                                : undefined;
+                          const sparkHere =
+                            shown &&
+                            optState === "correct" &&
+                            picked === optionIndex &&
+                            freshCorrectKey === `${item.id}:${optionIndex}`;
+                          return (
+                            <button
+                              key={optionIndex}
+                              type="button"
+                              disabled={exam ? submitted : done}
+                              aria-pressed={
+                                running ? picked === optionIndex : undefined
+                              }
+                              data-state={optState}
+                              data-chosen={
+                                (shown && picked === optionIndex) || undefined
+                              }
+                              onClick={() => choose(item, optionIndex, index)}
+                            >
+                              <span className="player-letter">
+                                {LETTERS[displayOptIdx]}
+                                {sparkHere && <InkSparkBurst />}
+                              </span>
+                              <span className="player-option-text">
+                                {option}
+                              </span>
+                              {shown && optState === "correct" && (
+                                <InkCheckMark />
+                              )}
+                              {shown && optState === "wrong" && (
+                                <InkCrossMark />
+                              )}
+                            </button>
+                          );
+                        },
+                      )}
                     </div>
                     {shown && (
                       <div className="player-reveal">

@@ -42,6 +42,9 @@ class StudySet(IdentityMixin, UpdatedAtMixin, Base):
     opens_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempt_limit: Mapped[int | None] = mapped_column(Integer)
+    shuffle_questions: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
     # Assigned to one class group, or to the whole subject when NULL. Deleting
     # the group hands the set back to the whole subject.
     class_group_id: Mapped[uuid.UUID | None] = mapped_column(

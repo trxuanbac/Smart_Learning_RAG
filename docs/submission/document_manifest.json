@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "built_at_utc": "2026-12-23T02:27:55.229180+00:00",
+  "built_at_utc": "2026-12-30T15:01:50.355290+00:00",
   "sources": {
     "manuscript": {
-      "sha256": "5978631f7ba382a7de4fda5f5ce56747b709c1a0342bcf8a037a60dab9a4c26b",
-      "size_bytes": 184824,
+      "sha256": "808d80c529a2f8162c27c9601a8b03689e6c0e9e6bab111a549165e07c041c73",
+      "size_bytes": 187757,
       "path": "docs/thesis/manuscript.md"
     },
     "slides": {
-      "sha256": "eee1caa59b5d3678d8a020edb2f35d7a07b1714b5da1869a2fe5d5a4021c2ee6",
-      "size_bytes": 10186,
+      "sha256": "ea8eb8e211b765a95e71b94b0fd9596f9e79e8565f5b08744bb7ec5765ba4df0",
+      "size_bytes": 10304,
       "path": "docs/defense/slides.md"
     },
     "print_stylesheet": {
@@ -66,20 +66,20 @@
   },
   "artifacts": {
     "thesis.docx": {
-      "sha256": "936665f383182d0f58e7c913a439de89ec264b317564bc7ce098f3e8ca369488",
-      "size_bytes": 1997272
+      "sha256": "a002bb66ab3a06dea9d08e2bf9b57b30b17b56267679f8f7025d91eac8c67211",
+      "size_bytes": 1998466
     },
     "thesis.html": {
-      "sha256": "b35326233a9aacfe0fbb2ca33ee6077d298e894525074d6005ac0eed90fa48f1",
-      "size_bytes": 3046066
+      "sha256": "f14700ff019ae4cad92dc3af33f7dc2634b7c2a76c42744b6550881a16f95721",
+      "size_bytes": 3049395
     },
     "defense.pptx": {
-      "sha256": "081c5d523f08ae60c86e03093773bfaae4804e2b4d6a6f81816d7dee603217d9",
-      "size_bytes": 432236
+      "sha256": "3e93f8140f1084956d1fb21a08d15bb59b85ddbf1b33e7422fa8e442ddceec6d",
+      "size_bytes": 432145
     },
     "thesis.pdf": {
-      "sha256": "20b022ae7ee8b656c3d7b6f6e06826786d362b68865d156c4f989e19ba6e2288",
-      "size_bytes": 3468184
+      "sha256": "fd5b3b869be28533b73eeb2ca07e7465a4a3f82a1cc83a56876590b38a86350c",
+      "size_bytes": 3485332
     }
   },
   "format_notes": [

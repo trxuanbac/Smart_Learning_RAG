@@ -47,7 +47,7 @@ from app.services.insights_service import InsightsService
 from app.services.notebook_service import NotebookService
 from app.services.pinned_question_service import PinnedQuestionService
 from app.services.study_quiz_service import StudyQuizService
-from app.services.study_library import StudyLibrary, template
+from app.services.study_library import StudyLibrary, analysis_xlsx, template
 from app.services.study_set_service import StudySetService, _aware
 from app.services.subject_membership_service import SubjectMembershipService
 
@@ -207,6 +207,30 @@ def study_set_analysis(
     """Anonymous per-question results for the set's managers."""
     response.headers["Cache-Control"] = "no-store"
     return service.analysis(study_set_id, user, class_group_id)
+
+
+@study_sets.get("/{study_set_id}/analysis.xlsx")
+def export_study_set_analysis(
+    study_set_id: UUID,
+    class_group_id: UUID | None = None,
+    user: User = Depends(get_current_user),
+    service: StudySetService = Depends(_study_sets),
+) -> Response:
+    """Anonymous per-question class statistics exported as an Excel (.xlsx) workbook."""
+    study_set = service.get(study_set_id, user)
+    report = service.analysis(study_set_id, user, class_group_id)
+    content = analysis_xlsx(report)
+    name = f"{study_set.title} - thong ke ket qua.xlsx"
+    return Response(
+        content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": (
+                f"attachment; filename=\"ket-qua-bo-on-tap.xlsx\"; filename*=UTF-8''{quote(name)}"
+            ),
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @study_sets.get("/{study_set_id}/export")

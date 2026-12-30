@@ -150,9 +150,9 @@ erDiagram
 
 `documents` giữ tên file gốc để hiển thị nhưng tên file vật lý được tạo riêng. Đường dẫn lưu trữ không xuất hiện trong response công khai. `document_chunks` liên hệ với tài liệu bằng khóa ngoại và duy trì cặp `(document_id, chunk_index)` duy nhất. `message_sources` giữ trang và score để tái hiện nguồn trong lịch sử; nếu chunk bị xóa riêng, khóa ngoại chunk có thể thành null. Giao diện vì vậy phải xử lý trường hợp nguồn không còn văn bản thay vì thay bằng một chunk khác cùng thứ hạng.
 
-Ràng buộc của `conversations` thể hiện sự khác nhau của scope. `SUBJECT` cần `subject_id` và không có `document_id`. `DOCUMENT` hoặc `PRIVATE_DOCUMENT` cần `document_id`. Trường bắt buộc được kiểm tra cả ở schema và tầng dữ liệu phù hợp. Một hội thoại không thể mang nhãn “theo môn” nhưng lại bí mật sử dụng tài liệu của môn khác.
+Ràng buộc của `conversations` thể hiện sự khác nhau của scope. `SUBJECT` cần `subject_id` và không có `document_id`; cột tùy chọn `selected_document_ids` (migration `e9b42c1a8f31`) cho phép người học mặc định hỏi chung trên toàn bộ tài liệu `READY` của môn hoặc ghim một tập con tài liệu cụ thể ngay trong hội thoại mà không cần tạo bảng phụ. `DOCUMENT` hoặc `PRIVATE_DOCUMENT` cần `document_id`. Trường bắt buộc được kiểm tra cả ở schema và tầng dữ liệu phù hợp. Một hội thoại không thể mang nhãn “theo môn” nhưng lại bí mật sử dụng tài liệu của môn khác.
 
-Xóa tài liệu phải đi qua `DocumentService` để điều phối SQL, file và vector. Khóa ngoại cascade xử lý các bản ghi con trong SQL, nhưng không thể tự xóa Chroma hoặc file. Hội thoại gắn trực tiếp với tài liệu bị xóa theo tài liệu; hội thoại theo môn vẫn tồn tại, trong khi nguồn thuộc tài liệu đã xóa không còn. Hành vi này cần được giải thích trong lịch sử để người dùng hiểu vì sao một nguồn cũ không mở lại được.
+Khi người tải hoặc `ADMIN` cần điều chỉnh môn học hay phạm vi chia sẻ (`PRIVATE`, `SUBJECT`, `PUBLIC`) sau khi tải lên, `PATCH /api/v1/documents/{document_id}` chỉ cập nhật metadata trong PostgreSQL và giữ nguyên tệp gốc cùng toàn bộ vector đã lập chỉ mục trong Chroma, tránh chi phí nhúng lại. Xóa tài liệu phải đi qua `DocumentService` để điều phối SQL, file và vector. Khóa ngoại cascade xử lý các bản ghi con trong SQL, nhưng không thể tự xóa Chroma hoặc file. Hội thoại gắn trực tiếp với tài liệu bị xóa theo tài liệu; hội thoại theo môn vẫn tồn tại, trong khi nguồn thuộc tài liệu đã xóa không còn. Hành vi này cần được giải thích trong lịch sử để người dùng hiểu vì sao một nguồn cũ không mở lại được.
 
 ### 2.2.3. Hợp đồng đối tượng và các interface lõi
 
@@ -166,19 +166,19 @@ Tên model Pydantic `DocumentChunk` tại `app.rag.schemas` và entity ORM tại
 
 ### 2.2.4. Đặc tả API
 
-Backend cung cấp 110 endpoint nghiệp vụ dưới tiền tố `/api/v1`, xác thực bằng Bearer JWT; chỉ đăng ký, đăng nhập, cấu hình đăng nhập Google và `/health` là công khai. Tài liệu OpenAPI được sinh tự động tại `/api/v1/docs`, còn danh mục đầy đủ được kiểm tra tự động và lưu trong `docs/API_INVENTORY.md`. Bảng 2.5 tóm tắt các nhóm endpoint.
+Backend cung cấp 128 endpoint nghiệp vụ dưới tiền tố `/api/v1`, xác thực bằng Bearer JWT; chỉ đăng ký, đăng nhập, cấu hình đăng nhập Google và `/health` là công khai. Tài liệu OpenAPI được sinh tự động tại `/api/v1/docs`, còn danh mục đầy đủ được kiểm tra tự động và lưu trong `docs/API_INVENTORY.md`. Bảng 2.5 tóm tắt các nhóm endpoint.
 
 *Bảng 2.5. Các nhóm API chính.*
 
 | Nhóm | Số endpoint | Chức năng tiêu biểu |
 | --- | ---: | --- |
-| `/auth` | 18 | Đăng ký, đăng nhập mật khẩu/Google, đổi mật khẩu, khôi phục tài khoản, đăng xuất mọi phiên |
+| `/auth` | 21 | Đăng ký, đăng nhập mật khẩu/Google, ảnh đại diện, đổi mật khẩu, khôi phục tài khoản, đăng xuất mọi phiên |
 | `/users` | 4 | Quản trị viên xem tài khoản, đổi vai trò và trạng thái |
 | `/majors`, `/subjects` | 21 | Danh mục ngành, môn; đăng ký lớp học phần, phân công giảng viên, chính sách môn; môn phụ trách, thống kê lớp, câu hỏi ghim, nhóm lớp của môn |
-| `/documents` | 11 | Tải lên, liệt kê có tìm kiếm/phân trang, tải tệp gốc, xem trước, nội dung đoạn Word, thử lại, xóa |
-| `/conversations` | 9 | Tạo, đổi tên, xóa hội thoại; gửi câu hỏi (JSON hoặc SSE), phản hồi câu trả lời, tạo đề ôn tập |
+| `/documents` | 13 | Tải lên, đổi phạm vi/môn học không lập chỉ mục lại, đếm theo trạng thái, liệt kê có tìm kiếm/phân trang, tải tệp gốc, xem trước, nội dung đoạn Word, thử lại, xóa |
+| `/conversations` | 9 | Tạo, chọn tập tài liệu nguồn trong môn, đổi tên, xóa hội thoại; gửi câu hỏi (JSON hoặc SSE), phản hồi câu trả lời, tạo đề ôn tập |
 | `/research` | 25 | Bộ câu hỏi có phiên bản, duyệt nhãn, chạy và đọc thực nghiệm, chấm điểm, xuất kết quả |
-| `/study-sets`, `/study-attempts` | 10 | Soạn bộ ôn tập (sinh nháp theo mức độ từ tài liệu của môn, sửa, giao nhóm, đặt giờ và hạn, phát hành); kết quả từng câu, xuất Word; ghi lượt làm và đọc tiến độ, lịch ôn lại của chính mình |
+| `/study-sets`, `/study-attempts` | 23 | Thư viện bộ ôn tập, ngân hàng câu hỏi riêng theo môn, nhập/xuất Excel (`.xlsx`), AI viết lại từng câu, giao bản sao đa nhóm, hẹn giờ mở, giới hạn số lượt, lịch sử phiên bản, thùng rác; thống kê từng câu, xuất Word/Excel; ghi lượt làm và lịch ôn cách quãng |
 | `/class-groups` | 3 | Đổi tên, xóa nhóm lớp và đặt danh sách học viên của nhóm |
 | `/notebook` | 5 | Sổ tay trích dẫn: lưu, tìm, ghi chú, xóa nguồn đã lưu |
 | `/operations`, `/admin`, `/audit-events` | 4 | Chỉ số vận hành, mức sử dụng theo môn, nhật ký thao tác dành cho ADMIN |
@@ -305,7 +305,7 @@ Telemetry ghi route template, trạng thái HTTP, thời gian và request ID; kh
 
 ### 2.4.7. Tính năng học tập theo vai trò, nhóm lớp và nhật ký thao tác
 
-Để giảng viên không chỉ dùng hệ thống như một người học, các tính năng theo vai trò được lưu trong bảy bảng riêng (Hình 2.4). Chúng là dữ liệu quan hệ thật: cần khóa ngoại, xóa dây chuyền và truy vấn tổng hợp, nên không đặt vào sidecar JSON như chính sách lớp học phần. Migration `1c7e4b92d5a0` tạo năm bảng đầu tiên; migration `7d2e9a41c3b8` thêm hai bảng nhóm lớp và các cột nullable cho bộ ôn tập có giờ, hạn và đáp án từng câu. Cả hai chỉ thêm bảng, cột và chỉ mục; tám bảng lõi giữ nguyên.
+Để giảng viên không chỉ dùng hệ thống như một người học, các tính năng theo vai trò được lưu trong bảy bảng riêng (Hình 2.4). Chúng là dữ liệu quan hệ thật: cần khóa ngoại, xóa dây chuyền và truy vấn tổng hợp, nên không đặt vào sidecar JSON như chính sách lớp học phần. Migration `1c7e4b92d5a0` tạo năm bảng đầu tiên; migration `7d2e9a41c3b8` thêm hai bảng nhóm lớp và các cột nullable cho bộ ôn tập có giờ, hạn và đáp án từng câu; migration `f31c84b76dae` bổ sung các cột `kind` (`set`, `bank`, `version`), `version_of`, `opens_at`, `attempt_limit` và `deleted_at` ngay trên `study_sets` để hỗ trợ ngân hàng câu hỏi độc lập, lịch sử phiên bản, hẹn giờ mở bài, giới hạn số lượt làm và thùng rác khôi phục mà vẫn giữ đúng tổng cộng 15 bảng SQL (tám bảng lõi và bảy bảng học tập).
 
 ```mermaid
 erDiagram

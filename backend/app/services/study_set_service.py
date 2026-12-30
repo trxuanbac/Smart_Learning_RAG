@@ -235,6 +235,7 @@ class StudySetService:
             due_at=_aware(study_set.due_at) if study_set.due_at else None,
             opens_at=_aware(study_set.opens_at) if study_set.opens_at else None,
             attempt_limit=study_set.attempt_limit,
+            shuffle_questions=bool(study_set.shuffle_questions),
             deleted_at=_aware(study_set.deleted_at) if study_set.deleted_at else None,
             taker_count=(takers or {}).get(study_set.id),
             my_attempt_count=None if own is None else own.get(study_set.id, (0, 0))[0],
@@ -271,6 +272,7 @@ class StudySetService:
             published=data.published,
             opens_at=data.opens_at,
             attempt_limit=data.attempt_limit,
+            shuffle_questions=bool(data.shuffle_questions),
             class_group_id=data.class_group_id,
             time_limit_minutes=data.time_limit_minutes,
             due_at=data.due_at,
@@ -310,6 +312,7 @@ class StudySetService:
                 class_group_id=group_id, published=True, due_at=original.due_at,
                 time_limit_minutes=original.time_limit_minutes,
                 opens_at=original.opens_at, attempt_limit=original.attempt_limit,
+                shuffle_questions=bool(original.shuffle_questions),
             )
             for group_id in data.group_ids
         ]
@@ -325,6 +328,7 @@ class StudySetService:
             description=study_set.description, published=study_set.published,
             time_limit_minutes=study_set.time_limit_minutes, due_at=study_set.due_at,
             opens_at=study_set.opens_at, attempt_limit=study_set.attempt_limit,
+            shuffle_questions=bool(study_set.shuffle_questions),
             class_group_id=study_set.class_group_id,
         )
         if data.items is not None or "class_group_id" in data.model_fields_set:
@@ -356,6 +360,8 @@ class StudySetService:
             study_set.opens_at = data.opens_at
         if "attempt_limit" in data.model_fields_set:
             study_set.attempt_limit = data.attempt_limit
+        if "shuffle_questions" in data.model_fields_set and data.shuffle_questions is not None:
+            study_set.shuffle_questions = data.shuffle_questions
         self._validate_window(study_set)
         if any(getattr(previous, field) != getattr(study_set, field)
                for field in data.model_fields_set):

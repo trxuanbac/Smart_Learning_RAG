@@ -26,6 +26,7 @@ export interface StudyItem {
 export interface StudySetTiming {
   opens_at?: string | null;
   attempt_limit?: number | null;
+  shuffle_questions?: boolean;
   class_group_id?: string | null;
   time_limit_minutes?: number | null;
   due_at?: string | null;
@@ -33,6 +34,7 @@ export interface StudySetTiming {
 export interface StudySet {
   opens_at?: string | null;
   attempt_limit?: number | null;
+  shuffle_questions?: boolean;
   id: string;
   subject_id: string;
   subject_name: string;
@@ -287,6 +289,12 @@ export const studySetApi = {
   analysis: (id: string, classGroupId?: string) =>
     apiRequest<StudySetAnalysis>(
       `/study-sets/${id}/analysis${queryString({ class_group_id: classGroupId })}`,
+    ),
+  /** Anonymous per-question statistics exported as an Excel (.xlsx) sheet. */
+  analysisExcel: (id: string, classGroupId?: string) =>
+    apiRequest<Blob>(
+      `/study-sets/${id}/analysis.xlsx${queryString({ class_group_id: classGroupId })}`,
+      { responseType: "blob" },
     ),
   /** The set as a Word file: a student copy, or with answers. */
   exportWord: (id: string, answers: boolean) =>

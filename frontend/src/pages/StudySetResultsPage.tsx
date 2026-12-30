@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, FileText } from "lucide-react";
+import { ArrowLeft, Check, Download, FileText } from "lucide-react";
 import {
   classGroupApi,
   studySetApi,
@@ -10,6 +10,7 @@ import {
 import { useAsync } from "../hooks/useAsync";
 import { useSourcePreview, type PdfSource } from "../hooks/useSourcePreview";
 import { SourcePreview } from "../components/SourcePreview";
+import { Button } from "../components/ui/Button";
 import { CountUp } from "../components/ui/CountUp";
 import {
   EmptyState,
@@ -17,6 +18,7 @@ import {
   SkeletonRows,
 } from "../components/ui/Feedback";
 import { sourceLocation } from "../utils/documentFormat";
+import { saveBlob } from "../utils/format";
 import { LEVEL_LABEL, clock } from "../utils/studyTiming";
 import "../components/learning/learning.css";
 import "../components/learning/dashboard-3d.css";
@@ -32,6 +34,8 @@ export function StudySetResultsPage() {
   const [groupId, setGroupId] = useState("");
   const [weakOnly, setWeakOnly] = useState(false);
   const [hardest, setHardest] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const sourcePreview = useSourcePreview();
   const set = useAsync(() => studySetApi.get(studySetId), [studySetId]);
   const groups = useAsync(
@@ -67,6 +71,32 @@ export function StudySetResultsPage() {
         ? `/lecturer/classes?subject_id=${set.data.subject_id}`
         : "/lecturer/classes";
   const data = analysis.data;
+
+  async function downloadExcel() {
+    if (exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const blob = await studySetApi.analysisExcel(
+        studySetId,
+        groupId || undefined,
+      );
+      const selectedGroup = (groups.data ?? []).find((g) => g.id === groupId);
+      const suffix = selectedGroup ? ` - ${selectedGroup.name}` : "";
+      saveBlob(
+        blob,
+        `${set.data?.title ?? "Ket-qua"}${suffix} - thong ke.xlsx`,
+      );
+    } catch (failure) {
+      setExportError(
+        failure instanceof Error
+          ? failure.message
+          : "Không tải được tệp Excel.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <div className="results-page">
@@ -118,6 +148,7 @@ export function StudySetResultsPage() {
           {groups.error && (
             <ErrorNotice message={groups.error} retry={groups.reload} />
           )}
+          {exportError && <ErrorNotice message={exportError} />}
           <div className="results-toolbar">
             <label>
               <span>Nhóm lớp</span>
@@ -136,57 +167,75 @@ export function StudySetResultsPage() {
                 ))}
               </PaperSelect>
             </label>
-            <div className="segmented" aria-label="Thứ tự câu">
-              <button
-                type="button"
-                aria-pressed={hardest}
-                className={hardest ? "selected" : ""}
-                onClick={() => setHardest(true)}
+            <div className="results-toolbar-actions">
+              <div className="segmented" aria-label="Thứ tự câu">
+                <button
+                  type="button"
+                  aria-pressed={hardest}
+                  className={hardest ? "selected" : ""}
+                  onClick={() => setHardest(true)}
+                >
+                  Câu khó trước
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!hardest}
+                  className={!hardest ? "selected" : ""}
+                  onClick={() => setHardest(false)}
+                >
+                  Theo thứ tự
+                </button>
+              </div>
+              <Button
+                variant="outline"
+                disabled={exporting || items.length === 0}
+                onClick={() => void downloadExcel()}
               >
-                Câu khó trước
-              </button>
-              <button
-                type="button"
-                aria-pressed={!hardest}
-                className={!hardest ? "selected" : ""}
-                onClick={() => setHardest(false)}
-              >
-                Theo thứ tự
-              </button>
+                <Download size={15} aria-hidden="true" />
+                {exporting ? "Đang xuất Excel…" : "Xuất Excel (.xlsx)"}
+              </Button>
             </div>
           </div>
-          <dl className="class-stats results-stats">
-            <div>
+          <dl className="lh-stats results-stats">
+            <div className="lh-stat">
               <dt>Học viên đã làm</dt>
               <dd>
-                <CountUp value={data.student_count} />
+                <strong>
+                  <CountUp value={data.student_count} />
+                </strong>
               </dd>
             </div>
-            <div>
+            <div className="lh-stat">
               <dt>Điểm trung bình</dt>
               <dd>
-                {data.average_percent === null ? (
-                  "–"
-                ) : (
-                  <CountUp
-                    value={data.average_percent}
-                    format={(n) => `${n}%`}
-                  />
-                )}
+                <strong>
+                  {data.average_percent === null ? (
+                    "–"
+                  ) : (
+                    <CountUp
+                      value={data.average_percent}
+                      format={(n) => `${n}%`}
+                    />
+                  )}
+                </strong>
               </dd>
             </div>
-            <div>
+            <div className="lh-stat">
               <dt>Nộp muộn</dt>
               <dd>
-                <CountUp value={data.late_count} />
+                <strong>
+                  <CountUp value={data.late_count} />
+                </strong>
               </dd>
             </div>
-            <div>
+            <div className="lh-stat">
               <dt>Thời gian trung bình</dt>
               <dd>
-                {data.average_duration_seconds === null
-                  ? "–"
-                  : clock(data.average_duration_seconds)}
+                <strong>
+                  {data.average_duration_seconds === null
+                    ? "–"
+                    : clock(data.average_duration_seconds)}
+                </strong>
               </dd>
             </div>
           </dl>
@@ -211,9 +260,10 @@ export function StudySetResultsPage() {
             />
           ) : (
             <ol className="results-list">
-              {(weakOnly && weak.length ? weak : items).map((item) => (
+              {(weakOnly && weak.length ? weak : items).map((item, idx) => (
                 <ResultRow
                   key={item.item_id}
+                  index={idx}
                   item={item}
                   onOpenSource={(source, trigger) => {
                     void sourcePreview.open(source, false, trigger);
@@ -252,16 +302,21 @@ export function StudySetResultsPage() {
 }
 
 function ResultRow({
+  index,
   item,
   onOpenSource,
 }: {
+  index: number;
   item: ItemAnalysis;
   onOpenSource: (source: PdfSource, trigger: HTMLElement) => void;
 }) {
   const most = Math.max(1, ...item.choices);
   const skipped = item.choices[4] ?? 0;
   return (
-    <li className="results-item">
+    <li
+      className="results-item"
+      style={{ "--i": Math.min(index, 8) } as React.CSSProperties}
+    >
       <div className="results-head">
         <span className="composer-number">
           {`Câu ${item.position}`}

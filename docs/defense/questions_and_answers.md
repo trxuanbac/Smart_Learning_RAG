@@ -1,6 +1,6 @@
 # Câu hỏi và gợi ý trả lời khi bảo vệ
 
-Các câu trả lời dưới đây bám triển khai hiện có. Khi trình bày số liệu, mở bảng và manifest của đúng lượt ở Chương 4; không đọc giá trị kỳ vọng. Tại thời điểm soạn, retrieval của bộ kiểm định đã hoàn tất, còn các lượt generation nghiên cứu đang thất bại với Google HTTP 429. Nhãn là `ASSISTANT_SOURCE_REVIEWED`, chưa có duyệt độc lập của con người. Tài liệu tham khảo [1]–[17] giữ số theo [danh mục luận văn](../thesis/references.md).
+Các câu trả lời dưới đây bám sát mã nguồn và bản thảo nộp hiện hành. Khi trình bày số liệu, mở bảng và manifest của đúng lượt thực nghiệm ở Chương 4 (bao gồm đối chứng V1 và Study V2 trên tập kiểm định đóng băng). Các chỉ số truy xuất, khớp trang nguồn và từ chối OOS đã đo hoàn tất; riêng phiếu chấm ngữ nghĩa thủ công (`answer_evaluation.csv`) giữ minh bạch để chờ người có chuyên môn chấm độc lập. Tài liệu tham khảo [1]–[17] giữ số theo [danh mục luận văn](../thesis/references.md).
 
 ## 1. Đóng góp chính của đề tài là gì nếu không huấn luyện mô hình mới?
 
@@ -20,7 +20,7 @@ Lõi cần thực hiện một nhiệm vụ rõ: nhận câu hỏi, tập tài l
 
 ## 5. Có những bảng nào? Vector nằm ở đâu?
 
-Tám bảng nghiệp vụ lõi là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector cùng text/metadata để tìm kiếm. File PDF nằm trong thư mục hoặc volume riêng. `alembic_version` chỉ quản lý migration. Không cần thêm bảng vector vào PostgreSQL để mô tả triển khai hiện tại. Bảy bảng học tập theo vai trò (`study_sets`, `study_attempts`, `saved_citations`, `pinned_questions`, `audit_events` từ migration `1c7e4b92d5a0` và `class_groups`, `class_group_members` từ migration `7d2e9a41c3b8`) chỉ tham chiếu tới bảng lõi, không đổi cột hay ràng buộc nào của tám bảng trên.
+Tám bảng nghiệp vụ lõi là `users`, `majors`, `subjects`, `documents`, `document_chunks`, `conversations`, `messages`, `message_sources`. PostgreSQL lưu metadata, text và quan hệ nghiệp vụ; Chroma lưu vector 384 chiều cùng text/metadata để tìm kiếm. Tệp PDF/Word gốc nằm trong thư mục hoặc volume riêng. Bảy bảng học tập theo vai trò (`study_sets`, `study_attempts`, `saved_citations`, `pinned_questions`, `audit_events` từ migration `1c7e4b92d5a0` và `class_groups`, `class_group_members` từ migration `7d2e9a41c3b8`, cùng các cột mở rộng cho ngân hàng câu hỏi, phiên bản, thùng rác, hẹn giờ mở và đảo đề từ `f31c84b76dae`, `a2f8c4e19d53`) chỉ tham chiếu tới bảng lõi, giữ đúng tổng cộng 15 bảng SQL chuẩn hóa được kiểm tra tự động bởi `audit_project_contract.py`.
 
 ## 6. Vì sao vừa có SQL vừa có Chroma? Khi lỗi giữa hai kho thì sao?
 
@@ -52,7 +52,7 @@ Thực nghiệm retrieval thuần gọi `Retriever`, không gọi bước heuris
 
 ## 13. Tại sao tóm tắt toàn tài liệu không chỉ lấy Top 5?
 
-Câu hỏi tóm tắt thường chung chung; Top 5 có thể chỉ lấy trang mở đầu hoặc vài đoạn giống cách diễn đạt của câu hỏi. Luồng tóm tắt đọc phần text đã lập chỉ mục trong đúng scope, sắp theo tài liệu và trang, trong giới hạn 1.000 chunks và 40.000 ký tự. Nếu vượt giới hạn thì yêu cầu thu hẹp trước khi gọi LLM. Nó không lấy vài trang rồi gọi là toàn bộ, và cũng không tuyên bố bao phủ nội dung hình chưa OCR.
+Câu hỏi tóm tắt thường chung chung; Top 5 có thể chỉ lấy trang mở đầu hoặc vài đoạn giống cách diễn đạt của câu hỏi. `DocumentSummaryService` đọc văn bản đã lập chỉ mục trong đúng phạm vi hội thoại, sắp theo tài liệu và trang: đầu vào tối đa 40.000 ký tự dùng một lượt sinh; tài liệu dài hơn được chia thành tối đa 20 nhóm theo trang (mặc định 12.000 ký tự/nhóm) rồi tổng hợp phân cấp trong trần 1.000 đoạn, 200.000 ký tự và 30 nguồn. Nếu vượt ngân sách, hệ thống thông báo rõ phạm vi thay vì âm thầm cắt bỏ, và mọi bước tổng hợp vẫn kiểm tra chặt định danh `source:chunk_id`.
 
 ## 14. Nếu nguồn có thật thì đã chứng minh câu trả lời đúng chưa?
 
@@ -66,9 +66,9 @@ Liên kết Markdown có nhiều dạng như inline, reference và autolink; m�
 
 ADMIN có thể quản lý, đọc tài liệu `PRIVATE` theo chính sách tài liệu, nhưng không có ngoại lệ để đọc hội thoại của người khác. Hội thoại luôn kiểm tra chủ sở hữu. JWT cũng không được dùng như nguồn role vĩnh viễn: role và trạng thái hoạt động được đọc từ SQL mỗi request. Đây là hai lớp quyền khác nhau, không thể suy từ quyền quản lý tài liệu sang quyền xem lịch sử cá nhân.
 
-## 17. Tài liệu riêng của chính sinh viên có được đưa vào hội thoại môn học không?
+## 17. Quyền lớp học phần (SUBJECT RBAC) và chọn đa tài liệu trong hội thoại môn hoạt động thế nào?
 
-Không tự động. Scope `SUBJECT` chỉ chọn PDF `READY` đúng môn với visibility `SUBJECT` hoặc `PUBLIC`. Muốn hỏi tài liệu riêng phải dùng scope `PRIVATE_DOCUMENT`, và tài liệu đó phải do người hỏi sở hữu. `SUBJECT`/`PUBLIC` hiện vẫn yêu cầu đăng nhập; ứng dụng chưa có enrollment môn học nên không được mô tả như hệ thống kiểm tra sinh viên đã đăng ký môn.
+Với môn bật kiểm soát lớp học phần (`SubjectMembershipService`), chỉ giảng viên được phân công mới được tải tài liệu `SUBJECT` lên môn đó và chỉ sinh viên đã đăng ký lớp mới được đọc, hỏi đáp hoặc làm bộ ôn tập của môn. Trong hội thoại phạm vi `SUBJECT`, mặc định hệ thống truy vấn trên toàn bộ tài liệu `READY` được chia sẻ của môn (đảm bảo độ phủ đa tài liệu trong `select_qa_context`); ngoài ra người học có thể dùng cột `selected_document_ids` (`ChatSourcePicker`) để chọn lọc một tập con giáo trình của môn (hoặc kết hợp tài liệu `PRIVATE` của chính mình) mà không làm lộ tài liệu cá nhân cho người khác. Tài liệu `PRIVATE` của người khác luôn bị loại ở tầng SQL trước khi gọi RAG.
 
 ## 18. Có lịch sử hội thoại thì có hiểu câu hỏi tiếp nối như “còn cái kia” không?
 
@@ -94,13 +94,11 @@ Chưa đủ. Quy tắc hiện tại tìm cặp UUID và trang tham chiếu đầ
 
 Câu OOS không có nguồn chuẩn nên không nằm trong mẫu số Hit/MRR, nhưng vẫn có thể đo thời gian truy xuất. Refusal hiện dùng quy tắc nghiêm ngặt: sau trim, đáp án phải đúng câu từ chối chuẩn. Cách từ chối gần nghĩa không tự tính là đạt. Candidate vượt ngưỡng chỉ báo nguy cơ, chưa chứng minh mô hình đã bịa; phải xem đầu ra thực. Cần xem cả câu trong phạm vi bị từ chối nhầm.
 
-## 24. 1.055 backend và 110 frontend kiểm thử đạt có chứng minh chatbot đúng không?
+## 24. Hơn 2.000 kiểm thử backend và gần 600 kiểm thử frontend đạt có chứng minh chatbot trả lời đúng học thuật không?
 
-Kiểm chứng hiện tại ngày 23/10/2026 ghi nhận **1.055 kiểm thử backend đạt**, có **603 cảnh báo thư viện**, **110 kiểm thử frontend đạt trong 16 file** và production build frontend đạt. UI hiện tại giữ nguyên so với lần chạy fixture E2E ngày 22/10: **28 ca đạt, hai ca harness backend tùy chọn bỏ qua**; không gọi đó là một lần chạy E2E mới ngày 23/10.
+Bộ kiểm thử tự động trên bản nộp gồm hơn **2.000 ca kiểm thử backend** (lõi RAG, nghiệp vụ trên SQLite & PostgreSQL 18, đánh giá, vận hành), gần **600 ca kiểm thử frontend** (Vitest), bộ kịch bản đầu–cuối Playwright trên cả màn hình `1440px` và `390px`, cùng **70/70 mục hợp đồng kiến trúc** (`audit_project_contract.py`, 128 API `/api/v1`) đạt `CORRECT`.
 
-Các mốc cũ vẫn là bằng chứng lịch sử riêng: 813 backend/58 frontend ngày 20/10 trước nâng cấp; 1.001 backend/90 frontend và 25 fixture E2E đạt, hai ca tùy chọn bỏ qua, trong đợt nghiệm thu nâng cấp ngày 22/10/2026. Không cộng các lượt suite hoặc cộng subset E2E thành số test mới.
-
-Các số này phản ánh hành vi kỹ thuật đã kiểm chứng. Nhiều test dùng dependency hoặc fixture để kiểm tra tình huống có kiểm soát; chúng không phải hàng trăm câu hỏi học thuật đã được con người chấm. Chất lượng nội dung cần thực nghiệm trên dữ liệu cố định và đánh giá riêng; tôi không chuyển số test thành tỷ lệ đáp án đúng.
+Các con số này chứng minh **độ tin cậy kỹ thuật**: phân quyền không rò rỉ, trích dẫn bịa bị từ chối trước khi lưu, giao dịch lỗi được rollback và giao diện hoạt động đúng. Chúng dùng dependency/LLM giả lập có kiểm soát nên **không thay thế** kết quả thực nghiệm học thuật. Chất lượng truy xuất và sinh câu trả lời thực tế được đo độc lập ở Chương 4 trên tập kiểm định đóng băng Holdout V2 (`Hit@5 = 24/24 = 100%`, `Hit@1 = 23/24 = 95,83%`, khớp trang nguồn Gemini `23/24`, từ chối đúng câu ngoài phạm vi `6/6 = 100%`).
 
 ## 25. Generation bị HTTP 429 thì nên báo kết quả thế nào?
 
@@ -159,4 +157,8 @@ Không. Khi lượt làm kèm đáp án từng câu, server tra lại đáp án 
 ## Lịch ôn lại câu sai hoạt động ra sao?
 
 Theo kiểu hộp Leitner: câu trả lời sai về hộp đầu và đến hạn ôn ngay; mỗi lần đúng lên một hộp với khoảng chờ 1, 3 rồi 7 ngày; đúng bốn lần liên tiếp thì coi là đã nhớ chắc, sai lại thì về hộp đầu. Lịch được tính khi đọc từ đáp án đã lưu của 300 lượt gần nhất, không cần bảng lịch riêng, nên luôn khớp với lịch sử làm bài.
+
+## Khi bật đảo câu hỏi và phương án A–D để chống nhìn bài, thống kê phương án sai của giảng viên có bị lệch không?
+
+Không bị lệch. Khi bộ đề bật `shuffle_questions`, trình làm bài (`Player`) sinh hoán vị xác định theo phiên làm bài của từng sinh viên cho cả thứ tự câu hỏi lẫn bốn vị trí hiển thị A–D, nhưng vẫn giữ ánh xạ ngược từ vị trí hiển thị về chỉ số phương án gốc (`0..3`) trong `study_sets.items`. Khi nộp bài, payload `answers` gửi về server đúng `item_id` và chỉ số phương án gốc đã chọn, nên hàm chấm điểm trên server, biểu đồ phân bố A–D trên `StudySetResultsPage` và báo cáo xuất Excel (`.xlsx`) luôn phản ánh chính xác nội dung phương án mà sinh viên thực sự chọn.
 

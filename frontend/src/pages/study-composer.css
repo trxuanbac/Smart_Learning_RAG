@@ -77,6 +77,39 @@ html:root:root body .composer-page .composer-grid {
   font-size: 13px;
 }
 
+html:root:root body .composer-page .composer-shuffle-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cream-soft) 55%, var(--surface));
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+html:root:root
+  body
+  .composer-page
+  .composer-shuffle-toggle
+  input[type="checkbox"] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--brown);
+}
+
+html:root:root body .composer-page .composer-shuffle-toggle svg {
+  flex: none;
+  color: var(--brown);
+}
+
 /* ---------- head: the level mix & animated Bloom meter pinned in top-right corner ---------- */
 html:root:root body .composer-page .composer-hero {
   align-items: flex-start;

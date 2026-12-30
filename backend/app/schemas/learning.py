@@ -59,6 +59,7 @@ class StudySetTiming(BaseModel):
 
     opens_at: datetime | None = None
     attempt_limit: int | None = Field(default=None, ge=1, le=100)
+    shuffle_questions: bool | None = None
 
     @field_validator("due_at", "opens_at")
     @classmethod
@@ -156,6 +157,7 @@ class StudySetResponse(BaseModel):
     due_at: datetime | None = None
     opens_at: datetime | None = None
     attempt_limit: int | None = None
+    shuffle_questions: bool = False
     deleted_at: datetime | None = None
     # Students who made at least one round; only managers of the subject see it.
     taker_count: int | None = None

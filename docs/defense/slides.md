@@ -58,10 +58,11 @@ Nhấn mạnh RetrievedChunk.score luôn giữ giá trị tương đồng cosine
 
 ## Không gian học tập chủ động và giao diện
 
+- Hỏi đáp đa tài liệu theo môn hoặc chọn lọc tập giáo trình ngay trong khung Chat.
 - Split-Screen kéo giãn linh hoạt: đọc câu trả lời song song trang PDF/Word.
 - Phòng ôn tập chủ động: sinh đề Trắc nghiệm 4 đáp án & Flashcards 3D.
 - Mọi câu hỏi trắc nghiệm đều kiểm tra whitelist chunk_id nguồn thật.
-- Hỗ trợ giao diện Sáng / Tối và chuyển nhanh ngôn ngữ trả lời Việt – Anh trên Topbar.
+- Giao diện Warm Notebook 3D đồng bộ Sáng / Tối, song ngữ Việt – Anh.
 
 ::: notes
 Trình bày trải nghiệm người học: bấm vào trích dẫn hoặc thẻ Flashcard sẽ lật ngay tới đúng trang PDF hoặc đoạn Word tương ứng để tự kiểm chứng lời giải thích.
@@ -69,10 +70,10 @@ Trình bày trải nghiệm người học: bấm vào trích dẫn hoặc thẻ
 
 ## Không gian riêng theo vai trò
 
-- Giảng viên: môn phụ trách, thống kê lớp ẩn danh, câu hỏi ghim; soạn bộ ôn tập (AI sinh câu có nguồn theo mức độ ghi nhớ/hiểu/vận dụng, giảng viên sửa từng câu), giao cho lớp hoặc nhóm lớp, đặt giờ làm và hạn nộp; xem kết quả từng câu; xuất Word/PDF.
-- Sinh viên: góc ôn tập có tiến độ, bài có giờ (đáp án hiện sau khi nộp) và lịch ôn lại câu sai sau 1, 3, 7 ngày; sổ tay trích dẫn.
-- Quản trị viên: cảnh báo tài liệu lỗi, mức sử dụng theo môn, nhật ký thao tác.
-- 7 bảng học tập thêm bằng hai migration riêng; 8 bảng lõi giữ nguyên.
+- Giảng viên: thư viện bộ ôn tập, ngân hàng câu hỏi riêng theo môn, nhập câu hỏi Excel (`.xlsx`), AI viết lại từng câu, hẹn giờ mở, giới hạn lượt làm; thống kê từng câu và xuất Word / PDF / Excel.
+- Sinh viên: chuông bài tập mới, góc ôn tập có tiến độ, bài kiểm tra bấm giờ và lịch ôn cách quãng 1–3–7 ngày; sổ tay trích dẫn.
+- Quản trị viên: đổi phạm vi tài liệu không cần nhúng lại, cảnh báo tài liệu lỗi, mức sử dụng theo môn, nhật ký thao tác.
+- Bảo toàn đúng 15 bảng SQL chuẩn hóa (8 bảng lõi + 7 bảng học tập theo vai trò).
 
 ::: notes
 Nhấn mạnh quyền riêng tư: thống kê chỉ tính câu hỏi của sinh viên, không trả định danh, và nội dung câu hỏi chỉ hiện khi từ ba người học đã hỏi. Bộ ôn tập không được trích tài liệu riêng tư; nhật ký không ghi tài liệu cá nhân của người học.
@@ -143,9 +144,9 @@ Chạy trực tiếp trên gemini-3.5-flash-lite với Hybrid + Reranker: khớp
 
 ## Kiểm chứng phần mềm và đảm bảo chất lượng
 
-- Tuân thủ hợp đồng kiến trúc: 63/63 mục PROJECT CONTRACT đạt CORRECT.
-- Backend Pytest: 639 bài test lõi RAG + 647 bài test nghiệp vụ đạt 100%.
-- Frontend Vitest & Build: 550/550 bài test (85 files) đạt, 0 lỗi TypeScript.
+- Tuân thủ hợp đồng kiến trúc: 70/70 mục PROJECT CONTRACT đạt CORRECT (128 API).
+- Backend Pytest: hơn 2.000 bài kiểm thử lõi RAG, nghiệp vụ, đánh giá và vận hành.
+- Frontend Vitest & Build: gần 600 bài kiểm thử thành phần/trang đạt, 0 lỗi TypeScript.
 - Đóng gói tự động: khóa luận DOCX/PDF/HTML, slide PPTX và ZIP mã nguồn sạch.
 
 ::: notes

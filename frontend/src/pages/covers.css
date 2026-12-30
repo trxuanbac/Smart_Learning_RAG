@@ -10,7 +10,10 @@
   .qa-object,
   .ledger-row,
   .sm-card,
-  .adl-subject
+  .adl-subject,
+  .slib-row,
+  .slib-sheet,
+  .qbank-subject-tab
 ) {
   --nb-cover: #e6c998;
   --nb-ink: #4a3412;
@@ -25,7 +28,10 @@
   .qa-object,
   .ledger-row,
   .sm-card,
-  .adl-subject
+  .adl-subject,
+  .slib-row,
+  .slib-sheet,
+  .qbank-subject-tab
 ) {
   --nb-cover: #b9d2df;
   --nb-ink: #1f3f52;
@@ -40,7 +46,10 @@
   .qa-object,
   .ledger-row,
   .sm-card,
-  .adl-subject
+  .adl-subject,
+  .slib-row,
+  .slib-sheet,
+  .qbank-subject-tab
 ) {
   --nb-cover: #c5d6ad;
   --nb-ink: #2f4419;
@@ -55,7 +64,10 @@
   .qa-object,
   .ledger-row,
   .sm-card,
-  .adl-subject
+  .adl-subject,
+  .slib-row,
+  .slib-sheet,
+  .qbank-subject-tab
 ) {
   --nb-cover: #eabfb2;
   --nb-ink: #5a2618;
@@ -70,7 +82,10 @@
   .qa-object,
   .ledger-row,
   .sm-card,
-  .adl-subject
+  .adl-subject,
+  .slib-row,
+  .slib-sheet,
+  .qbank-subject-tab
 ) {
   --nb-cover: #d1c5e2;
   --nb-ink: #3a2b57;

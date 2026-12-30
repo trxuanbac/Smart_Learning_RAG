@@ -8,12 +8,12 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | POST | `/api/v1/auth/login` | Login |
 | GET | `/api/v1/auth/me` | Me |
 | PATCH | `/api/v1/auth/me` | Update Me |
-| PUT | `/api/v1/auth/me/avatar` | Upload Avatar |
-| GET | `/api/v1/auth/me/avatar` | Get Avatar |
-| DELETE | `/api/v1/auth/me/avatar` | Delete Avatar |
 | POST | `/api/v1/auth/logout` | Logout |
 | POST | `/api/v1/auth/logout-all` | Logout All |
 | GET | `/api/v1/auth/account` | Account |
+| GET | `/api/v1/auth/me/avatar` | Get Avatar |
+| PUT | `/api/v1/auth/me/avatar` | Upload Avatar |
+| DELETE | `/api/v1/auth/me/avatar` | Delete Avatar |
 | POST | `/api/v1/auth/change-password` | Change Password |
 | GET | `/api/v1/auth/recovery/config` | Recovery Config |
 | POST | `/api/v1/auth/forgot-password` | Forgot Password |
@@ -51,8 +51,9 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | PATCH | `/api/v1/study-sets/{study_set_id}` | Update Study Set |
 | DELETE | `/api/v1/study-sets/{study_set_id}` | Delete Study Set |
 | GET | `/api/v1/study-sets/{study_set_id}/analysis` | Study Set Analysis |
-| POST | `/api/v1/study-sets/{study_set_id}/assign` | Assign Study Set |
+| GET | `/api/v1/study-sets/{study_set_id}/analysis.xlsx` | Export Study Set Analysis |
 | GET | `/api/v1/study-sets/{study_set_id}/export` | Export Study Set |
+| POST | `/api/v1/study-sets/{study_set_id}/assign` | Assign Study Set |
 | POST | `/api/v1/study-attempts` | Record Attempt |
 | GET | `/api/v1/study-attempts/progress` | My Progress |
 | GET | `/api/v1/notebook` | List Notebook |
@@ -96,7 +97,7 @@ Business endpoints use /api/v1 and Bearer JWT. Password register/login and Googl
 | POST | `/api/v1/documents/{document_id}/retry` | Retry Document |
 | POST | `/api/v1/conversations` | Create Conversation |
 | GET | `/api/v1/conversations` | List Conversations |
-| PATCH | `/api/v1/conversations/{conversation_id}` | Rename Conversation |
+| PATCH | `/api/v1/conversations/{conversation_id}` | Update Conversation |
 | GET | `/api/v1/conversations/{conversation_id}` | Get Conversation |
 | DELETE | `/api/v1/conversations/{conversation_id}` | Delete Conversation |
 | PUT | `/api/v1/conversations/{conversation_id}/messages/{message_id}/feedback` | Update Answer Feedback |

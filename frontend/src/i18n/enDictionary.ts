@@ -1748,6 +1748,47 @@ export const VI_TO_EN_EXACT: Record<string, string> = {
     "Switched to querying all documents in the subject.",
   "Hỏi đáp trên bộ tài liệu đã chọn": "Q&A on selected documents",
   "Chọn hết môn này": "Select all in subject",
+  "Tổng bộ đề": "Total sets",
+  "Quản lý các đề đã giao, bản nháp, lịch mở tự động và phân phối đề riêng cho từng nhóm lớp.":
+    "Manage assigned sets, drafts, scheduled releases and per-group copies.",
+  "Lọc trạng thái đề": "Filter set status",
+  "Chọn Soạn bộ ôn tập để sinh câu hỏi từ tài liệu hoặc tự viết.":
+    "Choose Build a study set to generate questions from documents or write your own.",
+  "Hạn nộp": "Due",
+  "✓ Đáp án đúng": "✓ Correct answer",
+  "Tài liệu nguồn Excel": "Excel source document",
+  "Chọn tệp Excel": "Choose Excel file",
+  "Chọn một tài liệu nguồn và nhập tối đa 100 câu theo mẫu .xlsx. Cột Trang là số trang PDF hoặc số đoạn Word. Đáp án nhập A, B, C hoặc D.":
+    "Pick a source document and import up to 100 questions using the .xlsx template. The Page column is the PDF page or Word segment. Enter A, B, C or D for the answer.",
+  "Đã nhập vào ngân hàng": "Imported into question bank",
+  "Tìm câu hỏi": "Search questions",
+  "Độ khó": "Difficulty",
+  "Nhận biết": "Remember",
+  "Thông hiểu": "Understand",
+  "Không có câu phù hợp. Bạn có thể lưu câu từ trình soạn hoặc nhập tệp Excel.":
+    "No matching questions. Save questions from the composer or import an Excel file.",
+  "Nhập tên bộ ôn tập mới…": "Enter a title for the new study set…",
+  đúng: "correct",
+  "Chuyển vào thùng rác": "Move to trash",
+  "Lưu vào ngân hàng": "Save to bank",
+  "Dùng đề xuất": "Use suggestion",
+  "Giữ câu gốc": "Keep original",
+  "Khôi phục": "Restore",
+  "Khôi phục tạo bản nháp riêng, giữ nguyên bộ hiện tại và kết quả. Hãy đặt lại lịch trước khi giao.":
+    "Restoring creates a separate draft while keeping the current set and its results. Re-set the schedule before assigning.",
+  "Xuất Excel (.xlsx)": "Export Excel (.xlsx)",
+  "Đang xuất Excel…": "Exporting Excel…",
+  "Không tải được tệp Excel.": "Could not download the Excel file.",
+  "Thẻ câu hỏi": "Question card",
+  SOẠN: "WRITE",
+  "Đảo ngẫu nhiên câu hỏi và 4 phương án A–D theo từng sinh viên (chống nhìn bài, vẫn chấm & thống kê chuẩn theo đáp án gốc)":
+    "Randomly shuffle question order and A–D options per student (prevents copying while keeping canonical grading & option analytics)",
+  "Đảo đề": "Shuffle",
+  "· đã đảo đề & đáp án": "· shuffled questions & options",
+  "Xuất đề cương (.md)": "Export study guide (.md)",
+  "Không xuất được sổ tay trích dẫn.": "Could not export citation notebook.",
+  "Không chuẩn bị được bản in.": "Could not prepare printout.",
+  "Bản in đề cương ôn tập": "Printable study guide",
 };
 
 const PAGINATION_NOUNS: Record<string, string> = {
@@ -1768,6 +1809,12 @@ const VI_TO_EN_PATTERNS: Array<
 > = [
   // Specific patterns first so generic Xóa/Tải/Cập nhật rules don't half-translate.
   [/^(\d+) bộ ôn tập chưa làm$/u, "$1 study sets to do"],
+  [/^Tối đa (\d+) lượt$/u, "Max $1 attempts"],
+  [/^Giao cho (\d+) nhóm$/u, "Assign to $1 groups"],
+  [/^Tạo bộ từ (\d+) câu đã chọn$/u, "Create set from $1 selected questions"],
+  [/^Nhập (\d+) câu$/u, "Import $1 questions"],
+  [/^Thêm vào đề \((\d+)\)$/u, "Add to set ($1)"],
+  [/^Tạo bộ mới \((\d+)\)$/u, "Create set ($1)"],
   [
     /^Hỏi chung tất cả tài liệu môn \((\d+) tệp\)$/u,
     "Query all subject documents ($1 files)",

@@ -1,112 +1,624 @@
+/* Lecturer Question Bank & Study Tools in 3D Warm Notebook stationery craft:
+   - 3D spiral-bound subject notebook tabs (.qbank-tabs)
+   - 3D file-folder drawers with top folder ears (.qbank-drawer)
+   - Grounded 3D desk filter strip (.qbank-desk-bar)
+   - Each question as a 3D punched index card (.qbank-card) with Bloom color band,
+     recessed punched card-file hole, ruled lines + red margin rule, and fanned
+     backing card (.qbank-sheet) that spreads in 3D on hover. */
+
 .st-tools {
+  --qb-rule: color-mix(in srgb, #5b8fb9 14%, transparent);
+  --qb-margin: color-mix(in srgb, #d85c4e 32%, transparent);
+  --lv-none: #e6c998;
+  --lv-remember: #b9d2df;
+  --lv-understand: #c5d6ad;
+  --lv-apply: #eabfb2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 18px;
   min-width: 0;
   overflow-wrap: anywhere;
+  overflow-x: clip;
 }
-.st-tools :is(article, details) {
-  background: var(--surface);
-  border: 1.5px solid var(--line);
+
+:root[data-theme="dark"] .st-tools {
+  --qb-rule: color-mix(in srgb, #96beeb 10%, transparent);
+  --qb-margin: color-mix(in srgb, #f07864 24%, transparent);
+  --lv-none: color-mix(in srgb, #e6c998 34%, #1c1a18);
+  --lv-remember: color-mix(in srgb, #b9d2df 34%, #1c1a18);
+  --lv-understand: color-mix(in srgb, #c5d6ad 34%, #1c1a18);
+  --lv-apply: color-mix(in srgb, #eabfb2 34%, #1c1a18);
+}
+
+.st-bank {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-bottom: 24px;
+}
+
+.qbank-hero-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 16px;
+}
+
+/* 3D Spiral-Bound Subject Notebook Tabs (tinted by subject cover tone) */
+html:root:root body .qbank-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: -6px;
+}
+
+html:root:root body .qbank-tabs .qbank-subject-tab:not(.selected) {
+  background:
+    radial-gradient(
+        circle at 9px 50%,
+        var(--surface) 0 3px,
+        color-mix(in srgb, var(--ink) 55%, transparent) 3px 4.5px,
+        transparent 5px
+      )
+      0 4px / 18px 12px repeat-y,
+    linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 18px, transparent 18px),
+    color-mix(in srgb, var(--nb-cover) 62%, var(--surface));
+}
+
+/* ---------- 3D File-Folder Action Drawers ---------- */
+.qbank-drawers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 20px 16px;
+  padding-top: 10px;
+  align-items: start;
+}
+
+.st-tools details,
+.qbank-ai-preview,
+.qbank-trash-panel {
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
   border-radius: 16px;
-  padding: 16px;
+  background: var(--surface);
+  box-shadow: 4px 5px 0 var(--ink);
 }
+
+.qbank-drawer {
+  position: relative;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cream-soft) 60%, var(--surface)),
+    var(--surface) 54px
+  );
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Protruding 3D folder sticker tab on top-right edge (matches .nb-page-tab & .slib-group-tab) */
+.qbank-folder-tab {
+  position: absolute;
+  top: -13px;
+  right: 18px;
+  padding: 2px 10px 3px;
+  border: 2px solid var(--ink);
+  border-radius: 9px 9px 4px 4px;
+  background: var(--yellow);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #1f1f1f;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  rotate: 1.8deg;
+  pointer-events: none;
+  transition: rotate 220ms ease;
+}
+
+.qbank-drawer[data-kind="excel"] .qbank-folder-tab {
+  background: var(--peach);
+  rotate: -1.6deg;
+}
+
+@media (hover: hover) {
+  .qbank-drawer:not([open]):hover {
+    box-shadow: 5px 7px 0 var(--ink);
+    transform: translate(-1px, -2px);
+  }
+
+  .qbank-drawer:hover .qbank-folder-tab {
+    rotate: 0deg;
+  }
+}
+
+.qbank-drawer > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.qbank-drawer > summary svg {
+  color: var(--brown);
+}
+
+.qbank-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
 .st-tools summary {
   font-weight: 700;
   cursor: pointer;
 }
+
 .st-tools details[open] > summary {
   margin-bottom: 14px;
+  padding-bottom: 11px;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  width: 100%;
 }
+
 .st-tools :is(small, p) {
   color: var(--ink-muted);
-  margin-block: 5px;
+  margin-block: 4px;
   line-height: 1.55;
 }
+
 .st-tools :is(h2, h3) {
-  font-size: 1.2rem;
+  margin: 0;
+  font-size: 18px;
   font-weight: 800;
 }
-.st-tools .st-line,
-.st-bank header,
+
+html:root:root body .st-tools .st-line,
 .slib .st-line {
   display: flex;
-  align-items: center;
   flex-direction: row;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-.st-bank header {
-  justify-content: space-between;
+
+.qbank-select-flex {
+  flex: 1 1 220px;
+  min-width: 0;
 }
-.st-bank h1 {
-  font-weight: 850;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  letter-spacing: -0.035em;
+
+.qbank-page-field {
+  flex: 0 0 130px;
 }
-.st-tools .st-line input:not([type="checkbox"], [type="radio"]),
-.st-tools .st-line select {
+
+.st-tools .st-line input:not([type="checkbox"], [type="radio"]) {
   flex: 1 1 200px;
   min-width: 0;
   max-width: 100%;
 }
-.st-tools :is(select, textarea) {
+
+.st-tools textarea {
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding: 10px;
-  border: 1px solid var(--line);
+  min-height: 82px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
 }
+
 .st-tools :is(input[type="checkbox"], input[type="radio"]) {
+  flex: none;
   width: 18px;
+  min-width: 18px;
   height: 18px;
-  accent-color: #a65b03;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--brown);
+  cursor: pointer;
 }
+
+/* ---------- 3D Desk Filter Strip ---------- */
+.qbank-desk-bar {
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cream-soft) 52%, var(--surface)),
+    var(--surface)
+  );
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.qbank-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(180px, 0.8fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.qbank-search {
+  position: relative;
+  min-width: 0;
+}
+
+.qbank-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  z-index: 1;
+  color: var(--ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+html:root:root
+  body
+  .qbank-search
+  input[type="search"]:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+  padding: 8px 12px 8px 38px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+html:root:root
+  body
+  .qbank-search
+  input[type="search"]:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: var(--ink);
+  box-shadow:
+    3px 3px 0 var(--ink),
+    0 0 0 3px color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+
+.qbank-count {
+  padding: 5px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream-soft);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.qbank-selection-bar {
+  padding: 13px 15px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--yellow);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #1f1f1f;
+}
+
+/* ---------- 3D Punched Index Cards for Questions ---------- */
+.qbank-deck-list {
+  display: grid;
+  gap: 24px;
+  padding: 6px 10px 10px 2px;
+}
+
+.qbank-stage {
+  position: relative;
+  isolation: isolate;
+  perspective: 1200px;
+  animation: qbank-card-in 500ms cubic-bezier(0.2, 0.85, 0.25, 1.05) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes qbank-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(15px) rotateX(12deg);
+  }
+}
+
+.qbank-sheet {
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  background: var(--cream-soft);
+  pointer-events: none;
+  transform: translate(5px, 6px) rotate(0.75deg);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qbank-card {
+  --band-bg: var(--lv-none);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 4px 5px 0 var(--ink);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.qbank-card[data-level="remember"] {
+  --band-bg: var(--lv-remember);
+}
+
+.qbank-card[data-level="understand"] {
+  --band-bg: var(--lv-understand);
+}
+
+.qbank-card[data-level="apply"] {
+  --band-bg: var(--lv-apply);
+}
+
+@media (hover: hover) {
+  .qbank-stage:hover .qbank-card {
+    box-shadow: 6px 8px 0 var(--ink);
+    transform: translate(-2px, -3px);
+  }
+
+  .qbank-stage:hover .qbank-sheet {
+    transform: translate(9px, 8px) rotate(1.65deg);
+  }
+}
+
+.qbank-card.is-selected {
+  box-shadow:
+    3px 3px 0 var(--yellow),
+    6px 7px 0 var(--ink);
+}
+
+/* Punched card-file header band */
+.qbank-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 16px 9px 40px;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--band-bg);
+}
+
+/* Recessed binder hole */
+.qbank-band::before {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.28);
+  content: "";
+  translate: 0 -50%;
+}
+
+html:root:root body .qbank-band-check {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.qbank-card-no {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.qbank-band-tag {
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+/* Ruled index card paper body */
+.qbank-body {
+  display: grid;
+  gap: 11px;
+  padding: 16px 18px 16px 30px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 16px,
+      var(--qb-margin) 16px 17.5px,
+      transparent 17.5px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 26px,
+      var(--qb-rule) 26px 27px
+    ),
+    var(--surface);
+}
+
+html:root:root body .qbank-body .qbank-question-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.qbank-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qbank-options > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cream-soft) 45%, var(--surface));
+  font-size: 13.5px;
+  box-shadow: 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.qbank-options > li .composer-letter {
+  border: 1.5px solid var(--ink);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.qbank-options > li.is-correct {
+  border-color: var(--learn-good);
+  background: color-mix(in srgb, var(--learn-good-soft) 60%, var(--surface));
+  box-shadow: 2px 2px 0 var(--learn-good);
+  font-weight: 700;
+}
+
+.qbank-options > li.is-correct .composer-letter {
+  border-color: var(--learn-good);
+  background: var(--learn-good);
+  color: #fff;
+  box-shadow: none;
+}
+
+html:root:root body .qbank-body .qbank-explain {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3.5px solid var(--yellow);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--cream-soft) 55%, var(--surface));
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.qbank-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-top: 6px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.qbank-trash-panel {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cream-soft) 65%, var(--surface)),
+    var(--surface)
+  );
+}
+
+.qbank-trash-list {
+  display: grid;
+  gap: 10px;
+}
+
+.qbank-trash-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.qbank-history-item {
+  width: 100%;
+}
+
+.qbank-ans-tag {
+  color: var(--learn-good);
+  font-weight: 700;
+}
+
+.qbank-empty {
+  padding: 28px 22px;
+  border: 2px dashed var(--ink);
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: center;
+}
+
 .st-tools .st-scroll {
-  max-height: 420px;
+  max-height: 440px;
   overflow: auto;
   overscroll-behavior: contain;
 }
+
 .st-tools ol {
   list-style: decimal;
   padding-left: 24px;
 }
+
 .st-tools .button {
   white-space: normal;
 }
-.st-bank > section > article,
-.st-bank > section > details {
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px var(--ink);
-}
-.slib .slib-stats {
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-}
-@media (max-width: 560px) {
-  .slib .slib-stats {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.st-tools select {
-  background-repeat: no-repeat !important;
-  background-position: right 12px center !important;
-  background-size: 14px !important;
-  padding-right: 34px !important;
-  text-overflow: ellipsis;
-}
+
 .st-tools input[type="file"]::file-selector-button {
   border-radius: 9px;
-  border: 1px solid var(--line);
-  padding: 6px 9px;
+  border: 1.5px solid var(--ink);
+  padding: 6px 10px;
   cursor: pointer;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--cream-soft);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  font-weight: 700;
 }
+
+@media (max-width: 720px) {
+  .qbank-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qbank-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qbank-body {
+    padding: 14px 14px 14px 24px;
+  }
+}
+
 @media (max-width: 540px) {
+  .qbank-deck-list {
+    padding-right: 6px;
+  }
+
   .workspace-topbar:has(+ main .st-bank) .workspace-breadcrumb :is(a, svg) {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qbank-stage {
+    animation: none;
+  }
+
+  .qbank-drawer,
+  .qbank-card,
+  .qbank-sheet {
+    transition: none;
   }
 }

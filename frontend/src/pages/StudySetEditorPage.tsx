@@ -28,6 +28,7 @@ import {
   FileText,
   PenLine,
   Plus,
+  Shuffle,
   Sparkles,
   Trash2,
   Users,
@@ -145,6 +146,7 @@ function StudySetEditor() {
   const [timeLimit, setTimeLimit] = useState("");
   const [opensAt, setOpensAt] = useState("");
   const [attemptLimit, setAttemptLimit] = useState("");
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [dueAt, setDueAt] = useState("");
   const [items, setItems] = useState<StudyItem[]>([]);
   const [open, setOpen] = useState("");
@@ -184,6 +186,7 @@ function StudySetEditor() {
           timeLimit,
           opensAt,
           attemptLimit,
+          shuffleQuestions,
           dueAt,
           items,
         }),
@@ -203,6 +206,7 @@ function StudySetEditor() {
     timeLimit,
     opensAt,
     attemptLimit,
+    shuffleQuestions,
     dueAt,
     items,
   ]);
@@ -231,6 +235,7 @@ function StudySetEditor() {
       setTimeLimit(d.timeLimit);
       setOpensAt(d.opensAt ?? "");
       setAttemptLimit(d.attemptLimit ?? "");
+      setShuffleQuestions(Boolean(d.shuffleQuestions));
       setDueAt(d.dueAt);
       setItems(d.items);
       setDirty(true);
@@ -254,6 +259,7 @@ function StudySetEditor() {
     );
     setOpensAt(toLocalInput(loaded.opens_at ?? null));
     setAttemptLimit(String(loaded.attempt_limit ?? ""));
+    setShuffleQuestions(Boolean(loaded.shuffle_questions));
     setDueAt(toLocalInput(loaded.due_at));
     setItems(loaded.items ?? []);
     setDirty(false);
@@ -462,6 +468,7 @@ function StudySetEditor() {
       title: title.trim() || "Xem thử bộ ôn tập",
       items: validItems,
       timeLimitMinutes: validLimit,
+      shuffle: shuffleQuestions,
     });
   }
 
@@ -510,6 +517,7 @@ function StudySetEditor() {
         time_limit_minutes: minutes,
         opens_at: fromLocalInput(opensAt),
         attempt_limit: attemptLimit ? Number(attemptLimit) : null,
+        shuffle_questions: shuffleQuestions,
         due_at: fromLocalInput(dueAt),
       };
       const saved =
@@ -863,6 +871,22 @@ function StudySetEditor() {
                     ngay. Chỉ tính lượt trắc nghiệm đã nộp.
                   </p>
                 </div>
+                <label className="composer-shuffle-toggle">
+                  <input
+                    type="checkbox"
+                    checked={shuffleQuestions}
+                    onChange={(event) => {
+                      setShuffleQuestions(event.target.checked);
+                      setDirty(true);
+                    }}
+                  />
+                  <Shuffle size={14} aria-hidden="true" />
+                  <span>
+                    Đảo ngẫu nhiên câu hỏi và 4 phương án A–D theo từng sinh
+                    viên (chống nhìn bài, vẫn chấm & thống kê chuẩn theo đáp án
+                    gốc)
+                  </span>
+                </label>
                 <div className="composer-exam-strip-foot">
                   <div
                     className="composer-time-presets"

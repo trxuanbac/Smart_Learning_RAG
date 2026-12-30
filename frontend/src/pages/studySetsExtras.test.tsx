@@ -263,6 +263,13 @@ it("results list the hardest question first and filter by group", async () => {
     ],
   });
   const calls = serve((url) => {
+    if (url.includes("/analysis.xlsx"))
+      return new Response(new Blob(["xlsx"]), {
+        headers: {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        },
+      });
     if (url.includes("/analysis"))
       return analysis(url.includes("class_group_id=g1") ? "g1" : null);
     if (url.includes("/class-groups"))
@@ -280,6 +287,8 @@ it("results list the hardest question first and filter by group", async () => {
     if (url.endsWith("/study-sets/set1")) return { ...baseSet, items: [] };
     return undefined;
   });
+  const createObjectURL = vi.fn(() => "blob:xlsx");
+  Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
   render(
     <MemoryRouter initialEntries={["/lecturer/study-sets/set1/results"]}>
       <Routes>
@@ -315,6 +324,17 @@ it("results list the hardest question first and filter by group", async () => {
       calls.some((call) => call.url.includes("analysis?class_group_id=g1")),
     ).toBe(true),
   );
+  await userEvent.click(
+    screen.getByRole("button", { name: /Xuất Excel \(\.xlsx\)/ }),
+  );
+  await waitFor(() =>
+    expect(
+      calls.some((call) =>
+        call.url.includes("analysis.xlsx?class_group_id=g1"),
+      ),
+    ).toBe(true),
+  );
+  await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
 });
 
 it("lecturer creates a group and saves its members", async () => {

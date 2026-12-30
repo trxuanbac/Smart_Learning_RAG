@@ -9,9 +9,12 @@ import {
   BarChart3,
   CalendarClock,
   FilePenLine,
+  FileText,
   Copy,
   Send,
   ListChecks,
+  Trash2,
+  Database,
 } from "lucide-react";
 import {
   studySetApi,
@@ -21,25 +24,32 @@ import {
 } from "../api/learningApi";
 import { useAsync } from "../hooks/useAsync";
 import { Button, buttonClass } from "../components/ui/Button";
+import { CountUp } from "../components/ui/CountUp";
 import { ErrorNotice, SkeletonRows } from "../components/ui/Feedback";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { StudySetExportMenu } from "../components/learning/StudySetExportMenu";
 import { PaperSelect } from "../components/ui/PaperSelect";
 import { sourceLocation } from "../utils/documentFormat";
 import { formatDate } from "../utils/format";
-import { dueLabel } from "../utils/studyTiming";
+import { LEVEL_LABEL, dueLabel } from "../utils/studyTiming";
+import { toneOf } from "../utils/coverTone";
 import { useSourcePreview, type PdfSource } from "../hooks/useSourcePreview";
 import { SourcePreview } from "../components/SourcePreview";
 import { pushToast } from "../utils/toastStore";
 import "../components/learning/learning.css";
+import "../components/learning/dashboard-3d.css";
+import "./covers.css";
+import "./subjects.css";
 import "./study-library.css";
 
 const root = "/lecturer/study-sets";
 const filters = ["Tất cả", "Bản nháp", "Đã giao", "Quá hạn", "Đã hẹn giờ"];
 const icons = [BookOpenCheck, FilePenLine, Send, CalendarClock, CalendarClock];
+
 function expired(s: StudySet) {
   return !!s.due_at && Date.parse(s.due_at) < Date.now();
 }
+
 function normalized(s: string) {
   return s
     .toLowerCase()
@@ -47,10 +57,13 @@ function normalized(s: string) {
     .replace(/\p{M}/gu, "")
     .replaceAll("đ", "d");
 }
+
 function scheduled(s: StudySet) {
   return s.published && !!s.opens_at && Date.parse(s.opens_at) > Date.now();
 }
+
 type Panel = "questions" | "groups" | "history";
+
 export default function StudySetLibraryPage() {
   const [params, setParams] = useSearchParams();
   const list = useAsync(() => studySetApi.list());
@@ -69,6 +82,7 @@ export default function StudySetLibraryPage() {
       : params.get("panel") === "groups"
         ? "groups"
         : "questions";
+
   function update(values: Record<string, string>, replace = true) {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(values))
@@ -76,6 +90,7 @@ export default function StudySetLibraryPage() {
       else next.delete(k);
     setParams(next, { replace });
   }
+
   const { currentUser } = useAuth();
   const [localDrafts] = useState(() => {
     const keys = new Set<string>();
@@ -88,7 +103,11 @@ export default function StudySetLibraryPage() {
     }
     return keys;
   });
+
   const all = (list.data ?? []).filter((s) => s.can_manage);
+  const activeAssignedCount = all.filter(
+    (s) => s.published && !scheduled(s),
+  ).length;
   const subjects = new Map(
     all.map((s) => [s.subject_id, s.subject_code + " · " + s.subject_name]),
   );
@@ -119,107 +138,160 @@ export default function StudySetLibraryPage() {
     base.filter(scheduled),
   ];
   const rows = buckets[tab] ?? base;
+
   function expand(id: string, kind: Panel) {
     update(
       { open: open === id && panel === kind ? "" : id, panel: kind },
       false,
     );
   }
+
   return (
     <div className="slib">
-      <header>
-        <div>
+      <header className="subject-hero slib-hero">
+        <div className="subject-hero-text">
           <p className="eyebrow">GIẢNG DẠY</p>
-          <h1>Bộ ôn tập</h1>
+          <h1>
+            <span className="subject-hl">Bộ ôn tập</span>
+          </h1>
+          <p className="subject-hero-lead">
+            Quản lý các đề đã giao, bản nháp, lịch mở tự động và phân phối đề
+            riêng cho từng nhóm lớp.
+          </p>
         </div>
-        <Link
-          className={buttonClass()}
-          to={
-            root + "/new?library=1" + (subject ? "&subject_id=" + subject : "")
-          }
-        >
-          <Plus size={18} />
-          Soạn bộ ôn tập
-        </Link>
+        <div className="slib-hero-side">
+          {list.data && (
+            <dl className="subject-tally">
+              <div>
+                <dt>Tổng bộ đề</dt>
+                <dd>
+                  <CountUp value={all.length} />
+                </dd>
+              </div>
+              <div data-hot={activeAssignedCount > 0 || undefined}>
+                <dt>Đã giao</dt>
+                <dd>
+                  <CountUp value={activeAssignedCount} />
+                </dd>
+              </div>
+            </dl>
+          )}
+          <Link
+            className={buttonClass()}
+            to={
+              root +
+              "/new?library=1" +
+              (subject ? "&subject_id=" + subject : "")
+            }
+          >
+            <Plus size={17} />
+            Soạn bộ ôn tập
+          </Link>
+        </div>
       </header>
-      <div className="st-line">
-        <Link className={buttonClass("outline")} to="/lecturer/question-bank">
-          Ngân hàng câu hỏi
-        </Link>
-        <Button
-          variant="outline"
-          aria-expanded={params.has("trash")}
-          onClick={() => update({ trash: params.has("trash") ? "" : "1" })}
-        >
-          Thùng rác
-        </Button>
+
+      <div className="slib-subbar">
+        <div className="st-line">
+          <Link className={buttonClass("outline")} to="/lecturer/question-bank">
+            <Database size={15} aria-hidden="true" />
+            Ngân hàng câu hỏi
+          </Link>
+          <Button
+            variant="outline"
+            aria-expanded={params.has("trash")}
+            onClick={() => update({ trash: params.has("trash") ? "" : "1" })}
+          >
+            <Trash2 size={15} aria-hidden="true" />
+            Thùng rác
+          </Button>
+          {localDrafts.has("new") && (
+            <Link
+              className={buttonClass("outline")}
+              to={root + "/new?library=1"}
+            >
+              Tiếp tục bản soạn chưa lưu
+            </Link>
+          )}
+        </div>
       </div>
+
       {params.has("trash") && <Trash refresh={list.reload} />}
-      {localDrafts.has("new") && (
-        <Link className={buttonClass("outline")} to={root + "/new?library=1"}>
-          Tiếp tục bản soạn chưa lưu
-        </Link>
-      )}
+
       {list.error ? (
         <ErrorNotice message={list.error} retry={list.reload} />
       ) : !list.data ? (
         <SkeletonRows rows={4} />
       ) : (
         <>
-          <div className="slib-stats">
+          <div
+            className="slib-stats"
+            role="group"
+            aria-label="Lọc trạng thái đề"
+          >
             {filters.map((name, i) => {
               const Icon = icons[i];
               return (
                 <button
                   key={name}
+                  type="button"
+                  className="slib-stat-card"
+                  style={{ "--i": i } as React.CSSProperties}
                   aria-pressed={tab === i}
                   onClick={() => update({ tab: String(i), open: "" })}
                 >
-                  <Icon aria-hidden size={20} />
-                  <span>{name}</span>
-                  <strong>{buckets[i].length}</strong>
+                  <span className="slib-stat-top">
+                    <Icon aria-hidden size={17} />
+                    <span>{name}</span>
+                  </span>
+                  <strong>
+                    <CountUp value={buckets[i].length} />
+                  </strong>
                 </button>
               );
             })}
           </div>
-          <div className="slib-tools">
-            <div className="slib-search">
-              <Search aria-hidden size={18} />
-              <input
-                type="search"
-                aria-label="Tìm bộ ôn tập"
-                placeholder="Tên bộ, môn học, người soạn…"
-                value={query}
-                onChange={(e) => update({ q: e.target.value })}
-              />
+
+          <div className="slib-desk-bar">
+            <div className="slib-tools">
+              <div className="slib-search">
+                <Search aria-hidden size={17} />
+                <input
+                  type="search"
+                  aria-label="Tìm bộ ôn tập"
+                  placeholder="Tên bộ, môn học, người soạn…"
+                  value={query}
+                  onChange={(e) => update({ q: e.target.value })}
+                />
+              </div>
+              <PaperSelect
+                aria-label="Môn học"
+                value={subject}
+                onChange={(e) =>
+                  update({ subject_id: e.target.value, group: "", open: "" })
+                }
+              >
+                <option value="">Tất cả môn học</option>
+                {[...subjects].map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </PaperSelect>
+              <PaperSelect
+                aria-label="Nhóm lớp"
+                value={group}
+                onChange={(e) => update({ group: e.target.value, open: "" })}
+              >
+                <option value="">Tất cả nhóm lớp</option>
+                {[...groups].map(([id, name]) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </PaperSelect>
             </div>
-            <PaperSelect
-              aria-label="Môn học"
-              value={subject}
-              onChange={(e) =>
-                update({ subject_id: e.target.value, group: "", open: "" })
-              }
-            >
-              <option value="">Tất cả môn học</option>
-              {[...subjects].map(([id, name]) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))}
-            </PaperSelect>
-            <PaperSelect
-              aria-label="Nhóm lớp"
-              value={group}
-              onChange={(e) => update({ group: e.target.value, open: "" })}
-            >
-              <option value="">Tất cả nhóm lớp</option>
-              {[...groups].map(([id, name]) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))}
-            </PaperSelect>
           </div>
+
           {!rows.length && (
             <div className="slib-empty">
               <h2>
@@ -236,120 +308,218 @@ export default function StudySetLibraryPage() {
               )}
             </div>
           )}
-          {rows.map((s) => (
-            <article key={s.id} className="slib-row">
-              <div className="slib-line">
-                <div className="slib-info">
-                  <div className="slib-meta">
-                    <b data-live={s.published}>
-                      {scheduled(s)
-                        ? "Đã hẹn giờ"
-                        : s.published
-                          ? "Đã giao"
-                          : "Bản nháp"}
-                    </b>
-                    <strong>{s.subject_code}</strong>
-                    <span>{s.class_group_name ?? "Cả môn"}</span>
-                  </div>
-                  <h2>
-                    <button onClick={() => expand(s.id, "questions")}>
-                      {s.title}
-                    </button>
-                  </h2>
-                  <div className="slib-meta">
-                    <span>{s.item_count} câu</span>
-                    <span>{s.taker_count ?? 0} người đã làm</span>
-                    {s.opens_at && <span>Mở {dueLabel(s.opens_at)}</span>}
-                    {s.attempt_limit && (
-                      <span>Tối đa {s.attempt_limit} lượt</span>
-                    )}
-                    {s.time_limit_minutes && (
-                      <span>{s.time_limit_minutes} phút</span>
-                    )}
-                    {s.due_at && (
-                      <strong>
-                        {expired(s) ? "Quá hạn" : "Hạn nộp"} ·{" "}
-                        {dueLabel(s.due_at)}
-                      </strong>
-                    )}
-                  </div>
-                  <small>
-                    {s.created_by_name} · {formatDate(s.updated_at)}
-                  </small>
-                </div>
-                <div className="slib-actions">
-                  <Button
-                    variant="outline"
-                    aria-expanded={open === s.id && panel === "questions"}
-                    onClick={() => expand(s.id, "questions")}
-                  >
-                    <ListChecks size={16} />
-                    Xem câu hỏi
-                  </Button>
-                  <Link
-                    className={buttonClass("outline")}
-                    to={root + "/" + s.id + "?library=1"}
-                  >
-                    {localDrafts.has(s.id) ? "Tiếp tục chỉnh sửa" : "Chỉnh sửa"}
-                  </Link>
-                  <Button
-                    onClick={() => setAction({ row: s, kind: "publish" })}
-                    variant={s.published ? "outline" : "primary"}
-                  >
-                    {s.published ? "Thu hồi" : "Phát hành"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => expand(s.id, "groups")}
-                    aria-expanded={open === s.id && panel === "groups"}
-                  >
-                    Giao nhóm khác
-                  </Button>
-                  {(s.published || !!s.taker_count) && (
-                    <Link
-                      className={buttonClass("ghost")}
-                      to={root + "/" + s.id + "/results?library=1"}
-                    >
-                      <BarChart3 size={15} />
-                      Kết quả
-                    </Link>
-                  )}
-                  <StudySetExportMenu set={s} compact />
-                  <Button
-                    variant="ghost"
-                    onClick={() => expand(s.id, "history")}
-                  >
-                    Lịch sử
-                  </Button>
-                  {!s.published && (
-                    <Button
-                      variant="ghost"
-                      onClick={() => setAction({ row: s, kind: "remove" })}
-                    >
-                      Xóa
-                    </Button>
-                  )}
-                </div>
-              </div>
-              {open === s.id &&
-                (panel === "history" ? (
-                  <History id={s.id} />
-                ) : panel === "groups" ? (
-                  <GroupAssignment
-                    row={s}
-                    done={() => {
-                      setParams({
-                        tab: scheduled(s) ? "4" : "2",
-                        subject_id: s.subject_id,
-                      });
-                      list.reload();
-                    }}
+
+          <div className="slib-deck-list">
+            {rows.map((s, rowIdx) => {
+              const isScheduled = scheduled(s);
+              const isExpired = s.published && expired(s);
+              const statusKind = isScheduled
+                ? "scheduled"
+                : isExpired
+                  ? "expired"
+                  : s.published
+                    ? "live"
+                    : "draft";
+              const tone = toneOf(s.subject_id);
+              const isOpen = open === s.id;
+              return (
+                <div
+                  key={s.id}
+                  className="slib-stage"
+                  data-open={isOpen || undefined}
+                  style={{ "--i": Math.min(rowIdx, 8) } as React.CSSProperties}
+                >
+                  <span
+                    className="slib-sheet slib-sheet-1"
+                    data-tone={tone}
+                    aria-hidden="true"
                   />
-                ) : (
-                  <Questions row={s} />
-                ))}
-            </article>
-          ))}
+                  {s.item_count > 1 && (
+                    <span
+                      className="slib-sheet slib-sheet-2"
+                      data-tone={tone}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <article
+                    className="slib-row"
+                    data-status={statusKind}
+                    data-tone={tone}
+                  >
+                    <span className="slib-group-tab">
+                      {s.class_group_name ?? "Cả môn"}
+                    </span>
+                    <div className="slib-card-grid">
+                      <div className="slib-spine" aria-hidden="true">
+                        <strong className="slib-spine-code">
+                          {s.subject_code}
+                        </strong>
+                        <span className="slib-spine-count">
+                          {s.item_count} câu
+                        </span>
+                      </div>
+                      <div className="slib-paper">
+                        <div className="slib-line">
+                          <div className="slib-info">
+                            <div className="slib-meta">
+                              <b
+                                className="slib-stamp"
+                                data-live={s.published}
+                                data-kind={statusKind}
+                              >
+                                {isScheduled
+                                  ? "Đã hẹn giờ"
+                                  : s.published
+                                    ? "Đã giao"
+                                    : "Bản nháp"}
+                              </b>
+                              <strong className="slib-code-inline">
+                                {s.subject_code}
+                              </strong>
+                              <span className="slib-subject-name">
+                                {s.subject_name}
+                              </span>
+                            </div>
+                            <h2>
+                              <button
+                                type="button"
+                                onClick={() => expand(s.id, "questions")}
+                              >
+                                {s.title}
+                              </button>
+                            </h2>
+                            <div className="slib-meta">
+                              <span>{s.item_count} câu</span>
+                              <span>·</span>
+                              <span>{s.taker_count ?? 0} người đã làm</span>
+                              {s.opens_at && (
+                                <>
+                                  <span>·</span>
+                                  <span>Mở {dueLabel(s.opens_at)}</span>
+                                </>
+                              )}
+                              {s.attempt_limit && (
+                                <>
+                                  <span>·</span>
+                                  <span>Tối đa {s.attempt_limit} lượt</span>
+                                </>
+                              )}
+                              {s.time_limit_minutes && (
+                                <>
+                                  <span>·</span>
+                                  <span>{s.time_limit_minutes} phút</span>
+                                </>
+                              )}
+                              {s.shuffle_questions && (
+                                <>
+                                  <span>·</span>
+                                  <span>Đảo đề</span>
+                                </>
+                              )}
+                              {s.due_at && (
+                                <strong
+                                  className={isExpired ? "is-overdue" : ""}
+                                >
+                                  {expired(s) ? "Quá hạn" : "Hạn nộp"} ·{" "}
+                                  {dueLabel(s.due_at)}
+                                </strong>
+                              )}
+                            </div>
+                            <small>
+                              {s.created_by_name} · {formatDate(s.updated_at)}
+                            </small>
+                          </div>
+                          <div className="slib-actions">
+                            <Button
+                              variant="outline"
+                              aria-expanded={
+                                open === s.id && panel === "questions"
+                              }
+                              onClick={() => expand(s.id, "questions")}
+                            >
+                              <ListChecks size={15} />
+                              Xem câu hỏi
+                            </Button>
+                            <Link
+                              className={buttonClass("outline")}
+                              to={root + "/" + s.id + "?library=1"}
+                            >
+                              {localDrafts.has(s.id)
+                                ? "Tiếp tục chỉnh sửa"
+                                : "Chỉnh sửa"}
+                            </Link>
+                            <Button
+                              onClick={() =>
+                                setAction({ row: s, kind: "publish" })
+                              }
+                              variant={s.published ? "outline" : "primary"}
+                            >
+                              {s.published ? "Thu hồi" : "Phát hành"}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => expand(s.id, "groups")}
+                              aria-expanded={
+                                open === s.id && panel === "groups"
+                              }
+                            >
+                              Giao nhóm khác
+                            </Button>
+                            {(s.published || !!s.taker_count) && (
+                              <Link
+                                className={buttonClass("ghost")}
+                                to={root + "/" + s.id + "/results?library=1"}
+                              >
+                                <BarChart3 size={15} />
+                                Kết quả
+                              </Link>
+                            )}
+                            <StudySetExportMenu set={s} compact />
+                            <Button
+                              variant="ghost"
+                              aria-expanded={
+                                open === s.id && panel === "history"
+                              }
+                              onClick={() => expand(s.id, "history")}
+                            >
+                              Lịch sử
+                            </Button>
+                            {!s.published && (
+                              <Button
+                                variant="ghost"
+                                onClick={() =>
+                                  setAction({ row: s, kind: "remove" })
+                                }
+                              >
+                                Xóa
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                        {isOpen &&
+                          (panel === "history" ? (
+                            <History id={s.id} />
+                          ) : panel === "groups" ? (
+                            <GroupAssignment
+                              row={s}
+                              done={() => {
+                                setParams({
+                                  tab: scheduled(s) ? "4" : "2",
+                                  subject_id: s.subject_id,
+                                });
+                                list.reload();
+                              }}
+                            />
+                          ) : (
+                            <Questions row={s} />
+                          ))}
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              );
+            })}
+          </div>
         </>
       )}
       {action && (
@@ -407,28 +577,38 @@ function GroupAssignment({ row, done }: { row: StudySet; done: () => void }) {
       ) : !available ? (
         <SkeletonRows rows={2} />
       ) : !available.length ? (
-        <Link to={"/lecturer/classes?subject_id=" + row.subject_id}>
+        <Link
+          className="text-link"
+          to={"/lecturer/classes?subject_id=" + row.subject_id}
+        >
           Tạo nhóm lớp
         </Link>
       ) : (
         <>
-          {available.map((g) => (
-            <label key={g.id}>
-              <input
-                type="checkbox"
-                checked={ids.includes(g.id)}
-                disabled={busy}
-                onChange={(e) =>
-                  setIds(
-                    e.target.checked
-                      ? [...ids, g.id]
-                      : ids.filter((id) => id !== g.id),
-                  )
-                }
-              />
-              {g.name} ({g.member_count})
-            </label>
-          ))}
+          <div className="slib-group-checks">
+            {available.map((g) => (
+              <label
+                key={g.id}
+                className={ids.includes(g.id) ? "is-checked" : undefined}
+              >
+                <input
+                  type="checkbox"
+                  checked={ids.includes(g.id)}
+                  disabled={busy}
+                  onChange={(e) =>
+                    setIds(
+                      e.target.checked
+                        ? [...ids, g.id]
+                        : ids.filter((id) => id !== g.id),
+                    )
+                  }
+                />
+                <span>
+                  {g.name} ({g.member_count})
+                </span>
+              </label>
+            ))}
+          </div>
           {expired(row) ? (
             <p>Hãy chỉnh lại hạn nộp trước khi giao.</p>
           ) : (
@@ -465,7 +645,8 @@ function Questions({ row }: { row: StudySet }) {
   const navigate = useNavigate();
   const sourcePreview = useSourcePreview();
   const items = detail.data?.items ?? [];
-  function openSource(source: StudyItem["source"]) {
+
+  function openSource(source: StudyItem["source"], trigger?: HTMLElement) {
     if (!source.document_id) return;
     const payload: PdfSource = {
       document_id: source.document_id,
@@ -474,7 +655,7 @@ function Questions({ row }: { row: StudySet }) {
       ...(source.chunk_id ? { chunk_id: source.chunk_id } : {}),
       ...(source.text ? { text: source.text } : {}),
     };
-    void sourcePreview.open(payload);
+    void sourcePreview.open(payload, false, trigger);
   }
 
   async function copy() {
@@ -495,6 +676,7 @@ function Questions({ row }: { row: StudySet }) {
       setBusy(false);
     }
   }
+
   return (
     <section className="slib-detail">
       {detail.error ? (
@@ -505,7 +687,7 @@ function Questions({ row }: { row: StudySet }) {
         <>
           {row.description && <p>{row.description}</p>}
           <Button onClick={() => void copy()} disabled={busy || !items.length}>
-            <Copy size={16} />
+            <Copy size={15} />
             {selected.length
               ? `Tạo bộ từ ${selected.length} câu đã chọn`
               : "Nhân bản bộ ôn tập"}
@@ -513,7 +695,7 @@ function Questions({ row }: { row: StudySet }) {
           {error && <p role="alert">{error}</p>}
           {items.map((item, i) => (
             <div className="slib-question" key={item.id}>
-              <label>
+              <label className="slib-q-head">
                 <input
                   type="checkbox"
                   checked={selected.includes(item.id)}
@@ -528,23 +710,40 @@ function Questions({ row }: { row: StudySet }) {
                 <strong>
                   {i + 1}. {item.question}
                 </strong>
+                {item.level && (
+                  <span className="level-badge" data-level={item.level}>
+                    {LEVEL_LABEL[item.level]}
+                  </span>
+                )}
               </label>
               <ol type="A">
                 {item.options.map((o, j) => (
-                  <li key={j}>
+                  <li
+                    key={j}
+                    className={j === item.correct_index ? "is-correct" : ""}
+                  >
                     {o}
                     {j === item.correct_index && <b> ✓ Đáp án đúng</b>}
                   </li>
                 ))}
               </ol>
-              <p>{item.explanation}</p>
-              <Button variant="outline" onClick={() => openSource(item.source)}>
-                {item.source.document_name} ·{" "}
-                {sourceLocation(
-                  item.source.document_name,
-                  item.source.page_number,
-                )}
-              </Button>
+              {item.explanation && <p>{item.explanation}</p>}
+              <button
+                type="button"
+                className="results-source-btn"
+                onClick={(event) =>
+                  openSource(item.source, event.currentTarget)
+                }
+              >
+                <FileText size={13} aria-hidden="true" />
+                <span>
+                  {item.source.document_name} ·{" "}
+                  {sourceLocation(
+                    item.source.document_name,
+                    item.source.page_number,
+                  )}
+                </span>
+              </button>
             </div>
           ))}
         </>
